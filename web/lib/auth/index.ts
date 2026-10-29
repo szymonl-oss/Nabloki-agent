@@ -4,6 +4,7 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "no
 import { promisify } from "node:util";
 import { kvDelete, kvGet, kvList, kvSet } from "../kv";
 import { siteUrl } from "../site";
+import { createWorkspace } from "../workspace";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 
@@ -16,19 +17,32 @@ export type User = {
   email: string;
   name: string;
   passwordHash: string;
+  /** Platform role: admins manage platform invitations. */
   role: "admin" | "member";
   createdAt: string;
+  /** The agency this person works in, and their role there. */
+  workspaceId?: string;
+  workspaceRole?: "owner" | "member";
 };
-export type PublicUser = Pick<User, "id" | "email" | "name" | "role">;
+export type PublicUser = Pick<User, "id" | "email" | "name" | "role" | "workspaceId" | "workspaceRole">;
 
 type Session = { userEmail: string; expiresAt: string };
-export type Invite = { code: string; email: string | null; createdBy: string; createdAt: string; usedBy: string | null; usedAt: string | null };
+export type Invite = {
+  code: string;
+  email: string | null;
+  createdBy: string;
+  createdAt: string;
+  usedBy: string | null;
+  usedAt: string | null;
+  /** Set when a workspace owner invites a teammate; unset for a new agency. */
+  workspaceId?: string | null;
+};
 type Reset = { userEmail: string; expiresAt: string };
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = (bytes = 32) => randomBytes(bytes).toString("base64url");
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();
-export const toPublic = (u: User): PublicUser => ({ id: u.id, email: u.email, name: u.name, role: u.role });
+export const toPublic = (u: User): PublicUser => ({ id: u.id, email: u.email, name: u.name, role: u.role, workspaceId: u.workspaceId, workspaceRole: u.workspaceRole });
 
 export const isAdminEmail = (email: string) =>
   (process.env.ADMIN_EMAIL ?? "")
@@ -76,13 +90,19 @@ export async function register(input: { email: string; password: string; name: s
     if (invite.email && invite.email !== email) throw new AuthError("invite_other_email");
   }
 
+  const name = input.name.trim().slice(0, 120);
+  // A teammate invite joins that agency; anything else starts a new agency.
+  const joining = invite?.workspaceId ?? null;
+  const workspaceId = joining ?? (await createWorkspace(`${name}: agencja`)).id;
   const user: User = {
     id: token(9),
     email,
-    name: input.name.trim().slice(0, 120),
+    name,
     passwordHash: await hashPassword(input.password),
     role: admin ? "admin" : "member",
     createdAt: new Date().toISOString(),
+    workspaceId,
+    workspaceRole: joining ? "member" : "owner",
   };
   await kvSet("users", email, user);
   if (invite) await kvSet("invites", invite.code, { ...invite, usedBy: email, usedAt: user.createdAt });
@@ -131,7 +151,17 @@ export function readCookie(request: Request, name: string) {
   );
 }
 
-export const currentUser = (request: Request) => userFromSessionToken(readCookie(request, SESSION_COOKIE));
+export async function currentUser(request: Request) {
+  const user = await userFromSessionToken(readCookie(request, SESSION_COOKIE));
+  // Accounts from before agencies existed get their workspace on first use.
+  if (user && !user.workspaceId) {
+    const { migrateUser } = await import("../workspace/migrate");
+    return migrateUser(user);
+  }
+  return user;
+}
+
+export const saveUser = (user: User) => kvSet("users", user.email, user);
 
 export function sessionCookie(raw: string | null) {
   const secure = siteUrl.startsWith("https://") ? "; Secure" : "";
@@ -141,7 +171,7 @@ export function sessionCookie(raw: string | null) {
 
 // ---- Invites ----
 
-export async function createInvite(createdBy: string, email: string | null) {
+export async function createInvite(createdBy: string, email: string | null, workspaceId: string | null = null) {
   const invite: Invite = {
     code: token(9),
     email: email ? normalizeEmail(email) : null,
@@ -149,6 +179,7 @@ export async function createInvite(createdBy: string, email: string | null) {
     createdAt: new Date().toISOString(),
     usedBy: null,
     usedAt: null,
+    workspaceId,
   };
   await kvSet("invites", invite.code, invite);
   return invite;

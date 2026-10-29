@@ -1,58 +1,47 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
-import { isRunning } from "@/lib/agent/schemas";
-import { requireUser } from "@/lib/auth/access";
+import { requireClient, requireWorkspace } from "@/lib/auth/access";
 import { checkRateLimit, isPublicUrl, normalizeInputUrl } from "@/lib/guard";
-import { listRunsByOwner } from "@/lib/store";
+import { listRunsByWorkspace } from "@/lib/store";
+import { runSummary } from "@/lib/summary";
+import { clientForUrl, type Client } from "@/lib/workspace";
 
 export const maxDuration = 300;
 
 const schema = z.object({
-  url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url"),
+  clientId: z.string().max(64).optional(),
+  url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url").optional(),
   brief: z.string().trim().max(4000).default(""),
   locale: z.enum(["pl", "en"]).default("pl"),
 });
 
-/** The signed-in person's campaigns, newest first. */
+/** The agency's campaigns (optionally one client's), newest first. */
 export async function GET(request: Request) {
-  const user = await requireUser(request);
-  if (user instanceof Response) return user;
-  const runs = await listRunsByOwner(user.id);
-  return Response.json(
-    {
-      runs: runs.map((r) => ({
-        id: r.id,
-        url: r.input.url,
-        brand: r.brand?.name ?? null,
-        status: r.status,
-        working: isRunning(r.status),
-        round: r.round,
-        campaigns: r.campaigns.filter((c) => !c.archived).length,
-        creators: r.creators.filter((c) => !c.archived).length,
-        deals: r.outreach?.deals.length ?? 0,
-        agreed: r.outreach?.deals.filter((d) => d.status === "agreed").length ?? 0,
-        needsYou:
-          r.outreach?.deals.filter((d) => d.status === "needs_you" || d.production?.task || d.messages.some((m) => m.status === "awaiting_approval")).length ?? 0,
-        demo: r.demo,
-        updatedAt: r.updatedAt,
-      })),
-    },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  const ws = await requireWorkspace(request);
+  if (ws instanceof Response) return ws;
+  const clientId = new URL(request.url).searchParams.get("clientId") ?? undefined;
+  const runs = await listRunsByWorkspace(ws.workspace.id, clientId);
+  return Response.json({ runs: runs.map(runSummary) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const user = await requireUser(request);
-  if (user instanceof Response) return user;
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "invalid_url" }, { status: 400 });
+  if (!parsed.success || (!parsed.data.clientId && !parsed.data.url)) return Response.json({ error: "invalid_url" }, { status: 400 });
+  const { clientId, url, brief, locale } = parsed.data;
+
+  const access = clientId ? await requireClient(request, clientId) : await requireWorkspace(request);
+  if (access instanceof Response) return access;
+  const { user, workspace } = access;
+  const client: Client = "client" in access ? (access.client as Client) : await clientForUrl(workspace.id, url!);
+
   // Daily limit per account (real analyses cost API credits).
   if (!isDemoMode() && user.role !== "admin" && !checkRateLimit(new Request(request.url, { headers: { "x-real-ip": `user:${user.id}` } }))) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  const run = await createNewRun({ ...parsed.data, ownerId: user.id });
+  const fullBrief = [client.brief, brief].filter(Boolean).join("\n\n");
+  const run = await createNewRun({ url: url ?? client.url, brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id });
   after(() => fillGaps(run.id));
-  return Response.json({ id: run.id, demo: run.demo }, { status: 201 });
+  return Response.json({ id: run.id, clientId: client.id, demo: run.demo }, { status: 201 });
 }

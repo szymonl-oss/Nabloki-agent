@@ -1,0 +1,91 @@
+// Agencies (workspaces) and their clients. A person belongs to one workspace,
+// recorded on the account (lib/auth); members are the accounts that point to it.
+import { randomBytes } from "node:crypto";
+import type { OutreachSettings } from "../outreach/schemas";
+import { kvGet, kvList, kvSet } from "../kv";
+
+export type Workspace = {
+  id: string;
+  name: string;
+  /** Accent colour for the client-facing share page, #rrggbb. */
+  brandColor: string;
+  logoUrl: string | null;
+  createdAt: string;
+};
+
+export type Client = {
+  id: string;
+  workspaceId: string;
+  name: string;
+  url: string;
+  brief: string;
+  /** Default limits for this client's negotiator (fees, autonomy…). */
+  settings: OutreachSettings | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+const id = () => randomBytes(9).toString("base64url");
+
+export const DEFAULT_COLOR = "#8b5cf6";
+
+export async function createWorkspace(name: string): Promise<Workspace> {
+  const ws: Workspace = { id: id(), name: name.trim().slice(0, 120) || "Agencja", brandColor: DEFAULT_COLOR, logoUrl: null, createdAt: new Date().toISOString() };
+  await kvSet("workspaces", ws.id, ws);
+  return ws;
+}
+
+export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsId);
+
+export async function updateWorkspace(wsId: string, patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl">>) {
+  const ws = await getWorkspace(wsId);
+  if (!ws) return null;
+  const next = { ...ws, ...patch };
+  await kvSet("workspaces", ws.id, next);
+  return next;
+}
+
+export async function createClient(input: { workspaceId: string; name: string; url: string; brief?: string }): Promise<Client> {
+  const now = new Date().toISOString();
+  const client: Client = {
+    id: id(),
+    workspaceId: input.workspaceId,
+    name: input.name.trim().slice(0, 120),
+    url: input.url,
+    brief: (input.brief ?? "").slice(0, 4000),
+    settings: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await kvSet("clients", client.id, client);
+  return client;
+}
+
+export const getClient = (clientId: string) => kvGet<Client>("clients", clientId);
+
+export async function listClients(workspaceId: string) {
+  return (await kvList<Client>("clients")).filter((c) => c.workspaceId === workspaceId).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings">>) {
+  const c = await getClient(clientId);
+  if (!c) return null;
+  const next = { ...c, ...patch, updatedAt: new Date().toISOString() };
+  await kvSet("clients", c.id, next);
+  return next;
+}
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return url.toLowerCase();
+  }
+};
+
+/** The workspace's client for a website, created on first use. */
+export async function clientForUrl(workspaceId: string, url: string, name?: string) {
+  const host = hostOf(url);
+  const existing = (await listClients(workspaceId)).find((c) => hostOf(c.url) === host);
+  return existing ?? createClient({ workspaceId, name: name || host, url });
+}

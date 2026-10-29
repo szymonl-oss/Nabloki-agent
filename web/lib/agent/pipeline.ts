@@ -24,11 +24,20 @@ const engineFor = (run: Run) => engineOverride ?? (run.demo ? demoEngine : claud
 
 const shortId = () => randomUUID().replace(/-/g, "").slice(0, 12);
 
-export async function createNewRun(input: { url: string; brief: string; locale: Run["locale"]; ownerId?: string }) {
+export async function createNewRun(input: {
+  url: string;
+  brief: string;
+  locale: Run["locale"];
+  ownerId?: string;
+  workspaceId?: string;
+  clientId?: string;
+}) {
   const now = new Date().toISOString();
   const run: Run = {
     id: shortId(),
     ownerId: input.ownerId,
+    workspaceId: input.workspaceId,
+    clientId: input.clientId,
     locale: input.locale,
     demo: isDemoMode(),
     createdAt: now,
@@ -166,7 +175,7 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
   await emit({ kind: "creators_start", detail: campaign.name, count: campaign.creatorsWanted });
 
   // Learn from earlier campaigns of the same brand: reuse ambassadors, skip the rest.
-  const memory = await brandMemory(run.input.url, run.id);
+  const memory = await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId });
   const drafts = await engine.findCreators(
     {
       locale: run.locale,

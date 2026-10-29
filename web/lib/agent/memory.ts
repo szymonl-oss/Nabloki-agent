@@ -1,6 +1,6 @@
 // What the agent remembers about a brand across campaigns: proven ambassadors,
 // creators not worth repeating, and people who opted out (never contacted again).
-import { listRunsForHost } from "../store";
+import { listRunsByWorkspace, listRunsForHost } from "../store";
 
 export type BrandMemory = {
   ambassadors: { name: string; profileUrls: string[]; reasons: string[] }[];
@@ -8,14 +8,25 @@ export type BrandMemory = {
   optedOut: { name: string; email: string | null }[];
 };
 
-export async function brandMemory(url: string, excludeRunId?: string): Promise<BrandMemory> {
+/**
+ * Memory is kept within one agency: another agency working for the same brand
+ * doesn't see these ratings. With a client, its campaigns count even if the
+ * website address changed.
+ */
+export async function brandMemory(
+  url: string,
+  excludeRunId?: string,
+  scope: { workspaceId?: string; clientId?: string } = {},
+): Promise<BrandMemory> {
   let host: string;
   try {
     host = new URL(url).hostname;
   } catch {
     return { ambassadors: [], noRepeat: [], optedOut: [] };
   }
-  const runs = (await listRunsForHost(host)).filter((r) => r.id !== excludeRunId);
+  const byHost = (await listRunsForHost(host)).filter((r) => !scope.workspaceId || r.workspaceId === scope.workspaceId);
+  const byClient = scope.workspaceId && scope.clientId ? await listRunsByWorkspace(scope.workspaceId, scope.clientId) : [];
+  const runs = [...new Map([...byHost, ...byClient].map((r) => [r.id, r])).values()].filter((r) => r.id !== excludeRunId);
   const memory: BrandMemory = { ambassadors: [], noRepeat: [], optedOut: [] };
   const seen = new Set<string>();
   for (const run of runs) {

@@ -54,7 +54,7 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   if (!run.demo && !mailOverride && !mailerConfigured()) throw new OutreachError("mailbox_not_configured");
 
   // People who opted out in an earlier campaign of this brand are never contacted again.
-  const memory = await brandMemory(run.input.url, run.id);
+  const memory = await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId });
 
   return updateRun(runId, (r) => {
     r.outreach ??= { settings, paused: false, createdAt: now().toISOString(), deals: [], sentLog: [], events: [], lastTickAt: null };
@@ -144,7 +144,7 @@ async function notifyNew(runId: string) {
 async function findContacts(runId: string, engine: OutreachEngine, scale: { hour: number }) {
   const run = (await getRun(runId))!;
   const todo = run.outreach!.deals.filter((d) => d.status === "finding_contact").slice(0, CONTACTS_PER_TICK);
-  const memory = todo.length ? await brandMemory(run.input.url, run.id) : null;
+  const memory = todo.length ? await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId }) : null;
 
   for (const deal of todo) {
     const ctx = dealContext(run, deal);

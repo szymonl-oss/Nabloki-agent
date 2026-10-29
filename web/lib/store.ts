@@ -159,3 +159,28 @@ export async function listRunsByOwner(ownerId: string): Promise<Run[]> {
   }
   return runs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
+
+async function allRuns(): Promise<Run[]> {
+  const { readdir } = await import("node:fs/promises");
+  const files = await readdir(path.join(dataDir(), "runs")).catch(() => [] as string[]);
+  const runs: Run[] = [];
+  for (const f of files) {
+    if (!f.endsWith(".json")) continue;
+    const run = await getRun(f.slice(0, -5));
+    if (run) runs.push(run);
+  }
+  return runs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/** An agency's campaigns, optionally for one client, newest first. */
+export async function listRunsByWorkspace(workspaceId: string, clientId?: string): Promise<Run[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureRunsTable();
+    const rows = clientId
+      ? await sql<{ data: Run }[]>`select data from runs where data->>'workspaceId' = ${workspaceId} and data->>'clientId' = ${clientId} order by updated_at desc limit 200`
+      : await sql<{ data: Run }[]>`select data from runs where data->>'workspaceId' = ${workspaceId} order by updated_at desc limit 200`;
+    return rows.map((r) => r.data);
+  }
+  return (await allRuns()).filter((r) => r.workspaceId === workspaceId && (!clientId || r.clientId === clientId));
+}
