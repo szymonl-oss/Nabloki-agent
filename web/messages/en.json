@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Nabloki: the AI influencer marketing agent that does the work",
-    "description": "Nabloki finds creators, vets their audience, writes personal outreach and handles replies. You just approve in Slack. No new dashboard."
+    "title": "Nabloki: an influencer campaign plan from just a link",
+    "description": "Paste your brand's website. The AI agent analyses the brand, proposes campaigns and finds creators on YouTube, TikTok, Instagram, Facebook and X."
   },
   "nav": {
     "how": "How it works",
@@ -11,172 +11,142 @@
     "cta": "Join the waitlist",
     "menu": "Menu",
     "close": "Close",
-    "language": "Language"
+    "language": "Language",
+    "app": "Try it"
   },
   "hero": {
-    "badge": "Early access for D2C brands",
-    "titleA": "The influencer agent that does the work.",
-    "titleB": "Not another dashboard.",
-    "subtitle": "Nabloki finds creators, checks their audience, writes personal emails and keeps the conversation going until they say “I’m in”. You just approve in Slack.",
-    "ctaPrimary": "Join the waitlist",
+    "badge": "The campaign strategist is live",
+    "titleA": "Paste your website.",
+    "titleB": "The agent does the rest.",
+    "subtitle": "Nabloki analyses your brand, comes up with campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X. You rate with a thumb, and the agent refines until it fits.",
     "ctaSecondary": "See how it works",
-    "note": "We onboard our first brands by hand, together with you."
-  },
-  "feed": {
-    "label": "A sample morning for the agent",
-    "channel": "#creators",
-    "agent": "Nabloki",
-    "items": [
-      {
-        "time": "07:00",
-        "title": "Reviewed 186 profiles in your niche",
-        "meta": "Sources: Shopify customers, brand tags, lookalikes"
-      },
-      {
-        "time": "07:04",
-        "title": "Rejected 154",
-        "meta": "Bought followers, audience outside your market, inactive for 30 days"
-      },
-      {
-        "time": "07:09",
-        "title": "32 match your brief, picked today’s best 11",
-        "meta": "Each with a reason and a quote from recent posts"
-      },
-      {
-        "time": "07:12",
-        "title": "11 emails are waiting for your approval",
-        "meta": "About 2 minutes to read the whole batch"
-      }
-    ],
-    "approve": "Approve all",
-    "edit": "Edit",
-    "approved": "11 emails sent · follow-ups scheduled"
+    "note": "No sign-up. Your first plan in a few minutes."
   },
   "integrations": {
     "label": "Works where you already work"
   },
   "vs": {
-    "eyebrow": "Dashboard vs agent",
-    "title": "Tools show you data. Nabloki does the work with it.",
+    "eyebrow": "Database vs agent",
+    "title": "Tools give you a database. Nabloki gives you a plan.",
     "dashboardLabel": "A typical influencer tool",
     "agentLabel": "Nabloki",
     "rows": [
       {
+        "dashboard": "You brief an agency and wait a week for a strategy",
+        "agent": "A campaign plan from just a link in a few minutes"
+      },
+      {
         "dashboard": "You filter a database and scroll through 200 profiles",
-        "agent": "You get 11 vetted creators, each with a reason"
+        "agent": "Creators picked for a specific campaign, each with a reason"
       },
       {
-        "dashboard": "You write every email from a template",
-        "agent": "Every email references a specific post by the creator"
+        "dashboard": "Every platform is a separate tool",
+        "agent": "YouTube, TikTok, Instagram, Facebook and X in one plan"
       },
       {
-        "dashboard": "You track follow-ups in a spreadsheet",
-        "agent": "Day-3 and day-7 follow-ups just happen"
+        "dashboard": "Numbers with no context or source",
+        "agent": "You know what's verified and what's an estimate"
       },
       {
-        "dashboard": "Replies get lost in your inbox",
-        "agent": "The agent sorts, answers and escalates only what matters"
-      },
-      {
-        "dashboard": "Reporting is a chart you have to interpret",
-        "agent": "Every Monday: five sentences on what worked and what to change"
+        "dashboard": "Doesn't fit? Start over",
+        "agent": "Click 👎 and the agent asks and refines the plan"
       }
     ]
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "Four stages. You’re only needed in one.",
+    "title": "From a link to a plan. You just rate.",
     "subtitle": "The agent runs the whole process and only stops where the decision is yours.",
     "steps": [
       {
-        "tag": "01 · Discover",
-        "title": "Finds creators who already fit",
-        "body": "It starts with the warmest sources: customers who run their own profiles and people already tagging your brand. Then it looks for lookalike creators in a licensed creator database.",
+        "tag": "01 · Analysis",
+        "title": "Reads your site like a strategist",
+        "body": "Products, prices, audience, tone and look and feel, plus your social media and competitors. Then it shows you “how I understand your brand”, and you can correct it in one sentence.",
         "mock": [
-          "Shopify customers with a profile: 23",
-          "Brand tags in 30 days: 41",
-          "Lookalikes from database: 122"
+          "Segment: mid-range",
+          "Audience: women 25–40",
+          "Competitors: 4"
         ]
       },
       {
-        "tag": "02 · Vet",
-        "title": "Vets like a seasoned manager",
-        "body": "Hard filters drop bought followers, the wrong audience and dead accounts. Then the agent reads recent posts and scores brief fit and brand safety.",
+        "tag": "02 · Campaigns",
+        "title": "Proposes several different ideas",
+        "body": "Safe, bold and sales-driven. Each with an insight, a mechanic, video hooks, KPIs, a budget in three sizes and a timeline.",
         "mock": [
-          "Audience in market: 78% ✓",
-          "Fake followers: 4% ✓",
-          "Brief fit: 91/100"
+          "Concepts: 4",
+          "Video hooks: 12",
+          "Budget: S / M / L"
         ]
       },
       {
-        "tag": "03 · Outreach",
-        "title": "Writes, and you approve in one click",
-        "body": "Every email references a real post. The batch lands in Slack, and once you approve it goes out from a warmed-up inbox at a safe pace.",
+        "tag": "03 · Creators",
+        "title": "Finds creators on 5 platforms",
+        "body": "For each campaign: YouTube, TikTok, Instagram, Facebook and X. YouTube channels are checked against the official API; other numbers are marked as estimates.",
         "mock": [
-          "11 drafts ready",
-          "Approved: 10 · Edited: 1",
-          "Sending: 07:30–09:10"
+          "Creators in the plan: 38",
+          "Verified on YouTube: 9",
+          "Dropped in verification: 21"
         ]
       },
       {
-        "tag": "04 · Inbox",
-        "title": "Keeps the conversation going until “I’m in”",
-        "body": "The agent recognises interest, questions and no’s. It replies, sends the brief and hands you a ready lead. When rates come up, it suggests a counter-offer within your budget.",
+        "tag": "04 · Refinement",
+        "title": "Refines until it fits",
+        "body": "You rate with a thumb: more of what you like, less of what you don't. If nothing fits, the agent finds the pattern in your rejections and asks a few sharp questions.",
         "mock": [
-          "Replies: 6",
-          "Interested: 3",
-          "Needs your call: 1 (rate)"
+          "Good fit: 6 · Not a fit: 4",
+          "Questions from the agent: 3",
+          "Round 2 ready"
         ]
       }
     ]
   },
   "features": {
     "eyebrow": "Features",
-    "title": "Built to give you time back, not take your attention.",
+    "title": "Built to get your brand right, not to bury you in data.",
     "items": [
       {
-        "title": "Autonomy levels",
-        "body": "For every action, choose: draft only, approval, or autopilot. Start with full control and hand it over once you trust the drafts.",
+        "title": "Thumbs up, thumbs down",
+        "body": "Rate every campaign and creator in one click. The agent learns your taste and gets closer in the next round.",
         "levels": [
-          "Draft",
-          "Approve",
-          "Auto"
+          "Good fit",
+          "Not a fit",
+          "Ask me"
         ]
       },
       {
-        "title": "Personalisation with proof",
-        "body": "The agent doesn’t make things up. Every personal line points to the post it came from."
+        "title": "Honest numbers",
+        "body": "YouTube channels are checked against the official API. Other numbers are labelled as estimates, so you know what to verify."
       },
       {
-        "title": "GDPR from day one",
-        "body": "Public business emails only, a clear data-source notice, and opt-outs honoured automatically."
+        "title": "5 platforms, one plan",
+        "body": "YouTube, TikTok, Instagram, Facebook and X. All of a creator's profiles in one card."
       },
       {
-        "title": "Deliverability",
-        "body": "A separate domain, inbox warm-up and daily limits, so your emails land in the inbox and not in spam."
+        "title": "No made-up accounts",
+        "body": "The agent only lists profiles it actually found. Links outside the platforms and channels the API can't find are dropped automatically."
       },
       {
-        "title": "Your brand brief is the brain",
-        "body": "Values, look and feel, off-limits topics and budgets per tier. The agent uses them for every decision and learns from your edits."
+        "title": "A brief when you need one",
+        "body": "A link is enough. A brief only comes up when the agent misses, as a few specific questions."
       },
       {
-        "title": "A five-sentence report",
-        "body": "Every Monday in Slack: what was sent, who replied, what worked and what the agent suggests changing."
+        "title": "Next: an agent that executes",
+        "body": "The strategist is the first stage. The next ones take over running the campaign. The agent works, you supervise."
       }
     ],
-    "digestLabel": "A sample Monday report",
+    "digestLabel": "Coming next",
     "digestSample": [
-      "54 emails sent, 17 people replied (31%).",
-      "6 creators want to collaborate, 2 are waiting for your call on rates.",
-      "References to routine reels work best, product photos less so.",
-      "I suggest moving part of the budget from macro to micro creators (10–50K).",
-      "Next week: 60 new candidates, first batch tomorrow at 7:00."
+      "Negotiator: reaches out to creators and negotiates within your limits.",
+      "Producer: contracts, products, discount codes and briefs.",
+      "Content check: reviews drafts before they go live.",
+      "Analyst: results, sales from codes and campaign ROI.",
+      "Relationship manager: builds a group of long-term brand ambassadors."
     ]
   },
   "email": {
-    "eyebrow": "No templates",
-    "title": "Every email is about the creator, not about you.",
-    "subtitle": "Hover over the highlighted line to see where the agent took it from.",
+    "eyebrow": "Coming soon: outreach",
+    "title": "Once the plan is ready, the agent writes to the creators itself.",
+    "subtitle": "Every email will reference a specific post. Hover over the highlighted line to see where the agent took it from.",
     "to": "To",
     "toValue": "ola@example-creator.com",
     "subject": "Subject",
@@ -202,40 +172,38 @@
     "billedYearly": "billed yearly",
     "popular": "Most popular",
     "cta": "Join the waitlist",
-    "note": "Early-access prices, excl. VAT. Cancel within the first 14 days at no cost.",
+    "note": "Early-access prices, excl. VAT. Features marked “coming soon” arrive in later stages.",
     "plans": [
       {
         "name": "Starter",
-        "description": "For brands starting to work with creators.",
+        "description": "For brands planning their first creator campaigns.",
         "features": [
           "1 brand",
-          "Up to 300 emails a month",
-          "Discovery and vetting",
-          "Outreach with Slack approval",
-          "Automatic follow-ups"
+          "Campaign strategist",
+          "Creators from 5 platforms",
+          "YouTube channel verification",
+          "Unlimited refinement rounds"
         ]
       },
       {
         "name": "Growth",
         "description": "For brands that want a steady stream of collaborations.",
         "features": [
-          "1 brand",
-          "Up to 1,500 emails a month",
+          "Up to 3 brands",
           "Everything in Starter",
-          "Inbox agent",
-          "Autonomy levels",
-          "Shopify integration",
-          "Monday report"
+          "Outreach and negotiation (coming soon)",
+          "Content check (coming soon)",
+          "Results report (coming soon)"
         ]
       },
       {
         "name": "Agency",
         "description": "For agencies running many brands.",
         "features": [
-          "Up to 10 brands",
-          "Up to 5,000 emails a month",
+          "Up to 15 brands",
           "Everything in Growth",
           "Separate workspaces and briefs",
+          "Verified data provider (coming soon)",
           "Priority support"
         ]
       }
@@ -246,34 +214,34 @@
     "title": "Questions we hear the most",
     "items": [
       {
-        "q": "Does Nabloki send emails without my approval?",
-        "a": "Not by default. Every message waits for your approval in Slack. You can switch selected actions, such as follow-ups, to autopilot once you trust the drafts. The agent never agrees on rates on its own: it suggests a counter-offer and you decide."
+        "q": "Where does the agent find creators?",
+        "a": "It searches the web for creators on YouTube, TikTok, Instagram, Facebook and X: search results, rankings and industry articles. YouTube channels are confirmed via the official API. It only lists profiles it actually found."
       },
       {
-        "q": "Where does the creator data come from?",
-        "a": "Three sources: your Shopify customers, people tagging your brand on Instagram, and a licensed creator-data provider. We don’t scrape private information."
+        "q": "What does “estimate, to be verified” mean?",
+        "a": "Instagram, TikTok, Facebook and X don't offer a public API for finding creators, so numbers from those platforms come from what the agent saw on the web. Check them before you sign. A licensed data provider is coming in a later stage."
       },
       {
-        "q": "What about GDPR?",
-        "a": "We only contact public business addresses. Every message says where the data came from and includes an opt-out the agent honours automatically. Data on rejected profiles is deleted after 6 months."
+        "q": "Do I have to write a brief?",
+        "a": "No. A link to your website is enough. You can add a brief up front, and if the suggestions miss, the agent asks a few questions itself."
       },
       {
-        "q": "Does the agent send DMs on Instagram or TikTok?",
-        "a": "Not automatically, as that would break the platforms’ terms. The agent can draft a message for you to send by hand."
+        "q": "What if nothing fits?",
+        "a": "Click “Nothing fits”. The agent looks for the pattern in your rejections, asks 3–5 questions and builds a new plan. Whatever you liked stays."
+      },
+      {
+        "q": "Does the agent contact creators itself?",
+        "a": "Not yet. The strategist is live now: brand analysis, campaigns and creators. Outreach, negotiation and execution are the next stages. Then the agent works and you supervise: you set the limits and only step in for exceptions."
       },
       {
         "q": "How is this different from Modash or HypeAuditor?",
-        "a": "Those are databases with a dashboard: you get a list to go through. Nabloki uses that kind of data, but instead of a list you get the work done: emails sent, replies handled and ready leads."
-      },
-      {
-        "q": "What do I need to get started?",
-        "a": "Slack, a Google Workspace inbox and about 30 minutes to fill in your brand brief with us. Shopify is optional but gives the best leads."
+        "a": "Those are databases with a dashboard: you get a list to go through. Nabloki starts from your brand: it designs campaigns, picks creators for each one and then refines the plan based on your ratings."
       }
     ]
   },
   "cta": {
     "title": "Hand over the work. Keep the decisions.",
-    "subtitle": "Join the waitlist and we’ll reach out when we’re ready to onboard your brand.",
+    "subtitle": "Join the waitlist to be first to get outreach and campaign execution.",
     "email": "Work email",
     "emailPlaceholder": "you@yourbrand.com",
     "brand": "Brand or agency",
@@ -296,5 +264,220 @@
     "rights": "All rights reserved.",
     "privacy": "Privacy",
     "contact": "Contact"
+  },
+  "app": {
+    "title": "Campaign room",
+    "backToSite": "Home",
+    "demoBadge": "Demo mode: a sample brand and fictional creators. Add an Anthropic API key to have the agent analyse real websites.",
+    "start": {
+      "eyebrow": "Campaign strategist",
+      "title": "Paste your brand's website",
+      "subtitle": "The agent analyses the brand, proposes campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X.",
+      "urlLabel": "Website",
+      "urlPlaceholder": "yourbrand.com",
+      "briefToggle": "Add a brief (optional)",
+      "briefLabel": "Brief",
+      "briefPlaceholder": "Campaign goal, budget, what to avoid, creators you like…",
+      "submit": "Build my campaign",
+      "submitting": "Starting the agent…",
+      "codeLabel": "Access code",
+      "codeHint": "This instance requires an access code.",
+      "note": "Analysis usually takes a few minutes. You can close the tab; the result will wait at the same link.",
+      "steps": [
+        "Brand analysis",
+        "Campaign ideas",
+        "Creators from 5 platforms",
+        "Your 👍 and 👎"
+      ],
+      "errors": {
+        "invalid_url": "Please enter a valid public website address.",
+        "rate_limited": "Daily analysis limit reached. Please try again tomorrow.",
+        "code_required": "Please enter a valid access code.",
+        "generic": "Couldn't start the agent. Please try again."
+      }
+    },
+    "status": {
+      "queued": "Queued",
+      "analyzing": "Analysing the brand",
+      "campaigns": "Designing campaigns",
+      "creators": "Finding creators",
+      "thinking_questions": "Looking for a pattern in your rejections",
+      "review": "Ready for review",
+      "questions": "The agent has questions",
+      "error": "The agent stopped"
+    },
+    "feed": {
+      "title": "Agent log",
+      "show": "Show log",
+      "hide": "Hide log",
+      "empty": "The agent is about to start…",
+      "events": {
+        "analyze_start": "Starting analysis of {detail}",
+        "fetch": "Reading {detail}",
+        "search": "Searching: “{detail}”",
+        "youtube": "Checking YouTube API: {detail}",
+        "brand_done": "Got the brand: {detail}",
+        "campaigns_start": "Designing {count, plural, one {# campaign concept} other {# campaign concepts}}",
+        "campaigns_done": "Concepts ready: {count}",
+        "creators_start": "Finding creators for “{detail}”",
+        "creators_done": "“{detail}”: {count, plural, one {# creator} other {# creators}} after verification",
+        "verified": "Verified via YouTube API: {count}",
+        "questions_start": "Looking at what didn't work for you",
+        "questions_done": "I have {count, plural, one {# question} other {# questions}}",
+        "correction": "Applying your correction: {detail}",
+        "round": "Starting round {count}",
+        "error": "Stopped: {detail}"
+      }
+    },
+    "brand": {
+      "eyebrow": "How I understand your brand",
+      "segments": {
+        "budget": "Budget",
+        "mid": "Mid-range",
+        "premium": "Premium",
+        "luxury": "Luxury"
+      },
+      "genders": {
+        "mostly_women": "mostly women",
+        "mostly_men": "mostly men",
+        "mixed": "mixed"
+      },
+      "audience": "Audience",
+      "segment": "Segment",
+      "tone": "Tone",
+      "aesthetics": "Look and feel",
+      "market": "Market",
+      "usp": "What sets it apart",
+      "products": "Products",
+      "competitors": "Competitors",
+      "avoid": "Stay away from",
+      "correct": "Something's off? Correct me",
+      "correctPlaceholder": "e.g. we target women 35+, not students",
+      "correctSubmit": "Correct and rebuild"
+    },
+    "campaigns": {
+      "eyebrow": "Campaign ideas",
+      "round": "Round {round}",
+      "labels": {
+        "safe": "Safe",
+        "bold": "Bold",
+        "sales": "Sales"
+      },
+      "details": "Show details",
+      "hide": "Collapse",
+      "insight": "Insight",
+      "mechanic": "Mechanic",
+      "formats": "Formats",
+      "creatorProfile": "Creators needed",
+      "hooks": "Opening hooks",
+      "script": "Script outline",
+      "kpis": "KPIs",
+      "budget": "Budget",
+      "budgetSizes": {
+        "small": "S",
+        "medium": "M",
+        "large": "L"
+      },
+      "timeline": "Timeline",
+      "rationale": "Why it will work",
+      "creators": "Creators",
+      "searching": "The agent is finding creators for this campaign…",
+      "noCreators": "No creator passed verification in this round.",
+      "archived": "Rejected in earlier rounds: {count}"
+    },
+    "creator": {
+      "verified": "Verified via YouTube API",
+      "estimate": "Estimated numbers, to be verified",
+      "demo": "Fictional creator (demo)",
+      "followers": "followers",
+      "avgViews": "avg. views",
+      "fit": "Fit",
+      "whyFit": "Why they fit",
+      "evidence": "Example posts",
+      "rate": "Fee per post",
+      "risks": "Risks",
+      "tiers": {
+        "nano": "Nano",
+        "micro": "Micro",
+        "mid": "Mid",
+        "macro": "Macro"
+      }
+    },
+    "vote": {
+      "up": "Good fit",
+      "down": "Not a fit",
+      "reasonPlaceholder": "Why not? (optional, the agent learns from it)",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "filter": {
+      "all": "All"
+    },
+    "platforms": {
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "x": "X"
+    },
+    "actions": {
+      "summary": "Good fit: {up} · Not a fit: {down}",
+      "more": "More like my 👍",
+      "nothing": "Nothing fits",
+      "moreHint": "Give a thumbs up to something you like first.",
+      "working": "The agent is working…"
+    },
+    "questions": {
+      "eyebrow": "The agent asks",
+      "title": "Help me get it right next time",
+      "answerPlaceholder": "Your answer",
+      "submit": "Send and rebuild",
+      "needOne": "Answer at least one question."
+    },
+    "error": {
+      "codes": {
+        "refusal": "The model declined this step.",
+        "no_result": "The model didn't return a result in the expected format.",
+        "max_tokens": "The model's answer was too long.",
+        "api": "Couldn't reach the Anthropic API. Check your API key and limits.",
+        "interrupted": "The work was interrupted, e.g. by a server restart.",
+        "unexpected": "Something unexpected went wrong."
+      },
+      "retry": "Resume where it stopped"
+    },
+    "notFound": "We couldn't find this campaign.",
+    "newRun": "New brand"
+  },
+  "buildDemo": {
+    "label": "Example: how the agent builds a plan",
+    "url": "lumiskin.com",
+    "stages": [
+      "Reading the site",
+      "Understanding the brand",
+      "Designing campaigns",
+      "Finding creators"
+    ],
+    "brandChips": [
+      "Facial skincare",
+      "Women 25–40",
+      "Mid-range",
+      "Tone: matter-of-fact, warm"
+    ],
+    "campaigns": [
+      {
+        "label": "Safe",
+        "name": "SPF isn't just for summer"
+      },
+      {
+        "label": "Bold",
+        "name": "Ingredients under the microscope"
+      },
+      {
+        "label": "Sales",
+        "name": "The 3-step routine"
+      }
+    ],
+    "creators": "38 creators from 5 platforms, 9 verified via YouTube API",
+    "example": "Fictional brand and numbers, for illustration only"
   }
 }

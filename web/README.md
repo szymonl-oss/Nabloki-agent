@@ -1,35 +1,57 @@
-# Nabloki: strona produktu
+# Nabloki: strona + Strateg kampanii
 
-Landing + waitlista dla Nabloki. Next.js 16 (App Router, Turbopack), Tailwind CSS 4, Motion (Framer Motion), next-intl (PL/EN).
+Next.js 16 (App Router), Tailwind CSS 4, Motion, next-intl (PL/EN) i `@anthropic-ai/sdk`.
 
-## Uruchomienie
+- `/pl`, `/en`: strona produktu (wklejenie linku w hero od razu uruchamia agenta)
+- `/pl/app`: start: link do strony marki + opcjonalny brief
+- `/pl/app/<id>`: pokój kampanii: dziennik agenta, „tak rozumiem Twoją markę”, kampanie, twórcy, 👍/👎, pytania i kolejne rundy
 
-```bash
+## Uruchomienie (Windows PowerShell)
+
+Każdą komendę wpisz osobno:
+
+```
 npm install
-npm run dev        # http://localhost:3000 → przekierowanie na /pl albo /en wg Accept-Language
-npm run build && npm run start
+```
+
+```
+npm run dev
+```
+
+Otwórz `http://localhost:3000`. **Bez klucza API aplikacja działa w trybie demo** (fikcyjna marka i twórcy), żeby dało się przeklikać cały proces.
+
+## Prawdziwy agent
+
+1. Skopiuj `.env.example` jako `.env.local` (`Copy-Item .env.example .env.local`).
+2. Wpisz `ANTHROPIC_API_KEY` (klucz z console.anthropic.com).
+3. Opcjonalnie `YOUTUBE_API_KEY` (YouTube Data API v3 w Google Cloud): wtedy liczby z YouTube są weryfikowane, a kanały, których API nie zna, odpadają.
+4. Zrestartuj `npm run dev`.
+
+Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, więc przy publicznym udostępnieniu ustaw `APP_ACCESS_CODE` i `RUNS_PER_DAY`.
+
+## Testy
+
+```
+npm test
+```
+
+```
 npm run lint
 ```
 
-## Zmienne środowiskowe (wszystkie opcjonalne)
-
-| Zmienna | Do czego |
-|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Kanoniczny adres strony (hreflang, sitemap, OG). Domyślnie `http://localhost:3000` |
-| `DATABASE_URL` | Postgres dla waitlisty (tabela `waitlist` tworzy się sama). Bez niej zapisy trafiają do `.data/waitlist.json` (tylko dev) |
-| `SLACK_WEBHOOK_URL` | Powiadomienie na Slacka o każdym nowym zapisie |
-
 ## Gdzie co jest
 
-- `messages/pl.json`, `messages/en.json`: **całe copy strony**. Komponenty nie zawierają tekstu.
-- `lib/pricing.ts`: ceny planów (placeholdery wczesnego dostępu, oznaczone `TODO`).
-- `app/globals.css`: tokeny designu (kolory, gradient akcentu, promienie, typografia `.display`).
-- `components/sections/*`: sekcje strony w kolejności z `app/[locale]/page.tsx`.
-- `app/api/waitlist/route.ts` + `lib/waitlist.ts`: zapis na waitlistę (walidacja zod, honeypot, Postgres albo plik).
-- `proxy.ts`: wykrywanie języka (w Next 16 `middleware` nazywa się `proxy`).
+| Ścieżka | Co tam jest |
+|---|---|
+| `lib/agent/` | Silnik agenta: schematy, kroki Claude'a, weryfikacja twórców, rundy, tryb demo (opis w `../PLAN.md`) |
+| `lib/store.ts`, `lib/db.ts` | Zapis runów i waitlisty: Postgres albo `.data/` |
+| `app/api/runs/` | API agenta |
+| `components/app/` | Pokój kampanii |
+| `components/sections/` | Sekcje strony produktu |
+| `messages/pl.json`, `messages/en.json` | Całe copy strony i aplikacji |
+| `lib/pricing.ts` | Ceny planów (placeholdery, `TODO`) |
 
 ## Przed startem publicznym
 
-- Prawdziwe ceny w `lib/pricing.ts`.
-- Strona polityki prywatności i adres kontaktowy w `components/sections/Footer.tsx` (`TODO`).
-- `NEXT_PUBLIC_SITE_URL` i `DATABASE_URL` na produkcji (np. Vercel + Neon/Supabase).
+- Prawdziwe ceny w `lib/pricing.ts`, polityka prywatności i kontakt w stopce (`TODO`).
+- Produkcja: `DATABASE_URL` (np. Neon/Supabase), `NEXT_PUBLIC_SITE_URL`, `APP_ACCESS_CODE`. Na Vercelu długie analizy wymagają planu z `maxDuration` 300 s.

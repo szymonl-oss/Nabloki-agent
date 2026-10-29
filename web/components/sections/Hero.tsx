@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
-import { ButtonLink } from "@/components/ui/Button";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { Suspense } from "react";
+import { StartForm } from "@/components/app/StartForm";
 import { Reveal } from "@/components/ui/Reveal";
-import { AgentFeed } from "./AgentFeed";
+import { CampaignBuildDemo } from "./CampaignBuildDemo";
 
 export function Hero() {
   const t = useTranslations("hero");
@@ -34,21 +34,22 @@ export function Hero() {
           <p className="mx-auto mt-7 max-w-2xl text-pretty text-lg text-muted sm:text-xl">{t("subtitle")}</p>
         </Reveal>
 
-        <Reveal delay={0.18} className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-          <ButtonLink href="#waitlist" className="h-12 px-6">
-            {t("ctaPrimary")}
-            <ArrowRightIcon />
-          </ButtonLink>
-          <ButtonLink href="#how" variant="secondary" className="h-12 px-6">
-            {t("ctaSecondary")}
-          </ButtonLink>
+        <Reveal delay={0.18} className="mt-10 w-full max-w-2xl text-left">
+          <Suspense>
+            <StartForm variant="hero" />
+          </Suspense>
         </Reveal>
         <Reveal delay={0.22}>
-          <p className="mt-4 text-sm text-subtle">{t("note")}</p>
+          <p className="text-sm text-subtle">
+            {t("note")}{" "}
+            <a href="#how" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+              {t("ctaSecondary")}
+            </a>
+          </p>
         </Reveal>
 
         <Reveal delay={0.3} className="mt-16 w-full sm:mt-20">
-          <AgentFeed />
+          <CampaignBuildDemo />
         </Reveal>
       </div>
     </section>

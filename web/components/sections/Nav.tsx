@@ -2,8 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
@@ -11,7 +11,7 @@ import { Logo } from "@/components/ui/Logo";
 
 const sections = ["how", "features", "pricing", "faq"] as const;
 
-function LangSwitch() {
+function LangLinks({ pathname }: { pathname: string }) {
   const t = useTranslations("nav");
   const current = useLocale();
 
@@ -24,7 +24,7 @@ function LangSwitch() {
       {routing.locales.map((locale) => (
         <Link
           key={locale}
-          href="/"
+          href={pathname}
           locale={locale}
           aria-current={locale === current ? "true" : undefined}
           className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
@@ -35,6 +35,20 @@ function LangSwitch() {
         </Link>
       ))}
     </div>
+  );
+}
+
+function CurrentPathLangLinks() {
+  return <LangLinks pathname={usePathname()} />;
+}
+
+/** Switches language and stays on the current page. */
+export function LangSwitch() {
+  // The path is only known at request time on dynamic pages, so it streams in.
+  return (
+    <Suspense fallback={<LangLinks pathname="/" />}>
+      <CurrentPathLangLinks />
+    </Suspense>
   );
 }
 
@@ -77,9 +91,9 @@ export function Nav() {
           <div className="hidden sm:block">
             <LangSwitch />
           </div>
-          <a href="#waitlist" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
-            {t("cta")}
-          </a>
+          <Link href="/app" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+            {t("app")}
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -118,9 +132,9 @@ export function Nav() {
             </ul>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-4">
               <LangSwitch />
-              <a href="#waitlist" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
-                {t("cta")}
-              </a>
+              <Link href="/app" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+                {t("app")}
+              </Link>
             </div>
           </motion.div>
         ) : null}

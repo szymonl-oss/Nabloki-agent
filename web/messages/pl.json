@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Nabloki: AI agent do influencer marketingu, który robi robotę",
-    "description": "Nabloki sam znajduje twórców, weryfikuje audytorium, pisze spersonalizowane maile i prowadzi rozmowy. Ty tylko zatwierdzasz na Slacku. Bez kolejnego dashboardu."
+    "title": "Nabloki: plan kampanii influencer marketingowej z samego linku",
+    "description": "Wklej link do strony marki. Agent AI przeanalizuje markę, zaproponuje kampanie i dobierze twórców z YouTube, TikToka, Instagrama, Facebooka i X."
   },
   "nav": {
     "how": "Jak działa",
@@ -11,172 +11,142 @@
     "cta": "Dołącz do waitlisty",
     "menu": "Menu",
     "close": "Zamknij",
-    "language": "Język"
+    "language": "Język",
+    "app": "Wypróbuj"
   },
   "hero": {
-    "badge": "Wczesny dostęp dla marek D2C",
-    "titleA": "Agent, który robi influencer marketing.",
-    "titleB": "Nie kolejny dashboard.",
-    "subtitle": "Nabloki sam znajduje twórców, sprawdza ich audytorium, pisze spersonalizowane maile i prowadzi rozmowy aż do „wchodzę w to”. Ty tylko zatwierdzasz na Slacku.",
-    "ctaPrimary": "Dołącz do waitlisty",
+    "badge": "Strateg kampanii jest już dostępny",
+    "titleA": "Wklej link do strony.",
+    "titleB": "Agent zrobi resztę.",
+    "subtitle": "Nabloki analizuje Twoją markę, wymyśla kampanie i dobiera do nich twórców z YouTube, TikToka, Instagrama, Facebooka i X. Ty oceniasz kciukiem, a agent poprawia, aż trafi.",
     "ctaSecondary": "Zobacz, jak działa",
-    "note": "Pierwsze marki wdrażamy ręcznie, razem z Tobą."
-  },
-  "feed": {
-    "label": "Przykładowy poranek agenta",
-    "channel": "#influencerzy",
-    "agent": "Nabloki",
-    "items": [
-      {
-        "time": "07:00",
-        "title": "Przejrzałem 186 profili z Twojej niszy",
-        "meta": "Źródła: klienci ze Shopify, oznaczenia marki, lookalike"
-      },
-      {
-        "time": "07:04",
-        "title": "Odrzuciłem 154",
-        "meta": "Kupione obserwacje, audytorium spoza Polski, brak aktywności od 30 dni"
-      },
-      {
-        "time": "07:09",
-        "title": "32 pasuje do briefu, wybrałem 11 najlepszych na dziś",
-        "meta": "Każdy z uzasadnieniem i cytatem z ostatnich postów"
-      },
-      {
-        "time": "07:12",
-        "title": "11 maili czeka na Twoją akceptację",
-        "meta": "Średnio 2 min czytania na całą paczkę"
-      }
-    ],
-    "approve": "Zatwierdź wszystkie",
-    "edit": "Edytuj",
-    "approved": "Wysłano 11 maili · follow-upy zaplanowane"
+    "note": "Bez rejestracji. Pierwszy plan w kilka minut."
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Ty już pracujesz"
   },
   "vs": {
-    "eyebrow": "Dashboard kontra agent",
-    "title": "Narzędzia pokazują dane. Nabloki robi z nimi robotę.",
+    "eyebrow": "Baza danych kontra agent",
+    "title": "Narzędzia dają Ci bazę danych. Nabloki daje Ci plan.",
     "dashboardLabel": "Typowe narzędzie do influencerów",
     "agentLabel": "Nabloki",
     "rows": [
       {
+        "dashboard": "Briefujesz agencję i czekasz tydzień na strategię",
+        "agent": "Plan kampanii z samego linku w kilka minut"
+      },
+      {
         "dashboard": "Filtrujesz bazę i przeglądasz 200 profili",
-        "agent": "Dostajesz 11 sprawdzonych twórców z uzasadnieniem"
+        "agent": "Twórcy dobrani do konkretnej kampanii, każdy z uzasadnieniem"
       },
       {
-        "dashboard": "Sam piszesz maile, kopiując szablon",
-        "agent": "Każdy mail nawiązuje do konkretnego posta twórcy"
+        "dashboard": "Każda platforma to osobne narzędzie",
+        "agent": "YouTube, TikTok, Instagram, Facebook i X w jednym planie"
       },
       {
-        "dashboard": "Pamiętasz o follow-upach w arkuszu",
-        "agent": "Follow-upy w 3. i 7. dniu dzieją się same"
+        "dashboard": "Liczby bez kontekstu i bez źródła",
+        "agent": "Wiesz, co jest zweryfikowane, a co jest szacunkiem"
       },
       {
-        "dashboard": "Odpowiedzi giną w skrzynce",
-        "agent": "Agent klasyfikuje, odpisuje i eskaluje tylko to, co ważne"
-      },
-      {
-        "dashboard": "Raport to wykres, który trzeba zinterpretować",
-        "agent": "W poniedziałek dostajesz 5 zdań: co zadziałało i co zmienić"
+        "dashboard": "Nie pasuje? Zaczynasz od nowa",
+        "agent": "Klikasz 👎, agent dopytuje i poprawia plan"
       }
     ]
   },
   "how": {
     "eyebrow": "Jak to działa",
-    "title": "Cztery etapy. Ty jesteś tylko w jednym.",
-    "subtitle": "Agent prowadzi cały proces. Zatrzymuje się wyłącznie tam, gdzie decyzja należy do Ciebie.",
+    "title": "Od linku do planu. Ty tylko oceniasz.",
+    "subtitle": "Agent prowadzi cały proces i zatrzymuje się tylko tam, gdzie decyzja należy do Ciebie.",
     "steps": [
       {
-        "tag": "01 · Discover",
-        "title": "Znajduje twórców, którzy już pasują",
-        "body": "Zaczyna od najcieplejszych źródeł: Twoich klientów, którzy prowadzą profile, i osób, które już oznaczają markę. Potem szuka podobnych twórców w licencjonowanej bazie danych.",
+        "tag": "01 · Analiza",
+        "title": "Czyta Twoją stronę jak strateg",
+        "body": "Produkty, ceny, grupa docelowa, ton i estetyka, a do tego Twoje social media i konkurencja. Na koniec pokazuje „tak rozumiem Twoją markę”, a Ty możesz to poprawić jednym zdaniem.",
         "mock": [
-          "Klienci Shopify z profilem: 23",
-          "Oznaczenia marki w 30 dni: 41",
-          "Lookalike z bazy: 122"
+          "Segment: średnia półka",
+          "Grupa: kobiety 25–40",
+          "Konkurenci: 4"
         ]
       },
       {
-        "tag": "02 · Vet",
-        "title": "Weryfikuje jak doświadczony manager",
-        "body": "Twarde filtry odrzucają kupione obserwacje, obce audytorium i martwe konta. Potem agent czyta ostatnie posty i ocenia dopasowanie do briefu oraz bezpieczeństwo marki.",
+        "tag": "02 · Kampanie",
+        "title": "Proponuje kilka różnych pomysłów",
+        "body": "Bezpieczny, odważny i sprzedażowy. Każdy z insightem, mechaniką, hookami do filmów, KPI, budżetem w trzech wariantach i harmonogramem.",
         "mock": [
-          "Audytorium PL: 78% ✓",
-          "Fake followers: 4% ✓",
-          "Dopasowanie do briefu: 91/100"
+          "Koncepcje: 4",
+          "Hooki do filmów: 12",
+          "Budżet: S / M / L"
         ]
       },
       {
-        "tag": "03 · Outreach",
-        "title": "Pisze, a Ty zatwierdzasz jednym kliknięciem",
-        "body": "Każdy mail odnosi się do prawdziwego posta twórcy. Paczka trafia na Slacka, a po Twojej akceptacji wychodzi z rozgrzanej skrzynki w bezpiecznym tempie.",
+        "tag": "03 · Twórcy",
+        "title": "Dobiera twórców z 5 platform",
+        "body": "Do każdej kampanii osobno: YouTube, TikTok, Instagram, Facebook i X. Kanały YouTube sprawdza w oficjalnym API, a pozostałe liczby oznacza jako szacunek.",
         "mock": [
-          "11 szkiców gotowych",
-          "Zatwierdzone: 10 · Edytowane: 1",
-          "Wysyłka: 07:30–09:10"
+          "Twórcy w planie: 38",
+          "Zweryfikowani w YouTube: 9",
+          "Odrzuceni przy weryfikacji: 21"
         ]
       },
       {
-        "tag": "04 · Inbox",
-        "title": "Prowadzi rozmowy do etapu „wchodzę w to”",
-        "body": "Agent rozpoznaje zainteresowanie, pytania i odmowy. Odpowiada, wysyła brief i oddaje Ci gotowy lead, a przy rozmowie o stawkach proponuje kontrofertę w Twoim budżecie.",
+        "tag": "04 · Poprawki",
+        "title": "Poprawia, aż trafi",
+        "body": "Oceniasz kciukiem: więcej tego, co lubisz, mniej tego, co nie. Jeśli nic nie pasuje, agent znajduje wzorzec w odrzuceniach i zadaje kilka celnych pytań.",
         "mock": [
-          "Odpowiedzi: 6",
-          "Zainteresowani: 3",
-          "Do Twojej decyzji: 1 (stawka)"
+          "Pasuje: 6 · Nie pasuje: 4",
+          "Pytania od agenta: 3",
+          "Runda 2 gotowa"
         ]
       }
     ]
   },
   "features": {
     "eyebrow": "Funkcje",
-    "title": "Zbudowany, żeby oddać Ci czas, a nie zabrać uwagę.",
+    "title": "Zbudowany, żeby trafić w Twoją markę, a nie zasypać Cię danymi.",
     "items": [
       {
-        "title": "Poziomy autonomii",
-        "body": "Dla każdej akcji wybierasz: tylko szkic, akceptacja albo automat. Zaczynasz od pełnej kontroli i oddajesz ją, kiedy zaufasz szkicom.",
+        "title": "Kciuk w górę, kciuk w dół",
+        "body": "Każdą kampanię i każdego twórcę oceniasz jednym kliknięciem. Agent uczy się Twojego gustu i w kolejnej rundzie trafia lepiej.",
         "levels": [
-          "Szkic",
-          "Akceptacja",
-          "Automat"
+          "Pasuje",
+          "Nie pasuje",
+          "Dopytaj"
         ]
       },
       {
-        "title": "Personalizacja z dowodem",
-        "body": "Agent nie zmyśla. Każde nawiązanie w mailu wskazuje post, z którego pochodzi."
+        "title": "Uczciwe liczby",
+        "body": "Kanały YouTube sprawdzamy w oficjalnym API. Pozostałe liczby mają etykietę „szacunek”, żebyś wiedział, co zweryfikować."
       },
       {
-        "title": "RODO od pierwszego dnia",
-        "body": "Tylko publiczne adresy biznesowe, informacja o źródle danych i wypis respektowany automatycznie."
+        "title": "5 platform w jednym planie",
+        "body": "YouTube, TikTok, Instagram, Facebook i X. Wszystkie profile jednego twórcy w jednej karcie."
       },
       {
-        "title": "Dostarczalność",
-        "body": "Osobna domena, rozgrzewanie skrzynki i dzienne limity, żeby maile trafiały do skrzynki odbiorczej, a nie do spamu."
+        "title": "Zero zmyślonych kont",
+        "body": "Agent podaje tylko profile, które naprawdę znalazł. Linki spoza platform i kanały, których nie ma w API, odpadają automatycznie."
       },
       {
-        "title": "Brief marki jako mózg",
-        "body": "Wartości, estetyka, tematy zakazane i budżety per tier. Agent używa ich przy każdej decyzji i uczy się z Twoich poprawek."
+        "title": "Brief, kiedy go potrzebujesz",
+        "body": "Wystarczy link. Brief pojawia się dopiero wtedy, gdy agent nie trafia, jako kilka konkretnych pytań."
       },
       {
-        "title": "Raport w 5 zdaniach",
-        "body": "W poniedziałek na Slacku: ile wysłano, kto odpowiedział, co zadziałało i co agent proponuje zmienić."
+        "title": "Dalej: agent, który realizuje",
+        "body": "Strateg to pierwszy etap. Kolejne przejmą realizację kampanii. Agent będzie pracował, a Ty będziesz czuwać."
       }
     ],
-    "digestLabel": "Przykładowy raport z poniedziałku",
+    "digestLabel": "Kolejne etapy",
     "digestSample": [
-      "Wysłano 54 maile, odpowiedziało 17 osób (31%).",
-      "6 twórców chce współpracy, 2 czekają na Twoją decyzję o stawce.",
-      "Najlepiej działa nawiązanie do rolek z rutyną, słabiej do zdjęć produktowych.",
-      "Proponuję przesunąć część budżetu z makro na mikrotwórców (10–50 tys.).",
-      "Na przyszły tydzień: 60 nowych kandydatów, pierwsza paczka jutro o 7:00."
+      "Negocjator: pisze do twórców i negocjuje w Twoich widełkach.",
+      "Producent: umowy, produkty, kody rabatowe i briefy.",
+      "Kontrola treści: sprawdza szkice przed publikacją.",
+      "Analityk: wyniki, sprzedaż z kodów i zwrot z kampanii.",
+      "Opiekun relacji: buduje grupę stałych ambasadorów marki."
     ]
   },
   "email": {
-    "eyebrow": "Bez szablonów",
-    "title": "Każdy mail jest o twórcy, nie o Tobie.",
-    "subtitle": "Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
+    "eyebrow": "Wkrótce: outreach",
+    "title": "Kiedy plan jest gotowy, agent sam napisze do twórców.",
+    "subtitle": "Każdy mail nawiąże do konkretnego posta. Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
     "to": "Do",
     "toValue": "ola@przykladowa-tworczyni.pl",
     "subject": "Temat",
@@ -202,40 +172,38 @@
     "billedYearly": "płatne rocznie",
     "popular": "Najczęściej wybierany",
     "cta": "Dołącz do waitlisty",
-    "note": "Ceny wczesnego dostępu, netto. Pierwsze 14 dni możesz zrezygnować bez kosztów.",
+    "note": "Ceny wczesnego dostępu, netto. Funkcje oznaczone „wkrótce” dołączą w kolejnych etapach.",
     "plans": [
       {
         "name": "Starter",
-        "description": "Dla marki, która zaczyna współprace z twórcami.",
+        "description": "Dla marki, która planuje pierwsze kampanie z twórcami.",
         "features": [
           "1 marka",
-          "Do 300 maili miesięcznie",
-          "Discovery i weryfikacja",
-          "Outreach z akceptacją na Slacku",
-          "Automatyczne follow-upy"
+          "Strateg kampanii",
+          "Twórcy z 5 platform",
+          "Weryfikacja kanałów YouTube",
+          "Nielimitowane rundy poprawek"
         ]
       },
       {
         "name": "Growth",
         "description": "Dla marki, która chce stałego strumienia współprac.",
         "features": [
-          "1 marka",
-          "Do 1500 maili miesięcznie",
+          "Do 3 marek",
           "Wszystko ze Startera",
-          "Agent obsługujący skrzynkę",
-          "Poziomy autonomii",
-          "Integracja ze Shopify",
-          "Poniedziałkowy raport"
+          "Outreach i negocjacje (wkrótce)",
+          "Kontrola treści (wkrótce)",
+          "Raport wyników (wkrótce)"
         ]
       },
       {
         "name": "Agency",
         "description": "Dla agencji prowadzących wiele marek.",
         "features": [
-          "Do 10 marek",
-          "Do 5000 maili miesięcznie",
+          "Do 15 marek",
           "Wszystko z Growth",
           "Osobne workspace’y i briefy",
+          "Dostawca zweryfikowanych danych (wkrótce)",
           "Priorytetowe wsparcie"
         ]
       }
@@ -246,34 +214,34 @@
     "title": "Pytania, które słyszymy najczęściej",
     "items": [
       {
-        "q": "Czy Nabloki wysyła maile bez mojej zgody?",
-        "a": "Domyślnie nie. Każda wiadomość czeka na akceptację na Slacku. Możesz włączyć automat dla wybranych akcji, np. follow-upów, kiedy zaufasz szkicom. O stawkach agent nigdy nie decyduje sam: proponuje kontrofertę, a decyzja należy do Ciebie."
+        "q": "Skąd agent bierze twórców?",
+        "a": "Szuka w sieci twórców z YouTube, TikToka, Instagrama, Facebooka i X: w wynikach wyszukiwania, rankingach i artykułach branżowych. Kanały YouTube potwierdza w oficjalnym API. Podaje tylko profile, które naprawdę znalazł."
       },
       {
-        "q": "Skąd bierzecie dane o twórcach?",
-        "a": "Z trzech źródeł: Twoich klientów w Shopify, oznaczeń Twojej marki na Instagramie oraz licencjonowanej bazy dostawcy danych o twórcach. Nie scrapujemy prywatnych informacji."
+        "q": "Co znaczy „szacunek, do weryfikacji”?",
+        "a": "Instagram, TikTok, Facebook i X nie udostępniają publicznego API do wyszukiwania twórców, więc liczby z tych platform pochodzą z tego, co agent zobaczył w sieci. Przed współpracą warto je sprawdzić. W kolejnym etapie podłączymy licencjonowanego dostawcę danych."
       },
       {
-        "q": "Jak wygląda kwestia RODO?",
-        "a": "Kontaktujemy się wyłącznie przez publiczne adresy biznesowe. Każda wiadomość zawiera informację o źródle danych i możliwość wypisu, którą agent respektuje automatycznie. Dane odrzuconych profili usuwamy po 6 miesiącach."
+        "q": "Czy muszę pisać brief?",
+        "a": "Nie. Wystarczy link do strony. Brief możesz dodać od razu, a jeśli propozycje nie trafią, agent sam zada kilka pytań."
       },
       {
-        "q": "Czy agent pisze DM-y na Instagramie albo TikToku?",
-        "a": "Nie automatycznie, bo łamałoby to regulaminy platform. Agent może przygotować szkic wiadomości, który wyślesz ręcznie."
+        "q": "Co jeśli nic mi nie pasuje?",
+        "a": "Klikasz „Nic nie pasuje”. Agent szuka wzorca w odrzuceniach, zadaje 3–5 pytań i buduje nowy plan. To, co polubiłeś, zostaje."
+      },
+      {
+        "q": "Czy agent sam kontaktuje się z twórcami?",
+        "a": "Jeszcze nie. Teraz działa Strateg: analiza marki, kampanie i twórcy. Outreach, negocjacje i realizacja to kolejne etapy. Wtedy agent będzie pracował, a Ty będziesz czuwać: ustalasz ramy i decydujesz tylko w wyjątkowych sytuacjach."
       },
       {
         "q": "Czym to się różni od Modash albo HypeAuditor?",
-        "a": "To bazy danych z dashboardem: dostajesz listę do przejrzenia. Nabloki korzysta z takich danych, ale zamiast listy dostajesz wykonaną pracę: wysłane maile, obsłużone odpowiedzi i gotowe leady."
-      },
-      {
-        "q": "Czego potrzebuję, żeby zacząć?",
-        "a": "Slacka, skrzynki w Google Workspace i ok. 30 minut na wspólne uzupełnienie briefu marki. Integracja ze Shopify jest opcjonalna, ale daje najlepsze leady."
+        "a": "To bazy danych z dashboardem: dostajesz listę do przejrzenia. Nabloki zaczyna od Twojej marki: wymyśla kampanie, dobiera twórców do każdej z nich, a potem poprawia plan na podstawie Twoich ocen."
       }
     ]
   },
   "cta": {
     "title": "Oddaj agentowi robotę. Zatrzymaj decyzje.",
-    "subtitle": "Zapisz się na waitlistę. Odezwiemy się, kiedy będziemy gotowi wdrożyć Twoją markę.",
+    "subtitle": "Zapisz się na waitlistę, żeby jako pierwszy dostać outreach i realizację kampanii.",
     "email": "E-mail służbowy",
     "emailPlaceholder": "ty@twojamarka.pl",
     "brand": "Marka lub agencja",
@@ -296,5 +264,220 @@
     "rights": "Wszelkie prawa zastrzeżone.",
     "privacy": "Prywatność",
     "contact": "Kontakt"
+  },
+  "app": {
+    "title": "Pokój kampanii",
+    "backToSite": "Strona główna",
+    "demoBadge": "Tryb demo: przykładowa marka i fikcyjni twórcy. Dodaj klucz Anthropic API, żeby agent analizował prawdziwe strony.",
+    "start": {
+      "eyebrow": "Strateg kampanii",
+      "title": "Wklej link do strony marki",
+      "subtitle": "Agent przeanalizuje markę, zaproponuje kampanie i dobierze do nich twórców z YouTube, TikToka, Instagrama, Facebooka i X.",
+      "urlLabel": "Adres strony",
+      "urlPlaceholder": "twojamarka.pl",
+      "briefToggle": "Dodaj brief (opcjonalnie)",
+      "briefLabel": "Brief",
+      "briefPlaceholder": "Cel kampanii, budżet, czego unikać, twórcy, których lubisz…",
+      "submit": "Zbuduj kampanię",
+      "submitting": "Uruchamiam agenta…",
+      "codeLabel": "Kod dostępu",
+      "codeHint": "Ta instancja wymaga kodu dostępu.",
+      "note": "Analiza trwa zwykle kilka minut. Możesz zamknąć kartę, wynik będzie czekał pod tym samym linkiem.",
+      "steps": [
+        "Analiza marki",
+        "Pomysły na kampanie",
+        "Twórcy z 5 platform",
+        "Twoje 👍 i 👎"
+      ],
+      "errors": {
+        "invalid_url": "Podaj poprawny, publiczny adres strony.",
+        "rate_limited": "Wykorzystano dzienny limit analiz. Spróbuj jutro.",
+        "code_required": "Podaj poprawny kod dostępu.",
+        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie."
+      }
+    },
+    "status": {
+      "queued": "W kolejce",
+      "analyzing": "Analizuję markę",
+      "campaigns": "Wymyślam kampanie",
+      "creators": "Szukam twórców",
+      "thinking_questions": "Szukam wzorca w odrzuceniach",
+      "review": "Gotowe do przeglądu",
+      "questions": "Agent ma pytania",
+      "error": "Agent się zatrzymał"
+    },
+    "feed": {
+      "title": "Dziennik agenta",
+      "show": "Pokaż dziennik",
+      "hide": "Ukryj dziennik",
+      "empty": "Agent zaraz zacznie…",
+      "events": {
+        "analyze_start": "Zaczynam analizę {detail}",
+        "fetch": "Czytam stronę {detail}",
+        "search": "Szukam: „{detail}”",
+        "youtube": "Sprawdzam w YouTube API: {detail}",
+        "brand_done": "Rozumiem markę {detail}",
+        "campaigns_start": "Projektuję {count, plural, one {# koncepcję} few {# koncepcje} other {# koncepcji}} kampanii",
+        "campaigns_done": "Gotowe koncepcje: {count}",
+        "creators_start": "Szukam twórców do „{detail}”",
+        "creators_done": "„{detail}”: {count, plural, one {# twórca} few {# twórców} other {# twórców}} po weryfikacji",
+        "verified": "Zweryfikowane w YouTube API: {count}",
+        "questions_start": "Analizuję, co Ci nie pasowało",
+        "questions_done": "Mam {count, plural, one {# pytanie} few {# pytania} other {# pytań}}",
+        "correction": "Uwzględniam poprawkę: {detail}",
+        "round": "Zaczynam rundę {count}",
+        "error": "Zatrzymałem się: {detail}"
+      }
+    },
+    "brand": {
+      "eyebrow": "Tak rozumiem Twoją markę",
+      "segments": {
+        "budget": "Budżetowa",
+        "mid": "Średnia półka",
+        "premium": "Premium",
+        "luxury": "Luksus"
+      },
+      "genders": {
+        "mostly_women": "głównie kobiety",
+        "mostly_men": "głównie mężczyźni",
+        "mixed": "mieszana"
+      },
+      "audience": "Grupa docelowa",
+      "segment": "Segment",
+      "tone": "Ton",
+      "aesthetics": "Estetyka",
+      "market": "Rynek",
+      "usp": "Wyróżniki",
+      "products": "Produkty",
+      "competitors": "Konkurencja",
+      "avoid": "Unikamy",
+      "correct": "Coś się nie zgadza? Popraw mnie",
+      "correctPlaceholder": "np. celujemy w kobiety 35+, nie w studentki",
+      "correctSubmit": "Popraw i przebuduj"
+    },
+    "campaigns": {
+      "eyebrow": "Pomysły na kampanie",
+      "round": "Runda {round}",
+      "labels": {
+        "safe": "Bezpieczna",
+        "bold": "Odważna",
+        "sales": "Sprzedażowa"
+      },
+      "details": "Pokaż szczegóły",
+      "hide": "Zwiń",
+      "insight": "Insight",
+      "mechanic": "Mechanika",
+      "formats": "Formaty",
+      "creatorProfile": "Jacy twórcy",
+      "hooks": "Hooki na start filmu",
+      "script": "Zarys scenariusza",
+      "kpis": "KPI",
+      "budget": "Budżet",
+      "budgetSizes": {
+        "small": "S",
+        "medium": "M",
+        "large": "L"
+      },
+      "timeline": "Harmonogram",
+      "rationale": "Dlaczego to zadziała",
+      "creators": "Twórcy",
+      "searching": "Agent szuka twórców do tej kampanii…",
+      "noCreators": "W tej rundzie żaden twórca nie przeszedł weryfikacji.",
+      "archived": "Odrzucone w poprzednich rundach: {count}"
+    },
+    "creator": {
+      "verified": "Zweryfikowane w YouTube API",
+      "estimate": "Liczby szacunkowe, do weryfikacji",
+      "demo": "Fikcyjny twórca (demo)",
+      "followers": "obserwujących",
+      "avgViews": "śr. wyświetleń",
+      "fit": "Dopasowanie",
+      "whyFit": "Dlaczego pasuje",
+      "evidence": "Przykładowe posty",
+      "rate": "Stawka za post",
+      "risks": "Ryzyka",
+      "tiers": {
+        "nano": "Nano",
+        "micro": "Mikro",
+        "mid": "Średni",
+        "macro": "Makro"
+      }
+    },
+    "vote": {
+      "up": "Pasuje",
+      "down": "Nie pasuje",
+      "reasonPlaceholder": "Dlaczego nie? (opcjonalnie, agent się z tego uczy)",
+      "save": "Zapisz",
+      "saved": "Zapisano"
+    },
+    "filter": {
+      "all": "Wszystkie"
+    },
+    "platforms": {
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "x": "X"
+    },
+    "actions": {
+      "summary": "Pasuje: {up} · Nie pasuje: {down}",
+      "more": "Więcej podobnych do 👍",
+      "nothing": "Nic nie pasuje",
+      "moreHint": "Najpierw oznacz kciukiem w górę coś, co Ci się podoba.",
+      "working": "Agent pracuje…"
+    },
+    "questions": {
+      "eyebrow": "Agent dopytuje",
+      "title": "Pomóż mi trafić następnym razem",
+      "answerPlaceholder": "Twoja odpowiedź",
+      "submit": "Wyślij i przebuduj",
+      "needOne": "Odpowiedz na co najmniej jedno pytanie."
+    },
+    "error": {
+      "codes": {
+        "refusal": "Model odmówił wykonania tego kroku.",
+        "no_result": "Model nie zwrócił wyniku w oczekiwanym formacie.",
+        "max_tokens": "Odpowiedź modelu była za długa.",
+        "api": "Błąd połączenia z API Anthropic. Sprawdź klucz API i limity.",
+        "interrupted": "Praca została przerwana, np. przez restart serwera.",
+        "unexpected": "Wystąpił nieoczekiwany błąd."
+      },
+      "retry": "Wznów od miejsca przerwania"
+    },
+    "notFound": "Nie znaleziono tej kampanii.",
+    "newRun": "Nowa marka"
+  },
+  "buildDemo": {
+    "label": "Przykład: tak agent buduje plan",
+    "url": "lumiskin.pl",
+    "stages": [
+      "Czytam stronę",
+      "Rozumiem markę",
+      "Projektuję kampanie",
+      "Dobieram twórców"
+    ],
+    "brandChips": [
+      "Pielęgnacja twarzy",
+      "Kobiety 25–40",
+      "Średnia półka",
+      "Ton: rzeczowy i ciepły"
+    ],
+    "campaigns": [
+      {
+        "label": "Bezpieczna",
+        "name": "Filtr to nie wakacje"
+      },
+      {
+        "label": "Odważna",
+        "name": "Skład pod lupą"
+      },
+      {
+        "label": "Sprzedażowa",
+        "name": "Rutyna za 3 kroki"
+      }
+    ],
+    "creators": "38 twórców z 5 platform, 9 zweryfikowanych w YouTube API",
+    "example": "Fikcyjna marka i liczby, tylko do zobrazowania"
   }
 }

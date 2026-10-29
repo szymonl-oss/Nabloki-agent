@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import postgres from "postgres";
+import { dataDir, ensureTable, getSql } from "./db";
 
 export type Signup = {
   email: string;
@@ -9,26 +9,22 @@ export type Signup = {
   locale: "pl" | "en";
 };
 
-let sql: postgres.Sql | null = null;
-let tableReady: Promise<unknown> | null = null;
-
-function db() {
-  if (!process.env.DATABASE_URL) return null;
-  sql ??= postgres(process.env.DATABASE_URL, { max: 3 });
-  tableReady ??= sql`
-    create table if not exists waitlist (
-      email text primary key,
-      brand text not null default '',
-      role text not null,
-      locale text not null,
-      created_at timestamptz not null default now()
-    )`;
-  return sql;
-}
+const ensureWaitlistTable = () =>
+  ensureTable(
+    "waitlist",
+    (sql) => sql`
+      create table if not exists waitlist (
+        email text primary key,
+        brand text not null default '',
+        role text not null,
+        locale text not null,
+        created_at timestamptz not null default now()
+      )`,
+  );
 
 /** Local fallback when no DATABASE_URL is set, so `npm run dev` works without Postgres. */
 async function saveToFile(signup: Signup) {
-  const file = path.join(process.cwd(), ".data", "waitlist.json");
+  const file = path.join(dataDir(), "waitlist.json");
   await mkdir(path.dirname(file), { recursive: true });
   const existing: (Signup & { createdAt: string })[] = JSON.parse(
     await readFile(file, "utf8").catch(() => "[]"),
@@ -55,9 +51,9 @@ async function notifySlack(signup: Signup) {
 }
 
 export async function saveSignup(signup: Signup) {
-  const client = db();
+  const client = getSql();
   if (client) {
-    await tableReady;
+    await ensureWaitlistTable();
     await client`
       insert into waitlist (email, brand, role, locale)
       values (${signup.email}, ${signup.brand}, ${signup.role}, ${signup.locale})
