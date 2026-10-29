@@ -63,7 +63,7 @@ Bez automatycznych DM na Instagramie i TikToku (regulaminy platform). Podpis umo
 | `lib/agent/pipeline.ts` | Stan i rundy: `fillGaps` (marka → brakujące kampanie → brakujący twórcy), `prepareRound`, pytania, wznowienie |
 | `lib/agent/demo-engine.ts` | Tryb demo bez klucza API: fikcyjna marka i twórcy z linkami example.com |
 | `lib/store.ts` | Zapis runów: Postgres (`DATABASE_URL`) albo pliki `.data/runs/*.json` |
-| `lib/guard.ts` | Kod dostępu (`APP_ACCESS_CODE`), dzienny limit runów per IP, walidacja URL |
+| `lib/guard.ts`, `lib/auth/` | Logowanie i dostęp tylko do własnych kampanii, dzienny limit analiz na konto, walidacja URL |
 | `app/api/runs/**` | `POST /api/runs`, `GET /api/runs/[id]`, `PATCH …/feedback`, `POST …/rounds`. Praca w tle przez `after()` |
 | `app/[locale]/app/**`, `components/app/**` | Pokój kampanii: start, dziennik agenta, karta marki, kampanie, twórcy, kciuki, pytania |
 
