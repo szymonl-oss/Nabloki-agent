@@ -22,6 +22,11 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pause") }),
   z.object({ action: z.literal("resume") }),
   z.object({ action: z.literal("settings"), settings: outreachSettingsSchema }),
+  z.object({ action: z.literal("approve_contract"), dealId: id, text: z.string().max(20000).optional() }),
+  z.object({ action: z.literal("mark_shipped"), dealId: id }),
+  z.object({ action: z.literal("approve_content"), dealId: id, feedback: z.string().max(5000).optional() }),
+  z.object({ action: z.literal("request_changes"), dealId: id, feedback: z.string().min(1).max(5000) }),
+  z.object({ action: z.literal("clear_task"), dealId: id }),
 ]);
 
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {

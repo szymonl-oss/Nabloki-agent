@@ -15,7 +15,7 @@
     "app": "Try it"
   },
   "hero": {
-    "badge": "The campaign strategist and the negotiator are live",
+    "badge": "The strategist, negotiator and producer are live",
     "titleA": "Paste your website.",
     "titleB": "The agent does the rest.",
     "subtitle": "Nabloki analyses your brand, comes up with campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X. You rate with a thumb, and the agent refines until it fits.",
@@ -134,11 +134,11 @@
         "body": "Hand over the creators you liked and the agent finds a public contact, writes, follows up and negotiates within your limits. You supervise through the veto window and escalations."
       }
     ],
-    "digestLabel": "Negotiator is live · coming next",
+    "digestLabel": "Negotiator and producer are live · coming next",
     "digestSample": [
       "Negotiator: reaches out to creators and negotiates within your limits (live).",
-      "Producer: contracts, products, discount codes and briefs.",
-      "Content check: reviews drafts before they go live.",
+      "Producer: agreements, products, discount codes, briefs and content checks (live).",
+      "Slack reports: escalations and summaries without opening the app.",
       "Analyst: results, sales from codes and campaign ROI.",
       "Relationship manager: builds a group of long-term brand ambassadors."
     ]
@@ -192,7 +192,7 @@
           "Up to 3 brands",
           "Everything in Starter",
           "Negotiator: outreach and negotiation",
-          "Content check (coming soon)",
+          "Producer: agreements, briefs, content checks",
           "Results report (coming soon)"
         ]
       },
@@ -231,7 +231,7 @@
       },
       {
         "q": "Does the agent contact creators itself?",
-        "a": "Yes, once you hand creators over. The negotiator finds a public email, writes, follows up and negotiates within your limits. You decide how much it does alone: each message can wait for approval or go out after a veto window. Fees above your limit always come to you, and one click pauses everything. It doesn't send Instagram or TikTok DMs itself; it drafts them for you to send by hand."
+        "a": "Yes, once you hand creators over. The negotiator finds a public email, writes, follows up and negotiates within your limits. You decide how much it does alone: each message can wait for approval or go out after a veto window. Fees above your limit always come to you, and one click pauses everything. It doesn't send Instagram or TikTok DMs itself; it drafts them for you to send by hand. Once a deal is agreed, the producer collects the address, prepares the agreement (you approve it), a discount code and the brief, then checks the content draft before it goes live."
       },
       {
         "q": "How is this different from Modash or HypeAuditor?",
@@ -482,7 +482,7 @@
   },
   "outreach": {
     "title": "Negotiator",
-    "eyebrow": "Stage 2 · The agent works, you supervise",
+    "eyebrow": "Stages 2–3 · The agent works, you supervise",
     "backToPlan": "Back to the campaign plan",
     "open": "Negotiator",
     "handoff": "Hand over to the Negotiator ({count})",
@@ -550,7 +550,8 @@
         "sentToday": "Sent today",
         "replies": "Replies",
         "needsYou": "Needs your call",
-        "agreed": "Agreed"
+        "agreed": "Agreed",
+        "published": "Published"
       },
       "decisions": {
         "title": "Needs your call",
@@ -624,7 +625,12 @@
         "followup": "Follow-up",
         "reply": "Reply",
         "dm": "Direct message",
-        "inbound": "From the creator"
+        "inbound": "From the creator",
+        "details_request": "Details request",
+        "contract": "Agreement",
+        "brief": "Brief",
+        "reminder": "Reminder",
+        "feedback": "Content feedback"
       },
       "log": {
         "title": "Negotiator log",
@@ -647,8 +653,89 @@
           "vetoed": "You stopped the message to: {detail}",
           "approved": "You approved the message to: {detail}",
           "resolved": "Resolved: {detail}",
-          "daily_limit": "Daily sending limit reached; the rest goes out tomorrow"
+          "daily_limit": "Daily sending limit reached; the rest goes out tomorrow",
+          "production_started": "Production started: {detail}",
+          "contract_ready": "Agreement ready for approval: {detail}",
+          "contract_sent": "Agreement sent: {detail}",
+          "contract_accepted": "Agreement accepted: {detail}",
+          "order_created": "Product order: {detail}",
+          "ship_manually": "Product to ship by hand: {detail}",
+          "shipped": "Product shipped: {detail}",
+          "brief_sent": "Brief for: {detail}",
+          "draft_received": "Content draft from: {detail}",
+          "content_approved": "Content approved: {detail}",
+          "changes_requested": "Changes requested: {detail}",
+          "reminder": "Deadline reminder: {detail}",
+          "overdue": "Deadline missed: {detail}",
+          "published": "Published: {detail}"
         }
+      }
+    },
+    "production": {
+      "title": "Production",
+      "steps": {
+        "details": "Address and date",
+        "contract": "Agreement",
+        "shipping": "Product",
+        "brief": "Brief",
+        "content": "Content",
+        "published": "Published"
+      },
+      "discount": "Discount code",
+      "order": "Order",
+      "draftDue": "Draft due",
+      "publishDue": "Publish by",
+      "viewPost": "View post",
+      "shippingStatus": {
+        "waiting_address": "Waiting for address",
+        "ordered": "Ordered",
+        "manual": "Ship by hand",
+        "shipped": "Shipped"
+      },
+      "submission": "Draft from the creator",
+      "issues": "Notes",
+      "tasks": {
+        "approve_contract": {
+          "title": "Agreement to approve",
+          "hint": "Once you approve, the agent sends it and the creator accepts by replying “I ACCEPT”.",
+          "action": "Approve and send agreement"
+        },
+        "ship_manually": {
+          "title": "Ship the product",
+          "hint": "Without the Shopify integration, the parcel has to be sent by hand.",
+          "action": "Mark as shipped"
+        },
+        "review_content": {
+          "title": "Review the content",
+          "hint": "The agent isn't sure, or changes are taking too many rounds.",
+          "approve": "Approve content",
+          "changes": "Ask for changes",
+          "placeholder": "Message to the creator"
+        },
+        "check_message": {
+          "title": "Message to check",
+          "hint": "The agent didn't know how to answer.",
+          "reply": "Reply",
+          "done": "Done"
+        },
+        "overdue": {
+          "title": "Deadline missed",
+          "hint": "The creator didn't send a draft on time.",
+          "reply": "Write to the creator",
+          "done": "Done"
+        }
+      },
+      "settings": {
+        "title": "Production: agreement, codes and brief",
+        "discountPercent": "Discount in code (%)",
+        "productsText": "What we send to creators",
+        "variantIds": "Shopify variant IDs (comma-separated, optional)",
+        "draftDays": "Days for the draft",
+        "publishDays": "Days to publish",
+        "disclosureTags": "Ad disclosure (comma-separated)",
+        "mustMention": "Required mentions (comma-separated)",
+        "contractTemplate": "Agreement template",
+        "templateHint": "Fields in double curly braces are filled in by the agent: brand, creator, email, campaign, deliverables, draftDue, publishDue, fee, products, disclosure."
       }
     }
   }

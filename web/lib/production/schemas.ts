@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+export const productionSettingsSchema = z.object({
+  /** Contract template; {{placeholders}} are filled in by the agent. */
+  contractTemplate: z.string().max(10000),
+  discountPercent: z.number().min(0).max(90),
+  /** What to ship: free text for the brief, Shopify variant IDs for automatic orders. */
+  productsText: z.string().max(1000),
+  shopifyVariantIds: z.array(z.string().max(80)).max(20),
+  draftDays: z.number().min(1).max(60),
+  publishDays: z.number().min(1).max(90),
+  disclosureTags: z.array(z.string().max(60)).max(10),
+  mustMention: z.array(z.string().max(120)).max(10),
+});
+export type ProductionSettings = z.infer<typeof productionSettingsSchema>;
+
+export type ProductionStage =
+  | "details" // asking for shipping address and posting date
+  | "contract" // contract drafted → approved by the brand → accepted by the creator
+  | "content" // brief sent, waiting for the creator's draft
+  | "approved" // draft approved, waiting for publication
+  | "published";
+
+export type ContentReview = {
+  id: string;
+  at: string;
+  submission: string;
+  verdict: "approve" | "changes" | "escalate";
+  issues: string[];
+  feedback: string;
+};
+
+export type Production = {
+  stage: ProductionStage;
+  address: string | null;
+  postingDate: string | null;
+  contract: { text: string; status: "draft" | "approved" | "sent" | "accepted" } | null;
+  shipping: { status: "waiting_address" | "ordered" | "manual" | "shipped"; orderRef: string | null };
+  discount: { code: string; percent: number; source: "shopify" | "local" } | null;
+  brief: { text: string; sentAt: string | null } | null;
+  draftDueAt: string | null;
+  publishDueAt: string | null;
+  remindersSent: number;
+  reviews: ContentReview[];
+  publishedUrl: string | null;
+  /** Something only a person can do right now (approve the contract, ship by hand, judge content). */
+  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue"; note: string } | null;
+};
+
+// ---- What the model returns ----
+
+export const productionReplySchema = z.object({
+  kind: z.enum(["details", "contract_accepted", "draft_submission", "published", "question", "other"]),
+  address: z.string().nullable().describe("Full shipping address if given"),
+  postingDate: z.string().nullable().describe("Preferred posting date, ISO yyyy-mm-dd, if given"),
+  submission: z.string().nullable().describe("The draft content or a link to it, verbatim"),
+  publishedUrl: z.string().nullable(),
+  reply: z.string().nullable().describe("Answer to a question, without signature"),
+});
+export type ProductionReply = z.infer<typeof productionReplySchema>;
+
+export const contentReviewSchema = z.object({
+  verdict: z.enum(["approve", "changes", "escalate"]),
+  issues: z.array(z.string()),
+  feedback: z.string().describe("Friendly message to the creator: thanks and, if needed, concrete changes"),
+});
+export type ContentReviewResult = z.infer<typeof contentReviewSchema>;

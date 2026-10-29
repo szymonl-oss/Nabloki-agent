@@ -13,7 +13,7 @@
 | 3 | **Łowca twórców** | Szuka twórców pod mechanikę każdej kampanii na 5 platformach i łączy profile jednej osoby | Gdy kandydatów jest za mało (propozycja poluzowania kryteriów) | ✅ etap 1 |
 | 4 | **Weryfikator** | Odrzuca zmyślone profile i linki spoza platform, weryfikuje YouTube w oficjalnym API, oznacza resztę jako szacunek; docelowo także fake followers i odbiorców | Gdy twórca pasuje, ale ma ryzykowną historię | ✅ etap 1 (podstawowy) |
 | 5 | **Negocjator** | Szuka publicznego e-maila, pisze z nawiązaniem do postów, follow-upy, czyta odpowiedzi, negocjuje w widełkach | Stawka poza widełkami, inna waluta, nietypowe warunki, niepewność modelu, błąd wysyłki | ✅ etap 2 |
-| 6 | **Producent** | Umowy z szablonu (e-podpis), produkty z Shopify, kody rabatowe, briefy, przypomnienia, kontrola szkiców | Umowa odbiega od szablonu, paczka utknęła, wątpliwość co do treści | ⏳ etap 3 |
+| 6 | **Producent** | Kod rabatowy, prośba o adres i termin, umowa z szablonu (akceptacja mailowa), zamówienie w Shopify, brief, przypomnienia, kontrola szkiców, link do publikacji | Zatwierdzenie umowy (zawsze), wysyłka ręczna, wątpliwa treść lub 2+ rundy poprawek, niejasna wiadomość, przekroczony termin | ✅ etap 3 |
 | 7 | **Analityk wyników** | Wykrywa publikacje, zbiera wyniki (24 h / 7 dni / 30 dni), liczy sprzedaż z kodów i ROI, monitoruje komentarze, rozlicza honoraria | Kryzys pod postem, brak publikacji, płatność powyżej progu | ⏳ etap 4 |
 | 8 | **Opiekun relacji** | Ocenia współprace, buduje bazę ambasadorów, wraca do „nie teraz”, uczy się, co działa | — | ⏳ etap 4 |
 
@@ -92,11 +92,25 @@ Model: `claude-opus-5-5`, effort ustawiony per krok (marka: medium, kampanie: hi
 
 ---
 
-## 6. Kolejne etapy
+## 6. Etap 3: Producent (zbudowany)
+
+Działa w tym samym cyklu co Negocjator, dla rozmów ze statusem „Dogadane”: kod rabatowy → prośba o adres i datę → zamówienie (Shopify: szkic zamówienia z rabatem 100%; bez Shopify zadanie ręczne) → umowa z szablonu do zatwierdzenia przez człowieka → akceptacja twórcy odpowiedzią „AKCEPTUJĘ” → brief → przypomnienie → recenzja szkicu → link do publikacji.
+
+Kontrola treści: oznaczenie reklamy, kod rabatowy, obowiązkowe wzmianki i zakazane tematy sprawdza kod (`checkContent`). Model nie może zatwierdzić szkicu z brakami (`mergeReview`). Po 2 rundach poprawek decyduje człowiek.
+
+| Plik | Rola |
+|---|---|
+| `lib/production/policy.ts` | Domyślne ustawienia i szablon umowy, wypełnianie szablonu, rozpoznanie akceptacji, kontrola treści, kody rabatowe |
+| `lib/production/runner.ts` | `productionStep` (kolejne kroki) i `productionInbound` (odpowiedzi twórcy w produkcji) |
+| `lib/production/engine.ts` | Claude: prośba o dane, brief, analiza odpowiedzi, recenzja treści. Demo: symulowani twórcy |
+| `lib/production/shopify.ts` | Admin GraphQL: kody rabatowe i szkice zamówień |
+
+---
+
+## 7. Kolejne etapy
 
 | Etap | Zakres | Wartość |
 |---|---|---|
 | 2+ | Powiadomienia o eskalacjach na Slacka i mailem, logowanie przez Google (OAuth) zamiast hasła aplikacji, warm-up skrzynki | Czuwanie bez otwierania aplikacji |
-| **3. Producent** | Szablony umów + e-podpis, Shopify (zamówienia, kody), briefy, przypomnienia, kontrola szkiców (brief, oznaczenie reklamy, zakazane obietnice) | Kampania realizuje się sama |
 | **4. Analityk i Opiekun** | Wykrywanie publikacji, wyniki i ROI, monitoring komentarzy, płatności do progu, baza ambasadorów, uczenie się z wyników | Zamknięta pętla: agent wie, co działa |
 | Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |

@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
 import type { Emit } from "../agent/engine";
 import type { Run } from "../agent/schemas";
 import { getRun, updateRun } from "../store";
+import { demoProductionInbound } from "../production/engine";
+import { productionInbound, productionStep } from "../production/runner";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { fetchInbound, mailerConfigured, sendMail } from "./mailer";
 import {
@@ -14,23 +15,12 @@ import {
   noResponseDue,
   sentInLastDay,
 } from "./policy";
-import type { Deal, Message, Outreach, OutreachEvent, OutreachSettings } from "./schemas";
+import type { Deal, OutreachSettings } from "./schemas";
+import { newMessage, now, pushEvent, shortId, timeScale, withDeal } from "./state";
 
-const MAX_EVENTS = 300;
+export { timeScale };
+
 const CONTACTS_PER_TICK = 3;
-const HOUR_MS = 60 * 60 * 1000;
-
-const shortId = () => randomUUID().replace(/-/g, "").slice(0, 12);
-const now = () => new Date();
-
-// Demo mode compresses time so the whole loop is visible in a couple of minutes.
-export function timeScale(run: Pick<Run, "demo">) {
-  if (!run.demo) return { day: DAY_MS, hour: HOUR_MS };
-  return {
-    day: Number(process.env.NABLOKI_DEMO_DAY_MS ?? 20_000),
-    hour: Number(process.env.NABLOKI_DEMO_HOUR_MS ?? 8_000),
-  };
-}
 
 let engineOverride: OutreachEngine | null = null;
 export function setOutreachEngineForTests(e: OutreachEngine | null) {
@@ -44,35 +34,12 @@ export function setMailerForTests(m: Mail | null) {
   mailOverride = m;
 }
 
-function pushEvent(o: Outreach, event: Omit<OutreachEvent, "at">) {
-  o.events.push({ ...event, at: now().toISOString() });
-  if (o.events.length > MAX_EVENTS) o.events.splice(0, o.events.length - MAX_EVENTS);
-}
-
-function newMessage(partial: Pick<Message, "direction" | "kind" | "subject" | "body" | "status" | "sendAt"> & Partial<Message>): Message {
-  return {
-    id: shortId(),
-    createdAt: now().toISOString(),
-    sentAt: null,
-    messageId: null,
-    error: null,
-    ...partial,
-  };
-}
-
 function dealContext(run: Run, deal: Deal): DealContext | null {
   const creator = run.creators.find((c) => c.id === deal.creatorId);
   const campaign = run.campaigns.find((c) => c.id === deal.campaignId);
   if (!creator || !campaign || !run.brand || !run.outreach) return null;
   return { brand: run.brand, campaign, creator, deal, settings: run.outreach.settings };
 }
-
-const withDeal = (runId: string, dealId: string, fn: (deal: Deal, o: Outreach, run: Run) => void) =>
-  updateRun(runId, (run) => {
-    const o = run.outreach;
-    const deal = o?.deals.find((d) => d.id === dealId);
-    if (o && deal) fn(deal, o, run);
-  });
 
 // ---- Setup ----
 
@@ -137,6 +104,8 @@ export async function tick(runId: string) {
     await sendDue(runId);
     await readReplies(runId, engine, scale);
     await followUps(runId, engine, scale);
+    await productionStep(runId);
+    await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
 
     await updateRun(runId, (r) => {
       if (r.outreach) r.outreach.lastTickAt = now().toISOString();
@@ -291,7 +260,9 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
       if (!lastOut?.sentAt || (lastIn && lastIn.createdAt > lastOut.sentAt)) return;
       if (now().getTime() - new Date(lastOut.sentAt).getTime() < scale.day / 2) return;
       const index = o.deals.indexOf(deal);
-      const text = demoInbound(deal, index, o.settings.rateLimits[deal.tier], o.settings.currency);
+      const text = deal.production
+        ? demoProductionInbound(deal, index, deal.production.discount?.code ?? null, o.settings.production?.disclosureTags ?? [])
+        : demoInbound(deal, index, o.settings.rateLimits[deal.tier], o.settings.currency);
       if (text) incoming.push({ deal, text, subject: `Re: ${lastOut.subject}`, messageId: `<demo-in-${shortId()}@example.com>`, date: now().toISOString() });
     });
   } else {
@@ -328,6 +299,8 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
 
     const fresh = (await getRun(runId))!;
     const deal = fresh.outreach!.deals.find((d) => d.id === inc.deal.id)!;
+    // After the deal is agreed, the producer handles the conversation.
+    if (deal.production && (await productionInbound(runId, deal.id, inc.text))) continue;
     const ctx = dealContext(fresh, deal);
     if (!ctx) continue;
 

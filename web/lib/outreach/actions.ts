@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
 import { updateRun } from "../store";
 import { composeBody } from "./policy";
+import { newMessage, replySubject } from "./state";
 import type { Deal, Message, Outreach, OutreachEvent, OutreachSettings } from "./schemas";
 
 export type OutreachAction =
@@ -14,7 +15,13 @@ export type OutreachAction =
   | { action: "stop_deal"; dealId: string }
   | { action: "pause" }
   | { action: "resume" }
-  | { action: "settings"; settings: OutreachSettings };
+  | { action: "settings"; settings: OutreachSettings }
+  // producer (stage 3)
+  | { action: "approve_contract"; dealId: string; text?: string }
+  | { action: "mark_shipped"; dealId: string }
+  | { action: "approve_content"; dealId: string; feedback?: string }
+  | { action: "request_changes"; dealId: string; feedback: string }
+  | { action: "clear_task"; dealId: string };
 
 export class ActionError extends Error {}
 
@@ -133,12 +140,69 @@ function apply(r: Run, a: OutreachAction) {
       });
       if (a.agreed) {
         deal.status = "agreed";
-        deal.agreedRate = deal.proposedRate;
+        deal.agreedRate ??= deal.proposedRate;
       } else {
         deal.status = "replied";
       }
       deal.escalation = null;
       push(o, { kind: "resolved", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "approve_contract": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      const p = deal?.production;
+      if (!deal || !p?.contract || p.contract.status !== "draft") throw new ActionError("no_contract");
+      if (a.text?.trim()) p.contract.text = a.text.trim();
+      const pl = deal.language === "pl";
+      const intro = pl
+        ? "Przesyłam umowę do naszej współpracy. Jeśli wszystko się zgadza, odpisz proszę jednym słowem: AKCEPTUJĘ."
+        : "Here's the agreement for our collaboration. If everything looks right, please reply with: I ACCEPT.";
+      deal.messages.push(
+        newMessage({ direction: "out", kind: "contract", subject: replySubject(deal), body: composeBody(`${intro}
+
+${p.contract.text}`, o.settings, null), status: "scheduled", sendAt: nowIso }),
+      );
+      p.contract.status = "sent";
+      if (p.task?.kind === "approve_contract") p.task = null;
+      push(o, { kind: "contract_sent", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "mark_shipped": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      const p = deal?.production;
+      if (!deal || !p) throw new ActionError("no_production");
+      p.shipping.status = "shipped";
+      if (p.task?.kind === "ship_manually") p.task = null;
+      push(o, { kind: "shipped", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "approve_content":
+    case "request_changes": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      const p = deal?.production;
+      if (!deal || !p) throw new ActionError("no_production");
+      const approve = a.action === "approve_content";
+      const fallback = deal.language === "pl"
+        ? approve ? "Wygląda świetnie, zatwierdzamy! Możesz publikować zgodnie z planem." : ""
+        : approve ? "Looks great, approved! Go ahead and publish as planned." : "";
+      const text = (a.feedback ?? fallback).trim();
+      if (!text) throw new ActionError("empty_reply");
+      deal.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(deal), body: composeBody(text, o.settings, null), status: "scheduled", sendAt: nowIso }));
+      const last = p.reviews.at(-1);
+      if (last) last.verdict = approve ? "approve" : "changes";
+      if (approve) p.stage = "approved";
+      p.task = null;
+      push(o, { kind: approve ? "content_approved" : "changes_requested", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "clear_task": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      if (!deal?.production) throw new ActionError("no_production");
+      deal.production.task = null;
       return;
     }
 

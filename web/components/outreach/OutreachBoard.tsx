@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { Run } from "@/lib/agent/schemas";
 import type { Deal, Message, OutreachSettings } from "@/lib/outreach/schemas";
 import { buttonClass } from "@/components/ui/Button";
+import { defaultProductionSettings } from "@/lib/production/policy";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
+import { ProductionSettingsForm, ProductionSummary, ProductionTaskCard } from "./ProductionPanel";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
 
@@ -201,6 +203,8 @@ function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }
         </div>
       </div>
 
+      {deal.production ? <ProductionSummary deal={deal} /> : null}
+
       {manual && open ? (
         <div className="mx-4 mb-3 rounded-xl border border-violet/30 bg-violet/10 p-3 text-sm text-[#d8ccff]">
           {t("deals.noEmail")}
@@ -249,6 +253,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
   const [saved, setSaved] = useState(false);
 
   const decisions = o.deals.filter((d) => d.status === "needs_you" || d.messages.some((m) => m.status === "awaiting_approval"));
+  const productionTasks = o.deals.filter((d) => d.production?.task);
   const vetoQueue = useMemo(
     () =>
       o.deals
@@ -260,8 +265,9 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
     queued: vetoQueue.length,
     sentToday: o.sentLog.filter((x) => now - new Date(x).getTime() < 86_400_000).length,
     replies: o.deals.filter((d) => d.messages.some((m) => m.direction === "in")).length,
-    needsYou: decisions.length,
+    needsYou: decisions.length + productionTasks.length,
     agreed: o.deals.filter((d) => d.status === "agreed").length,
+    published: o.deals.filter((d) => d.production?.stage === "published").length,
   };
 
   return (
@@ -300,6 +306,17 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
               setSaved(false);
             }}
           />
+          {run.brand ? (
+            <div className="mt-8 border-t border-line pt-8">
+              <ProductionSettingsForm
+                value={draftSettings.production ?? defaultProductionSettings({ brand: run.brand, locale: run.locale })}
+                onChange={(production) => {
+                  setDraftSettings({ ...draftSettings, production });
+                  setSaved(false);
+                }}
+              />
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={async () => {
@@ -313,7 +330,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
         </section>
       ) : null}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {(Object.keys(stats) as (keyof typeof stats)[]).map((k) => (
           <div key={k} className={`card px-4 py-3 ${k === "needsYou" && stats.needsYou ? "!border-coral/40" : ""}`}>
             <dt className="eyebrow text-[10px]">{t(`board.stats.${k}`)}</dt>
@@ -327,12 +344,15 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
 
       <section aria-labelledby="decisions-title" className="card p-5 sm:p-6">
         <h2 id="decisions-title" className="text-lg font-semibold tracking-tight">
-          {t("board.decisions.title")} {decisions.length ? <span className="text-coral">· {decisions.length}</span> : null}
+          {t("board.decisions.title")} {stats.needsYou ? <span className="text-coral">· {stats.needsYou}</span> : null}
         </h2>
-        {decisions.length ? (
+        {stats.needsYou ? (
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
             {decisions.map((d) => (
               <DecisionCard key={`${d.id}-${d.messages.length}-${d.status}`} deal={d} act={act} locale={locale} />
+            ))}
+            {productionTasks.map((d) => (
+              <ProductionTaskCard key={`p-${d.id}-${d.production!.task!.kind}-${d.production!.reviews.length}`} deal={d} act={act} />
             ))}
           </div>
         ) : (

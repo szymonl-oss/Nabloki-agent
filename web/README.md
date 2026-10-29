@@ -5,7 +5,7 @@ Next.js 16 (App Router), Tailwind CSS 4, Motion, next-intl (PL/EN) i `@anthropic
 - `/pl`, `/en`: strona produktu (wklejenie linku w hero od razu uruchamia agenta)
 - `/pl/app`: start: link do strony marki + opcjonalny brief
 - `/pl/app/<id>`: pokój kampanii: dziennik agenta, „tak rozumiem Twoją markę”, kampanie, twórcy, 👍/👎, pytania i kolejne rundy
-- `/pl/app/<id>/outreach`: Negocjator: ramy, okno weta, „Do Twojej decyzji”, rozmowy z twórcami, wyłącznik
+- `/pl/app/<id>/outreach`: Negocjator i Producent: ramy, okno weta, „Do Twojej decyzji”, rozmowy z twórcami, postęp produkcji, wyłącznik
 
 ## Uruchomienie (Windows PowerShell)
 
@@ -44,6 +44,19 @@ W trybie demo twórcy odpowiadają automatycznie, a doba trwa ok. 20 sekund.
 
 **Praca w tle:** `npm run start` (lub `npm run dev`) uruchamia Negocjatora co 15 s także wtedy, gdy strona jest zamknięta. Na hostingu serverless (Vercel) ustaw `CRON_SECRET` i wywołuj co minutę `GET /api/outreach/cron` z nagłówkiem `Authorization: Bearer <CRON_SECRET>`.
 
+## Producent (etap 3)
+
+Gdy rozmowa kończy się statusem „Dogadane”, agent sam:
+
+1. tworzy kod rabatowy (w Shopify albo lokalnie) i prosi twórcę o adres i datę publikacji,
+2. zakłada szkic zamówienia z rabatem 100% w Shopify (`SHOPIFY_*` i ID wariantów w ramach). Bez Shopify dostajesz zadanie „Wyślij produkt”,
+3. przygotowuje umowę z szablonu (do edycji w ramach). **Umowę zawsze zatwierdza człowiek.** Twórca akceptuje ją odpowiedzią „AKCEPTUJĘ”,
+4. wysyła brief z kodem i terminami, przypomina dzień przed terminem szkicu,
+5. sprawdza szkic: oznaczenie reklamy, kod i obowiązkowe wzmianki sprawdza kod, a zgodność z briefem ocenia Claude. Szkic bez oznaczenia reklamy nigdy nie zostanie zatwierdzony. Po 2 rundach poprawek decydujesz Ty,
+6. odnotowuje link do publikacji.
+
+Wszystko, czego agent nie może zrobić sam, trafia do „Do Twojej decyzji”.
+
 ## Koszty
 
 Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, więc przy publicznym udostępnieniu ustaw `APP_ACCESS_CODE` i `RUNS_PER_DAY`.
@@ -66,7 +79,8 @@ npm run lint
 | `lib/store.ts`, `lib/db.ts` | Zapis runów i waitlisty: Postgres albo `.data/` |
 | `app/api/runs/` | API agenta |
 | `lib/outreach/` | Negocjator: reguły (limity, autonomia, RODO, wypisy), pętla, skrzynka SMTP/IMAP, prompty |
-| `components/outreach/` | Interfejs Negocjatora |
+| `lib/production/` | Producent: reguły treści, umowa, Shopify, pętla od „dogadane” do „opublikowane” |
+| `components/outreach/` | Interfejs Negocjatora i Producenta |
 | `components/app/` | Pokój kampanii |
 | `components/sections/` | Sekcje strony produktu |
 | `messages/pl.json`, `messages/en.json` | Całe copy strony i aplikacji |

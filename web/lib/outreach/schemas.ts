@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CREATOR_TIERS } from "../agent/schemas";
+import { productionSettingsSchema, type Production } from "../production/schemas";
 
 export type Tier = (typeof CREATOR_TIERS)[number];
 
@@ -29,10 +30,23 @@ export const outreachSettingsSchema = z.object({
     followUp: z.enum(AUTONOMY),
     reply: z.enum(AUTONOMY),
   }),
+  /** Stage 3 (producer). Filled with defaults when the first deal is agreed. */
+  production: productionSettingsSchema.optional(),
 });
 export type OutreachSettings = z.infer<typeof outreachSettingsSchema>;
 
-export type MessageKind = "first" | "followup" | "reply" | "dm" | "inbound";
+export type MessageKind =
+  | "first"
+  | "followup"
+  | "reply"
+  | "dm"
+  | "inbound"
+  // producer (stage 3)
+  | "details_request"
+  | "contract"
+  | "brief"
+  | "reminder"
+  | "feedback";
 export type MessageStatus =
   | "awaiting_approval" // waits for a click
   | "scheduled" // goes out at sendAt unless vetoed
@@ -102,6 +116,8 @@ export type Deal = {
   proposedRate: { amount: number; currency: string } | null;
   agreedRate: { amount: number; currency: string } | null;
   escalation: { reason: EscalationReason; summary: string; recommendation: string; suggestedReply: string | null } | null;
+  /** Stage 3: everything after the deal is agreed. */
+  production?: Production;
 };
 
 export type OutreachEvent = {
@@ -125,7 +141,21 @@ export type OutreachEvent = {
     | "vetoed"
     | "approved"
     | "resolved"
-    | "daily_limit";
+    | "daily_limit"
+    | "production_started"
+    | "contract_ready"
+    | "contract_sent"
+    | "contract_accepted"
+    | "order_created"
+    | "ship_manually"
+    | "shipped"
+    | "brief_sent"
+    | "draft_received"
+    | "content_approved"
+    | "changes_requested"
+    | "reminder"
+    | "overdue"
+    | "published";
   dealId?: string;
   detail?: string;
 };

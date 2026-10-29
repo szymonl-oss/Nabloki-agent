@@ -1,0 +1,294 @@
+// Stage 3: from "agreed" to "published". Runs inside the negotiator's tick.
+import type { Run } from "../agent/schemas";
+import { composeBody, gate } from "../outreach/policy";
+import type { Deal } from "../outreach/schemas";
+import { newMessage, now, pushEvent, replySubject, timeScale, withDeal } from "../outreach/state";
+import { getRun } from "../store";
+import { claudeProductionEngine, demoProductionEngine, type ProductionContext, type ProductionEngine } from "./engine";
+import { checkContent, defaultProductionSettings, discountCodeFor, fillTemplate, isContractAcceptance, mergeReview } from "./policy";
+import type { Production } from "./schemas";
+import { createDiscountCode, createSeedingDraftOrder, shopifyConfigured } from "./shopify";
+
+const MAX_CHANGE_ROUNDS = 2;
+
+let engineOverride: ProductionEngine | null = null;
+export function setProductionEngineForTests(e: ProductionEngine | null) {
+  engineOverride = e;
+}
+const engineFor = (run: Run) => engineOverride ?? (run.demo ? demoProductionEngine : claudeProductionEngine);
+
+const fmtDate = (d: Date, locale: string) => d.toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function context(run: Run, deal: Deal): ProductionContext | null {
+  const creator = run.creators.find((c) => c.id === deal.creatorId);
+  const campaign = run.campaigns.find((c) => c.id === deal.campaignId);
+  const o = run.outreach;
+  if (!creator || !campaign || !run.brand || !o) return null;
+  return {
+    brand: run.brand,
+    campaign,
+    creator,
+    deal,
+    settings: o.settings,
+    production: o.settings.production ?? defaultProductionSettings({ brand: run.brand, locale: run.locale }),
+    locale: run.locale,
+  };
+}
+
+function emptyProduction(): Production {
+  return {
+    stage: "details",
+    address: null,
+    postingDate: null,
+    contract: null,
+    shipping: { status: "waiting_address", orderRef: null },
+    discount: null,
+    brief: null,
+    draftDueAt: null,
+    publishDueAt: null,
+    remindersSent: 0,
+    reviews: [],
+    publishedUrl: null,
+    task: null,
+  };
+}
+
+/** Called on every tick: moves each agreed deal one step further where it can. */
+export async function productionStep(runId: string) {
+  const run = (await getRun(runId))!;
+  const o = run.outreach!;
+  const engine = engineFor(run);
+  const scale = timeScale(run);
+  const locale = run.locale;
+
+  for (const deal of o.deals) {
+    if (deal.status !== "agreed" || !deal.email) continue;
+    // Don't start production while the agreement reply itself still waits to go out.
+    if (!deal.production && deal.messages.some((m) => m.status === "scheduled" || m.status === "awaiting_approval")) continue;
+    const ctx = context(run, deal);
+    if (!ctx) continue;
+
+    // 1. Start: discount code, contract draft and a request for address + date.
+    if (!deal.production) {
+      let discount: Production["discount"] = null;
+      if (ctx.production.discountPercent > 0) {
+        const code = discountCodeFor(deal.creatorName);
+        let source: "shopify" | "local" = "local";
+        if (!run.demo && shopifyConfigured()) {
+          try {
+            await createDiscountCode(code, ctx.production.discountPercent, `Nabloki: ${deal.creatorName}`);
+            source = "shopify";
+          } catch (err) {
+            console.error("shopify discount failed", err);
+          }
+        }
+        discount = { code, percent: ctx.production.discountPercent, source };
+      }
+      let request: string;
+      try {
+        request = await engine.detailsRequest(ctx);
+      } catch (err) {
+        console.error("detailsRequest failed", err);
+        continue;
+      }
+      await withDeal(runId, deal.id, (d, out) => {
+        if (d.production) return;
+        out.settings.production ??= ctx.production;
+        const p = emptyProduction();
+        p.discount = discount;
+        d.production = p;
+        const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
+        d.messages.push(newMessage({ direction: "out", kind: "details_request", subject: replySubject(d), body: composeBody(request, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        pushEvent(out, { kind: "production_started", dealId: d.id, detail: d.creatorName });
+      });
+      continue;
+    }
+
+    const p = deal.production;
+
+    // 2. Shipping as soon as the address is known (in parallel with the contract).
+    if (p.address && p.shipping.status === "waiting_address") {
+      let status: Production["shipping"]["status"] = "manual";
+      let orderRef: string | null = null;
+      if (!run.demo && shopifyConfigured() && ctx.production.shopifyVariantIds.length) {
+        try {
+          orderRef = await createSeedingDraftOrder(ctx.production.shopifyVariantIds, `${deal.creatorName} (${deal.email})\n${p.address}\nNabloki: ${ctx.campaign.name}`);
+          status = "ordered";
+        } catch (err) {
+          console.error("shopify draft order failed", err);
+        }
+      } else if (run.demo) {
+        status = "ordered";
+        orderRef = `#D${deal.id.slice(0, 4).toUpperCase()}`;
+      }
+      await withDeal(runId, deal.id, (d, out) => {
+        const pp = d.production!;
+        if (pp.shipping.status !== "waiting_address") return;
+        pp.shipping = { status, orderRef };
+        if (status === "manual" && !pp.task) pp.task = { kind: "ship_manually", note: pp.address ?? "" };
+        pushEvent(out, { kind: status === "ordered" ? "order_created" : "ship_manually", dealId: d.id, detail: d.creatorName });
+      });
+    }
+
+    // 3. Address known → contract draft for the brand to approve (contracts always need a person).
+    if (p.address && !p.contract) {
+      const draftDue = new Date(now().getTime() + ctx.production.draftDays * scale.day);
+      const publishDue = p.postingDate && !Number.isNaN(Date.parse(p.postingDate)) ? new Date(p.postingDate) : new Date(now().getTime() + ctx.production.publishDays * scale.day);
+      const fee = deal.agreedRate ? `${deal.agreedRate.amount} ${deal.agreedRate.currency}` : locale === "pl" ? "produkty (barter)" : "products (gifting)";
+      const text = fillTemplate(ctx.production.contractTemplate, {
+        brand: ctx.settings.brandName,
+        creator: deal.creatorName,
+        email: deal.email,
+        campaign: ctx.campaign.name,
+        deliverables: ctx.campaign.formats.slice(0, 2).join(", "),
+        draftDue: fmtDate(draftDue, locale),
+        publishDue: fmtDate(publishDue, locale),
+        fee,
+        products: ctx.production.productsText || "—",
+        disclosure: ctx.production.disclosureTags.join(", "),
+      });
+      await withDeal(runId, deal.id, (d, out) => {
+        const pp = d.production!;
+        if (pp.contract) return;
+        pp.stage = "contract";
+        pp.contract = { text, status: "draft" };
+        pp.draftDueAt = draftDue.toISOString();
+        pp.publishDueAt = publishDue.toISOString();
+        pp.task = { kind: "approve_contract", note: "" };
+        pushEvent(out, { kind: "contract_ready", dealId: d.id, detail: d.creatorName });
+      });
+      continue;
+    }
+
+    // 4. Contract accepted → brief.
+    if (p.contract?.status === "accepted" && !p.brief) {
+      let brief: string;
+      try {
+        brief = await engine.brief({
+          ...ctx,
+          discountCode: p.discount?.code ?? null,
+          draftDue: fmtDate(new Date(p.draftDueAt!), locale),
+          publishDue: fmtDate(new Date(p.publishDueAt!), locale),
+        });
+      } catch (err) {
+        console.error("brief failed", err);
+        continue;
+      }
+      await withDeal(runId, deal.id, (d, out) => {
+        const pp = d.production!;
+        if (pp.brief) return;
+        pp.brief = { text: brief, sentAt: null };
+        pp.stage = "content";
+        const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
+        d.messages.push(newMessage({ direction: "out", kind: "brief", subject: replySubject(d), body: composeBody(brief, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        pushEvent(out, { kind: "brief_sent", dealId: d.id, detail: d.creatorName });
+      });
+      continue;
+    }
+
+    // 5. Deadlines: one reminder a day before the draft is due, escalate when overdue.
+    if (p.stage === "content" && p.draftDueAt && !p.reviews.length) {
+      const due = new Date(p.draftDueAt).getTime();
+      const t = now().getTime();
+      if (p.remindersSent === 0 && t > due - scale.day) {
+        await withDeal(runId, deal.id, (d, out) => {
+          const pp = d.production!;
+          if (pp.remindersSent) return;
+          pp.remindersSent = 1;
+          const body =
+            d.language === "pl"
+              ? `Hej! Przypominam, że szkic do akceptacji czekamy do ${fmtDate(new Date(pp.draftDueAt!), locale)}. Gdyby coś było niejasne w briefie, pisz śmiało.`
+              : `Hi! A friendly reminder that we're expecting your draft by ${fmtDate(new Date(pp.draftDueAt!), locale)}. If anything in the brief is unclear, just ask.`;
+          d.messages.push(newMessage({ direction: "out", kind: "reminder", subject: replySubject(d), body: composeBody(body, out.settings, null), status: "scheduled", sendAt: now().toISOString() }));
+          pushEvent(out, { kind: "reminder", dealId: d.id, detail: d.creatorName });
+        });
+      } else if (t > due + 2 * scale.day && !p.task) {
+        await withDeal(runId, deal.id, (d, out) => {
+          d.production!.task = { kind: "overdue", note: "" };
+          pushEvent(out, { kind: "overdue", dealId: d.id, detail: d.creatorName });
+        });
+      }
+    }
+  }
+}
+
+/** Handles a creator email for a deal in production. Returns true if it was handled here. */
+export async function productionInbound(runId: string, dealId: string, inbound: string) {
+  const run = (await getRun(runId))!;
+  const deal = run.outreach!.deals.find((d) => d.id === dealId);
+  if (!deal?.production) return false;
+  const ctx = context(run, deal);
+  if (!ctx) return false;
+  const engine = engineFor(run);
+  const scale = timeScale(run);
+  const p = deal.production;
+
+  // Contract acceptance is recognised in code too, so it doesn't depend on the model.
+  let analysis = await engine.analyzeReply({ ...ctx, inbound }).catch((err) => {
+    console.error("production analyzeReply failed", err);
+    return null;
+  });
+  if (p.contract?.status === "sent" && isContractAcceptance(inbound)) {
+    analysis = { kind: "contract_accepted", address: null, postingDate: null, submission: null, publishedUrl: null, reply: null };
+  }
+  if (!analysis) {
+    await withDeal(runId, dealId, (d) => {
+      d.production!.task = { kind: "check_message", note: inbound.slice(0, 300) };
+    });
+    return true;
+  }
+
+  if (analysis.kind === "draft_submission" && analysis.submission) {
+    const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale });
+    const model = await engine
+      .reviewContent({ ...ctx, submission: analysis.submission, brief: p.brief?.text ?? "", codeIssues: check.issues })
+      .catch(() => ({ verdict: "escalate" as const, issues: [], feedback: "" }));
+    let review = mergeReview(model, check, run.locale);
+    // After two rounds of changes a person decides, so the creator isn't stuck in a loop.
+    if (review.verdict === "changes" && p.reviews.filter((r) => r.verdict === "changes").length >= MAX_CHANGE_ROUNDS) {
+      review = { ...review, verdict: "escalate" };
+    }
+    await withDeal(runId, dealId, (d, out) => {
+      const pp = d.production!;
+      pp.reviews.push({ id: crypto.randomUUID().slice(0, 8), at: now().toISOString(), submission: analysis.submission!, ...review });
+      pushEvent(out, { kind: "draft_received", dealId: d.id, detail: d.creatorName });
+      if (review.verdict === "escalate") {
+        pp.task = { kind: "review_content", note: review.issues.join(" ") };
+        return;
+      }
+      const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
+      const body = review.verdict === "changes" && review.issues.length && !review.feedback.includes(review.issues[0]) ? `${review.feedback}\n\n${review.issues.map((i) => `• ${i}`).join("\n")}` : review.feedback;
+      d.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(d), body: composeBody(body, out.settings, null), status: g.status, sendAt: g.sendAt }));
+      if (review.verdict === "approve") {
+        pp.stage = "approved";
+        pp.task = null;
+        pushEvent(out, { kind: "content_approved", dealId: d.id, detail: d.creatorName });
+      } else {
+        pushEvent(out, { kind: "changes_requested", dealId: d.id, detail: d.creatorName });
+      }
+    });
+    return true;
+  }
+
+  await withDeal(runId, dealId, (d, out) => {
+    const pp = d.production!;
+    if (analysis.kind === "details") {
+      if (analysis.address) pp.address = analysis.address;
+      if (analysis.postingDate) pp.postingDate = analysis.postingDate;
+    } else if (analysis.kind === "contract_accepted" && pp.contract?.status === "sent") {
+      pp.contract.status = "accepted";
+      pushEvent(out, { kind: "contract_accepted", dealId: d.id, detail: d.creatorName });
+    } else if (analysis.kind === "published" && analysis.publishedUrl && /^https?:\/\//.test(analysis.publishedUrl)) {
+      pp.publishedUrl = analysis.publishedUrl;
+      pp.stage = "published";
+      pp.task = null;
+      pushEvent(out, { kind: "published", dealId: d.id, detail: d.creatorName });
+    } else if (analysis.kind === "question" && analysis.reply) {
+      const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
+      d.messages.push(newMessage({ direction: "out", kind: "reply", subject: replySubject(d), body: composeBody(analysis.reply, out.settings, null), status: g.status, sendAt: g.sendAt }));
+    } else {
+      pp.task = { kind: "check_message", note: inbound.slice(0, 300) };
+    }
+  });
+  return true;
+}

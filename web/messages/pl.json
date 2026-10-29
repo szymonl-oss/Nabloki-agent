@@ -15,7 +15,7 @@
     "app": "Wypróbuj"
   },
   "hero": {
-    "badge": "Strateg kampanii i Negocjator są już dostępni",
+    "badge": "Strateg, Negocjator i Producent są już dostępni",
     "titleA": "Wklej link do strony.",
     "titleB": "Agent zrobi resztę.",
     "subtitle": "Nabloki analizuje Twoją markę, wymyśla kampanie i dobiera do nich twórców z YouTube, TikToka, Instagrama, Facebooka i X. Ty oceniasz kciukiem, a agent poprawia, aż trafi.",
@@ -134,11 +134,11 @@
         "body": "Przekazujesz polubionych twórców, a agent znajduje publiczny kontakt, pisze, robi follow-upy i negocjuje w Twoich widełkach. Ty czuwasz przez okno weta i eskalacje."
       }
     ],
-    "digestLabel": "Negocjator już działa · kolejne etapy",
+    "digestLabel": "Negocjator i Producent już działają · kolejne etapy",
     "digestSample": [
       "Negocjator: pisze do twórców i negocjuje w Twoich widełkach (dostępny).",
-      "Producent: umowy, produkty, kody rabatowe i briefy.",
-      "Kontrola treści: sprawdza szkice przed publikacją.",
+      "Producent: umowy, produkty, kody rabatowe, briefy i kontrola treści (dostępny).",
+      "Raporty na Slacku: eskalacje i podsumowania bez otwierania aplikacji.",
       "Analityk: wyniki, sprzedaż z kodów i zwrot z kampanii.",
       "Opiekun relacji: buduje grupę stałych ambasadorów marki."
     ]
@@ -192,7 +192,7 @@
           "Do 3 marek",
           "Wszystko ze Startera",
           "Negocjator: outreach i negocjacje",
-          "Kontrola treści (wkrótce)",
+          "Producent: umowy, briefy, kontrola treści",
           "Raport wyników (wkrótce)"
         ]
       },
@@ -231,7 +231,7 @@
       },
       {
         "q": "Czy agent sam kontaktuje się z twórcami?",
-        "a": "Tak, jeśli przekażesz mu twórców. Negocjator szuka publicznego e-maila, pisze, robi follow-upy i negocjuje w Twoich widełkach. Ty decydujesz, ile może sam: każda wiadomość może czekać na akceptację albo wychodzić po oknie weta. Stawki powyżej limitu zawsze trafiają do Ciebie, a jednym kliknięciem wstrzymasz wszystko. DM-ów na Instagramie i TikToku agent nie wysyła sam, tylko przygotowuje je do wysłania ręcznie."
+        "a": "Tak, jeśli przekażesz mu twórców. Negocjator szuka publicznego e-maila, pisze, robi follow-upy i negocjuje w Twoich widełkach. Ty decydujesz, ile może sam: każda wiadomość może czekać na akceptację albo wychodzić po oknie weta. Stawki powyżej limitu zawsze trafiają do Ciebie, a jednym kliknięciem wstrzymasz wszystko. DM-ów na Instagramie i TikToku agent nie wysyła sam, tylko przygotowuje je do wysłania ręcznie. Po dogadaniu współpracy Producent zbiera adres, przygotowuje umowę (zatwierdzasz ją Ty), kod rabatowy i brief, a potem sprawdza szkic treści przed publikacją."
       },
       {
         "q": "Czym to się różni od Modash albo HypeAuditor?",
@@ -482,7 +482,7 @@
   },
   "outreach": {
     "title": "Negocjator",
-    "eyebrow": "Etap 2 · Agent pracuje, Ty czuwasz",
+    "eyebrow": "Etapy 2–3 · Agent pracuje, Ty czuwasz",
     "backToPlan": "Wróć do planu kampanii",
     "open": "Negocjator",
     "handoff": "Przekaż do Negocjatora ({count})",
@@ -550,7 +550,8 @@
         "sentToday": "Wysłane dziś",
         "replies": "Odpowiedzi",
         "needsYou": "Do Twojej decyzji",
-        "agreed": "Dogadani"
+        "agreed": "Dogadani",
+        "published": "Opublikowane"
       },
       "decisions": {
         "title": "Do Twojej decyzji",
@@ -624,7 +625,12 @@
         "followup": "Follow-up",
         "reply": "Odpowiedź",
         "dm": "Wiadomość prywatna",
-        "inbound": "Od twórcy"
+        "inbound": "Od twórcy",
+        "details_request": "Prośba o dane",
+        "contract": "Umowa",
+        "brief": "Brief",
+        "reminder": "Przypomnienie",
+        "feedback": "Uwagi do treści"
       },
       "log": {
         "title": "Dziennik Negocjatora",
@@ -647,8 +653,89 @@
           "vetoed": "Zatrzymałeś wiadomość do: {detail}",
           "approved": "Zatwierdziłeś wiadomość do: {detail}",
           "resolved": "Rozstrzygnięte: {detail}",
-          "daily_limit": "Osiągnięty dzienny limit wysyłek, resztę wyślę jutro"
+          "daily_limit": "Osiągnięty dzienny limit wysyłek, resztę wyślę jutro",
+          "production_started": "Start produkcji: {detail}",
+          "contract_ready": "Umowa gotowa do zatwierdzenia: {detail}",
+          "contract_sent": "Wysłano umowę: {detail}",
+          "contract_accepted": "Umowa zaakceptowana: {detail}",
+          "order_created": "Zamówienie produktu: {detail}",
+          "ship_manually": "Produkt do wysłania ręcznie: {detail}",
+          "shipped": "Produkt wysłany: {detail}",
+          "brief_sent": "Brief dla: {detail}",
+          "draft_received": "Szkic treści od: {detail}",
+          "content_approved": "Treść zatwierdzona: {detail}",
+          "changes_requested": "Poproszono o poprawki: {detail}",
+          "reminder": "Przypomnienie o terminie: {detail}",
+          "overdue": "Termin minął: {detail}",
+          "published": "Opublikowano: {detail}"
         }
+      }
+    },
+    "production": {
+      "title": "Produkcja",
+      "steps": {
+        "details": "Adres i termin",
+        "contract": "Umowa",
+        "shipping": "Produkt",
+        "brief": "Brief",
+        "content": "Treść",
+        "published": "Publikacja"
+      },
+      "discount": "Kod rabatowy",
+      "order": "Zamówienie",
+      "draftDue": "Szkic do",
+      "publishDue": "Publikacja do",
+      "viewPost": "Zobacz post",
+      "shippingStatus": {
+        "waiting_address": "Czeka na adres",
+        "ordered": "Zamówione",
+        "manual": "Do wysłania ręcznie",
+        "shipped": "Wysłane"
+      },
+      "submission": "Szkic od twórcy",
+      "issues": "Uwagi",
+      "tasks": {
+        "approve_contract": {
+          "title": "Umowa do zatwierdzenia",
+          "hint": "Po zatwierdzeniu agent wyśle umowę, a twórca zaakceptuje ją odpowiedzią „AKCEPTUJĘ”.",
+          "action": "Zatwierdź i wyślij umowę"
+        },
+        "ship_manually": {
+          "title": "Wyślij produkt",
+          "hint": "Bez integracji ze Shopify paczkę trzeba nadać ręcznie.",
+          "action": "Oznacz jako wysłane"
+        },
+        "review_content": {
+          "title": "Oceń treść",
+          "hint": "Agent nie jest pewien albo poprawki trwają za długo.",
+          "approve": "Zatwierdź treść",
+          "changes": "Poproś o poprawki",
+          "placeholder": "Wiadomość do twórcy"
+        },
+        "check_message": {
+          "title": "Wiadomość do sprawdzenia",
+          "hint": "Agent nie wiedział, jak odpowiedzieć.",
+          "reply": "Odpowiedz",
+          "done": "Załatwione"
+        },
+        "overdue": {
+          "title": "Termin minął",
+          "hint": "Twórca nie przysłał szkicu na czas.",
+          "reply": "Napisz do twórcy",
+          "done": "Załatwione"
+        }
+      },
+      "settings": {
+        "title": "Produkcja: umowa, kody i brief",
+        "discountPercent": "Rabat w kodzie (%)",
+        "productsText": "Co wysyłamy twórcom",
+        "variantIds": "ID wariantów Shopify (po przecinku, opcjonalnie)",
+        "draftDays": "Dni na szkic",
+        "publishDays": "Dni do publikacji",
+        "disclosureTags": "Oznaczenie reklamy (po przecinku)",
+        "mustMention": "Obowiązkowe wzmianki (po przecinku)",
+        "contractTemplate": "Szablon umowy",
+        "templateHint": "Pola w podwójnych nawiasach klamrowych agent wypełni sam: brand, creator, email, campaign, deliverables, draftDue, publishDue, fee, products, disclosure."
       }
     }
   }
