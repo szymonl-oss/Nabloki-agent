@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "title": "Nabloki: AI agent do influencer marketingu, który robi robotę",
+    "description": "Nabloki sam znajduje twórców, weryfikuje audytorium, pisze spersonalizowane maile i prowadzi rozmowy. Ty tylko zatwierdzasz na Slacku. Bez kolejnego dashboardu."
+  },
+  "nav": {
+    "how": "Jak działa",
+    "features": "Funkcje",
+    "pricing": "Cennik",
+    "faq": "FAQ",
+    "cta": "Dołącz do waitlisty",
+    "menu": "Menu",
+    "close": "Zamknij",
+    "language": "Język"
+  },
+  "hero": {
+    "badge": "Wczesny dostęp dla marek D2C",
+    "titleA": "Agent, który robi influencer marketing.",
+    "titleB": "Nie kolejny dashboard.",
+    "subtitle": "Nabloki sam znajduje twórców, sprawdza ich audytorium, pisze spersonalizowane maile i prowadzi rozmowy aż do „wchodzę w to”. Ty tylko zatwierdzasz na Slacku.",
+    "ctaPrimary": "Dołącz do waitlisty",
+    "ctaSecondary": "Zobacz, jak działa",
+    "note": "Pierwsze marki wdrażamy ręcznie, razem z Tobą."
+  },
+  "feed": {
+    "label": "Przykładowy poranek agenta",
+    "channel": "#influencerzy",
+    "agent": "Nabloki",
+    "items": [
+      {
+        "time": "07:00",
+        "title": "Przejrzałem 186 profili z Twojej niszy",
+        "meta": "Źródła: klienci ze Shopify, oznaczenia marki, lookalike"
+      },
+      {
+        "time": "07:04",
+        "title": "Odrzuciłem 154",
+        "meta": "Kupione obserwacje, audytorium spoza Polski, brak aktywności od 30 dni"
+      },
+      {
+        "time": "07:09",
+        "title": "32 pasuje do briefu, wybrałem 11 najlepszych na dziś",
+        "meta": "Każdy z uzasadnieniem i cytatem z ostatnich postów"
+      },
+      {
+        "time": "07:12",
+        "title": "11 maili czeka na Twoją akceptację",
+        "meta": "Średnio 2 min czytania na całą paczkę"
+      }
+    ],
+    "approve": "Zatwierdź wszystkie",
+    "edit": "Edytuj",
+    "approved": "Wysłano 11 maili · follow-upy zaplanowane"
+  },
+  "integrations": {
+    "label": "Pracuje tam, gdzie Ty już pracujesz"
+  },
+  "vs": {
+    "eyebrow": "Dashboard kontra agent",
+    "title": "Narzędzia pokazują dane. Nabloki robi z nimi robotę.",
+    "dashboardLabel": "Typowe narzędzie do influencerów",
+    "agentLabel": "Nabloki",
+    "rows": [
+      {
+        "dashboard": "Filtrujesz bazę i przeglądasz 200 profili",
+        "agent": "Dostajesz 11 sprawdzonych twórców z uzasadnieniem"
+      },
+      {
+        "dashboard": "Sam piszesz maile, kopiując szablon",
+        "agent": "Każdy mail nawiązuje do konkretnego posta twórcy"
+      },
+      {
+        "dashboard": "Pamiętasz o follow-upach w arkuszu",
+        "agent": "Follow-upy w 3. i 7. dniu dzieją się same"
+      },
+      {
+        "dashboard": "Odpowiedzi giną w skrzynce",
+        "agent": "Agent klasyfikuje, odpisuje i eskaluje tylko to, co ważne"
+      },
+      {
+        "dashboard": "Raport to wykres, który trzeba zinterpretować",
+        "agent": "W poniedziałek dostajesz 5 zdań: co zadziałało i co zmienić"
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "Jak to działa",
+    "title": "Cztery etapy. Ty jesteś tylko w jednym.",
+    "subtitle": "Agent prowadzi cały proces. Zatrzymuje się wyłącznie tam, gdzie decyzja należy do Ciebie.",
+    "steps": [
+      {
+        "tag": "01 · Discover",
+        "title": "Znajduje twórców, którzy już pasują",
+        "body": "Zaczyna od najcieplejszych źródeł: Twoich klientów, którzy prowadzą profile, i osób, które już oznaczają markę. Potem szuka podobnych twórców w licencjonowanej bazie danych.",
+        "mock": [
+          "Klienci Shopify z profilem: 23",
+          "Oznaczenia marki w 30 dni: 41",
+          "Lookalike z bazy: 122"
+        ]
+      },
+      {
+        "tag": "02 · Vet",
+        "title": "Weryfikuje jak doświadczony manager",
+        "body": "Twarde filtry odrzucają kupione obserwacje, obce audytorium i martwe konta. Potem agent czyta ostatnie posty i ocenia dopasowanie do briefu oraz bezpieczeństwo marki.",
+        "mock": [
+          "Audytorium PL: 78% ✓",
+          "Fake followers: 4% ✓",
+          "Dopasowanie do briefu: 91/100"
+        ]
+      },
+      {
+        "tag": "03 · Outreach",
+        "title": "Pisze, a Ty zatwierdzasz jednym kliknięciem",
+        "body": "Każdy mail odnosi się do prawdziwego posta twórcy. Paczka trafia na Slacka, a po Twojej akceptacji wychodzi z rozgrzanej skrzynki w bezpiecznym tempie.",
+        "mock": [
+          "11 szkiców gotowych",
+          "Zatwierdzone: 10 · Edytowane: 1",
+          "Wysyłka: 07:30–09:10"
+        ]
+      },
+      {
+        "tag": "04 · Inbox",
+        "title": "Prowadzi rozmowy do etapu „wchodzę w to”",
+        "body": "Agent rozpoznaje zainteresowanie, pytania i odmowy. Odpowiada, wysyła brief i oddaje Ci gotowy lead, a przy rozmowie o stawkach proponuje kontrofertę w Twoim budżecie.",
+        "mock": [
+          "Odpowiedzi: 6",
+          "Zainteresowani: 3",
+          "Do Twojej decyzji: 1 (stawka)"
+        ]
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "Funkcje",
+    "title": "Zbudowany, żeby oddać Ci czas, a nie zabrać uwagę.",
+    "items": [
+      {
+        "title": "Poziomy autonomii",
+        "body": "Dla każdej akcji wybierasz: tylko szkic, akceptacja albo automat. Zaczynasz od pełnej kontroli i oddajesz ją, kiedy zaufasz szkicom.",
+        "levels": [
+          "Szkic",
+          "Akceptacja",
+          "Automat"
+        ]
+      },
+      {
+        "title": "Personalizacja z dowodem",
+        "body": "Agent nie zmyśla. Każde nawiązanie w mailu wskazuje post, z którego pochodzi."
+      },
+      {
+        "title": "RODO od pierwszego dnia",
+        "body": "Tylko publiczne adresy biznesowe, informacja o źródle danych i wypis respektowany automatycznie."
+      },
+      {
+        "title": "Dostarczalność",
+        "body": "Osobna domena, rozgrzewanie skrzynki i dzienne limity, żeby maile trafiały do skrzynki odbiorczej, a nie do spamu."
+      },
+      {
+        "title": "Brief marki jako mózg",
+        "body": "Wartości, estetyka, tematy zakazane i budżety per tier. Agent używa ich przy każdej decyzji i uczy się z Twoich poprawek."
+      },
+      {
+        "title": "Raport w 5 zdaniach",
+        "body": "W poniedziałek na Slacku: ile wysłano, kto odpowiedział, co zadziałało i co agent proponuje zmienić."
+      }
+    ],
+    "digestLabel": "Przykładowy raport z poniedziałku",
+    "digestSample": [
+      "Wysłano 54 maile, odpowiedziało 17 osób (31%).",
+      "6 twórców chce współpracy, 2 czekają na Twoją decyzję o stawce.",
+      "Najlepiej działa nawiązanie do rolek z rutyną, słabiej do zdjęć produktowych.",
+      "Proponuję przesunąć część budżetu z makro na mikrotwórców (10–50 tys.).",
+      "Na przyszły tydzień: 60 nowych kandydatów, pierwsza paczka jutro o 7:00."
+    ]
+  },
+  "email": {
+    "eyebrow": "Bez szablonów",
+    "title": "Każdy mail jest o twórcy, nie o Tobie.",
+    "subtitle": "Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
+    "to": "Do",
+    "toValue": "ola@przykladowa-tworczyni.pl",
+    "subject": "Temat",
+    "subjectValue": "Twój poranny rytuał z rolki z 14.10",
+    "greeting": "Cześć Ola,",
+    "before": "widziałam Twoją rolkę, w której ",
+    "highlight": "rozbierasz na czynniki pierwsze skład kremów z filtrem i mówisz, że nikt nie robi tego dobrze dla cery naczynkowej",
+    "after": ". Robimy krem dokładnie z tą myślą i chętnie wyślemy Ci go bez żadnych zobowiązań. Jeśli Ci się spodoba, pogadajmy o współpracy na Twoich warunkach.",
+    "signature": "Kasia, marka Przykład",
+    "sourceLabel": "Źródło nawiązania",
+    "sourcePost": "Rolka · 14 października",
+    "sourceText": "„Przetestowałam 9 kremów z SPF na cerze naczynkowej. Spoiler: żaden nie jest idealny…”",
+    "sourceStats": "48 tys. wyświetleń · 6,1% ER",
+    "example": "Przykładowe dane, wygenerowane na potrzeby demo"
+  },
+  "pricing": {
+    "eyebrow": "Cennik",
+    "title": "Płacisz za wykonaną pracę, nie za miejsca w dashboardzie.",
+    "monthly": "Miesięcznie",
+    "yearly": "Rocznie",
+    "yearlyBadge": "2 miesiące gratis",
+    "perMonth": "/ mies.",
+    "billedYearly": "płatne rocznie",
+    "popular": "Najczęściej wybierany",
+    "cta": "Dołącz do waitlisty",
+    "note": "Ceny wczesnego dostępu, netto. Pierwsze 14 dni możesz zrezygnować bez kosztów.",
+    "plans": [
+      {
+        "name": "Starter",
+        "description": "Dla marki, która zaczyna współprace z twórcami.",
+        "features": [
+          "1 marka",
+          "Do 300 maili miesięcznie",
+          "Discovery i weryfikacja",
+          "Outreach z akceptacją na Slacku",
+          "Automatyczne follow-upy"
+        ]
+      },
+      {
+        "name": "Growth",
+        "description": "Dla marki, która chce stałego strumienia współprac.",
+        "features": [
+          "1 marka",
+          "Do 1500 maili miesięcznie",
+          "Wszystko ze Startera",
+          "Agent obsługujący skrzynkę",
+          "Poziomy autonomii",
+          "Integracja ze Shopify",
+          "Poniedziałkowy raport"
+        ]
+      },
+      {
+        "name": "Agency",
+        "description": "Dla agencji prowadzących wiele marek.",
+        "features": [
+          "Do 10 marek",
+          "Do 5000 maili miesięcznie",
+          "Wszystko z Growth",
+          "Osobne workspace’y i briefy",
+          "Priorytetowe wsparcie"
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Pytania, które słyszymy najczęściej",
+    "items": [
+      {
+        "q": "Czy Nabloki wysyła maile bez mojej zgody?",
+        "a": "Domyślnie nie. Każda wiadomość czeka na akceptację na Slacku. Możesz włączyć automat dla wybranych akcji, np. follow-upów, kiedy zaufasz szkicom. O stawkach agent nigdy nie decyduje sam: proponuje kontrofertę, a decyzja należy do Ciebie."
+      },
+      {
+        "q": "Skąd bierzecie dane o twórcach?",
+        "a": "Z trzech źródeł: Twoich klientów w Shopify, oznaczeń Twojej marki na Instagramie oraz licencjonowanej bazy dostawcy danych o twórcach. Nie scrapujemy prywatnych informacji."
+      },
+      {
+        "q": "Jak wygląda kwestia RODO?",
+        "a": "Kontaktujemy się wyłącznie przez publiczne adresy biznesowe. Każda wiadomość zawiera informację o źródle danych i możliwość wypisu, którą agent respektuje automatycznie. Dane odrzuconych profili usuwamy po 6 miesiącach."
+      },
+      {
+        "q": "Czy agent pisze DM-y na Instagramie albo TikToku?",
+        "a": "Nie automatycznie, bo łamałoby to regulaminy platform. Agent może przygotować szkic wiadomości, który wyślesz ręcznie."
+      },
+      {
+        "q": "Czym to się różni od Modash albo HypeAuditor?",
+        "a": "To bazy danych z dashboardem: dostajesz listę do przejrzenia. Nabloki korzysta z takich danych, ale zamiast listy dostajesz wykonaną pracę: wysłane maile, obsłużone odpowiedzi i gotowe leady."
+      },
+      {
+        "q": "Czego potrzebuję, żeby zacząć?",
+        "a": "Slacka, skrzynki w Google Workspace i ok. 30 minut na wspólne uzupełnienie briefu marki. Integracja ze Shopify jest opcjonalna, ale daje najlepsze leady."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Oddaj agentowi robotę. Zatrzymaj decyzje.",
+    "subtitle": "Zapisz się na waitlistę. Odezwiemy się, kiedy będziemy gotowi wdrożyć Twoją markę.",
+    "email": "E-mail służbowy",
+    "emailPlaceholder": "ty@twojamarka.pl",
+    "brand": "Marka lub agencja",
+    "brandPlaceholder": "np. Twoja Marka",
+    "role": "Kim jesteś?",
+    "roles": {
+      "brand": "Marka D2C",
+      "agency": "Agencja",
+      "other": "Inne"
+    },
+    "submit": "Zapisz mnie",
+    "submitting": "Zapisuję…",
+    "success": "Jesteś na liście. Napiszemy do Ciebie, zanim ktokolwiek inny zobaczy produkt.",
+    "errorEmail": "Podaj poprawny adres e-mail.",
+    "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+    "consent": "Użyjemy Twojego adresu tylko do kontaktu w sprawie Nabloki. Wypiszesz się jednym kliknięciem."
+  },
+  "footer": {
+    "tagline": "Agent do influencer marketingu, który robi robotę.",
+    "rights": "Wszelkie prawa zastrzeżone.",
+    "privacy": "Prywatność",
+    "contact": "Kontakt"
+  }
+}
