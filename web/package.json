@@ -29,8 +29,10 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/smtp-server": "^3.5.13",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "smtp-server": "^3.21.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.5"

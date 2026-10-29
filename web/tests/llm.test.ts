@@ -16,7 +16,7 @@ function fakeClient(attempts: FakeMessage[][]) {
           calls.push(params);
           const turns = attempts[calls.length - 1] ?? [];
           return (async function* () {
-            for (const t of turns) yield t;
+            for (const t of turns) yield { finalMessage: async () => t };
           })();
         },
       },

@@ -69,7 +69,11 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
 
     let runner;
     try {
+      // Streaming: research turns with web search can run for minutes, and the SDK
+      // refuses long non-streaming requests. (Without eager input streaming, so the
+      // strict submit schema keeps being enforced server-side.)
       runner = anthropic().beta.messages.toolRunner({
+        stream: true,
         model: MODEL,
         max_tokens: 32000,
         system: step.system,
@@ -86,7 +90,8 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
 
     let last: BetaMessage | null = null;
     try {
-      for await (const message of runner) {
+      for await (const stream of runner) {
+        const message = await stream.finalMessage();
         last = message;
         await emitToolEvents(message, submit.name, step.emit);
         for (const block of message.content) {
@@ -97,6 +102,7 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
       }
     } catch (err) {
       if (err instanceof Anthropic.APIError) throw new AgentError("api", `${err.status}: ${err.message}`);
+      if (err instanceof Anthropic.AnthropicError) throw new AgentError("api", err.message);
       throw err;
     }
 
@@ -126,6 +132,7 @@ export async function runParseStep<S extends z.ZodType>(input: {
     });
   } catch (err) {
     if (err instanceof Anthropic.APIError) throw new AgentError("api", `${err.status}: ${err.message}`);
+    if (err instanceof Anthropic.AnthropicError) throw new AgentError("api", err.message);
     throw err;
   }
   if (response.stop_reason === "refusal") throw new AgentError("refusal");
