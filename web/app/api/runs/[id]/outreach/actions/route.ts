@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { z } from "zod";
-import { checkAccess } from "@/lib/guard";
+import { requireRun } from "@/lib/auth/access";
 import { ActionError, applyAction } from "@/lib/outreach/actions";
 import { tick } from "@/lib/outreach/runner";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
@@ -32,7 +32,8 @@ const schema = z.discriminatedUnion("action", [
 
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {
   const { id: runId } = await params;
-  if (checkAccess(request) !== "ok") return Response.json({ error: "code_required" }, { status: 401 });
+  const access = await requireRun(request, runId);
+  if (access instanceof Response) return access;
   let body: unknown;
   try {
     body = await request.json();

@@ -129,5 +129,6 @@ Zasada: **liczby liczy kod** (`buildReport`, `rateCollaboration`, `parseCount`),
 | ✅ | Powiadomienia o sprawach „Do Twojej decyzji” (Slack, e-mail) | Czuwanie bez otwierania aplikacji |
 | ✅ | Pamięć marki między kampaniami: ambasadorzy, „nie wracamy”, trwałe wypisy | Agent planuje lepiej z każdą kampanią |
 | ✅ | Monitoring komentarzy pod filmami YouTube: nastroje, pytania, kryzys | Szybka reakcja na problemy |
-| Do decyzji | Konta użytkowników i logowanie, logowanie skrzynki przez Google (OAuth), dostawca zweryfikowanych danych o twórcach | Wymaga wyboru dostawcy i kluczy |
+| ✅ | Konta: e-mail + hasło, rejestracja z zaproszenia, reset hasła, kampanie przypisane do właściciela, panel zaproszeń | Wczesny dostęp pod kontrolą |
+| Do decyzji | Zespoły (workspace’y), logowanie przez Google, podpinanie skrzynki przez Google (OAuth), dostawca zweryfikowanych danych o twórcach | Wymaga wyboru dostawcy i kluczy |
 | Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |

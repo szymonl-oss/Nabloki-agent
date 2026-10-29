@@ -91,6 +91,9 @@ export function Nav() {
           <div className="hidden sm:block">
             <LangSwitch />
           </div>
+          <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
+            {t("login")}
+          </Link>
           <Link href="/app" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
             {t("app")}
           </Link>
@@ -132,6 +135,9 @@ export function Nav() {
             </ul>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-4">
               <LangSwitch />
+              <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
+                {t("login")}
+              </Link>
               <Link href="/app" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
                 {t("app")}
               </Link>

@@ -21,6 +21,16 @@ npm run dev
 
 Otwórz `http://localhost:3000`. **Bez klucza API aplikacja działa w trybie demo** (fikcyjna marka i twórcy), żeby dało się przeklikać cały proces.
 
+## Konta i logowanie
+
+Aplikacja (`/pl/app/...`) wymaga zalogowania. Rejestracja jest **tylko z zaproszenia**:
+
+1. W `.env.local` ustaw `ADMIN_EMAIL=twoj@adres.pl` i zrestartuj serwer.
+2. Wejdź na `/pl/register` i załóż konto na ten adres. Kod zaproszenia nie jest potrzebny, a konto dostaje rolę admina.
+3. W aplikacji kliknij „Zaproszenia”, utwórz link (opcjonalnie przypisany do adresu e-mail) i wyślij go osobie z waitlisty. Mailem wyślesz go jednym kliknięciem, jeśli masz skonfigurowane SMTP.
+
+Hasła są hashowane (scrypt), sesja trwa 30 dni (ciasteczko `httpOnly`), a logowanie ma limit prób. Reset hasła działa mailem, jeśli jest skonfigurowane SMTP. Każda osoba widzi tylko swoje kampanie, admin widzi wszystkie. Na produkcji ustaw `NEXT_PUBLIC_SITE_URL` na adres `https://…`, wtedy ciasteczko dostaje flagę `Secure`.
+
 ## Prawdziwy agent
 
 1. Skopiuj `.env.example` jako `.env.local` (`Copy-Item .env.example .env.local`).
@@ -75,7 +85,7 @@ Po publikacji agent:
 
 ## Koszty
 
-Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, więc przy publicznym udostępnieniu ustaw `APP_ACCESS_CODE` i `RUNS_PER_DAY`.
+Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, a limit analiz na konto dziennie ustawisz w `RUNS_PER_DAY`.
 
 ## Testy
 
@@ -92,7 +102,8 @@ npm run lint
 | Ścieżka | Co tam jest |
 |---|---|
 | `lib/agent/` | Silnik agenta: schematy, kroki Claude'a, weryfikacja twórców, rundy, tryb demo (opis w `../PLAN.md`) |
-| `lib/store.ts`, `lib/db.ts` | Zapis runów i waitlisty: Postgres albo `.data/` |
+| `lib/store.ts`, `lib/db.ts`, `lib/kv.ts` | Zapis kampanii, kont, sesji i waitlisty: Postgres albo `.data/` |
+| `lib/auth/` | Konta, hasła, sesje, zaproszenia, reset hasła, dostęp do kampanii |
 | `app/api/runs/` | API agenta |
 | `lib/outreach/` | Negocjator: reguły (limity, autonomia, RODO, wypisy), pętla, skrzynka SMTP/IMAP, prompty |
 | `lib/production/` | Producent: reguły treści, umowa, Shopify, pętla od „dogadane” do „opublikowane” |
@@ -107,4 +118,4 @@ npm run lint
 ## Przed startem publicznym
 
 - Prawdziwe ceny w `lib/pricing.ts`, polityka prywatności i kontakt w stopce (`TODO`).
-- Produkcja: `DATABASE_URL` (np. Neon/Supabase), `NEXT_PUBLIC_SITE_URL`, `APP_ACCESS_CODE`. Na Vercelu długie analizy wymagają planu z `maxDuration` 300 s.
+- Produkcja: `DATABASE_URL` (np. Neon/Supabase), `NEXT_PUBLIC_SITE_URL` (https), `ADMIN_EMAIL`. Na Vercelu długie analizy wymagają planu z `maxDuration` 300 s.

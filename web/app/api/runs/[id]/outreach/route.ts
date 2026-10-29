@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { z } from "zod";
-import { checkAccess } from "@/lib/guard";
+import { requireRun } from "@/lib/auth/access";
 import { OutreachError, startOutreach, tick } from "@/lib/outreach/runner";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
 
@@ -14,7 +14,8 @@ const schema = z.object({
 /** Hands creators over to the negotiator (creates the outreach or adds to it). */
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach">) {
   const { id } = await params;
-  if (checkAccess(request) !== "ok") return Response.json({ error: "code_required" }, { status: 401 });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
   let body: unknown;
   try {
     body = await request.json();

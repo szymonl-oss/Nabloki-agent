@@ -12,7 +12,8 @@
     "menu": "Menu",
     "close": "Zamknij",
     "language": "Język",
-    "app": "Wypróbuj"
+    "app": "Wypróbuj",
+    "login": "Zaloguj się"
   },
   "hero": {
     "badge": "Cały agent jest już dostępny: od planu do wyników",
@@ -280,8 +281,6 @@
       "briefPlaceholder": "Cel kampanii, budżet, czego unikać, twórcy, których lubisz…",
       "submit": "Zbuduj kampanię",
       "submitting": "Uruchamiam agenta…",
-      "codeLabel": "Kod dostępu",
-      "codeHint": "Ta instancja wymaga kodu dostępu.",
       "note": "Analiza trwa zwykle kilka minut. Możesz zamknąć kartę, wynik będzie czekał pod tym samym linkiem.",
       "steps": [
         "Analiza marki",
@@ -292,8 +291,8 @@
       "errors": {
         "invalid_url": "Podaj poprawny, publiczny adres strony.",
         "rate_limited": "Wykorzystano dzienny limit analiz. Spróbuj jutro.",
-        "code_required": "Podaj poprawny kod dostępu.",
-        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie."
+        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie.",
+        "unauthorized": "Zaloguj się, żeby uruchomić agenta."
       }
     },
     "status": {
@@ -812,5 +811,100 @@
     "rewrite": "Napisz ponownie",
     "note": "Liczby liczy kod: sprzedaż z kodów rabatowych (Shopify), wyświetlenia z YouTube API albo od twórców (szacunek). Agent tylko je opisuje.",
     "error": "Nie udało się napisać podsumowania."
+  },
+  "auth": {
+    "login": {
+      "title": "Zaloguj się",
+      "subtitle": "Wróć do swoich kampanii. Agent pracował, kiedy Cię nie było.",
+      "email": "E-mail",
+      "password": "Hasło",
+      "submit": "Zaloguj się",
+      "submitting": "Loguję…",
+      "forgot": "Nie pamiętasz hasła?",
+      "noAccount": "Nie masz konta? Dostęp jest na zaproszenie:",
+      "waitlist": "dołącz do waitlisty",
+      "errors": {
+        "invalid_credentials": "Nieprawidłowy e-mail lub hasło.",
+        "too_many_attempts": "Za dużo prób. Spróbuj ponownie za kilkanaście minut.",
+        "generic": "Nie udało się zalogować. Spróbuj ponownie."
+      }
+    },
+    "register": {
+      "title": "Załóż konto",
+      "subtitle": "Masz zaproszenie do wczesnego dostępu? Świetnie, to zajmie minutę.",
+      "name": "Imię",
+      "email": "E-mail",
+      "password": "Hasło",
+      "passwordHint": "Co najmniej 10 znaków.",
+      "invite": "Kod zaproszenia",
+      "submit": "Załóż konto",
+      "submitting": "Zakładam konto…",
+      "haveAccount": "Masz już konto?",
+      "errors": {
+        "email_taken": "Konto z tym adresem już istnieje.",
+        "password_too_short": "Hasło musi mieć co najmniej 10 znaków.",
+        "password_too_long": "Hasło jest za długie.",
+        "invite_invalid": "Kod zaproszenia jest nieprawidłowy albo został już użyty.",
+        "invite_other_email": "To zaproszenie jest przypisane do innego adresu e-mail.",
+        "invalid_input": "Sprawdź pola formularza.",
+        "too_many_attempts": "Za dużo prób. Spróbuj ponownie później.",
+        "generic": "Nie udało się założyć konta."
+      }
+    },
+    "forgot": {
+      "title": "Reset hasła",
+      "subtitle": "Podaj e-mail konta, a wyślemy link do ustawienia nowego hasła.",
+      "submit": "Wyślij link",
+      "sent": "Jeśli konto istnieje, link jest już w drodze. Sprawdź skrzynkę.",
+      "notConfigured": "Wysyłka maili nie jest skonfigurowana. Poproś administratora o pomoc.",
+      "back": "Wróć do logowania"
+    },
+    "reset": {
+      "title": "Ustaw nowe hasło",
+      "password": "Nowe hasło",
+      "submit": "Zapisz hasło",
+      "done": "Hasło zmienione. Możesz się zalogować.",
+      "errors": {
+        "reset_invalid": "Link wygasł albo jest nieprawidłowy. Poproś o nowy.",
+        "password_too_short": "Hasło musi mieć co najmniej 10 znaków.",
+        "generic": "Nie udało się zmienić hasła."
+      }
+    },
+    "account": {
+      "logout": "Wyloguj",
+      "admin": "Zaproszenia",
+      "signedInAs": "Zalogowano jako {email}"
+    },
+    "admin": {
+      "title": "Zaproszenia",
+      "subtitle": "Rejestracja jest tylko z zaproszenia. Utwórz link i wyślij go osobie z waitlisty.",
+      "email": "E-mail osoby (opcjonalnie)",
+      "emailHint": "Jeśli podasz adres, zaproszenie zadziała tylko dla niego.",
+      "send": "Wyślij zaproszenie mailem",
+      "create": "Utwórz zaproszenie",
+      "link": "Link do rejestracji",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "sentNote": "Zaproszenie wysłane mailem.",
+      "list": {
+        "title": "Wszystkie zaproszenia",
+        "code": "Kod",
+        "email": "Dla",
+        "status": "Status",
+        "used": "Użyte przez {email}",
+        "unused": "Nieużyte",
+        "anyone": "dowolny adres",
+        "empty": "Nie ma jeszcze zaproszeń."
+      }
+    },
+    "runs": {
+      "title": "Twoje kampanie",
+      "empty": "Nie masz jeszcze kampanii. Wklej link powyżej, żeby zacząć.",
+      "working": "Agent pracuje",
+      "needsYou": "Do Twojej decyzji: {count}",
+      "agreed": "Dogadani: {count}",
+      "creators": "{campaigns} kampanie · {creators} twórców",
+      "demo": "demo"
+    }
   }
 }

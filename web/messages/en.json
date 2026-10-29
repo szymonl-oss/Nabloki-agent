@@ -12,7 +12,8 @@
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
-    "app": "Try it"
+    "app": "Try it",
+    "login": "Sign in"
   },
   "hero": {
     "badge": "The whole agent is live: from plan to results",
@@ -280,8 +281,6 @@
       "briefPlaceholder": "Campaign goal, budget, what to avoid, creators you like…",
       "submit": "Build my campaign",
       "submitting": "Starting the agent…",
-      "codeLabel": "Access code",
-      "codeHint": "This instance requires an access code.",
       "note": "Analysis usually takes a few minutes. You can close the tab; the result will wait at the same link.",
       "steps": [
         "Brand analysis",
@@ -292,8 +291,8 @@
       "errors": {
         "invalid_url": "Please enter a valid public website address.",
         "rate_limited": "Daily analysis limit reached. Please try again tomorrow.",
-        "code_required": "Please enter a valid access code.",
-        "generic": "Couldn't start the agent. Please try again."
+        "generic": "Couldn't start the agent. Please try again.",
+        "unauthorized": "Sign in to start the agent."
       }
     },
     "status": {
@@ -812,5 +811,100 @@
     "rewrite": "Write again",
     "note": "Numbers are computed in code: sales from discount codes (Shopify), views from the YouTube API or reported by creators (estimates). The agent only describes them.",
     "error": "Couldn't write the summary."
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Back to your campaigns. The agent kept working while you were away.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account? Access is by invitation:",
+      "waitlist": "join the waitlist",
+      "errors": {
+        "invalid_credentials": "Wrong email or password.",
+        "too_many_attempts": "Too many attempts. Try again in a few minutes.",
+        "generic": "Couldn't sign in. Please try again."
+      }
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Got an early-access invitation? Great, this takes a minute.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "invite": "Invitation code",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "errors": {
+        "email_taken": "An account with this email already exists.",
+        "password_too_short": "The password needs at least 10 characters.",
+        "password_too_long": "The password is too long.",
+        "invite_invalid": "The invitation code is invalid or already used.",
+        "invite_other_email": "This invitation is for a different email address.",
+        "invalid_input": "Please check the form.",
+        "too_many_attempts": "Too many attempts. Try again later.",
+        "generic": "Couldn't create the account."
+      }
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your account email and we'll send a link to set a new password.",
+      "submit": "Send link",
+      "sent": "If the account exists, the link is on its way. Check your inbox.",
+      "notConfigured": "Email sending isn't set up. Ask your administrator for help.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "password": "New password",
+      "submit": "Save password",
+      "done": "Password changed. You can sign in now.",
+      "errors": {
+        "reset_invalid": "The link has expired or is invalid. Ask for a new one.",
+        "password_too_short": "The password needs at least 10 characters.",
+        "generic": "Couldn't change the password."
+      }
+    },
+    "account": {
+      "logout": "Sign out",
+      "admin": "Invitations",
+      "signedInAs": "Signed in as {email}"
+    },
+    "admin": {
+      "title": "Invitations",
+      "subtitle": "Sign-up is by invitation only. Create a link and send it to someone from the waitlist.",
+      "email": "Person's email (optional)",
+      "emailHint": "If you add an email, the invitation only works for that address.",
+      "send": "Email the invitation",
+      "create": "Create invitation",
+      "link": "Sign-up link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "sentNote": "Invitation emailed.",
+      "list": {
+        "title": "All invitations",
+        "code": "Code",
+        "email": "For",
+        "status": "Status",
+        "used": "Used by {email}",
+        "unused": "Unused",
+        "anyone": "any address",
+        "empty": "No invitations yet."
+      }
+    },
+    "runs": {
+      "title": "Your campaigns",
+      "empty": "No campaigns yet. Paste a link above to start.",
+      "working": "The agent is working",
+      "needsYou": "Needs your call: {count}",
+      "agreed": "Agreed: {count}",
+      "creators": "{campaigns} campaigns · {creators} creators",
+      "demo": "demo"
+    }
   }
 }

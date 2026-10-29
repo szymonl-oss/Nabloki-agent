@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { getRun, updateRun } from "@/lib/store";
+import { requireRun } from "@/lib/auth/access";
+import { updateRun } from "@/lib/store";
 
 const schema = z.object({
   kind: z.enum(["campaign", "creator"]),
@@ -18,7 +19,8 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/run
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
-  if (!(await getRun(id))) return Response.json({ error: "not_found" }, { status: 404 });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
 
   const { kind, id: itemId, vote, reason } = parsed.data;
   let found = false;

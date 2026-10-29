@@ -157,6 +157,8 @@ export type Guidance = { round: number; kind: "answers" | "correction"; text: st
 
 export type Run = {
   id: string;
+  /** Account that owns the run (see lib/auth). */
+  ownerId?: string;
   locale: "pl" | "en";
   demo: boolean;
   createdAt: string;

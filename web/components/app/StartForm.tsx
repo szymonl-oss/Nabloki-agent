@@ -11,7 +11,7 @@ import { ArrowRightIcon, PlusIcon } from "@/components/ui/icons";
 const fieldClass =
   "w-full rounded-2xl border border-line-strong bg-bg/70 px-4 text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
 
-type ErrorCode = "invalid_url" | "rate_limited" | "code_required" | "generic";
+type ErrorCode = "invalid_url" | "rate_limited" | "unauthorized" | "generic";
 
 /** `hero` is the compact version on the landing page: no autofocus, no brief field. */
 export function StartForm({ variant = "app" }: { variant?: "app" | "hero" }) {
@@ -22,8 +22,6 @@ export function StartForm({ variant = "app" }: { variant?: "app" | "hero" }) {
   const [url, setUrl] = useState(params.get("url") ?? "");
   const [brief, setBrief] = useState("");
   const [showBrief, setShowBrief] = useState(false);
-  const [code, setCode] = useState("");
-  const [needsCode, setNeedsCode] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -39,15 +37,19 @@ export function StartForm({ variant = "app" }: { variant?: "app" | "hero" }) {
       const res = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, brief, locale, accessCode: code || undefined }),
+        body: JSON.stringify({ url, brief, locale }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
       if (res.ok && data.id) {
         router.push(`/app/${data.id}`);
         return;
       }
-      if (data.error === "code_required") setNeedsCode(true);
-      setError((["invalid_url", "rate_limited", "code_required"] as string[]).includes(data.error ?? "") ? (data.error as ErrorCode) : "generic");
+      if (res.status === 401) {
+        // Not signed in: sign in first, then come back with the link filled in.
+        router.push(`/login?next=${encodeURIComponent(`/${locale}/app?url=${encodeURIComponent(url)}`)}`);
+        return;
+      }
+      setError((["invalid_url", "rate_limited"] as string[]).includes(data.error ?? "") ? (data.error as ErrorCode) : "generic");
     } catch {
       setError("generic");
     }
@@ -115,14 +117,6 @@ export function StartForm({ variant = "app" }: { variant?: "app" | "hero" }) {
             </motion.div>
           ) : null}
         </AnimatePresence>
-
-        {needsCode ? (
-          <label className="flex w-full flex-col gap-1.5 sm:max-w-xs">
-            <span className="text-sm text-muted">{t("codeLabel")}</span>
-            <input value={code} onChange={(e) => setCode(e.target.value)} className={`${fieldClass} h-11`} />
-            <span className="text-xs text-subtle">{t("codeHint")}</span>
-          </label>
-        ) : null}
 
         <p id="start-error" role="alert" className="min-h-5 text-sm text-coral">
           {error ? t(`errors.${error}`) : null}

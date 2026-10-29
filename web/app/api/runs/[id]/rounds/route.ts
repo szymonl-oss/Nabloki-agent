@@ -1,7 +1,8 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { prepareRound, RoundError } from "@/lib/agent/pipeline";
-import { checkAccess, checkRateLimit } from "@/lib/guard";
+import { requireRun } from "@/lib/auth/access";
+import { checkRateLimit } from "@/lib/guard";
 import { getRun } from "@/lib/store";
 
 export const maxDuration = 300;
@@ -28,10 +29,12 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   const parsed = schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
 
-  if (checkAccess(request) !== "ok") return Response.json({ error: "code_required" }, { status: 401 });
-  const run = await getRun(id);
-  if (!run) return Response.json({ error: "not_found" }, { status: 404 });
-  if (!run.demo && !checkRateLimit(request)) return Response.json({ error: "rate_limited" }, { status: 429 });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
+  const { run, user } = access;
+  if (!run.demo && user.role !== "admin" && !checkRateLimit(new Request(request.url, { headers: { "x-real-ip": `user:${user.id}` } }))) {
+    return Response.json({ error: "rate_limited" }, { status: 429 });
+  }
 
   try {
     const work = await prepareRound(id, parsed.data);

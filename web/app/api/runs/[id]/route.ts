@@ -1,9 +1,9 @@
 import { staleCheck } from "@/lib/agent/pipeline";
-import { getRun } from "@/lib/store";
+import { requireRun } from "@/lib/auth/access";
 
-export async function GET(_request: Request, { params }: RouteContext<"/api/runs/[id]">) {
+export async function GET(request: Request, { params }: RouteContext<"/api/runs/[id]">) {
   const { id } = await params;
-  const run = await getRun(id);
-  if (!run) return Response.json({ error: "not_found" }, { status: 404 });
-  return Response.json(await staleCheck(run), { headers: { "Cache-Control": "no-store" } });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
+  return Response.json(await staleCheck(access.run), { headers: { "Cache-Control": "no-store" } });
 }

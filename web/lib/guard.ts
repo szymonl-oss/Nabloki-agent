@@ -1,25 +1,11 @@
-// Keeps strangers from spending the Anthropic budget: an optional shared access
-// code and a simple per-IP daily limit (in memory, per server instance).
+// Keeps one account from spending the whole Anthropic budget: a simple daily
+// limit (in memory, per server instance), plus URL validation for analyses.
 
 const DAY = 24 * 60 * 60 * 1000;
 const hits = new Map<string, number[]>();
 
 export function clientIp(request: Request) {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-}
-
-export function checkAccess(request: Request): "ok" | "code_required" {
-  const code = process.env.APP_ACCESS_CODE;
-  if (!code) return "ok";
-  const sent =
-    request.headers.get("x-access-code") ??
-    request.headers
-      .get("cookie")
-      ?.split(";")
-      .map((c) => c.trim())
-      .find((c) => c.startsWith("nabloki_access="))
-      ?.slice("nabloki_access=".length);
-  return sent && decodeURIComponent(sent) === code ? "ok" : "code_required";
 }
 
 export function checkRateLimit(request: Request, limit = Number(process.env.RUNS_PER_DAY ?? 20)) {

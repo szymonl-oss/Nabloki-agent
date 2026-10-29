@@ -140,3 +140,22 @@ export async function listRunsForHost(host: string): Promise<Run[]> {
   }
   return runs.filter(matches);
 }
+
+/** Runs owned by an account, newest first (summary fields only are used by the list). */
+export async function listRunsByOwner(ownerId: string): Promise<Run[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureRunsTable();
+    const rows = await sql<{ data: Run }[]>`select data from runs where data->>'ownerId' = ${ownerId} order by updated_at desc limit 100`;
+    return rows.map((r) => r.data);
+  }
+  const { readdir } = await import("node:fs/promises");
+  const files = await readdir(path.join(dataDir(), "runs")).catch(() => [] as string[]);
+  const runs: Run[] = [];
+  for (const f of files) {
+    if (!f.endsWith(".json")) continue;
+    const run = await getRun(f.slice(0, -5));
+    if (run?.ownerId === ownerId) runs.push(run);
+  }
+  return runs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}

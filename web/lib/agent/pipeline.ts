@@ -24,10 +24,11 @@ const engineFor = (run: Run) => engineOverride ?? (run.demo ? demoEngine : claud
 
 const shortId = () => randomUUID().replace(/-/g, "").slice(0, 12);
 
-export async function createNewRun(input: { url: string; brief: string; locale: Run["locale"] }) {
+export async function createNewRun(input: { url: string; brief: string; locale: Run["locale"]; ownerId?: string }) {
   const now = new Date().toISOString();
   const run: Run = {
     id: shortId(),
+    ownerId: input.ownerId,
     locale: input.locale,
     demo: isDemoMode(),
     createdAt: now,

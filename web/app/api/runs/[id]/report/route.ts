@@ -1,25 +1,27 @@
-import { checkAccess } from "@/lib/guard";
+import { requireRun } from "@/lib/auth/access";
 import { AgentError } from "@/lib/agent/engine";
 import { buildReport } from "@/lib/results/policy";
 import { writeReport } from "@/lib/results/report";
-import { getRun, updateRun } from "@/lib/store";
+import { updateRun } from "@/lib/store";
 
 export const maxDuration = 120;
 
 /** Numbers for the results page (always computed fresh). */
-export async function GET(_request: Request, { params }: RouteContext<"/api/runs/[id]/report">) {
+export async function GET(request: Request, { params }: RouteContext<"/api/runs/[id]/report">) {
   const { id } = await params;
-  const run = await getRun(id);
-  if (!run) return Response.json({ error: "not_found" }, { status: 404 });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
+  const { run } = access;
   return Response.json({ report: buildReport(run), summary: run.outreach?.report ?? null }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** Writes a new summary of the results. */
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/report">) {
   const { id } = await params;
-  if (checkAccess(request) !== "ok") return Response.json({ error: "code_required" }, { status: 401 });
-  const run = await getRun(id);
-  if (!run?.outreach) return Response.json({ error: "not_found" }, { status: 404 });
+  const access = await requireRun(request, id);
+  if (access instanceof Response) return access;
+  const { run } = access;
+  if (!run.outreach) return Response.json({ error: "not_found" }, { status: 404 });
   try {
     const { text, at, report } = await writeReport(run);
     await updateRun(id, (r) => {

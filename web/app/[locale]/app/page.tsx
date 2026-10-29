@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { RunsList } from "@/components/app/RunsList";
 import { StartForm } from "@/components/app/StartForm";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/app">): Promise<Metadata> {
@@ -34,6 +35,7 @@ export default async function StartPage({ params }: PageProps<"/[locale]/app">) 
         ))}
       </ol>
       <p className="mt-6 text-sm text-subtle">{t("note")}</p>
+      <RunsList />
     </div>
   );
 }
