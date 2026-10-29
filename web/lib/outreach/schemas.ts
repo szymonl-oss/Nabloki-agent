@@ -1,0 +1,169 @@
+import { z } from "zod";
+import { CREATOR_TIERS } from "../agent/schemas";
+
+export type Tier = (typeof CREATOR_TIERS)[number];
+
+/** How much the agent may do on its own for a type of message. */
+export const AUTONOMY = ["approve", "veto", "auto"] as const;
+export type Autonomy = (typeof AUTONOMY)[number];
+
+export const outreachSettingsSchema = z.object({
+  brandName: z.string().trim().min(1).max(120),
+  senderName: z.string().trim().min(1).max(120),
+  signature: z.string().trim().max(500),
+  offer: z.enum(["gifting", "paid", "affiliate", "mixed"]),
+  offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),
+  currency: z.string().trim().length(3),
+  /** Highest fee per post the agent may agree to, per creator tier. */
+  rateLimits: z.object({
+    nano: z.number().min(0),
+    micro: z.number().min(0),
+    mid: z.number().min(0),
+    macro: z.number().min(0),
+  }),
+  dailyLimit: z.number().int().min(1).max(200),
+  vetoHours: z.number().min(0).max(72),
+  followUpDays: z.tuple([z.number().min(1).max(30), z.number().min(1).max(60)]),
+  autonomy: z.object({
+    first: z.enum(AUTONOMY),
+    followUp: z.enum(AUTONOMY),
+    reply: z.enum(AUTONOMY),
+  }),
+});
+export type OutreachSettings = z.infer<typeof outreachSettingsSchema>;
+
+export type MessageKind = "first" | "followup" | "reply" | "dm" | "inbound";
+export type MessageStatus =
+  | "awaiting_approval" // waits for a click
+  | "scheduled" // goes out at sendAt unless vetoed
+  | "sent"
+  | "cancelled"
+  | "failed"
+  | "manual" // DM draft the person sends by hand
+  | "received";
+
+export type Message = {
+  id: string;
+  direction: "out" | "in";
+  kind: MessageKind;
+  subject: string;
+  body: string;
+  createdAt: string;
+  sendAt: string | null;
+  sentAt: string | null;
+  status: MessageStatus;
+  /** SMTP Message-ID, used to thread replies. */
+  messageId: string | null;
+  error: string | null;
+};
+
+export const REPLY_CLASSES = [
+  "interested",
+  "question",
+  "rate_proposal",
+  "accepted",
+  "declined",
+  "later",
+  "out_of_office",
+  "opt_out",
+  "other",
+] as const;
+export type ReplyClass = (typeof REPLY_CLASSES)[number];
+
+export type DealStatus =
+  | "finding_contact"
+  | "manual" // no public email: DM draft for the person to send
+  | "ready" // first message drafted, waiting for approval or veto window
+  | "contacted"
+  | "replied" // agent is answering
+  | "needs_you"
+  | "agreed"
+  | "declined"
+  | "opted_out"
+  | "no_response"
+  | "stopped";
+
+export type EscalationReason = "rate_above_limit" | "currency_mismatch" | "unusual_terms" | "agreement" | "model_unsure" | "send_failed";
+
+export type Deal = {
+  id: string;
+  creatorId: string;
+  campaignId: string;
+  creatorName: string;
+  tier: Tier;
+  language: string;
+  email: string | null;
+  emailSource: string | null;
+  status: DealStatus;
+  messages: Message[];
+  followUpsSent: number;
+  lastOutboundAt: string | null;
+  lastClassification: ReplyClass | null;
+  proposedRate: { amount: number; currency: string } | null;
+  agreedRate: { amount: number; currency: string } | null;
+  escalation: { reason: EscalationReason; summary: string; recommendation: string; suggestedReply: string | null } | null;
+};
+
+export type OutreachEvent = {
+  at: string;
+  kind:
+    | "started"
+    | "contact_found"
+    | "contact_missing"
+    | "drafted"
+    | "sent"
+    | "send_failed"
+    | "reply"
+    | "escalated"
+    | "agreed"
+    | "declined"
+    | "opted_out"
+    | "follow_up"
+    | "no_response"
+    | "paused"
+    | "resumed"
+    | "vetoed"
+    | "approved"
+    | "resolved"
+    | "daily_limit";
+  dealId?: string;
+  detail?: string;
+};
+
+export type Outreach = {
+  settings: OutreachSettings;
+  paused: boolean;
+  createdAt: string;
+  deals: Deal[];
+  sentLog: string[]; // ISO timestamps of sent emails, for the daily limit
+  events: OutreachEvent[];
+  lastTickAt: string | null;
+};
+
+// ---- What the model returns ----
+
+export const contactSchema = z.object({
+  email: z.string().nullable().describe("Public business email, exactly as published, or null"),
+  sourceUrl: z.string().nullable().describe("Page where the email is published"),
+  note: z.string().describe("Where you looked, one sentence"),
+});
+
+export const draftSchema = z.object({
+  subject: z.string(),
+  body: z.string().describe("Email body without signature or footer"),
+});
+export type Draft = z.infer<typeof draftSchema>;
+
+export const replyAnalysisSchema = z.object({
+  classification: z.enum(REPLY_CLASSES),
+  summary: z.string().describe("One sentence: what the creator said"),
+  proposedRate: z
+    .object({ amount: z.number(), currency: z.string() })
+    .nullable()
+    .describe("Fee per post the creator asked for, if any"),
+  action: z.enum(["reply", "escalate", "close", "wait"]),
+  reply: z.string().nullable().describe("Email body to send back, without signature or footer"),
+  escalationReason: z.string().nullable(),
+  recommendation: z.string().nullable().describe("If escalating: what you recommend the brand does"),
+});
+export type ReplyAnalysis = z.infer<typeof replyAnalysisSchema>;

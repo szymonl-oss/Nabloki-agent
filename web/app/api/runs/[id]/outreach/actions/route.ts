@@ -1,0 +1,49 @@
+import { after } from "next/server";
+import { z } from "zod";
+import { checkAccess } from "@/lib/guard";
+import { ActionError, applyAction } from "@/lib/outreach/actions";
+import { tick } from "@/lib/outreach/runner";
+import { outreachSettingsSchema } from "@/lib/outreach/schemas";
+
+const id = z.string().min(1).max(64);
+const schema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("approve"), messageId: id }),
+  z.object({ action: z.literal("cancel"), messageId: id }),
+  z.object({ action: z.literal("send_now"), messageId: id }),
+  z.object({ action: z.literal("edit"), messageId: id, subject: z.string().max(300), body: z.string().min(1).max(10000) }),
+  z.object({
+    action: z.literal("resolve"),
+    dealId: id,
+    decision: z.enum(["send", "close"]),
+    body: z.string().max(10000).optional(),
+    agreed: z.boolean().optional(),
+  }),
+  z.object({ action: z.literal("stop_deal"), dealId: id }),
+  z.object({ action: z.literal("pause") }),
+  z.object({ action: z.literal("resume") }),
+  z.object({ action: z.literal("settings"), settings: outreachSettingsSchema }),
+]);
+
+export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {
+  const { id: runId } = await params;
+  if (checkAccess(request) !== "ok") return Response.json({ error: "code_required" }, { status: 401 });
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "invalid_json" }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
+
+  try {
+    const run = await applyAction(runId, parsed.data);
+    // Approvals and "send now" should go out without waiting for the next timer.
+    after(() => tick(runId));
+    return Response.json(run);
+  } catch (err) {
+    if (err instanceof ActionError) return Response.json({ error: err.message }, { status: 409 });
+    if (err instanceof Error && err.message.includes("not found")) return Response.json({ error: "not_found" }, { status: 404 });
+    throw err;
+  }
+}

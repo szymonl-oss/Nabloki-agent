@@ -15,7 +15,7 @@
     "app": "Wypróbuj"
   },
   "hero": {
-    "badge": "Strateg kampanii jest już dostępny",
+    "badge": "Strateg kampanii i Negocjator są już dostępni",
     "titleA": "Wklej link do strony.",
     "titleB": "Agent zrobi resztę.",
     "subtitle": "Nabloki analizuje Twoją markę, wymyśla kampanie i dobiera do nich twórców z YouTube, TikToka, Instagrama, Facebooka i X. Ty oceniasz kciukiem, a agent poprawia, aż trafi.",
@@ -130,13 +130,13 @@
         "body": "Wystarczy link. Brief pojawia się dopiero wtedy, gdy agent nie trafia, jako kilka konkretnych pytań."
       },
       {
-        "title": "Dalej: agent, który realizuje",
-        "body": "Strateg to pierwszy etap. Kolejne przejmą realizację kampanii. Agent będzie pracował, a Ty będziesz czuwać."
+        "title": "Negocjator: agent, który realizuje",
+        "body": "Przekazujesz polubionych twórców, a agent znajduje publiczny kontakt, pisze, robi follow-upy i negocjuje w Twoich widełkach. Ty czuwasz przez okno weta i eskalacje."
       }
     ],
-    "digestLabel": "Kolejne etapy",
+    "digestLabel": "Negocjator już działa · kolejne etapy",
     "digestSample": [
-      "Negocjator: pisze do twórców i negocjuje w Twoich widełkach.",
+      "Negocjator: pisze do twórców i negocjuje w Twoich widełkach (dostępny).",
       "Producent: umowy, produkty, kody rabatowe i briefy.",
       "Kontrola treści: sprawdza szkice przed publikacją.",
       "Analityk: wyniki, sprzedaż z kodów i zwrot z kampanii.",
@@ -144,9 +144,9 @@
     ]
   },
   "email": {
-    "eyebrow": "Wkrótce: outreach",
-    "title": "Kiedy plan jest gotowy, agent sam napisze do twórców.",
-    "subtitle": "Każdy mail nawiąże do konkretnego posta. Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
+    "eyebrow": "Negocjator",
+    "title": "Kiedy plan jest gotowy, agent sam pisze do twórców.",
+    "subtitle": "Każdy mail nawiązuje do konkretnego posta. Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
     "to": "Do",
     "toValue": "ola@przykladowa-tworczyni.pl",
     "subject": "Temat",
@@ -191,7 +191,7 @@
         "features": [
           "Do 3 marek",
           "Wszystko ze Startera",
-          "Outreach i negocjacje (wkrótce)",
+          "Negocjator: outreach i negocjacje",
           "Kontrola treści (wkrótce)",
           "Raport wyników (wkrótce)"
         ]
@@ -231,7 +231,7 @@
       },
       {
         "q": "Czy agent sam kontaktuje się z twórcami?",
-        "a": "Jeszcze nie. Teraz działa Strateg: analiza marki, kampanie i twórcy. Outreach, negocjacje i realizacja to kolejne etapy. Wtedy agent będzie pracował, a Ty będziesz czuwać: ustalasz ramy i decydujesz tylko w wyjątkowych sytuacjach."
+        "a": "Tak, jeśli przekażesz mu twórców. Negocjator szuka publicznego e-maila, pisze, robi follow-upy i negocjuje w Twoich widełkach. Ty decydujesz, ile może sam: każda wiadomość może czekać na akceptację albo wychodzić po oknie weta. Stawki powyżej limitu zawsze trafiają do Ciebie, a jednym kliknięciem wstrzymasz wszystko. DM-ów na Instagramie i TikToku agent nie wysyła sam, tylko przygotowuje je do wysłania ręcznie."
       },
       {
         "q": "Czym to się różni od Modash albo HypeAuditor?",
@@ -241,7 +241,7 @@
   },
   "cta": {
     "title": "Oddaj agentowi robotę. Zatrzymaj decyzje.",
-    "subtitle": "Zapisz się na waitlistę, żeby jako pierwszy dostać outreach i realizację kampanii.",
+    "subtitle": "Zapisz się na waitlistę, żeby jako pierwszy dostać kolejne etapy: umowy, kontrolę treści i raport wyników.",
     "email": "E-mail służbowy",
     "emailPlaceholder": "ty@twojamarka.pl",
     "brand": "Marka lub agencja",
@@ -479,5 +479,177 @@
     ],
     "creators": "38 twórców z 5 platform, 9 zweryfikowanych w YouTube API",
     "example": "Fikcyjna marka i liczby, tylko do zobrazowania"
+  },
+  "outreach": {
+    "title": "Negocjator",
+    "eyebrow": "Etap 2 · Agent pracuje, Ty czuwasz",
+    "backToPlan": "Wróć do planu kampanii",
+    "open": "Negocjator",
+    "handoff": "Przekaż do Negocjatora ({count})",
+    "handoffHint": "Oznacz 👍 twórców, do których agent ma napisać.",
+    "demoNote": "Tryb demo: zamiast prawdziwej skrzynki twórcy odpowiadają automatycznie, a czas jest przyspieszony (doba to ok. 20 sekund).",
+    "setup": {
+      "title": "Ustal ramy, a agent zajmie się resztą",
+      "subtitle": "Agent znajdzie publiczny kontakt do wybranych twórców, napisze do nich, zrobi follow-upy i będzie negocjował w Twoich widełkach. Zatrzyma się tylko wtedy, gdy coś wychodzi poza ramy.",
+      "creators": "Twórcy, do których napisze agent",
+      "noLiked": "Najpierw oznacz 👍 twórców w planie kampanii.",
+      "brandName": "Marka",
+      "senderName": "Podpis nadawcy",
+      "signature": "Stopka (opcjonalnie)",
+      "signaturePlaceholder": "np. Kasia Nowak, Partnerships · Lumi Skin · +48 600 000 000",
+      "offer": "Rodzaj oferty",
+      "offers": {
+        "gifting": "Barter (produkt)",
+        "paid": "Płatna współpraca",
+        "affiliate": "Afiliacja",
+        "mixed": "Mieszana"
+      },
+      "offerNotes": "Co dokładnie oferujemy?",
+      "offerNotesPlaceholder": "np. zestaw 3 kosmetyków, stawka za rolkę i 10% z kodu rabatowego; publikacja do końca miesiąca",
+      "limits": "Maksymalna stawka za post. Agent nie zgodzi się na więcej, tylko zapyta Ciebie",
+      "currency": "Waluta",
+      "tiers": {
+        "nano": "Nano",
+        "micro": "Mikro",
+        "mid": "Średni",
+        "macro": "Makro"
+      },
+      "dailyLimit": "Limit maili dziennie",
+      "vetoHours": "Okno weta (godziny)",
+      "vetoHint": "Tyle masz czasu, żeby zatrzymać wiadomość, zanim wyjdzie.",
+      "followUps": "Follow-upy (dni po pierwszym mailu)",
+      "autonomy": "Ile agent może zrobić sam",
+      "autonomyRows": {
+        "first": "Pierwszy mail",
+        "followUp": "Follow-upy",
+        "reply": "Odpowiedzi w rozmowie"
+      },
+      "levels": {
+        "approve": "Czeka na akceptację",
+        "veto": "Okno weta",
+        "auto": "Sam"
+      },
+      "start": "Uruchom Negocjatora",
+      "starting": "Uruchamiam…",
+      "save": "Zapisz ramy",
+      "saved": "Zapisano",
+      "errors": {
+        "mailbox_not_configured": "Nie ma skonfigurowanej skrzynki. Dodaj SMTP_HOST, SMTP_USER i SMTP_PASS w .env.local (np. Gmail z hasłem aplikacji).",
+        "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie."
+      }
+    },
+    "board": {
+      "working": "Agent pracuje",
+      "paused": "Wstrzymany",
+      "pause": "Wstrzymaj wszystko",
+      "resume": "Wznów pracę",
+      "settings": "Ramy",
+      "hideSettings": "Ukryj ramy",
+      "stats": {
+        "queued": "W oknie weta",
+        "sentToday": "Wysłane dziś",
+        "replies": "Odpowiedzi",
+        "needsYou": "Do Twojej decyzji",
+        "agreed": "Dogadani"
+      },
+      "decisions": {
+        "title": "Do Twojej decyzji",
+        "empty": "Nic nie czeka na Ciebie. Agent pracuje.",
+        "approveTitle": "Wiadomość czeka na akceptację",
+        "approve": "Zatwierdź i wyślij",
+        "edit": "Edytuj",
+        "save": "Zapisz zmiany",
+        "cancel": "Nie wysyłaj",
+        "recommendation": "Rekomendacja agenta",
+        "creatorSaid": "Twórca napisał",
+        "suggested": "Odpowiedź do wysłania",
+        "sendReply": "Wyślij odpowiedź",
+        "sendAndAgree": "Wyślij i oznacz jako dogadane",
+        "close": "Zakończ rozmowę",
+        "reasons": {
+          "rate_above_limit": "Stawka powyżej limitu",
+          "currency_mismatch": "Inna waluta",
+          "unusual_terms": "Nietypowe warunki",
+          "agreement": "Potwierdzenie warunków",
+          "model_unsure": "Agent potrzebuje Twojej decyzji",
+          "send_failed": "Błąd wysyłki"
+        }
+      },
+      "veto": {
+        "title": "Okno weta",
+        "subtitle": "Te wiadomości wyjdą same. Zatrzymaj, jeśli coś Ci nie pasuje.",
+        "in": "wyjdzie za {time}",
+        "now": "wychodzi teraz",
+        "stop": "Zatrzymaj",
+        "sendNow": "Wyślij teraz",
+        "empty": "Nic nie czeka w oknie weta."
+      },
+      "deals": {
+        "title": "Rozmowy",
+        "thread": "Pokaż wątek",
+        "hide": "Ukryj wątek",
+        "source": "źródło",
+        "noEmail": "Brak publicznego e-maila. Agent przygotował wiadomość do wysłania ręcznie (DM).",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano",
+        "stop": "Zakończ",
+        "rate": "Proponowana stawka",
+        "agreedRate": "Uzgodniona stawka",
+        "empty": "Agent zaczyna pracę…"
+      },
+      "statuses": {
+        "finding_contact": "Szuka kontaktu",
+        "manual": "Do wysłania ręcznie",
+        "ready": "Wiadomość gotowa",
+        "contacted": "Czeka na odpowiedź",
+        "replied": "W rozmowie",
+        "needs_you": "Do Twojej decyzji",
+        "agreed": "Dogadane",
+        "declined": "Odmowa",
+        "opted_out": "Wypisany",
+        "no_response": "Brak odpowiedzi",
+        "stopped": "Zakończone"
+      },
+      "messageStatus": {
+        "awaiting_approval": "Czeka na akceptację",
+        "scheduled": "W oknie weta",
+        "sent": "Wysłana",
+        "cancelled": "Wstrzymana",
+        "failed": "Błąd wysyłki",
+        "manual": "Do wysłania ręcznie",
+        "received": "Odebrana"
+      },
+      "kinds": {
+        "first": "Pierwszy mail",
+        "followup": "Follow-up",
+        "reply": "Odpowiedź",
+        "dm": "Wiadomość prywatna",
+        "inbound": "Od twórcy"
+      },
+      "log": {
+        "title": "Dziennik Negocjatora",
+        "events": {
+          "started": "Nowe rozmowy do poprowadzenia: {detail}",
+          "contact_found": "Znalazłem publiczny kontakt: {detail}",
+          "contact_missing": "Brak publicznego e-maila: {detail}. Przygotowałem wiadomość do wysłania ręcznie",
+          "drafted": "Napisałem wiadomość do: {detail}",
+          "sent": "Wysłano do: {detail}",
+          "send_failed": "Nie udało się wysłać do: {detail}",
+          "reply": "Odpowiedź od: {detail}",
+          "escalated": "Potrzebuję Twojej decyzji: {detail}",
+          "agreed": "Dogadane: {detail}",
+          "declined": "Odmowa: {detail}",
+          "opted_out": "{detail} prosi o brak kontaktu. Uszanowane",
+          "follow_up": "Follow-up do: {detail}",
+          "no_response": "Brak odpowiedzi, zamykam: {detail}",
+          "paused": "Wstrzymałeś pracę agenta",
+          "resumed": "Wznowiłeś pracę agenta",
+          "vetoed": "Zatrzymałeś wiadomość do: {detail}",
+          "approved": "Zatwierdziłeś wiadomość do: {detail}",
+          "resolved": "Rozstrzygnięte: {detail}",
+          "daily_limit": "Osiągnięty dzienny limit wysyłek, resztę wyślę jutro"
+        }
+      }
+    }
   }
 }

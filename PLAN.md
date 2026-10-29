@@ -12,7 +12,7 @@
 | 2 | **Strateg kampanii** | 3–5 różnych koncepcji (bezpieczna / odważna / sprzedażowa): insight, mechanika, platformy i formaty, hooki, scenariusz, KPI, budżet S/M/L, harmonogram, uzasadnienie | Żeby wybrać kampanię. Gdy nic nie pasuje, zadaje 3–5 celnych pytań | ✅ etap 1 |
 | 3 | **Łowca twórców** | Szuka twórców pod mechanikę każdej kampanii na 5 platformach i łączy profile jednej osoby | Gdy kandydatów jest za mało (propozycja poluzowania kryteriów) | ✅ etap 1 |
 | 4 | **Weryfikator** | Odrzuca zmyślone profile i linki spoza platform, weryfikuje YouTube w oficjalnym API, oznacza resztę jako szacunek; docelowo także fake followers i odbiorców | Gdy twórca pasuje, ale ma ryzykowną historię | ✅ etap 1 (podstawowy) |
-| 5 | **Negocjator** | Spersonalizowane maile z nawiązaniem do postów, follow-upy, odpowiedzi, negocjacje w widełkach | Stawka poza widełkami, wyłączność, nietypowe warunki, duże konto | ⏳ etap 2 |
+| 5 | **Negocjator** | Szuka publicznego e-maila, pisze z nawiązaniem do postów, follow-upy, czyta odpowiedzi, negocjuje w widełkach | Stawka poza widełkami, inna waluta, nietypowe warunki, niepewność modelu, błąd wysyłki | ✅ etap 2 |
 | 6 | **Producent** | Umowy z szablonu (e-podpis), produkty z Shopify, kody rabatowe, briefy, przypomnienia, kontrola szkiców | Umowa odbiega od szablonu, paczka utknęła, wątpliwość co do treści | ⏳ etap 3 |
 | 7 | **Analityk wyników** | Wykrywa publikacje, zbiera wyniki (24 h / 7 dni / 30 dni), liczy sprzedaż z kodów i ROI, monitoruje komentarze, rozlicza honoraria | Kryzys pod postem, brak publikacji, płatność powyżej progu | ⏳ etap 4 |
 | 8 | **Opiekun relacji** | Ocenia współprace, buduje bazę ambasadorów, wraca do „nie teraz”, uczy się, co działa | — | ⏳ etap 4 |
@@ -71,11 +71,32 @@ Model: `claude-opus-5-5`, effort ustawiony per krok (marka: medium, kampanie: hi
 
 ---
 
-## 5. Kolejne etapy
+## 5. Etap 2: Negocjator (zbudowany)
+
+**Przepływ:** 👍 twórcy w planie → „Przekaż do Negocjatora” → ramy → agent pracuje w pętli (timer w tle co 15 s, cron albo otwarta strona):
+
+1. **Kontakt:** tylko e-mail opublikowany przez twórcę lub jego management, zawsze ze źródłem. Brak źródła oznacza, że adres jest odrzucany jako zgadnięty. Bez e-maila agent pisze wiadomość do ręcznego wysłania (DM), bo automatyczne DM łamią regulaminy platform.
+2. **Pierwszy mail i follow-upy (dzień 3 i 7):** nawiązanie do posta, stopka RODO z miejscem, gdzie znaleziono adres, i opcja „STOP”. Wszystko w kodzie, nie w prompcie.
+3. **Okno weta i autonomia:** każdy typ wiadomości (pierwszy mail, follow-up, odpowiedź) ma poziom: czeka na akceptację / okno weta / sam. Weto pierwszego maila oznacza, że ten twórca nie dostanie wiadomości.
+4. **Odpowiedzi:** IMAP, wątkowanie po Message-ID, bez zmieniania flag w skrzynce i bez podwójnego przetwarzania. Claude klasyfikuje i pisze odpowiedź, ale o następnym kroku decyduje `decideReply` w kodzie: wypis (także z tekstu „STOP”), odmowa, stawka powyżej limitu lub w innej walucie (eskalacja), zgoda w widełkach (dogadane).
+5. **Czuwanie:** panel „Do Twojej decyzji” z rekomendacją agenta i gotową odpowiedzią, okno weta z odliczaniem, dziennik, dzienny limit wysyłek, wyłącznik.
+
+| Plik | Rola |
+|---|---|
+| `lib/outreach/policy.ts` | Reguły nie do obejścia promptem: autonomia, stopka RODO, wypisy, decyzja po odpowiedzi, follow-upy, limit dzienny |
+| `lib/outreach/runner.ts` | Pętla: kontakty → wysyłka → odpowiedzi → follow-upy; `startOutreach`, `tick`, `tickAll` |
+| `lib/outreach/engine.ts` | Claude: szukanie kontaktu (web search), szkice, analiza odpowiedzi. Demo: symulowani twórcy |
+| `lib/outreach/mailer.ts` | SMTP (nodemailer) i IMAP (imapflow) |
+| `lib/outreach/actions.ts` | Akceptuj, zatrzymaj, edytuj, wyślij teraz, rozstrzygnij eskalację, zakończ, pauza |
+| `instrumentation.ts`, `app/api/outreach/cron` | Praca w tle: timer na własnym serwerze, cron na serverless |
+
+---
+
+## 6. Kolejne etapy
 
 | Etap | Zakres | Wartość |
 |---|---|---|
-| **2. Negocjator** | Konta firmowe Gmail/Outlook, outreach z nawiązaniem do postów, follow-upy, klasyfikacja odpowiedzi, negocjacje w widełkach, okno weta i eskalacje (Slack/mail) | Twórcy, którzy powiedzieli „tak”, bez pisania maili |
+| 2+ | Powiadomienia o eskalacjach na Slacka i mailem, logowanie przez Google (OAuth) zamiast hasła aplikacji, warm-up skrzynki | Czuwanie bez otwierania aplikacji |
 | **3. Producent** | Szablony umów + e-podpis, Shopify (zamówienia, kody), briefy, przypomnienia, kontrola szkiców (brief, oznaczenie reklamy, zakazane obietnice) | Kampania realizuje się sama |
 | **4. Analityk i Opiekun** | Wykrywanie publikacji, wyniki i ROI, monitoring komentarzy, płatności do progu, baza ambasadorów, uczenie się z wyników | Zamknięta pętla: agent wie, co działa |
 | Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |

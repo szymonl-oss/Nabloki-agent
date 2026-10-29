@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Outreach } from "../outreach/schemas";
 
 export const PLATFORMS = ["youtube", "tiktok", "instagram", "facebook", "x"] as const;
 export const platformSchema = z.enum(PLATFORMS);
@@ -172,6 +173,8 @@ export type Run = {
   questions: { pattern: string; items: { id: string; question: string; hint: string | null }[] } | null;
   guidance: Guidance[];
   events: AgentEvent[];
+  /** Stage 2: the negotiator, once the brand hands creators over. */
+  outreach?: Outreach | null;
 };
 
 export function isRunning(status: RunStatus) {

@@ -1,0 +1,413 @@
+import { randomUUID } from "node:crypto";
+import type { Emit } from "../agent/engine";
+import type { Run } from "../agent/schemas";
+import { getRun, updateRun } from "../store";
+import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
+import { fetchInbound, mailerConfigured, sendMail } from "./mailer";
+import {
+  composeBody,
+  DAY_MS,
+  decideReply,
+  followUpDueAt,
+  gate,
+  legalFooter,
+  noResponseDue,
+  sentInLastDay,
+} from "./policy";
+import type { Deal, Message, Outreach, OutreachEvent, OutreachSettings } from "./schemas";
+
+const MAX_EVENTS = 300;
+const CONTACTS_PER_TICK = 3;
+const HOUR_MS = 60 * 60 * 1000;
+
+const shortId = () => randomUUID().replace(/-/g, "").slice(0, 12);
+const now = () => new Date();
+
+// Demo mode compresses time so the whole loop is visible in a couple of minutes.
+export function timeScale(run: Pick<Run, "demo">) {
+  if (!run.demo) return { day: DAY_MS, hour: HOUR_MS };
+  return {
+    day: Number(process.env.NABLOKI_DEMO_DAY_MS ?? 20_000),
+    hour: Number(process.env.NABLOKI_DEMO_HOUR_MS ?? 8_000),
+  };
+}
+
+let engineOverride: OutreachEngine | null = null;
+export function setOutreachEngineForTests(e: OutreachEngine | null) {
+  engineOverride = e;
+}
+const engineFor = (run: Run) => engineOverride ?? (run.demo ? demoOutreachEngine : claudeOutreachEngine);
+
+type Mail = { send: typeof sendMail; fetch: typeof fetchInbound };
+let mailOverride: Mail | null = null;
+export function setMailerForTests(m: Mail | null) {
+  mailOverride = m;
+}
+
+function pushEvent(o: Outreach, event: Omit<OutreachEvent, "at">) {
+  o.events.push({ ...event, at: now().toISOString() });
+  if (o.events.length > MAX_EVENTS) o.events.splice(0, o.events.length - MAX_EVENTS);
+}
+
+function newMessage(partial: Pick<Message, "direction" | "kind" | "subject" | "body" | "status" | "sendAt"> & Partial<Message>): Message {
+  return {
+    id: shortId(),
+    createdAt: now().toISOString(),
+    sentAt: null,
+    messageId: null,
+    error: null,
+    ...partial,
+  };
+}
+
+function dealContext(run: Run, deal: Deal): DealContext | null {
+  const creator = run.creators.find((c) => c.id === deal.creatorId);
+  const campaign = run.campaigns.find((c) => c.id === deal.campaignId);
+  if (!creator || !campaign || !run.brand || !run.outreach) return null;
+  return { brand: run.brand, campaign, creator, deal, settings: run.outreach.settings };
+}
+
+const withDeal = (runId: string, dealId: string, fn: (deal: Deal, o: Outreach, run: Run) => void) =>
+  updateRun(runId, (run) => {
+    const o = run.outreach;
+    const deal = o?.deals.find((d) => d.id === dealId);
+    if (o && deal) fn(deal, o, run);
+  });
+
+// ---- Setup ----
+
+export class OutreachError extends Error {}
+
+export async function startOutreach(runId: string, creatorIds: string[], settings: OutreachSettings) {
+  const run = await getRun(runId);
+  if (!run) throw new OutreachError("not_found");
+  if (!run.demo && !mailOverride && !mailerConfigured()) throw new OutreachError("mailbox_not_configured");
+
+  return updateRun(runId, (r) => {
+    r.outreach ??= { settings, paused: false, createdAt: now().toISOString(), deals: [], sentLog: [], events: [], lastTickAt: null };
+    const o = r.outreach;
+    o.settings = settings;
+    const existing = new Set(o.deals.map((d) => d.creatorId));
+    let added = 0;
+    for (const id of creatorIds) {
+      const creator = r.creators.find((c) => c.id === id);
+      if (!creator || existing.has(id)) continue;
+      o.deals.push({
+        id: shortId(),
+        creatorId: creator.id,
+        campaignId: creator.campaignId,
+        creatorName: creator.name,
+        tier: creator.tier,
+        language: creator.language ?? r.brand?.market.language ?? r.locale,
+        email: null,
+        emailSource: null,
+        status: "finding_contact",
+        messages: [],
+        followUpsSent: 0,
+        lastOutboundAt: null,
+        lastClassification: null,
+        proposedRate: null,
+        agreedRate: null,
+        escalation: null,
+      });
+      added++;
+    }
+    pushEvent(o, { kind: "started", detail: String(added) });
+  });
+}
+
+// ---- The loop ----
+
+// Shared across module copies (route handlers vs. the background timer), so a run is
+// never ticked twice at the same time, which could send the same email twice.
+const gt = globalThis as { __nablokiTicking?: Set<string> };
+const ticking = (gt.__nablokiTicking ??= new Set<string>());
+
+/** One pass of the negotiator over a run. Safe to call often: concurrent calls are skipped. */
+export async function tick(runId: string) {
+  if (ticking.has(runId)) return;
+  ticking.add(runId);
+  try {
+    const run = await getRun(runId);
+    if (!run?.outreach || run.outreach.paused) return;
+    const engine = engineFor(run);
+    const scale = timeScale(run);
+
+    await findContacts(runId, engine, scale);
+    await sendDue(runId);
+    await readReplies(runId, engine, scale);
+    await followUps(runId, engine, scale);
+
+    await updateRun(runId, (r) => {
+      if (r.outreach) r.outreach.lastTickAt = now().toISOString();
+    });
+  } catch (err) {
+    console.error(`outreach tick ${runId} failed:`, err);
+  } finally {
+    ticking.delete(runId);
+  }
+}
+
+async function findContacts(runId: string, engine: OutreachEngine, scale: { hour: number }) {
+  const run = (await getRun(runId))!;
+  const todo = run.outreach!.deals.filter((d) => d.status === "finding_contact").slice(0, CONTACTS_PER_TICK);
+
+  for (const deal of todo) {
+    const ctx = dealContext(run, deal);
+    if (!ctx) continue;
+    const emit: Emit = () => {};
+    let contact: { email: string | null; sourceUrl: string | null } = { email: null, sourceUrl: null };
+    try {
+      contact = await engine.findContact(ctx, emit);
+    } catch (err) {
+      console.error("findContact failed", err);
+    }
+    const email = contact.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) ? contact.email.toLowerCase() : null;
+    const source = email && contact.sourceUrl && /^https?:\/\//.test(contact.sourceUrl) ? contact.sourceUrl : null;
+    // An email without a page where it's published is treated as a guess and dropped.
+    const verified = email && source ? email : null;
+
+    let draft: { subject: string; body: string } | null = null;
+    try {
+      draft = await engine.draftFirst({ ...ctx, channel: verified ? "email" : "dm" });
+    } catch (err) {
+      console.error("draftFirst failed", err);
+    }
+
+    await withDeal(runId, deal.id, (d, o) => {
+      if (d.status !== "finding_contact") return;
+      d.email = verified;
+      d.emailSource = verified ? source : null;
+      if (!draft) {
+        d.status = "needs_you";
+        d.escalation = { reason: "model_unsure", summary: "", recommendation: "", suggestedReply: null };
+        return;
+      }
+      if (!verified) {
+        d.status = "manual";
+        d.messages.push(newMessage({ direction: "out", kind: "dm", subject: "", body: composeBody(draft.body, o.settings, null), status: "manual", sendAt: null }));
+        pushEvent(o, { kind: "contact_missing", dealId: d.id, detail: d.creatorName });
+        return;
+      }
+      const g = gate(o.settings.autonomy.first, o.settings, now(), scale.hour);
+      d.messages.push(
+        newMessage({
+          direction: "out",
+          kind: "first",
+          subject: draft.subject,
+          body: composeBody(draft.body, o.settings, legalFooter(d.language, d.emailSource)),
+          status: g.status,
+          sendAt: g.sendAt,
+        }),
+      );
+      d.status = "ready";
+      pushEvent(o, { kind: "contact_found", dealId: d.id, detail: d.creatorName });
+      pushEvent(o, { kind: "drafted", dealId: d.id, detail: d.creatorName });
+    });
+  }
+}
+
+async function sendDue(runId: string) {
+  const run = (await getRun(runId))!;
+  const o = run.outreach!;
+  const due = o.deals.flatMap((d) =>
+    d.messages
+      .filter((m) => m.status === "scheduled" && m.sendAt && new Date(m.sendAt) <= now())
+      .map((m) => ({ deal: d, message: m })),
+  );
+  let budget = o.settings.dailyLimit - sentInLastDay(o, now());
+
+  for (const { deal, message } of due) {
+    if (!deal.email || ["opted_out", "stopped", "declined"].includes(deal.status)) continue;
+    if (budget <= 0) {
+      await updateRun(runId, (r) => {
+        const last = r.outreach!.events.at(-1);
+        if (last?.kind !== "daily_limit") pushEvent(r.outreach!, { kind: "daily_limit" });
+      });
+      return;
+    }
+    budget--;
+
+    const previousIds = deal.messages.map((m) => m.messageId).filter((x): x is string => Boolean(x));
+    const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in");
+    let messageId: string | null = null;
+    let error: string | null = null;
+    try {
+      if (run.demo) {
+        messageId = `<demo-${message.id}@nabloki.local>`;
+      } else {
+        const send = mailOverride?.send ?? sendMail;
+        ({ messageId } = await send({
+          to: deal.email,
+          fromName: o.settings.senderName,
+          subject: message.subject,
+          text: message.body,
+          inReplyTo: lastInbound?.messageId ?? null,
+          references: previousIds,
+        }));
+      }
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+
+    await withDeal(runId, deal.id, (d, out) => {
+      const m = d.messages.find((x) => x.id === message.id);
+      if (!m || m.status !== "scheduled") return; // vetoed meanwhile
+      if (error) {
+        m.status = "failed";
+        m.error = error;
+        d.status = "needs_you";
+        d.escalation = { reason: "send_failed", summary: error, recommendation: "", suggestedReply: m.body };
+        pushEvent(out, { kind: "send_failed", dealId: d.id, detail: d.creatorName });
+        return;
+      }
+      m.status = "sent";
+      m.sentAt = now().toISOString();
+      m.messageId = messageId;
+      d.lastOutboundAt = m.sentAt;
+      out.sentLog.push(m.sentAt);
+      out.sentLog = out.sentLog.slice(-1000);
+      if (m.kind === "first") d.status = "contacted";
+      if (m.kind === "followup") d.followUpsSent += 1;
+      pushEvent(out, { kind: "sent", dealId: d.id, detail: d.creatorName });
+    });
+  }
+}
+
+async function readReplies(runId: string, engine: OutreachEngine, scale: { day: number }) {
+  const run = (await getRun(runId))!;
+  const o = run.outreach!;
+  const open = o.deals.filter((d) => d.email && ["contacted", "replied", "agreed", "needs_you", "ready"].includes(d.status));
+  if (!open.length) return;
+
+  type Incoming = { deal: Deal; text: string; subject: string; messageId: string | null; date: string };
+  const incoming: Incoming[] = [];
+
+  if (run.demo) {
+    // Simulated creators answer half a "day" after our last message.
+    open.forEach((deal) => {
+      const lastOut = [...deal.messages].reverse().find((m) => m.direction === "out" && m.status === "sent");
+      const lastIn = [...deal.messages].reverse().find((m) => m.direction === "in");
+      if (!lastOut?.sentAt || (lastIn && lastIn.createdAt > lastOut.sentAt)) return;
+      if (now().getTime() - new Date(lastOut.sentAt).getTime() < scale.day / 2) return;
+      const index = o.deals.indexOf(deal);
+      const text = demoInbound(deal, index, o.settings.rateLimits[deal.tier], o.settings.currency);
+      if (text) incoming.push({ deal, text, subject: `Re: ${lastOut.subject}`, messageId: `<demo-in-${shortId()}@example.com>`, date: now().toISOString() });
+    });
+  } else {
+    const fetch = mailOverride?.fetch ?? fetchInbound;
+    const since = new Date(new Date(o.createdAt).getTime() - DAY_MS);
+    const mails = await fetch(since, open.map((d) => d.email!)).catch((err) => {
+      console.error("fetchInbound failed", err);
+      return [];
+    });
+    const seen = new Set(o.deals.flatMap((d) => d.messages.map((m) => m.messageId)).filter(Boolean));
+    for (const mail of mails) {
+      if (mail.messageId && seen.has(mail.messageId)) continue;
+      if (mail.messageId) seen.add(mail.messageId);
+      const ours = (id: string | null) => id && open.find((d) => d.messages.some((m) => m.messageId === id));
+      const deal =
+        ours(mail.inReplyTo) || mail.references.map(ours).find(Boolean) || open.find((d) => d.email === mail.from);
+      if (deal) incoming.push({ deal, text: mail.text, subject: mail.subject, messageId: mail.messageId, date: mail.date });
+    }
+  }
+
+  for (const inc of incoming) {
+    // Record the email first, so it's never processed twice even if analysis fails.
+    const inboundId = shortId();
+    await withDeal(runId, inc.deal.id, (d, out) => {
+      d.messages.push(
+        newMessage({ id: inboundId, direction: "in", kind: "inbound", subject: inc.subject, body: inc.text, status: "received", sendAt: null, sentAt: inc.date, messageId: inc.messageId }),
+      );
+      // The creator answered: drop follow-ups that were waiting to go out.
+      d.messages.forEach((m) => {
+        if (m.kind === "followup" && (m.status === "scheduled" || m.status === "awaiting_approval")) m.status = "cancelled";
+      });
+      pushEvent(out, { kind: "reply", dealId: d.id, detail: d.creatorName });
+    });
+
+    const fresh = (await getRun(runId))!;
+    const deal = fresh.outreach!.deals.find((d) => d.id === inc.deal.id)!;
+    const ctx = dealContext(fresh, deal);
+    if (!ctx) continue;
+
+    let analysis;
+    try {
+      analysis = await engine.analyzeReply({ ...ctx, inbound: inc.text });
+    } catch (err) {
+      console.error("analyzeReply failed", err);
+      analysis = {
+        classification: "other" as const,
+        summary: inc.text.slice(0, 200),
+        proposedRate: null,
+        action: "escalate" as const,
+        reply: null,
+        escalationReason: null,
+        recommendation: null,
+      };
+    }
+    const decision = decideReply({ analysis, inboundText: inc.text, tier: deal.tier, settings: fresh.outreach!.settings, locale: fresh.locale });
+
+    await withDeal(runId, deal.id, (d, out) => {
+      d.lastClassification = analysis.classification;
+      if (analysis.proposedRate) d.proposedRate = analysis.proposedRate;
+      d.status = decision.status;
+      d.escalation = decision.escalation;
+      if (decision.agreedRate) d.agreedRate = decision.agreedRate;
+      if (decision.status === "opted_out" || decision.status === "declined") {
+        d.messages.forEach((m) => {
+          if (m.direction === "out" && (m.status === "scheduled" || m.status === "awaiting_approval")) m.status = "cancelled";
+        });
+      }
+      if (decision.sendReply && analysis.reply) {
+        const g = gate(out.settings.autonomy.reply, out.settings, now(), timeScale(fresh).hour);
+        const subject = inc.subject.toLowerCase().startsWith("re:") ? inc.subject : `Re: ${inc.subject}`;
+        d.messages.push(newMessage({ direction: "out", kind: "reply", subject, body: composeBody(analysis.reply, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        pushEvent(out, { kind: "drafted", dealId: d.id, detail: d.creatorName });
+      }
+      const kind = ({ needs_you: "escalated", agreed: "agreed", declined: "declined", opted_out: "opted_out" } as const)[
+        decision.status as "needs_you" | "agreed" | "declined" | "opted_out"
+      ];
+      if (kind) pushEvent(out, { kind, dealId: d.id, detail: d.creatorName });
+    });
+  }
+}
+
+async function followUps(runId: string, engine: OutreachEngine, scale: { day: number; hour: number }) {
+  const run = (await getRun(runId))!;
+  const o = run.outreach!;
+  for (const deal of o.deals) {
+    if (noResponseDue(deal, scale.day)) {
+      await withDeal(runId, deal.id, (d, out) => {
+        d.status = "no_response";
+        pushEvent(out, { kind: "no_response", dealId: d.id, detail: d.creatorName });
+      });
+      continue;
+    }
+    const due = followUpDueAt(deal, o.settings, scale.day);
+    if (!due || due > now()) continue;
+    const ctx = dealContext(run, deal);
+    if (!ctx) continue;
+    let draft;
+    try {
+      draft = await engine.draftFollowUp({ ...ctx, number: deal.followUpsSent + 1 });
+    } catch (err) {
+      console.error("draftFollowUp failed", err);
+      continue;
+    }
+    await withDeal(runId, deal.id, (d, out) => {
+      if (followUpDueAt(d, out.settings, scale.day) === null) return; // state moved on meanwhile
+      const g = gate(out.settings.autonomy.followUp, out.settings, now(), scale.hour);
+      d.messages.push(
+        newMessage({ direction: "out", kind: "followup", subject: draft.subject, body: composeBody(draft.body, out.settings, legalFooter(d.language, d.emailSource)), status: g.status, sendAt: g.sendAt }),
+      );
+      pushEvent(out, { kind: "follow_up", dealId: d.id, detail: d.creatorName });
+    });
+  }
+}
+
+/** Ticks every run with active outreach. Called by the background timer or a cron job. */
+export async function tickAll() {
+  const { listActiveOutreachRunIds } = await import("../store");
+  for (const id of await listActiveOutreachRunIds()) await tick(id);
+}

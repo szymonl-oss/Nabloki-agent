@@ -15,7 +15,7 @@
     "app": "Try it"
   },
   "hero": {
-    "badge": "The campaign strategist is live",
+    "badge": "The campaign strategist and the negotiator are live",
     "titleA": "Paste your website.",
     "titleB": "The agent does the rest.",
     "subtitle": "Nabloki analyses your brand, comes up with campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X. You rate with a thumb, and the agent refines until it fits.",
@@ -130,13 +130,13 @@
         "body": "A link is enough. A brief only comes up when the agent misses, as a few specific questions."
       },
       {
-        "title": "Next: an agent that executes",
-        "body": "The strategist is the first stage. The next ones take over running the campaign. The agent works, you supervise."
+        "title": "Negotiator: an agent that executes",
+        "body": "Hand over the creators you liked and the agent finds a public contact, writes, follows up and negotiates within your limits. You supervise through the veto window and escalations."
       }
     ],
-    "digestLabel": "Coming next",
+    "digestLabel": "Negotiator is live · coming next",
     "digestSample": [
-      "Negotiator: reaches out to creators and negotiates within your limits.",
+      "Negotiator: reaches out to creators and negotiates within your limits (live).",
       "Producer: contracts, products, discount codes and briefs.",
       "Content check: reviews drafts before they go live.",
       "Analyst: results, sales from codes and campaign ROI.",
@@ -144,9 +144,9 @@
     ]
   },
   "email": {
-    "eyebrow": "Coming soon: outreach",
+    "eyebrow": "Negotiator",
     "title": "Once the plan is ready, the agent writes to the creators itself.",
-    "subtitle": "Every email will reference a specific post. Hover over the highlighted line to see where the agent took it from.",
+    "subtitle": "Every email references a specific post. Hover over the highlighted line to see where the agent took it from.",
     "to": "To",
     "toValue": "ola@example-creator.com",
     "subject": "Subject",
@@ -191,7 +191,7 @@
         "features": [
           "Up to 3 brands",
           "Everything in Starter",
-          "Outreach and negotiation (coming soon)",
+          "Negotiator: outreach and negotiation",
           "Content check (coming soon)",
           "Results report (coming soon)"
         ]
@@ -231,7 +231,7 @@
       },
       {
         "q": "Does the agent contact creators itself?",
-        "a": "Not yet. The strategist is live now: brand analysis, campaigns and creators. Outreach, negotiation and execution are the next stages. Then the agent works and you supervise: you set the limits and only step in for exceptions."
+        "a": "Yes, once you hand creators over. The negotiator finds a public email, writes, follows up and negotiates within your limits. You decide how much it does alone: each message can wait for approval or go out after a veto window. Fees above your limit always come to you, and one click pauses everything. It doesn't send Instagram or TikTok DMs itself; it drafts them for you to send by hand."
       },
       {
         "q": "How is this different from Modash or HypeAuditor?",
@@ -241,7 +241,7 @@
   },
   "cta": {
     "title": "Hand over the work. Keep the decisions.",
-    "subtitle": "Join the waitlist to be first to get outreach and campaign execution.",
+    "subtitle": "Join the waitlist to be first to get the next stages: contracts, content checks and results reports.",
     "email": "Work email",
     "emailPlaceholder": "you@yourbrand.com",
     "brand": "Brand or agency",
@@ -479,5 +479,177 @@
     ],
     "creators": "38 creators from 5 platforms, 9 verified via YouTube API",
     "example": "Fictional brand and numbers, for illustration only"
+  },
+  "outreach": {
+    "title": "Negotiator",
+    "eyebrow": "Stage 2 · The agent works, you supervise",
+    "backToPlan": "Back to the campaign plan",
+    "open": "Negotiator",
+    "handoff": "Hand over to the Negotiator ({count})",
+    "handoffHint": "Give a thumbs up to the creators the agent should contact.",
+    "demoNote": "Demo mode: instead of a real mailbox, creators reply automatically and time runs faster (a day takes about 20 seconds).",
+    "setup": {
+      "title": "Set the limits and the agent handles the rest",
+      "subtitle": "The agent finds a public contact for the chosen creators, writes to them, follows up and negotiates within your limits. It only stops when something falls outside them.",
+      "creators": "Creators the agent will contact",
+      "noLiked": "Give a thumbs up to creators in the campaign plan first.",
+      "brandName": "Brand",
+      "senderName": "Sender name",
+      "signature": "Signature (optional)",
+      "signaturePlaceholder": "e.g. Kate Smith, Partnerships · Lumi Skin · +44 7000 000000",
+      "offer": "Offer type",
+      "offers": {
+        "gifting": "Gifting (product)",
+        "paid": "Paid collaboration",
+        "affiliate": "Affiliate",
+        "mixed": "Mixed"
+      },
+      "offerNotes": "What exactly are we offering?",
+      "offerNotesPlaceholder": "e.g. a 3-product set, a fee per reel and 10% from a discount code; posting by the end of the month",
+      "limits": "Maximum fee per post. The agent won't agree to more; it will ask you",
+      "currency": "Currency",
+      "tiers": {
+        "nano": "Nano",
+        "micro": "Micro",
+        "mid": "Mid",
+        "macro": "Macro"
+      },
+      "dailyLimit": "Emails per day",
+      "vetoHours": "Veto window (hours)",
+      "vetoHint": "How long you have to stop a message before it goes out.",
+      "followUps": "Follow-ups (days after the first email)",
+      "autonomy": "How much the agent does on its own",
+      "autonomyRows": {
+        "first": "First email",
+        "followUp": "Follow-ups",
+        "reply": "Replies in a conversation"
+      },
+      "levels": {
+        "approve": "Waits for approval",
+        "veto": "Veto window",
+        "auto": "On its own"
+      },
+      "start": "Start the Negotiator",
+      "starting": "Starting…",
+      "save": "Save limits",
+      "saved": "Saved",
+      "errors": {
+        "mailbox_not_configured": "No mailbox is set up. Add SMTP_HOST, SMTP_USER and SMTP_PASS to .env.local (e.g. Gmail with an app password).",
+        "generic": "Couldn't start the Negotiator. Please try again."
+      }
+    },
+    "board": {
+      "working": "The agent is working",
+      "paused": "Paused",
+      "pause": "Pause everything",
+      "resume": "Resume",
+      "settings": "Limits",
+      "hideSettings": "Hide limits",
+      "stats": {
+        "queued": "In veto window",
+        "sentToday": "Sent today",
+        "replies": "Replies",
+        "needsYou": "Needs your call",
+        "agreed": "Agreed"
+      },
+      "decisions": {
+        "title": "Needs your call",
+        "empty": "Nothing is waiting for you. The agent is working.",
+        "approveTitle": "A message is waiting for approval",
+        "approve": "Approve and send",
+        "edit": "Edit",
+        "save": "Save changes",
+        "cancel": "Don't send",
+        "recommendation": "The agent recommends",
+        "creatorSaid": "The creator wrote",
+        "suggested": "Reply to send",
+        "sendReply": "Send reply",
+        "sendAndAgree": "Send and mark as agreed",
+        "close": "Close the conversation",
+        "reasons": {
+          "rate_above_limit": "Fee above your limit",
+          "currency_mismatch": "Different currency",
+          "unusual_terms": "Unusual terms",
+          "agreement": "Confirm the terms",
+          "model_unsure": "The agent needs your call",
+          "send_failed": "Sending failed"
+        }
+      },
+      "veto": {
+        "title": "Veto window",
+        "subtitle": "These messages go out on their own. Stop any you're not happy with.",
+        "in": "goes out in {time}",
+        "now": "going out now",
+        "stop": "Stop",
+        "sendNow": "Send now",
+        "empty": "Nothing is waiting in the veto window."
+      },
+      "deals": {
+        "title": "Conversations",
+        "thread": "Show thread",
+        "hide": "Hide thread",
+        "source": "source",
+        "noEmail": "No public email. The agent drafted a message for you to send by hand (DM).",
+        "copy": "Copy",
+        "copied": "Copied",
+        "stop": "Close",
+        "rate": "Proposed fee",
+        "agreedRate": "Agreed fee",
+        "empty": "The agent is getting started…"
+      },
+      "statuses": {
+        "finding_contact": "Finding a contact",
+        "manual": "Send by hand",
+        "ready": "Message ready",
+        "contacted": "Waiting for a reply",
+        "replied": "In conversation",
+        "needs_you": "Needs your call",
+        "agreed": "Agreed",
+        "declined": "Declined",
+        "opted_out": "Opted out",
+        "no_response": "No response",
+        "stopped": "Closed"
+      },
+      "messageStatus": {
+        "awaiting_approval": "Waiting for approval",
+        "scheduled": "In veto window",
+        "sent": "Sent",
+        "cancelled": "Stopped",
+        "failed": "Sending failed",
+        "manual": "Send by hand",
+        "received": "Received"
+      },
+      "kinds": {
+        "first": "First email",
+        "followup": "Follow-up",
+        "reply": "Reply",
+        "dm": "Direct message",
+        "inbound": "From the creator"
+      },
+      "log": {
+        "title": "Negotiator log",
+        "events": {
+          "started": "New conversations to run: {detail}",
+          "contact_found": "Found a public contact: {detail}",
+          "contact_missing": "No public email: {detail}. Drafted a message for you to send by hand",
+          "drafted": "Wrote a message to: {detail}",
+          "sent": "Sent to: {detail}",
+          "send_failed": "Couldn't send to: {detail}",
+          "reply": "Reply from: {detail}",
+          "escalated": "I need your call: {detail}",
+          "agreed": "Agreed: {detail}",
+          "declined": "Declined: {detail}",
+          "opted_out": "{detail} asked not to be contacted. Respected",
+          "follow_up": "Follow-up to: {detail}",
+          "no_response": "No response, closing: {detail}",
+          "paused": "You paused the agent",
+          "resumed": "You resumed the agent",
+          "vetoed": "You stopped the message to: {detail}",
+          "approved": "You approved the message to: {detail}",
+          "resolved": "Resolved: {detail}",
+          "daily_limit": "Daily sending limit reached; the rest goes out tomorrow"
+        }
+      }
+    }
   }
 }

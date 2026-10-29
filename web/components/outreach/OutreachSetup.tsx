@@ -1,0 +1,104 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import type { Run } from "@/lib/agent/schemas";
+import { defaultSettings } from "@/lib/outreach/policy";
+import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/schemas";
+import { buttonClass } from "@/components/ui/Button";
+import { PlatformIcon } from "@/components/app/PlatformIcon";
+import { OutreachSettingsForm } from "./OutreachSettingsForm";
+
+export function OutreachSetup({ run, onStarted }: { run: Run; onStarted: (run: Run) => void }) {
+  const t = useTranslations("outreach");
+  const liked = useMemo(() => run.creators.filter((c) => !c.archived && c.vote === "up"), [run]);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(liked.map((c) => c.id)));
+  const [settings, setSettings] = useState<OutreachSettings>(() =>
+    defaultSettings({
+      brand: run.brand!,
+      currency: run.campaigns.find((c) => !c.archived)?.budget.currency ?? (run.locale === "pl" ? "PLN" : "EUR"),
+      locale: run.locale,
+    }),
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function start() {
+    const valid = outreachSettingsSchema.safeParse(settings);
+    if (!valid.success || selected.size === 0) {
+      setError(t("setup.errors.generic"));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const res = await fetch(`/api/runs/${run.id}/outreach`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ creatorIds: [...selected], settings: valid.data }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (res.ok) onStarted(data as Run);
+    else setError(t(`setup.errors.${data.error === "mailbox_not_configured" ? "mailbox_not_configured" : "generic"}`));
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header>
+        <p className="eyebrow">{t("eyebrow")}</p>
+        <h1 className="display mt-3 text-balance text-[clamp(34px,5vw,60px)]">{t("setup.title")}</h1>
+        <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t("setup.subtitle")}</p>
+      </header>
+
+      <section className="card p-6 sm:p-8" aria-labelledby="setup-creators">
+        <h2 id="setup-creators" className="text-lg font-semibold tracking-tight">
+          {t("setup.creators")} · {selected.size}
+        </h2>
+        {liked.length === 0 ? (
+          <p className="mt-3 text-muted">{t("setup.noLiked")}</p>
+        ) : (
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {liked.map((c) => (
+              <li key={c.id}>
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-bg/40 px-4 py-3 hover:border-line-strong">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(c.id)}
+                    onChange={(e) => {
+                      const next = new Set(selected);
+                      if (e.target.checked) next.add(c.id);
+                      else next.delete(c.id);
+                      setSelected(next);
+                    }}
+                    className="size-4 accent-[#8b5cf6]"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  <span className="flex gap-1.5 text-muted">
+                    {c.profiles.map((p) => (
+                      <PlatformIcon key={p.url} platform={p.platform} size={14} />
+                    ))}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card p-6 sm:p-8">
+        <OutreachSettingsForm value={settings} onChange={setSettings} />
+      </section>
+
+      <div className="flex flex-col items-start gap-3">
+        <button type="button" onClick={start} disabled={busy || selected.size === 0} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
+          {busy ? t("setup.starting") : t("setup.start")}
+        </button>
+        {error ? (
+          <p role="alert" className="text-sm text-coral">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}

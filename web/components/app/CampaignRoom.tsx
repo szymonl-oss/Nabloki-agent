@@ -21,6 +21,7 @@ type RoundBody =
 
 export function CampaignRoom({ runId }: { runId: string }) {
   const t = useTranslations("app");
+  const to = useTranslations("outreach");
   const { run, setRun, notFound, restartPolling } = useRun(runId);
   const [filter, setFilter] = useState<Platform | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -30,6 +31,7 @@ export function CampaignRoom({ runId }: { runId: string }) {
   const activeCampaigns = useMemo(() => run?.campaigns.filter((c) => !c.archived) ?? [], [run]);
   const activeCreators = useMemo(() => run?.creators.filter((c) => !c.archived) ?? [], [run]);
   const archivedCount = run ? run.campaigns.filter((c) => c.archived).length : 0;
+  const likedCreators = activeCreators.filter((c) => c.vote === "up").length;
   const votes = useMemo(() => {
     const all = [...activeCampaigns, ...activeCreators];
     return { up: all.filter((x) => x.vote === "up").length, down: all.filter((x) => x.vote === "down").length };
@@ -88,6 +90,19 @@ export function CampaignRoom({ runId }: { runId: string }) {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 pb-40">
       {run.demo ? (
         <p className="rounded-2xl border border-violet/30 bg-violet/10 px-4 py-3 text-sm text-[#d8ccff]">{t("demoBadge")}</p>
+      ) : null}
+
+      {run.outreach ? (
+        <Link
+          href={`/app/${runId}/outreach`}
+          className="flex items-center justify-between gap-4 rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success hover:bg-success/15"
+        >
+          <span>
+            {to("open")} · {to("board.stats.agreed")}: {run.outreach.deals.filter((d) => d.status === "agreed").length} ·{" "}
+            {to("board.stats.needsYou")}: {run.outreach.deals.filter((d) => d.status === "needs_you").length}
+          </span>
+          <span aria-hidden>→</span>
+        </Link>
       ) : null}
 
       <AgentLog run={run} />
@@ -172,7 +187,15 @@ export function CampaignRoom({ runId }: { runId: string }) {
               {t("actions.summary", votes)}
               {actionError ? <span className="ml-3 text-coral">{actionError}</span> : null}
             </p>
-            <div className="flex w-full gap-2 sm:w-auto">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
+              {likedCreators ? (
+                <Link
+                  href={`/app/${runId}/outreach`}
+                  className={buttonClass("secondary", "h-11 basis-full px-3 text-sm leading-tight !border-success/50 !text-success sm:basis-auto sm:px-5")}
+                >
+                  {to("handoff", { count: likedCreators })}
+                </Link>
+              ) : null}
               <button
                 type="button"
                 onClick={() => round({ mode: "nothing_fits" })}

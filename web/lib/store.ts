@@ -17,8 +17,11 @@ const ensureRunsTable = () =>
 const runFile = (id: string) => path.join(dataDir(), "runs", `${id}.json`);
 
 // Serialises read-modify-write per run inside this process, so the pipeline and
-// feedback requests don't overwrite each other's changes (file store).
-const locks = new Map<string, Promise<unknown>>();
+// feedback requests don't overwrite each other's changes (file store). Kept on
+// globalThis because Next loads separate module copies for route handlers and
+// instrumentation, and they must share one lock table.
+const g = globalThis as { __nablokiRunLocks?: Map<string, Promise<unknown>> };
+const locks = (g.__nablokiRunLocks ??= new Map<string, Promise<unknown>>());
 
 async function withLock<T>(id: string, fn: () => Promise<T>): Promise<T> {
   const previous = locks.get(id) ?? Promise.resolve();
@@ -78,9 +81,32 @@ export async function updateRun(id: string, mutate: (run: Run) => void): Promise
     if (!run) throw new Error(`run ${id} not found`);
     mutate(run);
     run.updatedAt = new Date().toISOString();
-    const tmp = `${runFile(id)}.tmp`;
+    const tmp = `${runFile(id)}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
     await writeFile(tmp, JSON.stringify(run));
     await rename(tmp, runFile(id));
     return run;
   });
+}
+
+/** Runs whose outreach is active (not paused), for the background tick. */
+export async function listActiveOutreachRunIds(): Promise<string[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureRunsTable();
+    const rows = await sql<{ id: string }[]>`
+      select id from runs
+      where data->'outreach' is not null and data->'outreach' <> 'null'::jsonb
+        and coalesce((data->'outreach'->>'paused')::boolean, false) = false`;
+    return rows.map((r) => r.id);
+  }
+  const { readdir } = await import("node:fs/promises");
+  const dir = path.join(dataDir(), "runs");
+  const files = await readdir(dir).catch(() => [] as string[]);
+  const ids: string[] = [];
+  for (const f of files) {
+    if (!f.endsWith(".json")) continue;
+    const run = await getRun(f.slice(0, -5));
+    if (run?.outreach && !run.outreach.paused) ids.push(run.id);
+  }
+  return ids;
 }

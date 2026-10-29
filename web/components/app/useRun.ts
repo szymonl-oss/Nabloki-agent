@@ -5,11 +5,15 @@ import { isRunning, type Run } from "@/lib/agent/schemas";
 
 const POLL_MS = 2000;
 
-/** Loads a run and keeps polling while the agent is working. */
-export function useRun(runId: string) {
+/** Loads a run and keeps polling while `pollWhile` says so (by default: while the agent works). */
+export function useRun(runId: string, pollWhile: (run: Run) => boolean = (r) => isRunning(r.status)) {
   const [run, setRun] = useState<Run | null>(null);
   const [notFound, setNotFound] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shouldPoll = useRef(pollWhile);
+  useEffect(() => {
+    shouldPoll.current = pollWhile;
+  });
 
   const load = useCallback(async () => {
     try {
@@ -33,7 +37,7 @@ export function useRun(runId: string) {
       const data = await load();
       if (cancelled) return;
       // Keep polling while working, or retry quietly after a network hiccup.
-      if (!data || isRunning(data.status)) timer.current = setTimeout(tick, POLL_MS);
+      if (!data || shouldPoll.current(data)) timer.current = setTimeout(tick, POLL_MS);
     };
     tick();
     return () => {
@@ -49,7 +53,7 @@ export function useRun(runId: string) {
       if (timer.current) clearTimeout(timer.current);
       const tick = async () => {
         const data = await load();
-        if (!data || isRunning(data.status)) timer.current = setTimeout(tick, POLL_MS);
+        if (!data || shouldPoll.current(data)) timer.current = setTimeout(tick, POLL_MS);
       };
       timer.current = setTimeout(tick, POLL_MS);
     },

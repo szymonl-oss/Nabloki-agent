@@ -1,0 +1,138 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { AUTONOMY, type OutreachSettings, type Tier } from "@/lib/outreach/schemas";
+
+const field =
+  "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
+const TIERS: Tier[] = ["nano", "micro", "mid", "macro"];
+
+function Label({ text, hint, children }: { text: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm text-muted">{text}</span>
+      {children}
+      {hint ? <span className="text-xs text-subtle">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function OutreachSettingsForm({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
+  const t = useTranslations("outreach.setup");
+  const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
+  const num = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Label text={t("brandName")}>
+          <input className={`${field} h-11`} value={value.brandName} onChange={(e) => set("brandName", e.target.value)} />
+        </Label>
+        <Label text={t("senderName")}>
+          <input className={`${field} h-11`} value={value.senderName} onChange={(e) => set("senderName", e.target.value)} />
+        </Label>
+        <div className="sm:col-span-2">
+          <Label text={t("signature")}>
+            <input className={`${field} h-11`} value={value.signature} placeholder={t("signaturePlaceholder")} onChange={(e) => set("signature", e.target.value)} />
+          </Label>
+        </div>
+        <Label text={t("offer")}>
+          <select className={`${field} h-11 appearance-none`} value={value.offer} onChange={(e) => set("offer", e.target.value as OutreachSettings["offer"])}>
+            {(["gifting", "paid", "affiliate", "mixed"] as const).map((o) => (
+              <option key={o} value={o}>
+                {t(`offers.${o}`)}
+              </option>
+            ))}
+          </select>
+        </Label>
+        <Label text={t("currency")}>
+          <input className={`${field} h-11 uppercase`} maxLength={3} value={value.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} />
+        </Label>
+        <div className="sm:col-span-2">
+          <Label text={t("offerNotes")}>
+            <textarea className={`${field} py-2.5`} rows={3} maxLength={1500} value={value.offerNotes} placeholder={t("offerNotesPlaceholder")} onChange={(e) => set("offerNotes", e.target.value)} />
+          </Label>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className="mb-3 text-sm text-muted">{t("limits")}</legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {TIERS.map((tier) => (
+            <label key={tier} className="flex flex-col gap-1.5">
+              <span className="eyebrow text-[10px]">{t(`tiers.${tier}`)}</span>
+              <div className="relative">
+                <input
+                  type="number"
+                  min={0}
+                  className={`${field} h-11 pr-12`}
+                  value={value.rateLimits[tier]}
+                  onChange={(e) => set("rateLimits", { ...value.rateLimits, [tier]: num(e.target.value) })}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-subtle">{value.currency}</span>
+              </div>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Label text={t("dailyLimit")}>
+          <input type="number" min={1} max={200} className={`${field} h-11`} value={value.dailyLimit} onChange={(e) => set("dailyLimit", Math.max(1, num(e.target.value)))} />
+        </Label>
+        <Label text={t("vetoHours")} hint={t("vetoHint")}>
+          <input type="number" min={0} max={72} step={0.5} className={`${field} h-11`} value={value.vetoHours} onChange={(e) => set("vetoHours", num(e.target.value))} />
+        </Label>
+        <Label text={t("followUps")}>
+          <div className="flex gap-2">
+            {[0, 1].map((i) => (
+              <input
+                key={i}
+                type="number"
+                min={1}
+                max={60}
+                aria-label={`${t("followUps")} ${i + 1}`}
+                className={`${field} h-11`}
+                value={value.followUpDays[i]}
+                onChange={(e) => {
+                  const days = [...value.followUpDays] as [number, number];
+                  days[i] = Math.max(1, num(e.target.value));
+                  set("followUpDays", days);
+                }}
+              />
+            ))}
+          </div>
+        </Label>
+      </div>
+
+      <fieldset>
+        <legend className="mb-3 text-sm text-muted">{t("autonomy")}</legend>
+        <div className="flex flex-col gap-2">
+          {(["first", "followUp", "reply"] as const).map((row) => (
+            <div key={row} className="flex flex-col gap-2 rounded-2xl border border-line bg-bg/40 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-[15px]">{t(`autonomyRows.${row}`)}</span>
+              <div role="radiogroup" aria-label={t(`autonomyRows.${row}`)} className="flex rounded-full border border-line bg-bg/60 p-0.5">
+                {AUTONOMY.map((level) => {
+                  const on = value.autonomy[row] === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => set("autonomy", { ...value.autonomy, [row]: level })}
+                      className={`flex-1 rounded-full px-3 py-1.5 text-xs whitespace-nowrap transition-colors sm:text-sm ${on ? "bg-[image:var(--accent-gradient)] font-medium text-white" : "text-muted hover:text-fg"}`}
+                    >
+                      {t(`levels.${level}`)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+}
