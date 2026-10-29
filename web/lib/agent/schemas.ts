@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Outreach } from "../outreach/schemas";
+import type { ChatMessage } from "../chat/schemas";
 
 export const PLATFORMS = ["youtube", "tiktok", "instagram", "facebook", "x"] as const;
 export const platformSchema = z.enum(PLATFORMS);
@@ -153,7 +154,7 @@ export type AgentEvent = {
   count?: number;
 };
 
-export type Guidance = { round: number; kind: "answers" | "correction"; text: string };
+export type Guidance = { round: number; kind: "answers" | "correction" | "instruction"; text: string };
 
 export type Run = {
   id: string;
@@ -180,6 +181,10 @@ export type Run = {
   events: AgentEvent[];
   /** Stage 2: the negotiator, once the brand hands creators over. */
   outreach?: Outreach | null;
+  /** The agency's conversation with the agent about this campaign. */
+  chat?: ChatMessage[];
+  /** True while the agent is answering in the chat. */
+  chatBusy?: boolean;
 };
 
 export function isRunning(status: RunStatus) {

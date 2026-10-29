@@ -1,0 +1,49 @@
+// Demo chat: recognises common instructions by keywords (PL/EN) and uses the same
+// tools as the real agent, so the whole flow works without an API key.
+import type { Run } from "../agent/schemas";
+import { tools, type ToolContext } from "./tools";
+
+const has = (text: string, re: RegExp) => re.test(text.toLowerCase());
+
+export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
+  const text = (run.chat ?? []).at(-1)?.text ?? "";
+  const pl = run.locale === "pl";
+  const say = (a: string, b: string) => (pl ? a : b);
+
+  if (has(text, /wstrzymaj|zatrzymaj wszystko|pause|stop sending/)) return tools.pause(ctx);
+  if (has(text, /wzn[oó]w|resume/)) return tools.resume(ctx);
+  if (has(text, /przeka[zż]|negocjator|napisz do (nich|tw[oó]rc)|hand over|reach out/)) {
+    return tools.hand_over(ctx, { creators: "liked" });
+  }
+  if (has(text, /(aktualizac|podsumowani|update|mail|wiadomo[sś][cć]).*(klient|client)|(klient|client).*(aktualizac|update)/)) {
+    return tools.client_update(ctx);
+  }
+  if (has(text, /status|co s[lł]ycha[cć]|co si[eę] dzieje|gdzie jeste|what'?s up|progress|podsumuj/)) {
+    await tools.get_status(ctx);
+    const active = run.campaigns.filter((c) => !c.archived);
+    const deals = run.outreach?.deals ?? [];
+    return say(
+      `Runda ${run.round}: ${active.length} kampanie, ${run.creators.filter((c) => !c.archived).length} twórców w planie${deals.length ? `, ${deals.length} rozmów (dogadane: ${deals.filter((d) => d.status === "agreed").length})` : ""}. ${ctx.cards.length ? "Poniżej to, co czeka na Twoje kliknięcie." : "Nic nie czeka na Twoją decyzję."}`,
+      `Round ${run.round}: ${active.length} campaigns, ${run.creators.filter((c) => !c.archived).length} creators in the plan${deals.length ? `, ${deals.length} conversations (agreed: ${deals.filter((d) => d.status === "agreed").length})` : ""}. ${ctx.cards.length ? "Below is what waits for your click." : "Nothing is waiting for you."}`,
+    );
+  }
+  const moreCreators = /(wi[eę]cej|dobierz|znajd[zź]|dodaj|more|find|add)\D*(\d+)?.*(tw[oó]rc|influenc|creator)/i.exec(text);
+  if (moreCreators) {
+    const named = run.campaigns.filter((c) => !c.archived).find((c) => text.toLowerCase().includes(c.name.toLowerCase()));
+    if (named) return tools.add_creators(ctx, { campaign: named.id, count: Number(moreCreators[2] ?? 5), criteria: text });
+    await tools.refine_plan(ctx, { instruction: text, scope: "creators" });
+    return say("Dobieram nowych twórców do wszystkich kampanii. Polubieni zostają.", "Finding new creators for every campaign. Liked ones stay.");
+  }
+  if (has(text, /odwa[zż]n|kreatywn|inne kampanie|nowe kampanie|zmie[nń] kampani|bold|creative|different campaign|new campaign/)) {
+    await tools.refine_plan(ctx, { instruction: text, scope: "campaigns" });
+    return say("Przygotowuję nowe koncepcje w tym kierunku. Polubione kampanie zostają.", "Preparing new concepts in that direction. Liked campaigns stay.");
+  }
+  if (has(text, /celujemy|grupa docelowa|marka (to|jest)|target|audience|our brand/)) {
+    await tools.refine_plan(ctx, { instruction: text, scope: "brand" });
+    return say("Poprawiam profil marki i przebudowuję plan.", "Updating the brand profile and rebuilding the plan.");
+  }
+  return say(
+    "W trybie demo rozumiem m.in.: „status”, „bardziej odważne kampanie”, „dobierz więcej twórców”, „przekaż polubionych”, „wstrzymaj”, „aktualizacja dla klienta”. Z kluczem API zrozumiem dowolne polecenie.",
+    "In demo mode I understand e.g.: \"status\", \"bolder campaigns\", \"find more creators\", \"hand over the liked ones\", \"pause\", \"update for the client\". With an API key I understand any instruction.",
+  );
+}

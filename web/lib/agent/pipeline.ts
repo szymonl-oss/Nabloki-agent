@@ -237,7 +237,10 @@ export type RoundRequest =
   | { mode: "nothing_fits" }
   | { mode: "answers"; answers: { questionId: string; answer: string }[] }
   | { mode: "correction"; correction: string }
-  | { mode: "retry" };
+  | { mode: "retry" }
+  // From the chat: an instruction for part of the plan, or more creators for one campaign.
+  | { mode: "instruction"; text: string; scope: "campaigns" | "creators" }
+  | { mode: "add_creators"; campaignId: string; count: number; criteria: string };
 
 export class RoundError extends Error {}
 
@@ -249,6 +252,46 @@ export async function prepareRound(runId: string, req: RoundRequest): Promise<()
 
   if (req.mode === "retry") {
     if (current.status !== "error") throw new RoundError("nothing_to_retry");
+    return () => fillGaps(runId);
+  }
+
+  if (req.mode === "instruction") {
+    if (!current.brand) throw new RoundError("no_brand");
+    const text = req.text.trim();
+    await updateRun(runId, (r) => {
+      r.round += 1;
+      r.guidance.push({ round: r.round, kind: "instruction", text });
+      archiveDisliked(r);
+      if (req.scope === "campaigns") {
+        // New campaigns in the asked direction; liked ones (and their creators) stay.
+        for (const c of r.campaigns) if (!c.archived && c.vote !== "up") c.archived = true;
+        for (const c of r.creators) if (r.campaigns.find((x) => x.id === c.campaignId)?.archived) c.archived = true;
+        r.pendingCampaigns = Math.max(2, FIRST_ROUND_CAMPAIGNS - active(r.campaigns).length);
+      } else {
+        // Same campaigns, new creators; liked creators stay.
+        for (const c of r.creators) if (!c.archived && c.vote !== "up") c.archived = true;
+        for (const c of active(r.campaigns)) {
+          const liked = r.creators.filter((x) => x.campaignId === c.id && !x.archived).length;
+          c.creatorsWanted = Math.max(3, CREATORS_PER_CAMPAIGN - liked);
+        }
+      }
+      r.status = "queued";
+      r.error = null;
+      r.events.push({ kind: "round", count: r.round, at: new Date().toISOString() });
+    });
+    return () => fillGaps(runId);
+  }
+
+  if (req.mode === "add_creators") {
+    const campaign = current.campaigns.find((c) => c.id === req.campaignId && !c.archived);
+    if (!campaign) throw new RoundError("campaign_not_found");
+    await updateRun(runId, (r) => {
+      const c = r.campaigns.find((x) => x.id === req.campaignId)!;
+      c.creatorsWanted = Math.min(15, Math.max(1, req.count));
+      if (req.criteria.trim()) r.guidance.push({ round: r.round, kind: "instruction", text: `${c.name}: ${req.criteria.trim()}` });
+      r.status = "queued";
+      r.error = null;
+    });
     return () => fillGaps(runId);
   }
 

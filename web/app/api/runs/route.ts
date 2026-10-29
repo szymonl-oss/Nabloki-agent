@@ -3,7 +3,8 @@ import { z } from "zod";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
 import { requireClient, requireWorkspace } from "@/lib/auth/access";
 import { checkRateLimit, isPublicUrl, normalizeInputUrl } from "@/lib/guard";
-import { listRunsByWorkspace } from "@/lib/store";
+import { chatMessage } from "@/lib/chat/handle";
+import { listRunsByWorkspace, updateRun } from "@/lib/store";
 import { runSummary } from "@/lib/summary";
 import { clientForUrl, type Client } from "@/lib/workspace";
 
@@ -14,6 +15,8 @@ const schema = z.object({
   url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url").optional(),
   brief: z.string().trim().max(4000).default(""),
   locale: z.enum(["pl", "en"]).default("pl"),
+  /** The brief came from the chat prompt: start the conversation with it. */
+  fromPrompt: z.boolean().default(false),
 });
 
 /** The agency's campaigns (optionally one client's), newest first. */
@@ -28,7 +31,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || (!parsed.data.clientId && !parsed.data.url)) return Response.json({ error: "invalid_url" }, { status: 400 });
-  const { clientId, url, brief, locale } = parsed.data;
+  const { clientId, url, brief, locale, fromPrompt } = parsed.data;
 
   const access = clientId ? await requireClient(request, clientId) : await requireWorkspace(request);
   if (access instanceof Response) return access;
@@ -42,6 +45,15 @@ export async function POST(request: Request) {
 
   const fullBrief = [client.brief, brief].filter(Boolean).join("\n\n");
   const run = await createNewRun({ url: url ?? client.url, brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id });
+  if (fromPrompt && brief) {
+    const ack =
+      locale === "pl"
+        ? `Zaczynam: analizuję ${client.name}, potem przygotuję kampanie i dobiorę twórców. Podgląd po prawej zmienia się na bieżąco. Możesz w każdej chwili napisać, co zmienić.`
+        : `On it: analysing ${client.name}, then I'll design campaigns and find creators. The preview on the right updates live. Tell me anytime what to change.`;
+    await updateRun(run.id, (r) => {
+      r.chat = [chatMessage("user", brief), chatMessage("agent", ack)];
+    });
+  }
   after(() => fillGaps(run.id));
   return Response.json({ id: run.id, clientId: client.id, demo: run.demo }, { status: 201 });
 }
