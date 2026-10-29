@@ -84,7 +84,7 @@ New email from the creator:
 ${ctx.inbound}
 """
 
-Classify it: shipping details (address and/or posting date), acceptance of the agreement, a content draft for approval (copy the draft text or link verbatim into "submission"), a link to the published post, a question (answer it if the information above allows, otherwise reply that you'll check with the team), or other.`,
+Classify it: shipping details (address and/or posting date), acceptance of the agreement, a content draft for approval (copy the draft text or link verbatim into "submission"), a link to the published post, performance stats (copy the numbers verbatim into "stats"), an invoice or bill for the fee, a question (answer it if the information above allows, otherwise reply that you'll check with the team), or other.`,
     });
   },
 
@@ -133,7 +133,21 @@ export const demoProductionEngine: ProductionEngine = {
   },
   async analyzeReply(ctx) {
     const s = ctx.inbound;
-    const base = { address: null, postingDate: null, submission: null, publishedUrl: null, reply: null };
+    const base = { address: null, postingDate: null, submission: null, publishedUrl: null, reply: null, stats: null };
+    if (/faktur|invoice/i.test(s)) return { kind: "invoice", ...base };
+    const stats = /(statystyki|stats)/i.test(s);
+    if (stats) {
+      const grab = (re: RegExp) => re.exec(s)?.[1] ?? null;
+      return {
+        kind: "stats",
+        ...base,
+        stats: {
+          views: grab(/([\d\s.,]+(?:tys\.?|k|mln)?)\s*(?:wyświetle|views)/i),
+          likes: grab(/([\d\s.,]+(?:tys\.?|k)?)\s*(?:polubie|likes)/i),
+          comments: grab(/([\d\s.,]+)\s*(?:komentarz|comments)/i),
+        },
+      };
+    }
     if (/akceptuj|i accept/i.test(s)) return { kind: "contract_accepted", ...base };
     if (/ul\.|street|\d{2}-\d{3}/i.test(s)) return { kind: "details", ...base, address: s.split("\n")[1]?.trim() ?? s, postingDate: /(\d{4}-\d{2}-\d{2})/.exec(s)?.[1] ?? null };
     if (/https?:\/\/\S+\/(p|reel|video)\//.test(s)) return { kind: "published", ...base, publishedUrl: /(https?:\/\/\S+)/.exec(s)![1] };
@@ -172,5 +186,14 @@ export function demoProductionInbound(deal: Deal, index: number, discountCode: s
     );
   }
   if (p.stage === "approved") return `https://example.com/demo/reel/${deal.id}/`;
+  const r = p.results;
+  if (p.stage === "published" && r) {
+    const lastOut = [...deal.messages].reverse().find((m) => m.direction === "out" && m.status === "sent");
+    if (lastOut?.kind === "stats_request" && r.statsRequestedAt && !r.snapshots.some((x) => x.source === "creator")) {
+      const views = 20_000 + ((index * 7919) % 60_000);
+      return t(l, `Statystyki po tygodniu: ${views.toLocaleString("pl-PL")} wyświetleń, ${Math.round(views * 0.06)} polubień, ${Math.round(views * 0.004)} komentarzy.`, `Stats after a week: ${views.toLocaleString("en-GB")} views, ${Math.round(views * 0.06)} likes, ${Math.round(views * 0.004)} comments.`);
+    }
+    if (lastOut?.kind === "invoice_request" && r.invoice.status === "requested") return t(l, "W załączniku faktura za publikację.", "Please find my invoice attached.");
+  }
   return null;
 }

@@ -45,7 +45,9 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
         <p className="mt-3 whitespace-pre-wrap rounded-xl border border-line bg-surface p-3 text-sm text-muted">{task.note}</p>
       ) : null}
 
-      {task.kind !== "ship_manually" ? (
+      {task.kind === "pay_invoice" ? <p className="display mt-3 text-3xl">{task.note}</p> : null}
+
+      {task.kind !== "ship_manually" && task.kind !== "pay_invoice" ? (
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -60,6 +62,11 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
         {task.kind === "approve_contract" ? (
           <button type="button" onClick={() => act({ action: "approve_contract", dealId: deal.id, text })} className={buttonClass("primary", "h-10 px-4 text-sm")}>
             {t("tasks.approve_contract.action")}
+          </button>
+        ) : null}
+        {task.kind === "pay_invoice" ? (
+          <button type="button" onClick={() => act({ action: "mark_paid", dealId: deal.id })} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+            {t("tasks.pay_invoice.action")}
           </button>
         ) : null}
         {task.kind === "ship_manually" ? (
@@ -167,6 +174,44 @@ export function ProductionSummary({ deal }: { deal: Deal }) {
           </dd>
         </div>
       </dl>
+      {p.results ? <ResultsLine deal={deal} /> : null}
+    </div>
+  );
+}
+
+function ResultsLine({ deal }: { deal: Deal }) {
+  const t = useTranslations("outreach.production.results");
+  const locale = useLocale();
+  const r = deal.production!.results!;
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const last = (k: "views" | "orders" | "revenue") => {
+    for (let i = r.snapshots.length - 1; i >= 0; i--) if (typeof r.snapshots[i][k] === "number") return r.snapshots[i][k] as number;
+    return null;
+  };
+  const labelStyle = { ambassador: "border-success/40 bg-success/10 text-success", one_off: "border-line-strong text-fg", no_repeat: "border-coral/40 text-coral" } as const;
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+      <span>
+        <span className="text-subtle">{t("views")}: </span>
+        {last("views") !== null ? compact.format(last("views")!) : "—"}
+      </span>
+      <span>
+        <span className="text-subtle">{t("orders")}: </span>
+        {last("orders") ?? "—"}
+      </span>
+      <span>
+        <span className="text-subtle">{t("revenue")}: </span>
+        {last("revenue") !== null ? `${compact.format(last("revenue")!)} ${r.snapshots.find((s) => s.currency)?.currency ?? ""}` : "—"}
+      </span>
+      <span>
+        <span className="text-subtle">{t("invoice")}: </span>
+        {t(`invoiceStatus.${r.invoice.status}`)}
+      </span>
+      {r.rating ? (
+        <span className={`rounded-full border px-2.5 py-0.5 text-xs ${labelStyle[r.rating.label]}`} title={r.rating.reasons.join(" · ")}>
+          {t(`labels.${r.rating.label}`)} · {r.rating.score}
+        </span>
+      ) : null}
     </div>
   );
 }

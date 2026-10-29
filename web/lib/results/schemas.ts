@@ -1,0 +1,43 @@
+export type ResultSnapshot = {
+  at: string;
+  source: "youtube" | "creator" | "shopify";
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  orders: number | null;
+  revenue: number | null;
+  currency: string | null;
+};
+
+export type CollaborationLabel = "ambassador" | "one_off" | "no_repeat";
+
+export type Results = {
+  publishedAt: string;
+  snapshots: ResultSnapshot[];
+  /** Which checkpoints (1, 7, 30 days after publication) were already collected. */
+  checkpointsDone: number[];
+  statsRequestedAt: string | null;
+  invoice: { status: "not_needed" | "requested" | "received" | "paid"; amount: number | null; currency: string | null };
+  rating: { score: number; label: CollaborationLabel; reasons: string[] } | null;
+  nextOfferDrafted: boolean;
+};
+
+export type CreatorReport = {
+  dealId: string;
+  creatorName: string;
+  campaignName: string;
+  cost: number;
+  views: number | null;
+  orders: number | null;
+  revenue: number | null;
+  cpm: number | null; // cost per 1000 views
+  cpa: number | null; // cost per order
+  roas: number | null; // revenue / cost
+  label: CollaborationLabel | null;
+};
+
+export type RunReport = {
+  currency: string;
+  creators: CreatorReport[];
+  totals: { cost: number; views: number; orders: number; revenue: number; cpa: number | null; roas: number | null; published: number };
+};

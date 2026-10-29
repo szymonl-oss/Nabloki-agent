@@ -50,3 +50,19 @@ export async function createSeedingDraftOrder(variantIds: string[], note: string
   if (errors.length || !data.draftOrderCreate.draftOrder) throw new Error(errors.map((e) => e.message).join("; ") || "draft order failed");
   return data.draftOrderCreate.draftOrder.name;
 }
+
+/** Orders that used a discount code since a date: count and total revenue. */
+export async function salesForCode(code: string, since: Date): Promise<{ orders: number; revenue: number; currency: string | null }> {
+  const data = await gql<{
+    orders: { nodes: { totalPriceSet: { shopMoney: { amount: string; currencyCode: string } } }[] };
+  }>(
+    `query($q: String!) { orders(first: 250, query: $q) { nodes { totalPriceSet { shopMoney { amount currencyCode } } } } }`,
+    { q: `discount_code:${code} created_at:>=${since.toISOString().slice(0, 10)}` },
+  );
+  const nodes = data.orders.nodes;
+  return {
+    orders: nodes.length,
+    revenue: Math.round(nodes.reduce((a, n) => a + Number(n.totalPriceSet.shopMoney.amount), 0) * 100) / 100,
+    currency: nodes[0]?.totalPriceSet.shopMoney.currencyCode ?? null,
+  };
+}

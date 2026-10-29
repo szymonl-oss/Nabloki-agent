@@ -14,8 +14,8 @@
 | 4 | **Weryfikator** | Odrzuca zmyślone profile i linki spoza platform, weryfikuje YouTube w oficjalnym API, oznacza resztę jako szacunek; docelowo także fake followers i odbiorców | Gdy twórca pasuje, ale ma ryzykowną historię | ✅ etap 1 (podstawowy) |
 | 5 | **Negocjator** | Szuka publicznego e-maila, pisze z nawiązaniem do postów, follow-upy, czyta odpowiedzi, negocjuje w widełkach | Stawka poza widełkami, inna waluta, nietypowe warunki, niepewność modelu, błąd wysyłki | ✅ etap 2 |
 | 6 | **Producent** | Kod rabatowy, prośba o adres i termin, umowa z szablonu (akceptacja mailowa), zamówienie w Shopify, brief, przypomnienia, kontrola szkiców, link do publikacji | Zatwierdzenie umowy (zawsze), wysyłka ręczna, wątpliwa treść lub 2+ rundy poprawek, niejasna wiadomość, przekroczony termin | ✅ etap 3 |
-| 7 | **Analityk wyników** | Wykrywa publikacje, zbiera wyniki (24 h / 7 dni / 30 dni), liczy sprzedaż z kodów i ROI, monitoruje komentarze, rozlicza honoraria | Kryzys pod postem, brak publikacji, płatność powyżej progu | ⏳ etap 4 |
-| 8 | **Opiekun relacji** | Ocenia współprace, buduje bazę ambasadorów, wraca do „nie teraz”, uczy się, co działa | — | ⏳ etap 4 |
+| 7 | **Analityk wyników** | Zbiera wyniki po 1 / 7 / 30 dniach (YouTube API, sprzedaż z kodu w Shopify, statystyki od twórcy), prosi o fakturę, liczy CPM, CPA i ROAS, pisze podsumowanie | Każda płatność, niejasna wiadomość | ✅ etap 4 |
+| 8 | **Opiekun relacji** | Ocenia każdą współpracę (ambasador / jednorazowo / nie wracamy), ambasadorom przygotowuje propozycję stałej współpracy | Wysłanie propozycji (zawsze akceptacja) | ✅ etap 4 |
 
 ## 2. Jak człowiek czuwa
 
@@ -107,10 +107,25 @@ Kontrola treści: oznaczenie reklamy, kod rabatowy, obowiązkowe wzmianki i zaka
 
 ---
 
-## 7. Kolejne etapy
+## 7. Etap 4: Analityk wyników i Opiekun relacji (zbudowany)
+
+Po publikacji: prośba o fakturę → punkty kontrolne 1 / 7 / 30 dni (YouTube API dla filmów, Shopify: zamówienia i przychód z kodu) → w 7. dniu prośba o statystyki, gdy API nie widzi posta → ocena współpracy → propozycja stałej współpracy dla ambasadorów (zawsze do akceptacji) → raport.
+
+Zasada: **liczby liczy kod** (`buildReport`, `rateCollaboration`, `parseCount`), a Claude tylko je opisuje i nie może ich zmieniać. Płatności i propozycje stałej współpracy zawsze zatwierdza człowiek.
+
+| Plik | Rola |
+|---|---|
+| `lib/results/policy.ts` | Metryki, ocena współpracy, raport, parsowanie liczb od twórców |
+| `lib/results/runner.ts` | `resultsStep` (faktura, punkty kontrolne, statystyki, ocena) i `resultsInbound` (statystyki, faktury) |
+| `lib/results/report.ts` | Podsumowanie raportu przez Claude'a na podstawie gotowych liczb |
+| `app/[locale]/app/[runId]/results`, `app/api/runs/[id]/report` | Strona i API wyników |
+
+---
+
+## 8. Kolejne kroki
 
 | Etap | Zakres | Wartość |
 |---|---|---|
 | 2+ | Powiadomienia o eskalacjach na Slacka i mailem, logowanie przez Google (OAuth) zamiast hasła aplikacji, warm-up skrzynki | Czuwanie bez otwierania aplikacji |
-| **4. Analityk i Opiekun** | Wykrywanie publikacji, wyniki i ROI, monitoring komentarzy, płatności do progu, baza ambasadorów, uczenie się z wyników | Zamknięta pętla: agent wie, co działa |
+| Następne | Monitoring komentarzy pod postami (sentyment, kryzysy), uczenie Stratega na wynikach poprzednich kampanii, wspólna baza ambasadorów między kampaniami | Agent planuje lepiej z każdą kampanią |
 | Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |

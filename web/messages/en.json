@@ -15,7 +15,7 @@
     "app": "Try it"
   },
   "hero": {
-    "badge": "The strategist, negotiator and producer are live",
+    "badge": "The whole agent is live: from plan to results",
     "titleA": "Paste your website.",
     "titleB": "The agent does the rest.",
     "subtitle": "Nabloki analyses your brand, comes up with campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X. You rate with a thumb, and the agent refines until it fits.",
@@ -130,17 +130,17 @@
         "body": "A link is enough. A brief only comes up when the agent misses, as a few specific questions."
       },
       {
-        "title": "Negotiator: an agent that executes",
-        "body": "Hand over the creators you liked and the agent finds a public contact, writes, follows up and negotiates within your limits. You supervise through the veto window and escalations."
+        "title": "From plan to results",
+        "body": "Hand over the creators you liked and the agent runs the rest: outreach, negotiation, agreement, product, brief, content checks and results. You supervise: you approve agreements, payments and anything outside your limits."
       }
     ],
-    "digestLabel": "Negotiator and producer are live · coming next",
+    "digestLabel": "The agent from plan to results",
     "digestSample": [
-      "Negotiator: reaches out to creators and negotiates within your limits (live).",
-      "Producer: agreements, products, discount codes, briefs and content checks (live).",
-      "Slack reports: escalations and summaries without opening the app.",
-      "Analyst: results, sales from codes and campaign ROI.",
-      "Relationship manager: builds a group of long-term brand ambassadors."
+      "Strategist: a campaign plan and creators from just a link.",
+      "Negotiator: outreach, follow-ups and negotiation within your limits.",
+      "Producer: agreement, product, discount code, brief and content checks.",
+      "Analyst: results after 1, 7 and 30 days, sales from codes and ROAS.",
+      "Relationship manager: collaboration ratings and ambassador offers."
     ]
   },
   "email": {
@@ -193,7 +193,7 @@
           "Everything in Starter",
           "Negotiator: outreach and negotiation",
           "Producer: agreements, briefs, content checks",
-          "Results report (coming soon)"
+          "Results and ROAS report"
         ]
       },
       {
@@ -241,7 +241,7 @@
   },
   "cta": {
     "title": "Hand over the work. Keep the decisions.",
-    "subtitle": "Join the waitlist to be first to get the next stages: contracts, content checks and results reports.",
+    "subtitle": "Join the waitlist to get access to the version with team accounts and integrations.",
     "email": "Work email",
     "emailPlaceholder": "you@yourbrand.com",
     "brand": "Brand or agency",
@@ -630,7 +630,10 @@
         "contract": "Agreement",
         "brief": "Brief",
         "reminder": "Reminder",
-        "feedback": "Content feedback"
+        "feedback": "Content feedback",
+        "stats_request": "Stats request",
+        "invoice_request": "Invoice request",
+        "next_offer": "Long-term offer"
       },
       "log": {
         "title": "Negotiator log",
@@ -667,7 +670,14 @@
           "changes_requested": "Changes requested: {detail}",
           "reminder": "Deadline reminder: {detail}",
           "overdue": "Deadline missed: {detail}",
-          "published": "Published: {detail}"
+          "published": "Published: {detail}",
+          "results_collected": "Results collected: {detail}",
+          "stats_requested": "Stats requested: {detail}",
+          "invoice_requested": "Invoice requested: {detail}",
+          "invoice_received": "Invoice to pay: {detail}",
+          "paid": "Paid: {detail}",
+          "rated": "Collaboration rated: {detail}",
+          "next_offer_drafted": "Long-term offer awaiting approval: {detail}"
         }
       }
     },
@@ -723,6 +733,11 @@
           "hint": "The creator didn't send a draft on time.",
           "reply": "Write to the creator",
           "done": "Done"
+        },
+        "pay_invoice": {
+          "title": "Invoice to pay",
+          "hint": "The creator sent an invoice. Payments are always approved by a person.",
+          "action": "Mark as paid"
         }
       },
       "settings": {
@@ -736,7 +751,58 @@
         "mustMention": "Required mentions (comma-separated)",
         "contractTemplate": "Agreement template",
         "templateHint": "Fields in double curly braces are filled in by the agent: brand, creator, email, campaign, deliverables, draftDue, publishDue, fee, products, disclosure."
+      },
+      "results": {
+        "views": "Views",
+        "orders": "Orders",
+        "revenue": "Revenue",
+        "invoice": "Invoice",
+        "invoiceStatus": {
+          "not_needed": "Not needed",
+          "requested": "Requested",
+          "received": "To pay",
+          "paid": "Paid"
+        },
+        "labels": {
+          "ambassador": "Ambassador",
+          "one_off": "One-off",
+          "no_repeat": "Don't repeat"
+        }
       }
     }
+  },
+  "results": {
+    "title": "Results",
+    "eyebrow": "Stage 4 · Results analyst",
+    "open": "Results",
+    "back": "Back to the Negotiator",
+    "totals": {
+      "cost": "Cost",
+      "views": "Views",
+      "orders": "Orders from codes",
+      "revenue": "Revenue",
+      "cpa": "Cost per order",
+      "roas": "Return (ROAS)"
+    },
+    "table": {
+      "creator": "Creator",
+      "campaign": "Campaign",
+      "cost": "Cost",
+      "views": "Views",
+      "orders": "Orders",
+      "revenue": "Revenue",
+      "cpm": "CPM",
+      "cpa": "CPA",
+      "roas": "ROAS",
+      "label": "Rating"
+    },
+    "empty": "Results appear after the first posts go live.",
+    "summaryTitle": "The agent's summary",
+    "summaryEmpty": "The agent will write a summary based on the numbers above.",
+    "write": "Write a summary",
+    "writing": "Writing…",
+    "rewrite": "Write again",
+    "note": "Numbers are computed in code: sales from discount codes (Shopify), views from the YouTube API or reported by creators (estimates). The agent only describes them.",
+    "error": "Couldn't write the summary."
   }
 }

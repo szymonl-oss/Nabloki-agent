@@ -27,6 +27,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve_content"), dealId: id, feedback: z.string().max(5000).optional() }),
   z.object({ action: z.literal("request_changes"), dealId: id, feedback: z.string().min(1).max(5000) }),
   z.object({ action: z.literal("clear_task"), dealId: id }),
+  z.object({ action: z.literal("mark_paid"), dealId: id }),
 ]);
 
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {

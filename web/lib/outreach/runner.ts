@@ -3,6 +3,7 @@ import type { Run } from "../agent/schemas";
 import { getRun, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
+import { resultsStep } from "../results/runner";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { fetchInbound, mailerConfigured, sendMail } from "./mailer";
 import {
@@ -105,6 +106,7 @@ export async function tick(runId: string) {
     await readReplies(runId, engine, scale);
     await followUps(runId, engine, scale);
     await productionStep(runId);
+    await resultsStep(runId);
     await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
 
     await updateRun(runId, (r) => {

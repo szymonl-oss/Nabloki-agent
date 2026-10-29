@@ -8,6 +8,7 @@ import { claudeProductionEngine, demoProductionEngine, type ProductionContext, t
 import { checkContent, defaultProductionSettings, discountCodeFor, fillTemplate, isContractAcceptance, mergeReview } from "./policy";
 import type { Production } from "./schemas";
 import { createDiscountCode, createSeedingDraftOrder, shopifyConfigured } from "./shopify";
+import { resultsInbound } from "../results/runner";
 
 const MAX_CHANGE_ROUNDS = 2;
 
@@ -229,7 +230,7 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
     return null;
   });
   if (p.contract?.status === "sent" && isContractAcceptance(inbound)) {
-    analysis = { kind: "contract_accepted", address: null, postingDate: null, submission: null, publishedUrl: null, reply: null };
+    analysis = { kind: "contract_accepted", address: null, postingDate: null, submission: null, publishedUrl: null, reply: null, stats: null };
   }
   if (!analysis) {
     await withDeal(runId, dealId, (d) => {
@@ -237,6 +238,8 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
     });
     return true;
   }
+
+  if (await resultsInbound(runId, dealId, analysis)) return true;
 
   if (analysis.kind === "draft_submission" && analysis.submission) {
     const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale });

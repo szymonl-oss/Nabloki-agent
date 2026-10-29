@@ -46,7 +46,11 @@ export type MessageKind =
   | "contract"
   | "brief"
   | "reminder"
-  | "feedback";
+  | "feedback"
+  // results (stage 4)
+  | "stats_request"
+  | "invoice_request"
+  | "next_offer";
 export type MessageStatus =
   | "awaiting_approval" // waits for a click
   | "scheduled" // goes out at sendAt unless vetoed
@@ -155,7 +159,14 @@ export type OutreachEvent = {
     | "changes_requested"
     | "reminder"
     | "overdue"
-    | "published";
+    | "published"
+    | "results_collected"
+    | "stats_requested"
+    | "invoice_requested"
+    | "invoice_received"
+    | "paid"
+    | "rated"
+    | "next_offer_drafted";
   dealId?: string;
   detail?: string;
 };
@@ -168,6 +179,8 @@ export type Outreach = {
   sentLog: string[]; // ISO timestamps of sent emails, for the daily limit
   events: OutreachEvent[];
   lastTickAt: string | null;
+  /** Latest written summary of results (stage 4). */
+  report?: { text: string; at: string } | null;
 };
 
 // ---- What the model returns ----

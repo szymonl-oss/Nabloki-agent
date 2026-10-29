@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Results } from "../results/schemas";
 
 export const productionSettingsSchema = z.object({
   /** Contract template; {{placeholders}} are filled in by the agent. */
@@ -44,17 +45,23 @@ export type Production = {
   reviews: ContentReview[];
   publishedUrl: string | null;
   /** Something only a person can do right now (approve the contract, ship by hand, judge content). */
-  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue"; note: string } | null;
+  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice"; note: string } | null;
+  /** Stage 4: results, invoice and rating after publication. */
+  results?: Results;
 };
 
 // ---- What the model returns ----
 
 export const productionReplySchema = z.object({
-  kind: z.enum(["details", "contract_accepted", "draft_submission", "published", "question", "other"]),
+  kind: z.enum(["details", "contract_accepted", "draft_submission", "published", "stats", "invoice", "question", "other"]),
   address: z.string().nullable().describe("Full shipping address if given"),
   postingDate: z.string().nullable().describe("Preferred posting date, ISO yyyy-mm-dd, if given"),
   submission: z.string().nullable().describe("The draft content or a link to it, verbatim"),
   publishedUrl: z.string().nullable(),
+  stats: z
+    .object({ views: z.string().nullable(), likes: z.string().nullable(), comments: z.string().nullable() })
+    .nullable()
+    .describe("Numbers the creator reported, verbatim (e.g. \"48,2 tys.\")"),
   reply: z.string().nullable().describe("Answer to a question, without signature"),
 });
 export type ProductionReply = z.infer<typeof productionReplySchema>;

@@ -100,3 +100,24 @@ export async function channelFromUrl(url: string): Promise<YouTubeChannel | null
   if ((first === "c" || first === "user") && second) return channelByHandle(second);
   return null;
 }
+
+/** Stats for a single video from a youtube.com/watch?v=, youtu.be/ or /shorts/ URL. */
+export async function videoStatsFromUrl(url: string): Promise<{ views: number | null; likes: number | null; comments: number | null } | null> {
+  let id: string | null = null;
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith("youtu.be")) id = u.pathname.slice(1);
+    else if (u.pathname.startsWith("/shorts/")) id = u.pathname.split("/")[2];
+    else id = u.searchParams.get("v");
+  } catch {
+    return null;
+  }
+  if (!id) return null;
+  const data = await call<{ items?: { statistics?: { viewCount?: string; likeCount?: string; commentCount?: string } }[] }>("videos", {
+    part: "statistics",
+    id,
+  });
+  const st = data?.items?.[0]?.statistics;
+  if (!st) return null;
+  return { views: num(st.viewCount), likes: num(st.likeCount), comments: num(st.commentCount) };
+}

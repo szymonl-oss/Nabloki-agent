@@ -57,6 +57,16 @@ Gdy rozmowa kończy się statusem „Dogadane”, agent sam:
 
 Wszystko, czego agent nie może zrobić sam, trafia do „Do Twojej decyzji”.
 
+## Analityk wyników i Opiekun relacji (etap 4)
+
+Po publikacji agent:
+
+1. prosi o fakturę (jeśli jest honorarium). **Płatność zawsze zatwierdza człowiek** („Oznacz jako zapłacone”),
+2. zbiera wyniki po 1, 7 i 30 dniach: wyświetlenia z YouTube API, sprzedaż i przychód z kodu rabatowego w Shopify,
+3. jeśli API nie widzi posta (Instagram, TikTok), w 7. dniu prosi twórcę o statystyki i odczytuje liczby z odpowiedzi („48,2 tys.”, „48.2K”),
+4. ocenia współpracę (zwrot, koszt zasięgu, poprawki, terminowość) jako: ambasador / jednorazowo / nie wracamy. Ambasadorom przygotowuje propozycję stałej współpracy, która **zawsze czeka na Twoją akceptację**,
+5. na stronie `/pl/app/<id>/results` pokazuje koszt, wyświetlenia, zamówienia, przychód, CPM, CPA i ROAS. Liczy je kod, a Claude pisze tylko krótkie podsumowanie.
+
 ## Koszty
 
 Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, więc przy publicznym udostępnieniu ustaw `APP_ACCESS_CODE` i `RUNS_PER_DAY`.
@@ -80,7 +90,9 @@ npm run lint
 | `app/api/runs/` | API agenta |
 | `lib/outreach/` | Negocjator: reguły (limity, autonomia, RODO, wypisy), pętla, skrzynka SMTP/IMAP, prompty |
 | `lib/production/` | Producent: reguły treści, umowa, Shopify, pętla od „dogadane” do „opublikowane” |
+| `lib/results/` | Analityk: punkty kontrolne wyników, faktury, ocena współpracy, raport |
 | `components/outreach/` | Interfejs Negocjatora i Producenta |
+| `components/results/` | Strona wyników |
 | `components/app/` | Pokój kampanii |
 | `components/sections/` | Sekcje strony produktu |
 | `messages/pl.json`, `messages/en.json` | Całe copy strony i aplikacji |

@@ -21,7 +21,8 @@ export type OutreachAction =
   | { action: "mark_shipped"; dealId: string }
   | { action: "approve_content"; dealId: string; feedback?: string }
   | { action: "request_changes"; dealId: string; feedback: string }
-  | { action: "clear_task"; dealId: string };
+  | { action: "clear_task"; dealId: string }
+  | { action: "mark_paid"; dealId: string };
 
 export class ActionError extends Error {}
 
@@ -196,6 +197,16 @@ ${p.contract.text}`, o.settings, null), status: "scheduled", sendAt: nowIso }),
       if (approve) p.stage = "approved";
       p.task = null;
       push(o, { kind: approve ? "content_approved" : "changes_requested", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "mark_paid": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      const r = deal?.production?.results;
+      if (!deal || !r) throw new ActionError("no_results");
+      r.invoice.status = "paid";
+      if (deal.production!.task?.kind === "pay_invoice") deal.production!.task = null;
+      push(o, { kind: "paid", dealId: deal.id, detail: deal.creatorName });
       return;
     }
 

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import type { Run } from "@/lib/agent/schemas";
 import type { Deal, Message, OutreachSettings } from "@/lib/outreach/schemas";
 import { buttonClass } from "@/components/ui/Button";
@@ -245,6 +246,7 @@ function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }
 
 export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
   const t = useTranslations("outreach");
+  const tr = useTranslations("results");
   const locale = useLocale();
   const now = useNow();
   const o = run.outreach!;
@@ -282,6 +284,11 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
             <span className={`size-2 rounded-full ${o.paused ? "bg-coral" : "animate-pulse bg-success"}`} />
             {o.paused ? t("board.paused") : t("board.working")}
           </span>
+          {o.deals.some((d) => d.production?.results) ? (
+            <Link href={`/app/${run.id}/results`} className={buttonClass("secondary", "h-10 px-4 text-sm !border-success/50 !text-success")}>
+              {tr("open")}
+            </Link>
+          ) : null}
           <button type="button" onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
             {showSettings ? t("board.hideSettings") : t("board.settings")}
           </button>
