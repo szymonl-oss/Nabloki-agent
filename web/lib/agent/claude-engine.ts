@@ -171,6 +171,7 @@ Find ${ctx.count} real creators for this campaign, with an audience in the brand
 - For every creator give profile URLs you saw, the numbers you saw (or null), 1-3 posts or pages as evidence, why they fit this campaign, a rough fee per post in the market currency, risks (competitor deals, controversies, suspicious growth) and a fit score from 0 to 100.
 - Leave out creators with obviously bought followers, an audience outside the market or no recent activity.
 ${ctx.exclude.length ? `\nAlready suggested, don't repeat:\n${ctx.exclude.join("\n")}` : ""}
+${ctx.ambassadors?.length ? `\nProven ambassadors from this brand's earlier campaigns. Include those who fit this campaign (say so in whyFit), and look for similar creators:\n${json(ctx.ambassadors)}` : ""}
 ${ctx.liked.length ? `\nThe brand liked these creators. Find more like them:\n${json(ctx.liked.map((c) => ({ name: c.name, niche: c.niche, tier: c.tier, whyFit: c.whyFit })))}` : ""}
 ${ctx.disliked.length ? `\nThe brand rejected these creators. Avoid similar ones:\n${json(ctx.disliked.map((d) => ({ name: d.item.name, niche: d.item.niche, tier: d.item.tier, reason: d.reason })))}` : ""}${guidanceBlock(ctx.guidance)}
 

@@ -5,6 +5,7 @@ import { AgentError, type Emit, type Engine } from "./engine";
 import { creatorKeys, verifyCreators, type VerifiedCreator } from "./verify";
 import { isRunning, type Campaign, type Creator, type Run } from "./schemas";
 import { createRun, getRun, updateRun } from "../store";
+import { brandMemory } from "./memory";
 
 export const FIRST_ROUND_CAMPAIGNS = 4;
 export const CREATORS_PER_CAMPAIGN = 10;
@@ -163,6 +164,8 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
   const forCampaign = run.creators.filter((c) => c.campaignId === campaign.id);
   await emit({ kind: "creators_start", detail: campaign.name, count: campaign.creatorsWanted });
 
+  // Learn from earlier campaigns of the same brand: reuse ambassadors, skip the rest.
+  const memory = await brandMemory(run.input.url, run.id);
   const drafts = await engine.findCreators(
     {
       locale: run.locale,
@@ -171,15 +174,22 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
       count: campaign.creatorsWanted,
       liked: forCampaign.filter((c) => c.vote === "up"),
       disliked: run.creators.filter((c) => c.vote === "down").map((c) => ({ item: c, reason: c.reason })),
-      exclude: run.creators.flatMap((c) => [c.name, ...c.profiles.map((p) => p.url)]),
+      exclude: [
+        ...run.creators.flatMap((c) => [c.name, ...c.profiles.map((p) => p.url)]),
+        ...memory.noRepeat,
+        ...memory.optedOut.map((o) => o.name),
+      ],
       guidance: run.guidance,
+      ambassadors: memory.ambassadors,
     },
     emit,
   );
+  const blocked = new Set([...memory.noRepeat, ...memory.optedOut.map((o) => o.name)].map((n) => n.toLowerCase()));
+  const allowed = drafts.filter((d) => !blocked.has(d.name.toLowerCase()));
 
   const latest = (await getRun(runId))!;
   const seen = new Set(latest.creators.flatMap((c) => creatorKeys(c)));
-  const verified = latest.demo ? dedupeDemo(drafts, seen) : await verifyCreators(drafts, seen);
+  const verified = latest.demo ? dedupeDemo(allowed, seen) : await verifyCreators(allowed, seen);
   const verifiedCount = verified.filter((v) => v.metricsSource === "youtube_api").length;
 
   // Re-check against the latest state: a parallel campaign may have added the same creator.

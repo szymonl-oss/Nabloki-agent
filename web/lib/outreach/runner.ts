@@ -4,6 +4,8 @@ import { getRun, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
 import { resultsStep } from "../results/runner";
+import { attentionItems, notify } from "../notify";
+import { brandMemory, isOptedOut } from "../agent/memory";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { fetchInbound, mailerConfigured, sendMail } from "./mailer";
 import {
@@ -51,6 +53,9 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   if (!run) throw new OutreachError("not_found");
   if (!run.demo && !mailOverride && !mailerConfigured()) throw new OutreachError("mailbox_not_configured");
 
+  // People who opted out in an earlier campaign of this brand are never contacted again.
+  const memory = await brandMemory(run.input.url, run.id);
+
   return updateRun(runId, (r) => {
     r.outreach ??= { settings, paused: false, createdAt: now().toISOString(), deals: [], sentLog: [], events: [], lastTickAt: null };
     const o = r.outreach;
@@ -60,6 +65,10 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
     for (const id of creatorIds) {
       const creator = r.creators.find((c) => c.id === id);
       if (!creator || existing.has(id)) continue;
+      if (isOptedOut(memory, creator)) {
+        pushEvent(r.outreach, { kind: "opted_out", detail: creator.name });
+        continue;
+      }
       o.deals.push({
         id: shortId(),
         creatorId: creator.id,
@@ -109,6 +118,7 @@ export async function tick(runId: string) {
     await resultsStep(runId);
     await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
 
+    await notifyNew(runId);
     await updateRun(runId, (r) => {
       if (r.outreach) r.outreach.lastTickAt = now().toISOString();
     });
@@ -119,9 +129,22 @@ export async function tick(runId: string) {
   }
 }
 
+/** One digest per tick with only the items the person hasn't been told about yet. */
+async function notifyNew(runId: string) {
+  const run = (await getRun(runId))!;
+  const items = attentionItems(run);
+  const known = new Set(run.outreach!.notifiedKeys ?? []);
+  const fresh = items.filter((i) => !known.has(i.key));
+  if (fresh.length) await notify(run, fresh);
+  await updateRun(runId, (r) => {
+    if (r.outreach) r.outreach.notifiedKeys = items.map((i) => i.key);
+  });
+}
+
 async function findContacts(runId: string, engine: OutreachEngine, scale: { hour: number }) {
   const run = (await getRun(runId))!;
   const todo = run.outreach!.deals.filter((d) => d.status === "finding_contact").slice(0, CONTACTS_PER_TICK);
+  const memory = todo.length ? await brandMemory(run.input.url, run.id) : null;
 
   for (const deal of todo) {
     const ctx = dealContext(run, deal);
@@ -147,6 +170,11 @@ async function findContacts(runId: string, engine: OutreachEngine, scale: { hour
 
     await withDeal(runId, deal.id, (d, o) => {
       if (d.status !== "finding_contact") return;
+      if (verified && memory && isOptedOut(memory, { name: d.creatorName }, verified)) {
+        d.status = "opted_out";
+        pushEvent(o, { kind: "opted_out", dealId: d.id, detail: d.creatorName });
+        return;
+      }
       d.email = verified;
       d.emailSource = verified ? source : null;
       if (!draft) {

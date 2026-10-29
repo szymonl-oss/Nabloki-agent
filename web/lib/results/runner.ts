@@ -1,6 +1,7 @@
 // Stage 4: after publication. Collects results, handles the invoice, rates the
 // collaboration and proposes a long-term one to the best creators.
-import { videoStatsFromUrl, youtubeEnabled } from "../agent/youtube";
+import { videoComments, videoStatsFromUrl, youtubeEnabled } from "../agent/youtube";
+import { analyzeComments, demoComments, type CommentsAnalysis } from "./comments";
 import { composeBody, gate } from "../outreach/policy";
 import type { Deal } from "../outreach/schemas";
 import { newMessage, now, pushEvent, replySubject, timeScale, withDeal } from "../outreach/state";
@@ -87,11 +88,28 @@ export async function resultsStep(runId: string) {
           if (s) snaps.push({ at, source: "shopify", views: null, likes: null, comments: null, orders: s.orders, revenue: s.revenue, currency: s.currency });
         }
       }
+      // Comments under the post: YouTube API only (other platforms don't expose them); fictional in demo.
+      let comments: CommentsAnalysis | null = null;
+      if (run.demo) {
+        comments = demoComments(index, run.locale);
+      } else if (isYouTube(p.publishedUrl) && youtubeEnabled()) {
+        const texts = await videoComments(p.publishedUrl!).catch(() => []);
+        if (texts.length) {
+          const a = await analyzeComments(texts, o.settings.brandName, run.locale).catch(() => null);
+          if (a) comments = { ...a, analyzedAt: at, count: texts.length };
+        }
+      }
       await withDeal(runId, deal.id, (d, out) => {
         const rr = d.production!.results!;
         if (rr.checkpointsDone.includes(due)) return;
         rr.checkpointsDone.push(due);
         rr.snapshots.push(...snaps);
+        if (comments) {
+          const wasCrisis = rr.comments?.crisis;
+          rr.comments = comments;
+          // A crisis is always flagged to a person (once), with the agent's summary.
+          if (comments.crisis && !wasCrisis && !d.production!.task) d.production!.task = { kind: "comment_alert", note: comments.summary };
+        }
         if (snaps.length) pushEvent(out, { kind: "results_collected", dealId: d.id, detail: `${d.creatorName} (${due}d)` });
       });
       continue;

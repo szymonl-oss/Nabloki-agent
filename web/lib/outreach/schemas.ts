@@ -181,6 +181,8 @@ export type Outreach = {
   lastTickAt: string | null;
   /** Latest written summary of results (stage 4). */
   report?: { text: string; at: string } | null;
+  /** Attention items the person was already notified about. */
+  notifiedKeys?: string[];
 };
 
 // ---- What the model returns ----

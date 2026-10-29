@@ -648,7 +648,7 @@
           "escalated": "Potrzebuję Twojej decyzji: {detail}",
           "agreed": "Dogadane: {detail}",
           "declined": "Odmowa: {detail}",
-          "opted_out": "{detail} prosi o brak kontaktu. Uszanowane",
+          "opted_out": "{detail}: wypisany(a) wcześniej lub teraz. Nie kontaktujemy",
           "follow_up": "Follow-up do: {detail}",
           "no_response": "Brak odpowiedzi, zamykam: {detail}",
           "paused": "Wstrzymałeś pracę agenta",
@@ -738,6 +738,12 @@
           "title": "Faktura do zapłaty",
           "hint": "Twórca przysłał fakturę. Płatności zawsze zatwierdza człowiek.",
           "action": "Oznacz jako zapłacone"
+        },
+        "comment_alert": {
+          "title": "Niepokojące komentarze",
+          "hint": "Agent wykrył możliwy kryzys pod postem. Sprawdź i zdecyduj, czy reagować.",
+          "done": "Sprawdzone",
+          "reply": "Napisz do twórcy"
         }
       },
       "settings": {
@@ -767,7 +773,9 @@
           "ambassador": "Ambasador",
           "one_off": "Jednorazowo",
           "no_repeat": "Nie wracamy"
-        }
+        },
+        "comments": "Komentarze",
+        "sentiment": "{positive} pozyt. · {neutral} neutr. · {negative} negat."
       }
     }
   },

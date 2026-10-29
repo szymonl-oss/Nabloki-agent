@@ -26,6 +26,8 @@ export type CreatorContext = {
   /** Names and profile URLs already shown, which must not be suggested again. */
   exclude: string[];
   guidance: Guidance[];
+  /** Proven ambassadors from this brand's earlier campaigns. */
+  ambassadors?: { name: string; profileUrls: string[]; reasons: string[] }[];
 };
 
 export type QuestionsContext = {

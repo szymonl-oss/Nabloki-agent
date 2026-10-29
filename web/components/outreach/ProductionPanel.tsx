@@ -41,7 +41,7 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
         </div>
       ) : null}
 
-      {(task.kind === "check_message" || task.kind === "overdue") && task.note ? (
+      {(task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert") && task.note ? (
         <p className="mt-3 whitespace-pre-wrap rounded-xl border border-line bg-surface p-3 text-sm text-muted">{task.note}</p>
       ) : null}
 
@@ -84,7 +84,7 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
             </button>
           </>
         ) : null}
-        {task.kind === "check_message" || task.kind === "overdue" ? (
+        {task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert" ? (
           <>
             <button
               type="button"
@@ -207,6 +207,14 @@ function ResultsLine({ deal }: { deal: Deal }) {
         <span className="text-subtle">{t("invoice")}: </span>
         {t(`invoiceStatus.${r.invoice.status}`)}
       </span>
+      {r.comments ? (
+        <span title={[r.comments.summary, ...r.comments.questions].join(" · ")}>
+          <span className="text-subtle">{t("comments")}: </span>
+          <span className={r.comments.crisis ? "text-coral" : ""}>
+            {t("sentiment", { positive: r.comments.positive, neutral: r.comments.neutral, negative: r.comments.negative })}
+          </span>
+        </span>
+      ) : null}
       {r.rating ? (
         <span className={`rounded-full border px-2.5 py-0.5 text-xs ${labelStyle[r.rating.label]}`} title={r.rating.reasons.join(" · ")}>
           {t(`labels.${r.rating.label}`)} · {r.rating.score}

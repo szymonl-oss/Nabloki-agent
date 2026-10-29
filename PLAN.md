@@ -126,6 +126,8 @@ Zasada: **liczby liczy kod** (`buildReport`, `rateCollaboration`, `parseCount`),
 
 | Etap | Zakres | Wartość |
 |---|---|---|
-| 2+ | Powiadomienia o eskalacjach na Slacka i mailem, logowanie przez Google (OAuth) zamiast hasła aplikacji, warm-up skrzynki | Czuwanie bez otwierania aplikacji |
-| Następne | Monitoring komentarzy pod postami (sentyment, kryzysy), uczenie Stratega na wynikach poprzednich kampanii, wspólna baza ambasadorów między kampaniami | Agent planuje lepiej z każdą kampanią |
+| ✅ | Powiadomienia o sprawach „Do Twojej decyzji” (Slack, e-mail) | Czuwanie bez otwierania aplikacji |
+| ✅ | Pamięć marki między kampaniami: ambasadorzy, „nie wracamy”, trwałe wypisy | Agent planuje lepiej z każdą kampanią |
+| ✅ | Monitoring komentarzy pod filmami YouTube: nastroje, pytania, kryzys | Szybka reakcja na problemy |
+| Do decyzji | Konta użytkowników i logowanie, logowanie skrzynki przez Google (OAuth), dostawca zweryfikowanych danych o twórcach | Wymaga wyboru dostawcy i kluczy |
 | Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |

@@ -121,3 +121,25 @@ export async function videoStatsFromUrl(url: string): Promise<{ views: number | 
   if (!st) return null;
   return { views: num(st.viewCount), likes: num(st.likeCount), comments: num(st.commentCount) };
 }
+
+/** Up to 50 top-level comments of a video (most relevant first). */
+export async function videoComments(url: string): Promise<string[]> {
+  let id: string | null = null;
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith("youtu.be")) id = u.pathname.slice(1);
+    else if (u.pathname.startsWith("/shorts/")) id = u.pathname.split("/")[2];
+    else id = u.searchParams.get("v");
+  } catch {
+    return [];
+  }
+  if (!id) return [];
+  const data = await call<{ items?: { snippet?: { topLevelComment?: { snippet?: { textOriginal?: string } } } }[] }>("commentThreads", {
+    part: "snippet",
+    videoId: id,
+    maxResults: "50",
+    order: "relevance",
+    textFormat: "plainText",
+  });
+  return (data?.items ?? []).map((i) => i.snippet?.topLevelComment?.snippet?.textOriginal ?? "").filter(Boolean);
+}

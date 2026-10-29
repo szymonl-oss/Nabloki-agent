@@ -45,7 +45,7 @@ export type Production = {
   reviews: ContentReview[];
   publishedUrl: string | null;
   /** Something only a person can do right now (approve the contract, ship by hand, judge content). */
-  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice"; note: string } | null;
+  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert"; note: string } | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
 };

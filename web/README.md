@@ -67,6 +67,12 @@ Po publikacji agent:
 4. ocenia współpracę (zwrot, koszt zasięgu, poprawki, terminowość) jako: ambasador / jednorazowo / nie wracamy. Ambasadorom przygotowuje propozycję stałej współpracy, która **zawsze czeka na Twoją akceptację**,
 5. na stronie `/pl/app/<id>/results` pokazuje koszt, wyświetlenia, zamówienia, przychód, CPM, CPA i ROAS. Liczy je kod, a Claude pisze tylko krótkie podsumowanie.
 
+## Czuwanie bez otwierania aplikacji
+
+- **Powiadomienia:** gdy coś czeka na Twoją decyzję (eskalacja, wiadomość do akceptacji, umowa, faktura, kryzys w komentarzach), agent wysyła jedno zbiorcze powiadomienie z linkiem. Ustaw `SLACK_WEBHOOK_URL` i/lub `NOTIFY_EMAIL`.
+- **Pamięć marki:** kolejne kampanie dla tej samej strony korzystają z wyników poprzednich. Strateg proponuje sprawdzonych ambasadorów, pomija „nie wracamy”, a osoby, które się wypisały, nigdy nie dostaną kolejnej wiadomości od tej marki.
+- **Komentarze:** pod filmami na YouTube agent ocenia nastroje, zbiera pytania o produkt i zgłasza możliwy kryzys. Instagram i TikTok nie udostępniają komentarzy przez publiczne API.
+
 ## Koszty
 
 Jedna pełna analiza (marka + 4 kampanie + twórcy) trwa zwykle kilka minut i korzysta z web search Claude'a. Koszt zależy od długości researchu, więc przy publicznym udostępnieniu ustaw `APP_ACCESS_CODE` i `RUNS_PER_DAY`.

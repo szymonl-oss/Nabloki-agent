@@ -648,7 +648,7 @@
           "escalated": "I need your call: {detail}",
           "agreed": "Agreed: {detail}",
           "declined": "Declined: {detail}",
-          "opted_out": "{detail} asked not to be contacted. Respected",
+          "opted_out": "{detail}: opted out (now or earlier). Not contacting",
           "follow_up": "Follow-up to: {detail}",
           "no_response": "No response, closing: {detail}",
           "paused": "You paused the agent",
@@ -738,6 +738,12 @@
           "title": "Invoice to pay",
           "hint": "The creator sent an invoice. Payments are always approved by a person.",
           "action": "Mark as paid"
+        },
+        "comment_alert": {
+          "title": "Worrying comments",
+          "hint": "The agent spotted a possible crisis under the post. Check it and decide whether to respond.",
+          "done": "Checked",
+          "reply": "Write to the creator"
         }
       },
       "settings": {
@@ -767,7 +773,9 @@
           "ambassador": "Ambassador",
           "one_off": "One-off",
           "no_repeat": "Don't repeat"
-        }
+        },
+        "comments": "Comments",
+        "sentiment": "{positive} positive · {neutral} neutral · {negative} negative"
       }
     }
   },

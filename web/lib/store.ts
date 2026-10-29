@@ -110,3 +110,33 @@ export async function listActiveOutreachRunIds(): Promise<string[]> {
   }
   return ids;
 }
+
+/** All runs for the same brand website (by hostname), newest first. */
+export async function listRunsForHost(host: string): Promise<Run[]> {
+  const norm = host.replace(/^www\./, "").toLowerCase();
+  const matches = (r: Run) => {
+    try {
+      return new URL(r.input.url).hostname.replace(/^www\./, "").toLowerCase() === norm;
+    } catch {
+      return false;
+    }
+  };
+  const sql = getSql();
+  let runs: Run[];
+  if (sql) {
+    await ensureRunsTable();
+    const rows = await sql<{ data: Run }[]>`select data from runs where data->'input'->>'url' ilike ${"%" + norm + "%"} order by updated_at desc limit 50`;
+    runs = rows.map((r) => r.data);
+  } else {
+    const { readdir } = await import("node:fs/promises");
+    const files = await readdir(path.join(dataDir(), "runs")).catch(() => [] as string[]);
+    runs = [];
+    for (const f of files) {
+      if (!f.endsWith(".json")) continue;
+      const run = await getRun(f.slice(0, -5));
+      if (run) runs.push(run);
+    }
+    runs.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+  return runs.filter(matches);
+}

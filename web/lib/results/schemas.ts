@@ -9,6 +9,8 @@ export type ResultSnapshot = {
   currency: string | null;
 };
 
+import type { CommentsAnalysis } from "./comments";
+
 export type CollaborationLabel = "ambassador" | "one_off" | "no_repeat";
 
 export type Results = {
@@ -20,6 +22,8 @@ export type Results = {
   invoice: { status: "not_needed" | "requested" | "received" | "paid"; amount: number | null; currency: string | null };
   rating: { score: number; label: CollaborationLabel; reasons: string[] } | null;
   nextOfferDrafted: boolean;
+  /** Comment monitoring (YouTube API; fictional in demo). */
+  comments?: CommentsAnalysis | null;
 };
 
 export type CreatorReport = {
