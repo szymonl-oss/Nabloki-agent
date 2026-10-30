@@ -125,7 +125,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 border-b border-line bg-bg/80 px-4 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 h-16 border-b border-line bg-bg/80 px-4 backdrop-blur-xl print:hidden">
         <div className="flex h-full items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -165,7 +165,7 @@ function Shell({ children }: { children: ReactNode }) {
           </aside>
         ) : null}
         <main className="relative min-w-0 flex-1">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_at_top,rgb(139_92_246/0.16),transparent_65%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_at_top,rgb(139_92_246/0.16),transparent_65%)] print:hidden" />
           {children}
         </main>
       </div>

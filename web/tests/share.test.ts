@@ -12,7 +12,8 @@ import { kvGet, kvSet } from "@/lib/kv";
 import { attentionItems } from "@/lib/notify";
 import { tick } from "@/lib/outreach/runner";
 import { createShare, hashToken, resolveShare, updateShare, type ShareLink } from "@/lib/share";
-import { shareView } from "@/lib/share/view";
+import { reportView, shareView } from "@/lib/share/view";
+import { GET as reportRoute } from "@/app/api/runs/[id]/report/client/route";
 import { getRun, updateRun } from "@/lib/store";
 import { createWorkspace, getWorkspace } from "@/lib/workspace";
 
@@ -174,5 +175,35 @@ describe("client feedback in the chat", () => {
     const after = await say(run.id, "uwzględnij uwagi klienta");
     expect(after.round).toBe(1);
     expect(after.creators[0].vote).toBe("up");
+  });
+
+  it("'raport pdf' links to the client report", async () => {
+    const run = await readyRun();
+    const after = await say(run.id, "przygotuj raport PDF dla klienta");
+    const card = after.chat!.at(-1)!.cards!.find((c) => c.kind === "link") as { url: string };
+    expect(card.url).toBe(`https://app.nabloki.test/pl/app/${run.id}/report`);
+  });
+});
+
+describe("client report", () => {
+  it("leaves money out unless the agency asks for it, and never shows emails or internal notes", async () => {
+    const run = await readyRun();
+    await updateRun(run.id, (r) => {
+      r.creators[0].vote = "down";
+      r.creators[0].reason = "notatka wewnętrzna";
+    });
+    const fresh = (await getRun(run.id))!;
+    const ws = await getWorkspace(fresh.workspaceId!);
+    const plain = reportView(fresh, ws, false);
+    expect(plain.campaigns.every((c) => c.budget === null && c.creators.every((x) => x.rate === null))).toBe(true);
+    expect(JSON.stringify(plain)).not.toContain("notatka wewnętrzna");
+    expect(reportView(fresh, ws, true).campaigns[0].budget).not.toBeNull();
+    expect(plain.agency.name).toBe("Agencja Testowa");
+  });
+
+  it("the agency report needs sign-in", async () => {
+    const run = await readyRun();
+    const res = await reportRoute(new Request(`http://localhost/api/runs/${run.id}/report/client`), { params: Promise.resolve({ id: run.id }) });
+    expect(res.status).toBe(401);
   });
 });

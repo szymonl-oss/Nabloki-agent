@@ -234,6 +234,19 @@ const rawTools = {
     );
   },
 
+  /** The client-facing PDF: plan, creators, feedback and results in the agency's colours. */
+  async client_report(ctx: ToolContext) {
+    const run = (await getRun(ctx.runId))!;
+    if (!run.campaigns.some((c) => !c.archived)) return t(ctx, "Najpierw muszę przygotować kampanie.", "I need to prepare the campaigns first.");
+    const url = `${(ctx.origin ?? siteUrl).replace(/\/$/, "")}/${run.locale}/app/${run.id}/report`;
+    ctx.cards.push({ kind: "link", title: t(ctx, "Raport PDF dla klienta", "PDF report for the client"), url });
+    return t(
+      ctx,
+      "Raport jest gotowy: plan, twórcy, uwagi klienta i wyniki w barwach agencji. Otwórz go i kliknij „Pobierz PDF”. Ceny dodasz jednym przełącznikiem.",
+      "The report is ready: plan, creators, client feedback and results in your agency's colours. Open it and click \"Download PDF\". Prices are one toggle away.",
+    );
+  },
+
   /** Works the client's 👍/👎 and comments into the plan. */
   async apply_client_feedback(ctx: ToolContext) {
     const run = (await getRun(ctx.runId))!;
@@ -296,6 +309,7 @@ const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl
   client_update: () => ["Piszę aktualizację dla klienta", "Writing the client update"],
   share_link: () => ["Tworzę link dla klienta", "Creating the client link"],
   apply_client_feedback: () => ["Czytam uwagi klienta", "Reading the client feedback"],
+  client_report: () => ["Składam raport PDF", "Putting the PDF report together"],
 };
 
 /** Every tool records its step first, so the chat can show what the agent is doing. */

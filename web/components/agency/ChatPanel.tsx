@@ -192,9 +192,9 @@ function suggestions(run: Run, t: (k: string) => string): string[] {
   if (isRunning(run.status)) return [t("status")];
   const fresh = freshClientFeedback(run);
   const feedback = fresh.campaigns.length + fresh.creators.length ? [t("applyFeedback")] : [];
-  if (run.outreach) return [...feedback, t("status"), run.outreach.paused ? t("resume") : t("pause"), t("clientUpdate"), t("shareLink")];
+  if (run.outreach) return [...feedback, t("status"), run.outreach.paused ? t("resume") : t("pause"), t("clientUpdate"), t("report"), t("shareLink")];
   const liked = run.creators.some((c) => !c.archived && c.vote === "up");
-  return [...feedback, t("bolder"), t("moreCreators"), ...(liked ? [t("handOver")] : []), t("shareLink"), t("status")];
+  return [...feedback, t("bolder"), t("moreCreators"), ...(liked ? [t("handOver")] : []), t("shareLink"), t("report"), t("status")];
 }
 
 export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSent: () => void; onOpenDeals: () => void }) {

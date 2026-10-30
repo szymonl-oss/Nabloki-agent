@@ -152,7 +152,12 @@ export function ShareRoom({ token }: { token: string }) {
         ) : (
           <p className="text-lg font-semibold tracking-tight">{view.agency.name}</p>
         )}
-        {view.brand ? <p className="truncate text-sm text-muted">{t("preparedFor", { brand: view.brand.name })}</p> : null}
+        <div className="flex min-w-0 items-center gap-4">
+          {view.brand ? <p className="hidden truncate text-sm text-muted sm:block">{t("preparedFor", { brand: view.brand.name })}</p> : null}
+          <a href={`/${locale}/share/${token}/report`} className="shrink-0 rounded-full border border-line-strong px-4 py-2 text-sm hover:bg-white/5">
+            {t("pdf")}
+          </a>
+        </div>
       </header>
 
       <main className="mx-auto flex max-w-5xl flex-col gap-10 px-4 pb-20 sm:px-8">

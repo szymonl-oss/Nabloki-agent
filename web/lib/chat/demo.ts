@@ -12,6 +12,7 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
 
   if (has(text, /wstrzymaj|zatrzymaj wszystko|pause|stop sending/)) return tools.pause(ctx);
   if (has(text, /wzn[oó]w|resume/)) return tools.resume(ctx);
+  if (has(text, /raport|pdf|report/)) return tools.client_report(ctx);
   if (has(text, /uwagi klienta|uwzgl[eę]dnij.*klient|feedback klienta|opini[ae] klienta|client'?s? (feedback|comments)|apply.*client/)) {
     return tools.apply_client_feedback(ctx);
   }
@@ -49,7 +50,7 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
     return say("Poprawiam profil marki i przebudowuję plan.", "Updating the brand profile and rebuilding the plan.");
   }
   return say(
-    "W trybie demo rozumiem m.in.: „status”, „bardziej odważne kampanie”, „dobierz więcej twórców”, „przekaż polubionych”, „wstrzymaj”, „aktualizacja dla klienta”, „link dla klienta”, „uwzględnij uwagi klienta”. Z kluczem API zrozumiem dowolne polecenie.",
-    "In demo mode I understand e.g.: \"status\", \"bolder campaigns\", \"find more creators\", \"hand over the liked ones\", \"pause\", \"update for the client\", \"link for the client\", \"apply the client feedback\". With an API key I understand any instruction.",
+    "W trybie demo rozumiem m.in.: „status”, „bardziej odważne kampanie”, „dobierz więcej twórców”, „przekaż polubionych”, „wstrzymaj”, „aktualizacja dla klienta”, „link dla klienta”, „uwzględnij uwagi klienta”, „raport PDF”. Z kluczem API zrozumiem dowolne polecenie.",
+    "In demo mode I understand e.g.: \"status\", \"bolder campaigns\", \"find more creators\", \"hand over the liked ones\", \"pause\", \"update for the client\", \"link for the client\", \"apply the client feedback\", \"PDF report\". With an API key I understand any instruction.",
   );
 }

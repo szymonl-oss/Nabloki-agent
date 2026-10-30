@@ -106,6 +106,25 @@ body {
   animation: marquee 32s linear infinite;
 }
 
+/* Reports print as A4 documents: no app chrome, no grain, white paper. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  .grain::after {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

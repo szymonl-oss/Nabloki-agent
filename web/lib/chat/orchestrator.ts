@@ -67,6 +67,12 @@ function chatTools(ctx: ToolContext) {
       run: (input) => tools.share_link(ctx, input),
     }),
     betaZodTool({
+      name: "client_report",
+      description: "Give the agency a link to the client-facing PDF report (plan, creators, client feedback, results) in the agency's colours.",
+      inputSchema: z.object({}),
+      run: () => tools.client_report(ctx),
+    }),
+    betaZodTool({
       name: "apply_client_feedback",
       description: "Work the client's new 👍/👎 and comments from the share page into the plan (copies their votes and starts a new round if they rejected or commented on something).",
       inputSchema: z.object({}),

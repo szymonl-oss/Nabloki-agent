@@ -992,7 +992,8 @@
         "resultsTitle": "No results yet",
         "toDeals": "Go to negotiations",
         "toPlan": "Back to the plan"
-      }
+      },
+      "pdf": "PDF report"
     },
     "chat": {
       "welcome": "Hi! Tell me what to change in the plan and I'll do it. E.g. \"bolder campaigns\", \"find 5 more micro creators\", \"hand over the liked creators\" or \"status\". I never approve contracts, payments or sending on my own: I'll show those here as cards for you to click.",
@@ -1013,7 +1014,8 @@
         "resume": "Resume",
         "clientUpdate": "Write an update for the client",
         "shareLink": "Link for the client",
-        "applyFeedback": "Apply the client feedback"
+        "applyFeedback": "Apply the client feedback",
+        "report": "PDF report"
       },
       "cards": {
         "send": "Send",
@@ -1080,7 +1082,8 @@
       },
       "createdToast": "Client link ready",
       "revokedToast": "Link turned off",
-      "savedToast": "Saved"
+      "savedToast": "Saved",
+      "pdf": "PDF report"
     },
     "palette": {
       "label": "Search clients or campaigns",
@@ -1199,7 +1202,8 @@
     },
     "footer": "Page prepared by {agency}. The link works until {date}.",
     "notFound": "This link no longer works",
-    "notFoundHint": "It expired or the agency turned it off. Ask for a new link."
+    "notFoundHint": "It expired or the agency turned it off. Ask for a new link.",
+    "pdf": "Download PDF"
   },
   "chatDemo": {
     "label": "Example: a campaign for an agency client",
@@ -1247,5 +1251,40 @@
     "creators": "24 micro creators from TikTok and Instagram",
     "placeholder": "Type an instruction…",
     "example": "Fictional brand and data, for illustration only"
+  },
+  "report": {
+    "kicker": "Influencer marketing campaign plan",
+    "preparedBy": "Prepared by {agency}",
+    "stats": {
+      "campaigns": "Campaigns",
+      "creators": "Creators",
+      "published": "Posts published"
+    },
+    "brand": "Brand",
+    "audience": "Target audience",
+    "campaigns": "Campaigns and creators",
+    "budget": "Budget (S / M / L)",
+    "table": {
+      "creator": "Creator",
+      "reach": "Reach",
+      "why": "Why they fit",
+      "rate": "Fee per post",
+      "campaign": "Campaign"
+    },
+    "feedback": "Client feedback",
+    "results": "Results",
+    "totals": {
+      "published": "Posts published",
+      "views": "Views",
+      "orders": "Orders",
+      "revenue": "Revenue"
+    },
+    "footer": "{agency} · report from {date} · creator numbers outside YouTube are estimates",
+    "withPrices": "Show budgets and fees",
+    "download": "Download PDF",
+    "hint": "In the print dialog, choose \"Save as PDF\".",
+    "missing": "The report isn't available.",
+    "backToCampaign": "Back to the campaign",
+    "backToPlan": "Back to the plan"
   }
 }

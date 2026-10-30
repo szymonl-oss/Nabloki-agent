@@ -992,7 +992,8 @@
         "resultsTitle": "Wyników jeszcze nie ma",
         "toDeals": "Przejdź do negocjacji",
         "toPlan": "Wróć do planu"
-      }
+      },
+      "pdf": "Raport PDF"
     },
     "chat": {
       "welcome": "Cześć! Napisz, co zmienić w planie, a ja to zrobię. Np. „bardziej odważne kampanie”, „dobierz 5 mikrotwórców”, „przekaż polubionych do negocjacji” albo „status”. Umów, płatności i wysyłki nie zatwierdzam sam: pokażę je tu jako karty do kliknięcia.",
@@ -1013,7 +1014,8 @@
         "resume": "Wznów",
         "clientUpdate": "Napisz aktualizację dla klienta",
         "shareLink": "Link dla klienta",
-        "applyFeedback": "Uwzględnij uwagi klienta"
+        "applyFeedback": "Uwzględnij uwagi klienta",
+        "report": "Raport PDF"
       },
       "cards": {
         "send": "Wyślij",
@@ -1080,7 +1082,8 @@
       },
       "createdToast": "Link dla klienta gotowy",
       "revokedToast": "Link wyłączony",
-      "savedToast": "Zapisano"
+      "savedToast": "Zapisano",
+      "pdf": "Raport PDF"
     },
     "palette": {
       "label": "Szukaj klienta lub kampanii",
@@ -1199,7 +1202,8 @@
     },
     "footer": "Strona przygotowana przez {agency}. Link jest ważny do {date}.",
     "notFound": "Ten link już nie działa",
-    "notFoundHint": "Wygasł albo agencja go wyłączyła. Poproś o nowy link."
+    "notFoundHint": "Wygasł albo agencja go wyłączyła. Poproś o nowy link.",
+    "pdf": "Pobierz PDF"
   },
   "chatDemo": {
     "label": "Przykład: kampania dla klienta agencji",
@@ -1247,5 +1251,40 @@
     "creators": "24 mikrotwórców z TikToka i Instagrama",
     "placeholder": "Napisz polecenie…",
     "example": "Fikcyjna marka i dane, tylko do zobrazowania"
+  },
+  "report": {
+    "kicker": "Plan kampanii influencer marketingu",
+    "preparedBy": "Przygotowane przez {agency}",
+    "stats": {
+      "campaigns": "Kampanie",
+      "creators": "Twórcy",
+      "published": "Publikacje"
+    },
+    "brand": "Marka",
+    "audience": "Grupa docelowa",
+    "campaigns": "Kampanie i twórcy",
+    "budget": "Budżet (S / M / L)",
+    "table": {
+      "creator": "Twórca",
+      "reach": "Zasięg",
+      "why": "Dlaczego pasuje",
+      "rate": "Stawka za post",
+      "campaign": "Kampania"
+    },
+    "feedback": "Uwagi klienta",
+    "results": "Wyniki",
+    "totals": {
+      "published": "Publikacje",
+      "views": "Wyświetlenia",
+      "orders": "Zamówienia",
+      "revenue": "Przychód"
+    },
+    "footer": "{agency} · raport z {date} · liczby twórców spoza YouTube to szacunki",
+    "withPrices": "Pokaż budżety i stawki",
+    "download": "Pobierz PDF",
+    "hint": "W oknie drukowania wybierz „Zapisz jako PDF”.",
+    "missing": "Raport jest niedostępny.",
+    "backToCampaign": "Wróć do kampanii",
+    "backToPlan": "Wróć do planu"
   }
 }

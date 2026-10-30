@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -43,6 +43,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const reduce = useReducedMotion();
   const t = useTranslations("agency.workspace");
   const ta = useTranslations("app");
+  const locale = useLocale();
   const params = useSearchParams();
   const { clients } = useAgency();
   const grace = useRef(0);
@@ -200,7 +201,14 @@ export function RunWorkspace({ runId }: { runId: string }) {
             ) : tab === "client" ? (
               <ClientTab ctl={ctl} onSent={markGrace} />
             ) : run.outreach ? (
-              <ResultsRoom runId={run.id} />
+              <>
+                <div className="mb-4 flex justify-end">
+                  <a href={`/${locale}/app/${run.id}/report`} target="_blank" rel="noreferrer" className={buttonClass("secondary", "h-9 px-4 text-sm")}>
+                    {t("pdf")} ↗
+                  </a>
+                </div>
+                <ResultsRoom runId={run.id} />
+              </>
             ) : (
               <EmptyState
                 icon="📈"

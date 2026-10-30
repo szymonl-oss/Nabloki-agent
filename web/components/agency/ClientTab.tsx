@@ -94,6 +94,9 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
         <p className="eyebrow">{t("eyebrow")}</p>
         <h2 className="display mt-3 text-[clamp(30px,4vw,44px)]">{t("title")}</h2>
         <p className="mt-3 max-w-2xl text-pretty text-muted">{t("subtitle")}</p>
+        <a href={`/${locale}/app/${run.id}/report`} target="_blank" rel="noreferrer" className={buttonClass("secondary", "mt-4 h-9 px-4 text-sm")}>
+          {t("pdf")} ↗
+        </a>
       </header>
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="share-new">

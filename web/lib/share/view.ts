@@ -46,6 +46,9 @@ export function shareView(run: Run, share: ShareLink, workspace: Workspace | nul
           clientFeedback: feedback(x.clientFeedback),
         })),
     })),
+    /** The agent's written summary of the results, when results are shown. */
+    summary: share.showResults ? (run.outreach?.report?.text ?? null) : null,
+    generatedAt: new Date().toISOString(),
     results: report
       ? {
           currency: report.currency,
@@ -56,6 +59,24 @@ export function shareView(run: Run, share: ShareLink, workspace: Workspace | nul
   };
 }
 export type ShareView = ReturnType<typeof shareView>;
+
+/** The same view for the agency's own PDF: no link involved, prices optional. */
+export function reportView(run: Run, workspace: Workspace | null, showPrices: boolean) {
+  const now = new Date().toISOString();
+  const share: ShareLink = {
+    id: "report",
+    runId: run.id,
+    workspaceId: run.workspaceId ?? "",
+    createdBy: "report",
+    createdAt: now,
+    expiresAt: now,
+    showPrices,
+    showResults: true,
+    revoked: false,
+    lastViewedAt: null,
+  };
+  return shareView(run, share, workspace);
+}
 
 /** Whether the client may rate this item (it's on their page). */
 export function canRate(run: Run, kind: "campaign" | "creator", id: string) {

@@ -98,7 +98,7 @@ describe("demo chat", () => {
 
 describe("chat tools", () => {
   it("never approves anything itself: there is no tool for agreements, payments or sending", () => {
-    expect(Object.keys(tools).sort()).toEqual(["add_creators", "apply_client_feedback", "client_update", "get_status", "hand_over", "pause", "refine_plan", "resume", "share_link", "update_limits", "vote"]);
+    expect(Object.keys(tools).sort()).toEqual(["add_creators", "apply_client_feedback", "client_report", "client_update", "get_status", "hand_over", "pause", "refine_plan", "resume", "share_link", "update_limits", "vote"]);
   });
 
   it("client update is built from real numbers only", async () => {
