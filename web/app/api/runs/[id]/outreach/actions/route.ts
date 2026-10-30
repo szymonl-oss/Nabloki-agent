@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { z } from "zod";
+import { listUsers } from "@/lib/auth";
 import { requireRun } from "@/lib/auth/access";
 import { ActionError, applyAction } from "@/lib/outreach/actions";
 import { tick } from "@/lib/outreach/runner";
@@ -28,6 +29,8 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("request_changes"), dealId: id, feedback: z.string().min(1).max(5000) }),
   z.object({ action: z.literal("clear_task"), dealId: id }),
   z.object({ action: z.literal("mark_paid"), dealId: id }),
+  z.object({ action: z.literal("assign"), dealId: id, assignee: z.email().max(254).nullable() }),
+  z.object({ action: z.literal("note"), dealId: id, text: z.string().trim().min(1).max(2000) }),
 ]);
 
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {
@@ -44,7 +47,12 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
 
   try {
-    const run = await applyAction(runId, parsed.data);
+    // An assignee must be someone from this agency.
+    if (parsed.data.action === "assign" && parsed.data.assignee) {
+      const members = (await listUsers()).filter((u) => u.workspaceId === access.run.workspaceId).map((u) => u.email);
+      if (!members.includes(parsed.data.assignee)) return Response.json({ error: "not_a_member" }, { status: 400 });
+    }
+    const run = await applyAction(runId, parsed.data, access.user.email);
     // Approvals and "send now" should go out without waiting for the next timer.
     after(() => tick(runId));
     return Response.json(run);

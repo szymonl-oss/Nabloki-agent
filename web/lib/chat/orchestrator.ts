@@ -67,6 +67,12 @@ function chatTools(ctx: ToolContext) {
       run: (input) => tools.share_link(ctx, input),
     }),
     betaZodTool({
+      name: "find_creator",
+      description: "Look a creator up in the agency's creator database (all clients): past campaigns, conversations, fees, ratings, blacklist.",
+      inputSchema: z.object({ name: z.string() }),
+      run: (input) => tools.find_creator(ctx, input),
+    }),
+    betaZodTool({
       name: "client_report",
       description: "Give the agency a link to the client-facing PDF report (plan, creators, client feedback, results) in the agency's colours.",
       inputSchema: z.object({}),

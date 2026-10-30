@@ -1,11 +1,14 @@
 // What the agent remembers about a brand across campaigns: proven ambassadors,
 // creators not worth repeating, and people who opted out (never contacted again).
+import { blacklistFor, normalizeProfileUrl } from "../creators";
 import { listRunsByWorkspace, listRunsForHost } from "../store";
 
 export type BrandMemory = {
   ambassadors: { name: string; profileUrls: string[]; reasons: string[] }[];
   noRepeat: string[];
   optedOut: { name: string; email: string | null }[];
+  /** The agency's blacklist (creator database): never proposed, never contacted. */
+  blacklist: { name: string; urls: string[]; email: string | null }[];
 };
 
 /**
@@ -22,12 +25,12 @@ export async function brandMemory(
   try {
     host = new URL(url).hostname;
   } catch {
-    return { ambassadors: [], noRepeat: [], optedOut: [] };
+    return { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId) };
   }
   const byHost = (await listRunsForHost(host)).filter((r) => !scope.workspaceId || r.workspaceId === scope.workspaceId);
   const byClient = scope.workspaceId && scope.clientId ? await listRunsByWorkspace(scope.workspaceId, scope.clientId) : [];
   const runs = [...new Map([...byHost, ...byClient].map((r) => [r.id, r])).values()].filter((r) => r.id !== excludeRunId);
-  const memory: BrandMemory = { ambassadors: [], noRepeat: [], optedOut: [] };
+  const memory: BrandMemory = { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId) };
   const seen = new Set<string>();
   for (const run of runs) {
     for (const deal of run.outreach?.deals ?? []) {
@@ -47,6 +50,12 @@ export async function brandMemory(
   return memory;
 }
 
-export function isOptedOut(memory: BrandMemory, creator: { name: string }, email?: string | null) {
-  return memory.optedOut.some((o) => o.name.toLowerCase() === creator.name.toLowerCase() || (email && o.email === email.toLowerCase()));
+export function isOptedOut(memory: BrandMemory, creator: { name: string; profiles?: { url: string }[] }, email?: string | null) {
+  const name = creator.name.toLowerCase();
+  const urls = (creator.profiles ?? []).map((p) => normalizeProfileUrl(p.url));
+  const mail = email?.toLowerCase();
+  return (
+    memory.optedOut.some((o) => o.name.toLowerCase() === name || (mail && o.email === mail)) ||
+    memory.blacklist.some((b) => b.name.toLowerCase() === name || (mail && b.email === mail) || urls.some((u) => b.urls.includes(u)))
+  );
 }

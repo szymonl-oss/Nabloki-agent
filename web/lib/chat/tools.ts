@@ -7,6 +7,7 @@ import { freshClientFeedback, isRunning, type Run } from "../agent/schemas";
 import { ActionError, applyAction } from "../outreach/actions";
 import { defaultSettings } from "../outreach/policy";
 import { startOutreach } from "../outreach/runner";
+import { buildRoster } from "../creators";
 import { createShare, shareUrl } from "../share";
 import { siteUrl } from "../site";
 import { getRun, updateRun } from "../store";
@@ -46,7 +47,15 @@ function findCampaign(run: Run, ref: string) {
 function findCreators(run: Run, names: string[] | "liked") {
   const active = run.creators.filter((c) => !c.archived);
   if (names === "liked") return active.filter((c) => c.vote === "up");
-  return active.filter((c) => names.some((n) => norm(c.name).includes(norm(n))));
+  // Exact names first: "Ola" must not also pick "Pola". Partial names only when nothing matches exactly.
+  return [
+    ...new Set(
+      names.flatMap((n) => {
+        const exact = active.filter((c) => norm(c.name) === norm(n));
+        return exact.length ? exact : active.filter((c) => norm(c.name).includes(norm(n)));
+      }),
+    ),
+  ];
 }
 
 /** Cards for everything that waits for a click. */
@@ -234,6 +243,28 @@ const rawTools = {
     );
   },
 
+  /** "Have we worked with X?": the agency's creator database across all clients. */
+  async find_creator(ctx: ToolContext, input: { name: string }) {
+    const run = (await getRun(ctx.runId))!;
+    if (!run.workspaceId) return t(ctx, "Ta kampania nie jest przypisana do agencji.", "This campaign isn't assigned to an agency.");
+    const q = norm(input.name);
+    const matches = (await buildRoster(run.workspaceId)).filter((e) => norm(e.name).includes(q) || e.profiles.some((p) => norm(p.url).includes(q))).slice(0, 3);
+    if (!matches.length) return t(ctx, `W bazie agencji nie ma twórcy „${input.name}”.`, `There's no "${input.name}" in the agency's creator database.`);
+    const lines = matches.map((e) => {
+      const deals = e.appearances.filter((a) => a.dealId);
+      const last = deals.at(-1);
+      const clients = e.clients.map((c) => c.name).join(", ") || "—";
+      const fee = last?.fee ? ` ${last.fee.amount} ${last.fee.currency}` : "";
+      ctx.cards.push({ kind: "link", title: e.name, url: `${(ctx.origin ?? siteUrl).replace(/\/$/, "")}/${ctx.locale}/app/creators/${e.key}` });
+      return t(
+        ctx,
+        `${e.name}: ${e.appearances.length} kampanii (${clients})${deals.length ? `, rozmowy: ${deals.length}, ostatnio: ${last?.dealStatus}${fee}` : ", jeszcze bez kontaktu"}${e.label ? `, ocena: ${e.label}` : ""}${e.blacklisted ? ", NA CZARNEJ LIŚCIE" : ""}.`,
+        `${e.name}: ${e.appearances.length} campaigns (${clients})${deals.length ? `, conversations: ${deals.length}, latest: ${last?.dealStatus}${fee}` : ", not contacted yet"}${e.label ? `, rating: ${e.label}` : ""}${e.blacklisted ? ", BLACKLISTED" : ""}.`,
+      );
+    });
+    return lines.join("\n");
+  },
+
   /** The client-facing PDF: plan, creators, feedback and results in the agency's colours. */
   async client_report(ctx: ToolContext) {
     const run = (await getRun(ctx.runId))!;
@@ -310,6 +341,7 @@ const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl
   share_link: () => ["Tworzę link dla klienta", "Creating the client link"],
   apply_client_feedback: () => ["Czytam uwagi klienta", "Reading the client feedback"],
   client_report: () => ["Składam raport PDF", "Putting the PDF report together"],
+  find_creator: (i) => [`Szukam w bazie twórców: ${i.name}`, `Searching the creator database: ${i.name}`],
 };
 
 /** Every tool records its step first, so the chat can show what the agent is doing. */

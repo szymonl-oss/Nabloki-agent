@@ -12,6 +12,8 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
 
   if (has(text, /wstrzymaj|zatrzymaj wszystko|pause|stop sending/)) return tools.pause(ctx);
   if (has(text, /wzn[oó]w|resume/)) return tools.resume(ctx);
+  const known = /(?:pracowali[sś]my|wsp[oó]łpracowali[sś]my|znamy|worked with)\s+(?:z|ze|with)?\s*(.+?)[?.!]*$/i.exec(text);
+  if (known) return tools.find_creator(ctx, { name: known[1].trim() });
   if (has(text, /raport|pdf|report/)) return tools.client_report(ctx);
   if (has(text, /uwagi klienta|uwzgl[eę]dnij.*klient|feedback klienta|opini[ae] klienta|client'?s? (feedback|comments)|apply.*client/)) {
     return tools.apply_client_feedback(ctx);

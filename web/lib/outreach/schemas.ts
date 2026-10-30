@@ -122,7 +122,13 @@ export type Deal = {
   escalation: { reason: EscalationReason; summary: string; recommendation: string; suggestedReply: string | null } | null;
   /** Stage 3: everything after the deal is agreed. */
   production?: Production;
+  /** The team member looking after this collaboration. */
+  assignee?: string | null;
+  /** Internal notes: never sent to the creator or shown to the client. */
+  notes?: DealNote[];
 };
+
+export type DealNote = { id: string; by: string; at: string; text: string };
 
 export type OutreachEvent = {
   at: string;
@@ -143,6 +149,7 @@ export type OutreachEvent = {
     | "paused"
     | "resumed"
     | "vetoed"
+    | "person_action"
     | "approved"
     | "resolved"
     | "daily_limit"
@@ -169,6 +176,8 @@ export type OutreachEvent = {
     | "next_offer_drafted";
   dealId?: string;
   detail?: string;
+  /** Who did it, for actions taken by a person (approvals, assignments…). */
+  by?: string;
 };
 
 export type Outreach = {

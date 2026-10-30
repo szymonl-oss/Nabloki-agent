@@ -542,7 +542,8 @@
         "stop": "Close",
         "rate": "Proposed fee",
         "agreedRate": "Agreed fee",
-        "empty": "The agent is getting started…"
+        "empty": "The agent is getting started…",
+        "details": "Details"
       },
       "statuses": {
         "finding_contact": "Finding a contact",
@@ -624,6 +625,34 @@
           "paid": "Paid: {detail}",
           "rated": "Collaboration rated: {detail}",
           "next_offer_drafted": "Long-term offer awaiting approval: {detail}"
+        }
+      },
+      "team": {
+        "assignee": "Owner",
+        "nobody": "— nobody —",
+        "history": "History",
+        "notes": "Internal notes",
+        "noNotes": "No notes. Only the team sees them.",
+        "notePlaceholder": "Note for the team…",
+        "add": "Add",
+        "actions": {
+          "approve": "approved a message",
+          "cancel": "cancelled a message",
+          "send_now": "sent right away",
+          "edit": "edited a message",
+          "resolve": "resolved an escalation",
+          "stop_deal": "stopped the conversation",
+          "pause": "paused sending",
+          "resume": "resumed sending",
+          "settings": "changed the limits",
+          "approve_contract": "approved the contract",
+          "mark_shipped": "marked as shipped",
+          "approve_content": "approved the content",
+          "request_changes": "asked for changes",
+          "clear_task": "closed a task",
+          "mark_paid": "marked as paid",
+          "assign": "changed the owner",
+          "note": "added a note"
         }
       }
     },
@@ -867,7 +896,9 @@
       "team": "Team and agency brand",
       "open": "Open menu",
       "close": "Close menu",
-      "search": "Search…"
+      "search": "Search…",
+      "collabs": "Collaborations",
+      "creators": "Creators"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1108,7 +1139,9 @@
         "newline": "New line in the instruction",
         "close": "Close the window",
         "help": "This cheat sheet"
-      }
+      },
+      "collabs": "Collaborations",
+      "creators": "Creators"
     },
     "welcome": {
       "eyebrow": "Welcome to Nabloki",
@@ -1243,6 +1276,121 @@
         "secret_key_missing": "NABLOKI_SECRET_KEY is missing from the environment settings.",
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "collabs": {
+      "eyebrow": "All clients",
+      "title": "Collaborations",
+      "summary": "{count, plural, one {# collaboration} other {# collaborations}} · needs you: {decisions}",
+      "view": "View",
+      "views": {
+        "board": "Board",
+        "list": "List"
+      },
+      "search": "Search creator, campaign, client…",
+      "client": "Client",
+      "allClients": "All clients",
+      "assignee": "Owner",
+      "everyone": "All owners",
+      "unassigned": "Unassigned",
+      "mine": "Mine",
+      "decisions": "Needs you",
+      "showClosed": "Show finished",
+      "emptyTitle": "No collaborations yet",
+      "empty": "Collaborations show up here once you hand creators over to the Negotiator in any campaign.",
+      "phases": {
+        "contact": "Contact",
+        "negotiation": "Negotiation",
+        "contract": "Contract",
+        "product": "Product",
+        "content": "Content",
+        "publication": "Publication",
+        "settlement": "Settlement",
+        "done": "Finished"
+      },
+      "tasks": {
+        "escalation": "decision",
+        "approve_message": "message",
+        "approve_contract": "contract",
+        "ship_manually": "shipping",
+        "review_content": "content",
+        "check_message": "message",
+        "overdue": "overdue",
+        "pay_invoice": "invoice",
+        "comment_alert": "comments",
+        "client_review": "with client"
+      },
+      "closed": {
+        "declined": "declined",
+        "opted_out": "opted out",
+        "no_response": "no response",
+        "stopped": "stopped"
+      },
+      "due": {
+        "draft": "draft",
+        "publish": "publish",
+        "posting": "posting"
+      }
+    },
+    "creators": {
+      "eyebrow": "Agency database",
+      "title": "Creators",
+      "subtitle": "Every creator the agent proposed and you worked with, across all clients. Notes, tags and the blacklist are shared by the team.",
+      "search": "Search by name, niche, tag, client…",
+      "platform": "Platform",
+      "allPlatforms": "All platforms",
+      "filter": "Filter",
+      "filters": {
+        "all": "Everyone",
+        "worked": "Worked with",
+        "ambassador": "Ambassadors",
+        "blacklist": "Blacklist"
+      },
+      "campaigns": "{count, plural, one {# campaign} other {# campaigns}}",
+      "worked": "worked with",
+      "blacklisted": "blacklisted",
+      "labels": {
+        "ambassador": "ambassador",
+        "one_off": "one-off",
+        "no_repeat": "don't repeat"
+      },
+      "noMatch": "Nobody matches the filters.",
+      "empty": "The database fills up as the agent proposes creators in campaigns.",
+      "notFound": "This creator isn't in the agency's database.",
+      "back": "All creators",
+      "history": "History across clients",
+      "table": {
+        "client": "Client",
+        "campaign": "Campaign",
+        "date": "Date",
+        "status": "Status",
+        "fee": "Fee",
+        "result": "Result"
+      },
+      "proposed": "proposed",
+      "published": "published",
+      "addTitle": "Add to a campaign",
+      "pickCampaign": "Pick a campaign…",
+      "add": "Add",
+      "added": "Added to the campaign plan",
+      "alreadyThere": "This creator is already in that campaign",
+      "isBlacklisted": "This creator is blacklisted",
+      "notes": "Team notes",
+      "tags": "Tags",
+      "tagsHint": "e.g. fast replies, great reels",
+      "save": "Save",
+      "saved": "Saved",
+      "addNote": "Add note",
+      "notePlaceholder": "E.g. tough negotiator, great quality, replies after 2 days…",
+      "noteSaved": "Note saved",
+      "blacklistTitle": "Agency blacklist",
+      "blacklistHint": "A blacklisted creator is never proposed or contacted in any of the agency's campaigns.",
+      "blacklistOn": "Blacklisted. Reason: {reason}",
+      "reason": "Reason (optional)",
+      "block": "Add to blacklist",
+      "blocked": "Added to the blacklist",
+      "unblock": "Remove from blacklist",
+      "unblocked": "Removed from the blacklist",
+      "error": "Something went wrong. Please try again."
     }
   },
   "share": {

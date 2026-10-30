@@ -50,7 +50,7 @@ export function GettingStarted() {
       <div className="h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
         <div className="h-full rounded-full bg-[image:var(--accent-gradient)] transition-[width] duration-700" style={{ width: `${(done / ITEMS.length) * 100}%` }} />
       </div>
-      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ITEMS.map((k) => {
           const ok = onboarding[k];
           return (

@@ -1,10 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Run } from "@/lib/agent/schemas";
-import type { Deal, Message, OutreachSettings } from "@/lib/outreach/schemas";
+import type { Deal, Message, OutreachEvent, OutreachSettings } from "@/lib/outreach/schemas";
+import { useAgency } from "@/components/agency/AgencyContext";
 import { buttonClass } from "@/components/ui/Button";
 import { defaultProductionSettings } from "@/lib/production/policy";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
@@ -163,19 +165,112 @@ function DecisionCard({ deal, act, locale }: { deal: Deal; act: Act; locale: str
   );
 }
 
-function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }) {
+/** Who looks after the deal, internal notes and what people did: never sent to the creator. */
+function DealTeam({ deal, events, act, locale }: { deal: Deal; events: OutreachEvent[]; act: Act; locale: string }) {
+  const t = useTranslations("outreach.board.team");
+  const { members } = useAgency();
+  const [note, setNote] = useState("");
+  const history = events.filter((e) => e.dealId === deal.id && e.by).slice(-8).reverse();
+  const name = (email: string) => members.find((m) => m.email === email)?.name ?? email;
+
+  return (
+    <div className="grid gap-4 border-t border-line p-4 text-sm md:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        <label className="flex flex-col gap-1.5">
+          <span className="eyebrow text-[10px]">{t("assignee")}</span>
+          <select
+            value={deal.assignee ?? ""}
+            onChange={(e) => act({ action: "assign", dealId: deal.id, assignee: e.target.value || null })}
+            className="h-10 rounded-xl border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet"
+          >
+            <option value="">{t("nobody")}</option>
+            {members.map((m) => (
+              <option key={m.email} value={m.email}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {history.length ? (
+          <div>
+            <p className="eyebrow mt-2 text-[10px]">{t("history")}</p>
+            <ul className="mt-1.5 flex flex-col gap-1 text-xs text-muted">
+              {history.map((e, i) => (
+                <li key={i}>
+                  {new Date(e.at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })} · {name(e.by!)}: {t(`actions.${e.detail}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="eyebrow text-[10px]">{t("notes")}</p>
+        {deal.notes?.length ? (
+          <ul className="flex flex-col gap-1.5">
+            {deal.notes.map((n) => (
+              <li key={n.id} className="rounded-xl bg-white/[0.04] px-3 py-2">
+                <p className="text-[11px] text-subtle">
+                  {name(n.by)} · {new Date(n.at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
+                </p>
+                <p className="whitespace-pre-line">{n.text}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-subtle">{t("noNotes")}</p>
+        )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!note.trim()) return;
+            act({ action: "note", dealId: deal.id, text: note });
+            setNote("");
+          }}
+          className="flex gap-2"
+        >
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={2000}
+            placeholder={t("notePlaceholder")}
+            aria-label={t("notePlaceholder")}
+            className="h-10 min-w-0 flex-1 rounded-xl border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet"
+          />
+          <button type="submit" className={buttonClass("secondary", "h-10 px-3 text-sm")}>
+            {t("add")}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function DealRow({ deal, act, locale, events, focus }: { deal: Deal; act: Act; locale: string; events: OutreachEvent[]; focus: boolean }) {
   const t = useTranslations("outreach.board");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(focus);
+  const row = useRef<HTMLLIElement>(null);
+  const { members } = useAgency();
+  const owner = members.find((m) => m.email === deal.assignee);
+
+  // Opened from the collaborations board or the creator database: bring it into view.
+  useEffect(() => {
+    if (focus) row.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [focus]);
   const [copied, setCopied] = useState(false);
   const manual = deal.messages.find((m) => m.status === "manual");
   const closed = ["declined", "opted_out", "no_response", "stopped"].includes(deal.status);
   const rate = deal.agreedRate ?? deal.proposedRate;
 
   return (
-    <li className="rounded-2xl border border-line bg-bg/40">
+    <li ref={row} className={`rounded-2xl border bg-bg/40 ${focus ? "border-violet/60 ring-2 ring-violet/30" : "border-line"}`}>
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate font-medium">{deal.creatorName}</p>
+          <p className="flex items-center gap-2 font-medium">
+            <span className="truncate">{deal.creatorName}</span>
+            {owner ? <span className="shrink-0 rounded-full bg-violet/20 px-2 py-0.5 text-[11px] font-normal text-[#d8ccff]">{owner.name}</span> : null}
+            {deal.notes?.length ? <span className="shrink-0 text-xs font-normal text-subtle">💬 {deal.notes.length}</span> : null}
+          </p>
           <p className="truncate text-sm text-muted">
             {deal.email ?? "—"}
             {deal.emailSource ? (
@@ -191,11 +286,9 @@ function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs ${statusColor[deal.status]}`}>{t(`statuses.${deal.status}`)}</span>
-          {deal.messages.length ? (
-            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="whitespace-nowrap text-sm text-muted hover:text-fg">
-              {open ? t("deals.hide") : t("deals.thread")}
-            </button>
-          ) : null}
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="whitespace-nowrap text-sm text-muted hover:text-fg">
+            {open ? t("deals.hide") : t("deals.details")}
+          </button>
           {!closed && deal.status !== "agreed" ? (
             <button type="button" onClick={() => act({ action: "stop_deal", dealId: deal.id })} className="text-sm text-subtle hover:text-coral">
               {t("deals.stop")}
@@ -222,7 +315,9 @@ function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }
         </div>
       ) : null}
 
-      {open ? (
+      {open ? <DealTeam deal={deal} events={events} act={act} locale={locale} /> : null}
+
+      {open && deal.messages.length ? (
         <ol className="flex flex-col gap-2 border-t border-line p-4">
           {deal.messages.map((m) => (
             <li
@@ -246,6 +341,7 @@ function DealRow({ deal, act, locale }: { deal: Deal; act: Act; locale: string }
 
 export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
   const t = useTranslations("outreach");
+  const focusDeal = useSearchParams().get("deal");
   const tr = useTranslations("results");
   const locale = useLocale();
   const now = useNow();
@@ -409,7 +505,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
         {o.deals.length ? (
           <ul className="mt-4 flex flex-col gap-2">
             {o.deals.map((d) => (
-              <DealRow key={d.id} deal={d} act={act} locale={locale} />
+              <DealRow key={d.id} deal={d} act={act} locale={locale} events={o.events} focus={focusDeal === d.id} />
             ))}
           </ul>
         ) : (
@@ -422,7 +518,8 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
           {t("board.log.title")}
         </h2>
         <ol className="mt-3 max-h-72 overflow-y-auto font-mono text-[13px]">
-          {[...o.events].reverse().slice(0, 60).map((e, i) => (
+          {/* People's actions live in each collaboration's history, not in the agent's log. */}
+          {[...o.events].filter((e) => e.kind !== "person_action").reverse().slice(0, 60).map((e, i) => (
             <li key={`${e.at}-${i}`} className="flex gap-3 py-1 text-muted">
               <span className="shrink-0 text-subtle">{new Date(e.at).toLocaleTimeString(locale)}</span>
               <span className="min-w-0 break-words">{t(`board.log.events.${e.kind}`, { detail: e.detail ?? "" })}</span>

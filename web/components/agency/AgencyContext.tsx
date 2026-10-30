@@ -13,10 +13,12 @@ type Agency = {
   role: "owner" | "member";
   /** null while loading. */
   clients: ClientRow[] | null;
+  /** The agency's team, for assigning collaborations. */
+  members: { email: string; name: string }[];
   reload: () => Promise<void>;
 };
 
-const AgencyCtx = createContext<Agency>({ workspace: null, onboarding: null, role: "member", clients: null, reload: async () => {} });
+const AgencyCtx = createContext<Agency>({ workspace: null, onboarding: null, role: "member", clients: null, members: [], reload: async () => {} });
 
 const REFRESH_MS = 15000;
 
@@ -26,6 +28,18 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<"owner" | "member">("member");
   const [onboarding, setOnboarding] = useState<Onboarding | null>(null);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
+  const [members, setMembers] = useState<Agency["members"]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/workspaces/current/members", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { members?: Agency["members"] } | null) => alive && d?.members && setMembers(d.members))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -56,7 +70,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
     };
   }, [reload]);
 
-  return <AgencyCtx.Provider value={{ workspace, onboarding, role, clients, reload }}>{children}</AgencyCtx.Provider>;
+  return <AgencyCtx.Provider value={{ workspace, onboarding, role, clients, members, reload }}>{children}</AgencyCtx.Provider>;
 }
 
 export const useAgency = () => useContext(AgencyCtx);

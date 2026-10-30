@@ -542,7 +542,8 @@
         "stop": "Zakończ",
         "rate": "Proponowana stawka",
         "agreedRate": "Uzgodniona stawka",
-        "empty": "Agent zaczyna pracę…"
+        "empty": "Agent zaczyna pracę…",
+        "details": "Szczegóły"
       },
       "statuses": {
         "finding_contact": "Szuka kontaktu",
@@ -624,6 +625,34 @@
           "paid": "Zapłacono: {detail}",
           "rated": "Oceniono współpracę: {detail}",
           "next_offer_drafted": "Propozycja stałej współpracy do akceptacji: {detail}"
+        }
+      },
+      "team": {
+        "assignee": "Opiekun",
+        "nobody": "— nikt —",
+        "history": "Historia",
+        "notes": "Notatki wewnętrzne",
+        "noNotes": "Brak notatek. Widzi je tylko zespół.",
+        "notePlaceholder": "Notatka dla zespołu…",
+        "add": "Dodaj",
+        "actions": {
+          "approve": "zatwierdził(a) wiadomość",
+          "cancel": "anulował(a) wiadomość",
+          "send_now": "wysłał(a) od razu",
+          "edit": "poprawił(a) wiadomość",
+          "resolve": "rozstrzygnął(ęła) sprawę",
+          "stop_deal": "zatrzymał(a) rozmowę",
+          "pause": "wstrzymał(a) wysyłkę",
+          "resume": "wznowił(a) wysyłkę",
+          "settings": "zmienił(a) ramy",
+          "approve_contract": "zatwierdził(a) umowę",
+          "mark_shipped": "oznaczył(a) wysyłkę",
+          "approve_content": "zaakceptował(a) treść",
+          "request_changes": "poprosił(a) o poprawki",
+          "clear_task": "zamknął(ęła) zadanie",
+          "mark_paid": "oznaczył(a) jako opłacone",
+          "assign": "zmienił(a) opiekuna",
+          "note": "dodał(a) notatkę"
         }
       }
     },
@@ -867,7 +896,9 @@
       "team": "Zespół i marka agencji",
       "open": "Otwórz menu",
       "close": "Zamknij menu",
-      "search": "Szukaj…"
+      "search": "Szukaj…",
+      "collabs": "Współprace",
+      "creators": "Twórcy"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1108,7 +1139,9 @@
         "newline": "Nowa linia w poleceniu",
         "close": "Zamknij okno",
         "help": "Ta ściąga"
-      }
+      },
+      "collabs": "Współprace",
+      "creators": "Twórcy"
     },
     "welcome": {
       "eyebrow": "Witaj w Nabloki",
@@ -1243,6 +1276,121 @@
         "secret_key_missing": "Brak NABLOKI_SECRET_KEY w ustawieniach środowiska.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
+    },
+    "collabs": {
+      "eyebrow": "Wszyscy klienci",
+      "title": "Współprace",
+      "summary": "{count, plural, one {# współpraca} few {# współprace} other {# współprac}} · do decyzji: {decisions}",
+      "view": "Widok",
+      "views": {
+        "board": "Tablica",
+        "list": "Lista"
+      },
+      "search": "Szukaj twórcy, kampanii, klienta…",
+      "client": "Klient",
+      "allClients": "Wszyscy klienci",
+      "assignee": "Opiekun",
+      "everyone": "Wszyscy opiekunowie",
+      "unassigned": "Bez opiekuna",
+      "mine": "Moje",
+      "decisions": "Do decyzji",
+      "showClosed": "Pokaż zakończone",
+      "emptyTitle": "Jeszcze nie ma współprac",
+      "empty": "Współprace pojawią się tutaj, gdy przekażesz twórców Negocjatorowi w dowolnej kampanii.",
+      "phases": {
+        "contact": "Kontakt",
+        "negotiation": "Negocjacje",
+        "contract": "Umowa",
+        "product": "Produkt",
+        "content": "Treść",
+        "publication": "Publikacja",
+        "settlement": "Rozliczenie",
+        "done": "Zakończone"
+      },
+      "tasks": {
+        "escalation": "decyzja",
+        "approve_message": "wiadomość",
+        "approve_contract": "umowa",
+        "ship_manually": "wysyłka",
+        "review_content": "treść",
+        "check_message": "wiadomość",
+        "overdue": "po terminie",
+        "pay_invoice": "faktura",
+        "comment_alert": "komentarze",
+        "client_review": "u klienta"
+      },
+      "closed": {
+        "declined": "odmowa",
+        "opted_out": "wypisany",
+        "no_response": "bez odpowiedzi",
+        "stopped": "zatrzymane"
+      },
+      "due": {
+        "draft": "szkic",
+        "publish": "publikacja",
+        "posting": "publikacja"
+      }
+    },
+    "creators": {
+      "eyebrow": "Baza agencji",
+      "title": "Twórcy",
+      "subtitle": "Wszyscy twórcy, których agent proponował i z którymi pracowaliście, u wszystkich klientów. Notatki, tagi i czarna lista są wspólne dla zespołu.",
+      "search": "Szukaj po nazwie, niszy, tagu, kliencie…",
+      "platform": "Platforma",
+      "allPlatforms": "Wszystkie platformy",
+      "filter": "Filtr",
+      "filters": {
+        "all": "Wszyscy",
+        "worked": "Pracowaliśmy",
+        "ambassador": "Ambasadorzy",
+        "blacklist": "Czarna lista"
+      },
+      "campaigns": "{count, plural, one {# kampania} few {# kampanie} other {# kampanii}}",
+      "worked": "współpraca",
+      "blacklisted": "czarna lista",
+      "labels": {
+        "ambassador": "ambasador",
+        "one_off": "jednorazowo",
+        "no_repeat": "nie wracamy"
+      },
+      "noMatch": "Nikt nie pasuje do filtrów.",
+      "empty": "Baza wypełni się, gdy agent zaproponuje twórców w kampaniach.",
+      "notFound": "Nie ma takiego twórcy w bazie agencji.",
+      "back": "Wszyscy twórcy",
+      "history": "Historia u klientów",
+      "table": {
+        "client": "Klient",
+        "campaign": "Kampania",
+        "date": "Data",
+        "status": "Status",
+        "fee": "Stawka",
+        "result": "Wynik"
+      },
+      "proposed": "propozycja",
+      "published": "opublikowano",
+      "addTitle": "Dodaj do kampanii",
+      "pickCampaign": "Wybierz kampanię…",
+      "add": "Dodaj",
+      "added": "Dodano do planu kampanii",
+      "alreadyThere": "Ten twórca już jest w tej kampanii",
+      "isBlacklisted": "Twórca jest na czarnej liście",
+      "notes": "Notatki zespołu",
+      "tags": "Tagi",
+      "tagsHint": "np. szybki kontakt, dobre rolki",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "addNote": "Dodaj notatkę",
+      "notePlaceholder": "Np. negocjuje twardo, świetna jakość, odpisuje po 2 dniach…",
+      "noteSaved": "Notatka zapisana",
+      "blacklistTitle": "Czarna lista agencji",
+      "blacklistHint": "Twórca z czarnej listy nie będzie proponowany ani kontaktowany w żadnej kampanii agencji.",
+      "blacklistOn": "Na czarnej liście. Powód: {reason}",
+      "reason": "Powód (opcjonalnie)",
+      "block": "Dodaj do czarnej listy",
+      "blocked": "Dodano do czarnej listy",
+      "unblock": "Usuń z czarnej listy",
+      "unblocked": "Usunięto z czarnej listy",
+      "error": "Nie udało się. Spróbuj ponownie."
     }
   },
   "share": {

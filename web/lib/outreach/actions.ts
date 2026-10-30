@@ -22,7 +22,10 @@ export type OutreachAction =
   | { action: "approve_content"; dealId: string; feedback?: string }
   | { action: "request_changes"; dealId: string; feedback: string }
   | { action: "clear_task"; dealId: string }
-  | { action: "mark_paid"; dealId: string };
+  | { action: "mark_paid"; dealId: string }
+  // team (stage C+): who looks after the deal, internal notes
+  | { action: "assign"; dealId: string; assignee: string | null }
+  | { action: "note"; dealId: string; text: string };
 
 export class ActionError extends Error {}
 
@@ -38,11 +41,16 @@ function findMessage(o: Outreach, messageId: string): { deal: Deal; message: Mes
 
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
 
-export async function applyAction(runId: string, a: OutreachAction): Promise<Run> {
+/** Applies a person's action. `actor` (their email) goes into the deal's history. */
+export async function applyAction(runId: string, a: OutreachAction, actor?: string): Promise<Run> {
   let failure: string | null = null;
   const run = await updateRun(runId, (r) => {
     try {
-      apply(r, a);
+      apply(r, a, actor);
+      if (actor && r.outreach) {
+        const dealId = "dealId" in a ? a.dealId : "messageId" in a ? r.outreach.deals.find((d) => d.messages.some((m) => m.id === a.messageId))?.id : undefined;
+        push(r.outreach, { kind: "person_action", dealId, detail: a.action, by: actor });
+      }
     } catch (err) {
       failure = err instanceof ActionError ? err.message : "unexpected";
     }
@@ -51,7 +59,7 @@ export async function applyAction(runId: string, a: OutreachAction): Promise<Run
   return run;
 }
 
-function apply(r: Run, a: OutreachAction) {
+function apply(r: Run, a: OutreachAction, actor?: string) {
   const o = r.outreach;
   if (!o) throw new ActionError("no_outreach");
   const nowIso = new Date().toISOString();
@@ -207,6 +215,20 @@ ${p.contract.text}`, o.settings, null), status: "scheduled", sendAt: nowIso }),
       r.invoice.status = "paid";
       if (deal.production!.task?.kind === "pay_invoice") deal.production!.task = null;
       push(o, { kind: "paid", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "assign": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      if (!deal) throw new ActionError("deal_not_found");
+      deal.assignee = a.assignee;
+      return;
+    }
+
+    case "note": {
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      if (!deal) throw new ActionError("deal_not_found");
+      deal.notes = [...(deal.notes ?? []), { id: randomUUID().slice(0, 12), by: actor ?? "", at: nowIso, text: a.text.trim() }].slice(-100);
       return;
     }
 

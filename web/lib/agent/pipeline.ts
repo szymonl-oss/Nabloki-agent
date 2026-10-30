@@ -5,7 +5,7 @@ import { AgentError, type Emit, type Engine } from "./engine";
 import { creatorKeys, verifyCreators, type VerifiedCreator } from "./verify";
 import { isRunning, type Campaign, type Creator, type Run } from "./schemas";
 import { createRun, getRun, updateRun } from "../store";
-import { brandMemory } from "./memory";
+import { brandMemory, isOptedOut } from "./memory";
 
 export const FIRST_ROUND_CAMPAIGNS = 4;
 export const CREATORS_PER_CAMPAIGN = 10;
@@ -188,14 +188,15 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
         ...run.creators.flatMap((c) => [c.name, ...c.profiles.map((p) => p.url)]),
         ...memory.noRepeat,
         ...memory.optedOut.map((o) => o.name),
+        ...memory.blacklist.flatMap((b) => [b.name, ...b.urls]),
       ],
       guidance: run.guidance,
       ambassadors: memory.ambassadors,
     },
     emit,
   );
-  const blocked = new Set([...memory.noRepeat, ...memory.optedOut.map((o) => o.name)].map((n) => n.toLowerCase()));
-  const allowed = drafts.filter((d) => !blocked.has(d.name.toLowerCase()));
+  const blocked = new Set([...memory.noRepeat].map((n) => n.toLowerCase()));
+  const allowed = drafts.filter((d) => !blocked.has(d.name.toLowerCase()) && !isOptedOut(memory, d));
 
   const latest = (await getRun(runId))!;
   const seen = new Set(latest.creators.flatMap((c) => creatorKeys(c)));
