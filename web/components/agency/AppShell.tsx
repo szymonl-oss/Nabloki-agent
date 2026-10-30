@@ -8,7 +8,9 @@ import { LangSwitch } from "@/components/sections/Nav";
 import { Logo } from "@/components/ui/Logo";
 import { MenuIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import { useMe } from "@/components/auth/useMe";
+import { ToastProvider } from "@/components/ui/Toast";
 import { AgencyProvider, useAgency } from "./AgencyContext";
+import { CommandPalette } from "./CommandPalette";
 
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview. */
 const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$)[^/]+/.test(path);
@@ -106,6 +108,7 @@ function Shell({ children }: { children: ReactNode }) {
   const me = useMe();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [overlay, setOverlay] = useState<"palette" | "help" | null>(null);
   const wide = !isRunPage(pathname);
 
   // Session expired or cookie removed: back to sign-in.
@@ -138,11 +141,22 @@ function Shell({ children }: { children: ReactNode }) {
               <Logo />
             </Link>
           </div>
-          <Link href="/app" className="truncate text-sm text-subtle hover:text-fg">
-            {t("dashboard")}
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOverlay("palette")}
+              className="flex h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-subtle transition-colors hover:border-line-strong hover:text-fg"
+            >
+              {t("search")}
+              <kbd className="hidden rounded border border-line px-1.5 font-mono text-[11px] sm:inline">⌘K</kbd>
+            </button>
+            <Link href="/app" className="hidden truncate text-sm text-subtle hover:text-fg sm:inline">
+              {t("dashboard")}
+            </Link>
+          </div>
         </div>
       </header>
+      <CommandPalette open={overlay} onOpenChange={setOverlay} />
 
       <div className="flex">
         {wide ? (
@@ -193,7 +207,9 @@ function Shell({ children }: { children: ReactNode }) {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AgencyProvider>
-      <Shell>{children}</Shell>
+      <ToastProvider>
+        <Shell>{children}</Shell>
+      </ToastProvider>
     </AgencyProvider>
   );
 }

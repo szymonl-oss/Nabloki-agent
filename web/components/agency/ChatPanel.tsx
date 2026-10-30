@@ -7,6 +7,7 @@ import { freshClientFeedback, isRunning, type Run } from "@/lib/agent/schemas";
 import type { ChatCard, ChatMessage, ChatStep } from "@/lib/chat/schemas";
 import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 
 type CardState = "busy" | "done" | "stale";
@@ -16,6 +17,7 @@ const cardKey = (c: ChatCard) =>
 
 function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: CardState; onAct: (body: Record<string, unknown>) => void; onOpenDeals: () => void }) {
   const t = useTranslations("agency.chat.cards");
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
   const small = buttonClass("secondary", "h-9 px-3 text-sm");
   const primary = buttonClass("primary", "h-9 px-3 text-sm disabled:opacity-60");
@@ -74,7 +76,7 @@ function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: Car
     case "copy":
       body = <p className="whitespace-pre-line text-muted">{card.text}</p>;
       actions = (
-        <button type="button" className={small} onClick={() => navigator.clipboard?.writeText(card.text).then(() => setCopied(true))}>
+        <button type="button" className={small} onClick={() => navigator.clipboard?.writeText(card.text).then(() => (setCopied(true), toast(t("copied"))))}>
           {copied ? t("copied") : t("copy")}
         </button>
       );
@@ -199,6 +201,7 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
   const t = useTranslations("agency.chat");
   const ts = useTranslations("app.status");
   const tc = useTranslations("agency.chat.chips");
+  const toast = useToast();
   const { run, restartPolling } = ctl;
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
@@ -277,6 +280,7 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
       body: JSON.stringify(body),
     }).catch(() => null);
     setCards((s) => ({ ...s, [key]: res?.ok ? "done" : "stale" }));
+    toast(t(res?.ok ? "cards.done" : "cards.stale"), res?.ok ? "ok" : "error");
     if (res?.ok) restartPolling((await res.json()) as Run);
   }
 

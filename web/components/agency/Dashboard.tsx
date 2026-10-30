@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { RunSummary } from "@/lib/summary";
-import { PlusIcon } from "@/components/ui/icons";
+import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 import { NewClientForm } from "./NewClientForm";
 
@@ -66,7 +66,12 @@ export function Dashboard() {
           {runs === null ? (
             <div className="h-20 animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />
           ) : decisions.length === 0 ? (
-            <p className="card px-5 py-4 text-sm text-muted">{t("noDecisions")}</p>
+            <p className="card flex items-center gap-3 px-5 py-4 text-sm text-muted">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success/15 text-success" aria-hidden>
+                <CheckIcon width={14} height={14} />
+              </span>
+              {t("noDecisions")}
+            </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {decisions.map((r) => (

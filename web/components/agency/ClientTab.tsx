@@ -8,11 +8,13 @@ import type { ShareLink } from "@/lib/share";
 type Share = ShareLink & { active: boolean };
 import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { ClientVoteBadge } from "@/components/app/ClientVoteBadge";
 
 export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void }) {
   const t = useTranslations("agency.clientTab");
   const locale = useLocale();
+  const toast = useToast();
   const { run, restartPolling } = ctl;
   const [shares, setShares] = useState<Share[] | null>(null);
   const [showPrices, setShowPrices] = useState(false);
@@ -46,6 +48,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
     });
     if (!res.ok) return setError(t("errors.generic"));
     setCreated(((await res.json()) as { url: string }).url);
+    toast(t("createdToast"));
     load();
   }
 
@@ -55,7 +58,10 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (res.ok) load();
+    if (res.ok) {
+      toast(body.revoked ? t("revokedToast") : t("savedToast"));
+      load();
+    }
   }
 
   async function applyFeedback() {
@@ -115,7 +121,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
             <p className="text-success">{t("created")}</p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{created}</code>
-              <button type="button" onClick={() => navigator.clipboard?.writeText(created).then(() => setCopied(true))} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
+              <button type="button" onClick={() => navigator.clipboard?.writeText(created).then(() => (setCopied(true), toast(t("copied"))))} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
                 {copied ? t("copied") : t("copy")}
               </button>
               <a href={created} target="_blank" rel="noreferrer" className={buttonClass("secondary", "h-9 px-3 text-sm")}>

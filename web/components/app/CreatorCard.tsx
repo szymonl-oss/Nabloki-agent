@@ -40,10 +40,13 @@ export function CreatorCard({
   creator,
   onVote,
   disabled,
+  isNew = false,
 }: {
   creator: Creator;
   onVote: (vote: Vote, reason: string | null) => void;
   disabled: boolean;
+  /** Found in the latest round: marked so the agency sees what changed. */
+  isNew?: boolean;
 }) {
   const t = useTranslations("app.creator");
   const tp = useTranslations("app.platforms");
@@ -71,12 +74,15 @@ export function CreatorCard({
   return (
     <article
       className={`flex h-full flex-col gap-4 rounded-2xl border bg-bg/50 p-5 transition-colors ${
-        creator.vote === "up" ? "border-success/40" : creator.vote === "down" ? "border-coral/30 opacity-70" : "border-line"
+        creator.vote === "up" ? "border-success/40" : creator.vote === "down" ? "border-coral/30 opacity-70" : isNew ? "border-violet/40" : "border-line"
       }`}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="truncate text-[17px] font-semibold tracking-tight">{creator.name}</h4>
+          <h4 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+            <span className="truncate">{creator.name}</span>
+            {isNew ? <span className="shrink-0 rounded-full bg-violet/20 px-2 py-0.5 text-[11px] font-medium text-[#c4b5fd]">{t("new")}</span> : null}
+          </h4>
           <p className="mt-0.5 text-sm text-muted">
             {t(`tiers.${creator.tier}`)} · {creator.niche}
             {creator.country ? ` · ${creator.country}` : ""}

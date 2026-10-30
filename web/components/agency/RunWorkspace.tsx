@@ -1,8 +1,9 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { freshClientFeedback, isRunning, type Run } from "@/lib/agent/schemas";
 import { CampaignRoom } from "@/components/app/CampaignRoom";
@@ -13,6 +14,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useAgency } from "./AgencyContext";
 import { ChatPanel } from "./ChatPanel";
 import { ClientTab } from "./ClientTab";
+import { typingIn } from "./CommandPalette";
 
 const TABS = ["plan", "deals", "results", "client"] as const;
 type Tab = (typeof TABS)[number];
@@ -20,7 +22,25 @@ type Tab = (typeof TABS)[number];
 /** After a chat message the agent may start work a moment later: keep polling meanwhile. */
 const GRACE_MS = 15000;
 
+function EmptyState({ icon, title, text, action }: { icon: string; title: string; text: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
+      <span className="grid size-12 place-items-center rounded-2xl border border-line bg-white/[0.04] text-2xl" aria-hidden>
+        {icon}
+      </span>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <p className="max-w-md text-pretty text-muted">{text}</p>
+      {action ? (
+        <button type="button" onClick={action.onClick} className={buttonClass("secondary", "mt-2 h-10 px-4 text-sm")}>
+          {action.label}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function RunWorkspace({ runId }: { runId: string }) {
+  const reduce = useReducedMotion();
   const t = useTranslations("agency.workspace");
   const ta = useTranslations("app");
   const params = useSearchParams();
@@ -50,6 +70,45 @@ export function RunWorkspace({ runId }: { runId: string }) {
     [],
   );
 
+  // Alt+1…4 switch preview tabs, "/" jumps to the chat.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && !e.metaKey && !e.ctrlKey && /^Digit[1-4]$/.test(e.code)) {
+        e.preventDefault();
+        setTab(TABS[Number(e.code.slice(5)) - 1]);
+      } else if (e.key === "/" && !typingIn(e) && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setPane("chat");
+        requestAnimationFrame(() => document.getElementById("chat-input")?.focus());
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setTab]);
+
+  const clientName = clients?.find((c) => c.id === run?.clientId)?.name;
+  const brandName = run?.brand?.name;
+  useEffect(() => {
+    if (!brandName && !clientName) return;
+    const title = `${[clientName, brandName].filter(Boolean).join(" · ")} · Nabloki`;
+    document.title = title;
+    // The route's own metadata title can stream in after this; keep ours on the tab.
+    const head = document.querySelector("head");
+    const observer = new MutationObserver(() => {
+      if (document.title !== title) document.title = title;
+    });
+    if (head) observer.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [clientName, brandName]);
+
+  // Phones: a dot on "Preview" when the plan changed while the chat was open.
+  const signature = run ? `${run.round}:${run.status}:${run.campaigns.length}:${run.creators.length}:${run.outreach?.deals.length ?? 0}` : "";
+  const [seen, setSeen] = useState(signature);
+  const showPane = (p: "chat" | "preview") => {
+    setPane(p);
+    setSeen(signature);
+  };
+
   if (notFound) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-32 text-center">
@@ -69,6 +128,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const fresh = freshClientFeedback(run);
   const clientNew = fresh.campaigns.length + fresh.creators.length;
   const markGrace = () => (grace.current = Date.now() + GRACE_MS);
+  const liked = run.creators.some((c) => !c.archived && c.vote === "up");
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col lg:grid lg:grid-cols-[minmax(340px,420px)_1fr]">
@@ -80,10 +140,11 @@ export function RunWorkspace({ runId }: { runId: string }) {
             type="button"
             role="tab"
             aria-selected={pane === p}
-            onClick={() => setPane(p)}
-            className={`h-9 flex-1 rounded-full text-sm ${pane === p ? "bg-white/10 text-fg" : "text-muted"}`}
+            onClick={() => showPane(p)}
+            className={`relative flex h-10 flex-1 items-center justify-center gap-2 rounded-full text-sm ${pane === p ? "bg-white/10 text-fg" : "text-muted"}`}
           >
             {t(p)}
+            {p === "preview" && pane === "chat" && seen !== signature ? <span className="size-2 rounded-full bg-violet" aria-label={t("changed")} /> : null}
           </button>
         ))}
       </div>
@@ -114,32 +175,41 @@ export function RunWorkspace({ runId }: { runId: string }) {
               aria-selected={tab === k}
               aria-controls="preview-pane"
               onClick={() => setTab(k)}
-              className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors ${tab === k ? "bg-white/10 text-fg" : "text-muted hover:text-fg"}`}
+              title={`Alt+${TABS.indexOf(k) + 1}`}
+              className={`relative flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors ${tab === k ? "text-fg" : "text-muted hover:text-fg"}`}
             >
-              {t(`tabs.${k}`)}
-              {k === "deals" && needsYou ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{needsYou}</span> : null}
-              {k === "client" && clientNew ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{clientNew}</span> : null}
+              {tab === k ? <motion.span layoutId="preview-tab" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 420, damping: 36 }} /> : null}
+              <span className="relative">{t(`tabs.${k}`)}</span>
+              {k === "deals" && needsYou ? <span className="relative rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{needsYou}</span> : null}
+              {k === "client" && clientNew ? <span className="relative rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{clientNew}</span> : null}
             </button>
           ))}
         </div>
         <div id="preview-pane" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-6">
-          {tab === "plan" ? (
-            <CampaignRoom ctl={ctl} onOpenDeals={openDeals} />
-          ) : tab === "deals" ? (
-            run.outreach || run.brand ? (
-              <div className="pb-8">
-                <OutreachRoom ctl={ctl} clientSettings={client?.settings} />
-              </div>
+          <motion.div key={tab} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+            {tab === "plan" ? (
+              <CampaignRoom ctl={ctl} onOpenDeals={openDeals} />
+            ) : tab === "deals" ? (
+              run.outreach || run.brand ? (
+                <div className="pb-8">
+                  <OutreachRoom ctl={ctl} clientSettings={client?.settings} />
+                </div>
+              ) : (
+                <EmptyState icon="⏳" title={t("empty.dealsTitle")} text={t("dealsLater")} />
+              )
+            ) : tab === "client" ? (
+              <ClientTab ctl={ctl} onSent={markGrace} />
+            ) : run.outreach ? (
+              <ResultsRoom runId={run.id} />
             ) : (
-              <p className="card p-6 text-muted">{t("dealsLater")}</p>
-            )
-          ) : tab === "client" ? (
-            <ClientTab ctl={ctl} onSent={markGrace} />
-          ) : run.outreach ? (
-            <ResultsRoom runId={run.id} />
-          ) : (
-            <p className="card p-6 text-muted">{t("resultsLater")}</p>
-          )}
+              <EmptyState
+                icon="📈"
+                title={t("empty.resultsTitle")}
+                text={t("resultsLater")}
+                action={{ label: t(liked ? "empty.toDeals" : "empty.toPlan"), onClick: () => setTab(liked ? "deals" : "plan") }}
+              />
+            )}
+          </motion.div>
         </div>
       </section>
     </div>

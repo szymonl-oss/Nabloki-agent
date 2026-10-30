@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
 import { fieldClass } from "./NewClientForm";
 
@@ -11,6 +12,7 @@ type PendingInvite = { code: string; email: string | null; createdAt: string };
 
 function Branding() {
   const t = useTranslations("agency.team");
+  const toast = useToast();
   const { workspace, role, reload } = useAgency();
   const [name, setName] = useState(workspace?.name ?? "");
   const [color, setColor] = useState(workspace?.brandColor ?? "#8b5cf6");
@@ -26,7 +28,10 @@ function Branding() {
       body: JSON.stringify({ name, brandColor: color, logoUrl: logo.trim() || null }),
     });
     setState(res.ok ? "saved" : "error");
-    if (res.ok) reload();
+    if (res.ok) {
+      toast(t("saved"));
+      reload();
+    }
   }
 
   return (
@@ -69,6 +74,7 @@ function Branding() {
 
 export function TeamRoom() {
   const t = useTranslations("agency.team");
+  const toast = useToast();
   const locale = useLocale();
   const { workspace, role } = useAgency();
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -171,7 +177,7 @@ export function TeamRoom() {
                   <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{result.link}</code>
                   <button
                     type="button"
-                    onClick={() => navigator.clipboard?.writeText(result.link).then(() => setCopied(true))}
+                    onClick={() => navigator.clipboard?.writeText(result.link).then(() => (setCopied(true), toast(t("copied"))))}
                     className={buttonClass("secondary", "h-9 shrink-0 px-3 text-sm")}
                   >
                     {copied ? t("copied") : t("copy")}

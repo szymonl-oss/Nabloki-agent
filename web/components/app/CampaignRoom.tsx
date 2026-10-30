@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { isRunning, PLATFORMS, type Platform, type Run, type Vote } from "@/lib/agent/schemas";
@@ -24,6 +25,9 @@ export function CampaignRoom({ ctl, onOpenDeals }: { ctl: RunControl; onOpenDeal
   const { run, setRun, restartPolling } = ctl;
   const runId = run.id;
   const [filter, setFilter] = useState<Platform | null>(null);
+  const reduce = useReducedMotion();
+  // Campaigns on screen when the page opened appear at once; later ones slide in.
+  const [seenIds] = useState(() => new Set(ctl.run.campaigns.map((c) => c.id)));
   const [actionError, setActionError] = useState<string | null>(null);
 
   const working = isRunning(run.status);
@@ -152,16 +156,24 @@ export function CampaignRoom({ ctl, onOpenDeals }: { ctl: RunControl; onOpenDeal
           </div>
 
           {activeCampaigns.map((c) => (
-            <CampaignCard
+            <motion.div
               key={c.id}
-              campaign={c}
-              creators={activeCreators.filter((x) => x.campaignId === c.id)}
-              platformFilter={filter}
-              searching={working && c.creatorsWanted > 0}
-              disabled={false}
-              onVoteCampaign={(v, r) => vote("campaign", c.id, v, r)}
-              onVoteCreator={(id, v, r) => vote("creator", id, v, r)}
-            />
+              layout={!reduce}
+              initial={reduce || seenIds.has(c.id) ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              <CampaignCard
+                currentRound={run.round}
+                campaign={c}
+                creators={activeCreators.filter((x) => x.campaignId === c.id)}
+                platformFilter={filter}
+                searching={working && c.creatorsWanted > 0}
+                disabled={false}
+                onVoteCampaign={(v, r) => vote("campaign", c.id, v, r)}
+                onVoteCreator={(id, v, r) => vote("creator", id, v, r)}
+              />
+            </motion.div>
           ))}
         </section>
       ) : null}

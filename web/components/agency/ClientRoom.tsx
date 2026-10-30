@@ -9,6 +9,7 @@ import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/sc
 import type { RunSummary } from "@/lib/summary";
 import type { Client } from "@/lib/workspace";
 import { buttonClass } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { OutreachSettingsForm } from "@/components/outreach/OutreachSettingsForm";
 import { useAgency } from "./AgencyContext";
 import { fieldClass } from "./NewClientForm";
@@ -18,6 +19,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 
 function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Client) => void }) {
   const t = useTranslations("agency.client");
+  const toast = useToast();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<OutreachSettings>(
@@ -40,6 +42,7 @@ function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Clie
     if (res.ok) {
       onSaved(((await res.json()) as { client: Client }).client);
       setState("saved");
+      toast(t("saved"));
     } else setState("error");
   }
 
@@ -75,6 +78,7 @@ function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Clie
 
 export function ClientRoom({ clientId }: { clientId: string }) {
   const t = useTranslations("agency.client");
+  const toast = useToast();
   const ts = useTranslations("app.status");
   const locale = useLocale();
   const { reload } = useAgency();
@@ -105,6 +109,10 @@ export function ClientRoom({ clientId }: { clientId: string }) {
     };
   }, [load]);
 
+  useEffect(() => {
+    if (client) document.title = `${client.name} · Nabloki`;
+  }, [client]);
+
   async function saveClient() {
     setSaveError(false);
     const res = await fetch(`/api/clients/${clientId}`, {
@@ -115,6 +123,7 @@ export function ClientRoom({ clientId }: { clientId: string }) {
     if (!res.ok) return setSaveError(true);
     setClient(((await res.json()) as { client: Client }).client);
     setEditing(false);
+    toast(t("saved"));
     reload();
   }
 

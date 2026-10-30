@@ -28,7 +28,7 @@ export function VoteButtons({
   const t = useTranslations("app.vote");
   const [draft, setDraft] = useState(reason ?? "");
   const [saved, setSaved] = useState(false);
-  const pad = size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3 text-sm";
+  const pad = size === "sm" ? "h-10 px-3 text-sm sm:h-8 sm:px-2.5 sm:text-xs" : "h-10 px-3.5 text-sm sm:h-9 sm:px-3";
 
   const button = (value: "up" | "down") => {
     const on = vote === value;

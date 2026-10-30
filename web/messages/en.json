@@ -359,7 +359,8 @@
       "creators": "Creators",
       "searching": "The agent is finding creators for this campaign…",
       "noCreators": "No creator passed verification in this round.",
-      "archived": "Rejected in earlier rounds: {count}"
+      "archived": "Rejected in earlier rounds: {count}",
+      "new": "New"
     },
     "creator": {
       "verified": "Verified via YouTube API",
@@ -377,7 +378,8 @@
         "micro": "Micro",
         "mid": "Mid",
         "macro": "Macro"
-      }
+      },
+      "new": "New"
     },
     "vote": {
       "up": "Good fit",
@@ -864,7 +866,8 @@
       "needsYou": "Waiting for your decision",
       "team": "Team and agency brand",
       "open": "Open menu",
-      "close": "Close menu"
+      "close": "Close menu",
+      "search": "Search…"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -982,13 +985,20 @@
       "demo": "demo",
       "backToDashboard": "Back to dashboard",
       "dealsLater": "Negotiations open once the agent has finished analysing the brand.",
-      "resultsLater": "Results appear once creators start publishing."
+      "resultsLater": "Results appear once creators start publishing.",
+      "changed": "The plan changed",
+      "empty": {
+        "dealsTitle": "Plan first",
+        "resultsTitle": "No results yet",
+        "toDeals": "Go to negotiations",
+        "toPlan": "Back to the plan"
+      }
     },
     "chat": {
       "welcome": "Hi! Tell me what to change in the plan and I'll do it. E.g. \"bolder campaigns\", \"find 5 more micro creators\", \"hand over the liked creators\" or \"status\". I never approve contracts, payments or sending on my own: I'll show those here as cards for you to click.",
       "typing": "Agent is typing…",
       "label": "Instruction for the agent",
-      "placeholder": "Type an instruction, e.g. \"bolder\"…",
+      "placeholder": "Type an instruction…",
       "send": "Send instruction",
       "errors": {
         "busy": "The agent is still answering your previous message.",
@@ -1067,6 +1077,34 @@
       "errors": {
         "generic": "Something went wrong. Please try again.",
         "busy": "The agent is still answering in the chat."
+      },
+      "createdToast": "Client link ready",
+      "revokedToast": "Link turned off",
+      "savedToast": "Saved"
+    },
+    "palette": {
+      "label": "Search clients or campaigns",
+      "placeholder": "Search clients, campaigns or actions…",
+      "close": "Close",
+      "empty": "Nothing found.",
+      "footer": "↑↓ select · Enter open · Esc close · ? shortcuts",
+      "dashboard": "Dashboard",
+      "newClient": "New client",
+      "team": "Team and agency brand",
+      "groups": {
+        "go": "Go to",
+        "clients": "Clients",
+        "campaigns": "Campaigns"
+      },
+      "helpTitle": "Keyboard shortcuts",
+      "keys": {
+        "palette": "Search clients or campaigns",
+        "chat": "Write to the agent",
+        "tabs": "Plan / Negotiations / Results / Client",
+        "send": "Send instruction",
+        "newline": "New line in the instruction",
+        "close": "Close the window",
+        "help": "This cheat sheet"
       }
     }
   },

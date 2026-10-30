@@ -32,7 +32,9 @@ export function CampaignCard({
   disabled,
   onVoteCampaign,
   onVoteCreator,
+  currentRound = 1,
 }: {
+  currentRound?: number;
   campaign: Campaign;
   creators: Creator[];
   platformFilter: Platform | null;
@@ -68,6 +70,9 @@ export function CampaignCard({
               {t(`labels.${campaign.label}`)}
             </span>
             <span className="text-xs text-subtle">{t("round", { round: campaign.round })}</span>
+            {currentRound > 1 && campaign.round === currentRound ? (
+              <span className="rounded-full bg-violet/20 px-2 py-0.5 text-[11px] font-medium text-[#c4b5fd]">{t("new")}</span>
+            ) : null}
             <ClientVoteBadge feedback={campaign.clientFeedback} />
             <span className="flex gap-1.5 text-muted">
               {campaign.platforms.map((p) => (
@@ -155,7 +160,7 @@ export function CampaignCard({
         {shown.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((c) => (
-              <CreatorCard key={c.id} creator={c} disabled={disabled} onVote={(v, r) => onVoteCreator(c.id, v, r)} />
+              <CreatorCard key={c.id} creator={c} disabled={disabled} isNew={currentRound > 1 && c.round === currentRound} onVote={(v, r) => onVoteCreator(c.id, v, r)} />
             ))}
           </div>
         ) : null}

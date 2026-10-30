@@ -359,7 +359,8 @@
       "creators": "Twórcy",
       "searching": "Agent szuka twórców do tej kampanii…",
       "noCreators": "W tej rundzie żaden twórca nie przeszedł weryfikacji.",
-      "archived": "Odrzucone w poprzednich rundach: {count}"
+      "archived": "Odrzucone w poprzednich rundach: {count}",
+      "new": "Nowe"
     },
     "creator": {
       "verified": "Zweryfikowane w YouTube API",
@@ -377,7 +378,8 @@
         "micro": "Mikro",
         "mid": "Średni",
         "macro": "Makro"
-      }
+      },
+      "new": "Nowy"
     },
     "vote": {
       "up": "Pasuje",
@@ -864,7 +866,8 @@
       "needsYou": "Czeka na Twoją decyzję",
       "team": "Zespół i marka agencji",
       "open": "Otwórz menu",
-      "close": "Zamknij menu"
+      "close": "Zamknij menu",
+      "search": "Szukaj…"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -982,13 +985,20 @@
       "demo": "demo",
       "backToDashboard": "Wróć do pulpitu",
       "dealsLater": "Negocjacje będą możliwe, gdy agent skończy analizę marki.",
-      "resultsLater": "Wyniki pojawią się, gdy twórcy zaczną publikować."
+      "resultsLater": "Wyniki pojawią się, gdy twórcy zaczną publikować.",
+      "changed": "Plan się zmienił",
+      "empty": {
+        "dealsTitle": "Najpierw plan",
+        "resultsTitle": "Wyników jeszcze nie ma",
+        "toDeals": "Przejdź do negocjacji",
+        "toPlan": "Wróć do planu"
+      }
     },
     "chat": {
       "welcome": "Cześć! Napisz, co zmienić w planie, a ja to zrobię. Np. „bardziej odważne kampanie”, „dobierz 5 mikrotwórców”, „przekaż polubionych do negocjacji” albo „status”. Umów, płatności i wysyłki nie zatwierdzam sam: pokażę je tu jako karty do kliknięcia.",
       "typing": "Agent pisze…",
       "label": "Polecenie dla agenta",
-      "placeholder": "Napisz polecenie, np. „bardziej odważnie”…",
+      "placeholder": "Napisz polecenie…",
       "send": "Wyślij polecenie",
       "errors": {
         "busy": "Agent jeszcze odpowiada na poprzednią wiadomość.",
@@ -1067,6 +1077,34 @@
       "errors": {
         "generic": "Nie udało się. Spróbuj ponownie.",
         "busy": "Agent jeszcze odpowiada w czacie."
+      },
+      "createdToast": "Link dla klienta gotowy",
+      "revokedToast": "Link wyłączony",
+      "savedToast": "Zapisano"
+    },
+    "palette": {
+      "label": "Szukaj klienta lub kampanii",
+      "placeholder": "Szukaj klienta, kampanii albo akcji…",
+      "close": "Zamknij",
+      "empty": "Nic nie znaleziono.",
+      "footer": "↑↓ wybierz · Enter otwórz · Esc zamknij · ? skróty",
+      "dashboard": "Pulpit",
+      "newClient": "Nowy klient",
+      "team": "Zespół i marka agencji",
+      "groups": {
+        "go": "Przejdź",
+        "clients": "Klienci",
+        "campaigns": "Kampanie"
+      },
+      "helpTitle": "Skróty klawiszowe",
+      "keys": {
+        "palette": "Szukaj klienta lub kampanii",
+        "chat": "Pisz do agenta",
+        "tabs": "Plan / Negocjacje / Wyniki / Klient",
+        "send": "Wyślij polecenie",
+        "newline": "Nowa linia w poleceniu",
+        "close": "Zamknij okno",
+        "help": "Ta ściąga"
       }
     }
   },
