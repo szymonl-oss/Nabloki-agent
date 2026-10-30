@@ -179,6 +179,7 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
   const drafts = await engine.findCreators(
     {
       locale: run.locale,
+      workspaceId: run.workspaceId,
       brand: run.brand!,
       campaign,
       count: campaign.creatorsWanted,

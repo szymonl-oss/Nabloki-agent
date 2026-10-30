@@ -10,6 +10,7 @@ import { createNewRun, fillGaps } from "@/lib/agent/pipeline";
 import type { CreatorDraft } from "@/lib/agent/schemas";
 import { median, profileMetrics, redFlags, tierFromFollowers } from "@/lib/agent/socialMetrics";
 import { verifyCreators } from "@/lib/agent/verify";
+import { socialTools } from "@/lib/agent/claude-engine";
 import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { kvGet } from "@/lib/kv";
 
@@ -175,5 +176,30 @@ describe("creator verification", () => {
     await verifyCreators([draft()], new Set(), { workspaceId: boss.workspaceId });
     const res = await billingRoute(new Request("http://localhost/api/billing", { headers: { cookie: `${SESSION_COOKIE}=${await createSession(boss)}` } }));
     expect((await res.json()).social).toMatchObject({ used: 2, enabled: true, limit: null });
+  });
+});
+
+describe("agent tools", () => {
+  const run = async (tools: ReturnType<typeof socialTools>, name: string, input: object) => JSON.parse(await (tools.find((t) => t.name === name) as unknown as { run: (i: object) => Promise<string> }).run(input));
+
+  it("searches posts and creators, checks profiles, and stops at its budget", async () => {
+    answers["/v1/tiktok/videos"] = (q) => ({ status: 200, body: { videos: [{ url: "https://www.tiktok.com/@kasia/video/1", author: "kasia", play_count: 9000, likes: 800, comments: 12, date: day(2), title: `spf ${q.get("region")}` }] } });
+    answers["/v1/instagram/users"] = () => ({ status: 200, body: { users: [{ username: "ola", full_name: "Ola", is_verified: false, url: "https://instagram.com/ola" }] } });
+    const tools = socialTools({ workspaceId: "ws1", market: "PL" }, 4);
+    expect(tools.map((t) => t.name)).toEqual(["social_search_creators", "social_search_posts", "social_profile_stats"]);
+
+    expect(await run(tools, "social_search_posts", { platform: "tiktok", query: "krem spf" })).toEqual([expect.objectContaining({ author: "kasia", views: 9000, caption: "spf pl" })]);
+    expect(await run(tools, "social_search_creators", { platform: "instagram", query: "skincare" })).toEqual([expect.objectContaining({ handle: "@ola", url: "https://instagram.com/ola" })]);
+    const stats = await run(tools, "social_profile_stats", { platform: "instagram", handleOrUrl: "@ola" });
+    expect(stats).toMatchObject({ followers: 48_000, medianViews: 20_000, warnings: [] });
+    // The model never gets personal contact data from the tools.
+    expect(JSON.stringify(stats)).not.toContain("studio.pl");
+    expect(await run(tools, "social_profile_stats", { platform: "instagram", handleOrUrl: "https://instagram.com/ghost" })).toMatchObject({ error: "not_found" });
+    expect(await run(tools, "social_profile_stats", { platform: "instagram", handleOrUrl: "@ola" })).toMatchObject({ error: "budget" });
+  });
+
+  it("no key, no tools", () => {
+    delete process.env.APIDIRECT_API_KEY;
+    expect(socialTools({})).toEqual([]);
   });
 });

@@ -28,6 +28,8 @@ export type CreatorContext = {
   guidance: Guidance[];
   /** Proven ambassadors from this brand's earlier campaigns. */
   ambassadors?: { name: string; profileUrls: string[]; reasons: string[] }[];
+  /** The agency, for its social data allowance (API Direct). */
+  workspaceId?: string | null;
 };
 
 export type QuestionsContext = {
