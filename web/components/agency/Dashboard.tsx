@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { RunSummary } from "@/lib/summary";
 import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
+import { GettingStarted } from "./GettingStarted";
 import { NewClientForm } from "./NewClientForm";
 
 const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -15,7 +16,7 @@ export function Dashboard() {
   const t = useTranslations("agency.dashboard");
   const locale = useLocale();
   const params = useSearchParams();
-  const { workspace, clients } = useAgency();
+  const { workspace, clients, onboarding, role } = useAgency();
   const [runs, setRuns] = useState<RunSummary[] | null>(null);
   const router = useRouter();
   const fromLink = params.get("url");
@@ -42,6 +43,14 @@ export function Dashboard() {
     };
   }, []);
 
+  // A brand-new agency owner starts with the welcome steps.
+  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && clients.length === 0 && !fromLink;
+  useEffect(() => {
+    if (firstVisit) router.replace("/app/welcome");
+  }, [firstVisit, router]);
+
+  if (firstVisit) return null;
+
   const clientName = (id: string | null) => clients?.find((c) => c.id === id)?.name ?? null;
   const decisions = (runs ?? []).filter((r) => r.needsYou > 0);
   const working = (runs ?? []).filter((r) => r.working);
@@ -54,6 +63,8 @@ export function Dashboard() {
         <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>
         <p className="mt-3 max-w-2xl text-pretty text-muted">{t("subtitle")}</p>
       </header>
+
+      <GettingStarted />
 
       {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
 

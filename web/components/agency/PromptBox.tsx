@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 /** "Describe the campaign": starts a new campaign whose first chat message is the prompt. */
-export function PromptBox({ clientId, clientName }: { clientId: string; clientName: string }) {
+export function PromptBox({ clientId, clientName, onStarted }: { clientId: string; clientName: string; onStarted?: () => Promise<void> }) {
   const t = useTranslations("agency.prompt");
   const locale = useLocale();
   const router = useRouter();
@@ -32,6 +32,7 @@ export function PromptBox({ clientId, clientName }: { clientId: string; clientNa
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
     if (res.ok && data.id) {
+      await onStarted?.();
       router.push(`/app/${data.id}`);
       return;
     }

@@ -4,12 +4,22 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
+import type { Client } from "@/lib/workspace";
 import { useAgency } from "./AgencyContext";
 
 export const fieldClass =
   "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
 
-export function NewClientForm({ onCancel, initialUrl = "" }: { onCancel?: () => void; initialUrl?: string }) {
+export function NewClientForm({
+  onCancel,
+  onCreated,
+  initialUrl = "",
+}: {
+  onCancel?: () => void;
+  /** Instead of opening the client's page (used by the welcome steps). */
+  onCreated?: (client: Client) => void;
+  initialUrl?: string;
+}) {
   const t = useTranslations("agency.newClient");
   const router = useRouter();
   const { reload } = useAgency();
@@ -32,10 +42,11 @@ export function NewClientForm({ onCancel, initialUrl = "" }: { onCancel?: () => 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, url, brief }),
     });
-    const data = (await res.json().catch(() => ({}))) as { client?: { id: string } };
+    const data = (await res.json().catch(() => ({}))) as { client?: Client };
     if (res.ok && data.client) {
       await reload();
-      router.push(`/app/c/${data.client.id}`);
+      if (onCreated) onCreated(data.client);
+      else router.push(`/app/c/${data.client.id}`);
       return;
     }
     setBusy(false);

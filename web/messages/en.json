@@ -1106,6 +1106,61 @@
         "close": "Close the window",
         "help": "This cheat sheet"
       }
+    },
+    "welcome": {
+      "eyebrow": "Welcome to Nabloki",
+      "title": "Let's set up your agency",
+      "subtitle": "Three quick steps: your agency's brand, your first client and your first campaign. You can change everything later.",
+      "progress": "Progress",
+      "steps": {
+        "agency": "Agency",
+        "client": "First client",
+        "campaign": "First campaign"
+      },
+      "agencyName": "Agency name",
+      "agencyPlaceholder": "e.g. Wave Studio",
+      "color": "Agency colour",
+      "customColor": "Custom colour",
+      "logo": "Logo URL (optional, https)",
+      "logoHint": "Your client sees the logo and colour on the approval page.",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip, I'll do it later",
+      "error": "Couldn't save. Check the logo URL.",
+      "previewTitle": "How your client sees you",
+      "previewFor": "for {client}",
+      "previewCampaign": "Campaign: SPF isn't just for summer",
+      "previewNote": "A preview of the page you send your client for approval.",
+      "yes": "Yes",
+      "no": "No",
+      "save": "Save"
+    },
+    "gettingStarted": {
+      "title": "Getting started",
+      "progress": "Done: {done} of {total}",
+      "hide": "Hide",
+      "items": {
+        "brand": {
+          "title": "Agency brand",
+          "hint": "Colour and logo on the client page"
+        },
+        "client": {
+          "title": "First client",
+          "hint": "Name, website and standing brief"
+        },
+        "campaign": {
+          "title": "First campaign",
+          "hint": "Describe it in the prompt box"
+        },
+        "share": {
+          "title": "Link for the client",
+          "hint": "Your client rates the plan without an account"
+        },
+        "team": {
+          "title": "Invite your team",
+          "hint": "Everyone sees the same clients"
+        }
+      }
     }
   },
   "share": {

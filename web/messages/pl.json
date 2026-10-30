@@ -1106,6 +1106,61 @@
         "close": "Zamknij okno",
         "help": "Ta ściąga"
       }
+    },
+    "welcome": {
+      "eyebrow": "Witaj w Nabloki",
+      "title": "Ustawmy Twoją agencję",
+      "subtitle": "Trzy krótkie kroki: marka agencji, pierwszy klient i pierwsza kampania. Wszystko zmienisz później.",
+      "progress": "Postęp",
+      "steps": {
+        "agency": "Agencja",
+        "client": "Pierwszy klient",
+        "campaign": "Pierwsza kampania"
+      },
+      "agencyName": "Nazwa agencji",
+      "agencyPlaceholder": "np. Studio Fala",
+      "color": "Kolor agencji",
+      "customColor": "Własny kolor",
+      "logo": "Adres logo (opcjonalnie, https)",
+      "logoHint": "Logo i kolor zobaczy klient na stronie akceptacji.",
+      "next": "Dalej",
+      "back": "Wstecz",
+      "skip": "Pomiń, zrobię to później",
+      "error": "Nie udało się zapisać. Sprawdź adres logo.",
+      "previewTitle": "Tak zobaczy Cię klient",
+      "previewFor": "dla {client}",
+      "previewCampaign": "Kampania: Filtr to nie wakacje",
+      "previewNote": "Podgląd strony, którą wyślesz klientowi do akceptacji.",
+      "yes": "Tak",
+      "no": "Nie",
+      "save": "Zapisz"
+    },
+    "gettingStarted": {
+      "title": "Pierwsze kroki",
+      "progress": "Zrobione: {done} z {total}",
+      "hide": "Ukryj",
+      "items": {
+        "brand": {
+          "title": "Marka agencji",
+          "hint": "Kolor i logo na stronie dla klienta"
+        },
+        "client": {
+          "title": "Pierwszy klient",
+          "hint": "Nazwa, strona i stały brief"
+        },
+        "campaign": {
+          "title": "Pierwsza kampania",
+          "hint": "Opisz ją w polu promptu"
+        },
+        "share": {
+          "title": "Link dla klienta",
+          "hint": "Klient oceni plan bez konta"
+        },
+        "team": {
+          "title": "Zaproś zespół",
+          "hint": "Wszyscy widzą tych samych klientów"
+        }
+      }
     }
   },
   "share": {

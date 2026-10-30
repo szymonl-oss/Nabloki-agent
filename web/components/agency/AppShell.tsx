@@ -12,7 +12,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
 
-/** A campaign page (/app/<runId>…) uses the whole width for chat + preview. */
+/** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
 const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$)[^/]+/.test(path);
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {

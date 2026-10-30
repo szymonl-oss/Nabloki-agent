@@ -65,6 +65,10 @@ export async function listShares(runId: string) {
   return all.filter((s) => s.runId === runId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+export async function listSharesByWorkspace(workspaceId: string) {
+  return (await kvList<ShareLink>(COLLECTION)).filter((s) => s.workspaceId === workspaceId);
+}
+
 export async function updateShare(id: string, patch: Partial<Pick<ShareLink, "revoked" | "showPrices" | "showResults" | "lastViewedAt">>) {
   const share = await getShare(id);
   if (!share) return null;

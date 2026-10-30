@@ -11,6 +11,10 @@ export type Workspace = {
   brandColor: string;
   logoUrl: string | null;
   createdAt: string;
+  /** The owner finished or skipped the welcome steps. */
+  onboardedAt?: string | null;
+  /** The "getting started" list on the dashboard was hidden. */
+  checklistHiddenAt?: string | null;
 };
 
 export type Client = {
@@ -37,7 +41,10 @@ export async function createWorkspace(name: string): Promise<Workspace> {
 
 export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsId);
 
-export async function updateWorkspace(wsId: string, patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl">>) {
+export async function updateWorkspace(
+  wsId: string,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt">>,
+) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;
   const next = { ...ws, ...patch };

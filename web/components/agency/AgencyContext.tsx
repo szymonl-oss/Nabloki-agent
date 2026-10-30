@@ -3,18 +3,20 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { RunSummary } from "@/lib/summary";
 import type { Client, Workspace } from "@/lib/workspace";
+import type { Onboarding } from "@/lib/workspace/onboarding";
 
 export type ClientRow = Client & { campaigns: number; working: boolean; needsYou: number; lastRun: RunSummary | null };
 
 type Agency = {
   workspace: Workspace | null;
+  onboarding: Onboarding | null;
   role: "owner" | "member";
   /** null while loading. */
   clients: ClientRow[] | null;
   reload: () => Promise<void>;
 };
 
-const AgencyCtx = createContext<Agency>({ workspace: null, role: "member", clients: null, reload: async () => {} });
+const AgencyCtx = createContext<Agency>({ workspace: null, onboarding: null, role: "member", clients: null, reload: async () => {} });
 
 const REFRESH_MS = 15000;
 
@@ -22,6 +24,7 @@ const REFRESH_MS = 15000;
 export function AgencyProvider({ children }: { children: ReactNode }) {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [role, setRole] = useState<"owner" | "member">("member");
+  const [onboarding, setOnboarding] = useState<Onboarding | null>(null);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
 
   const reload = useCallback(async () => {
@@ -33,6 +36,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
       if (ws) {
         setWorkspace(ws.workspace as Workspace);
         setRole(ws.role === "owner" ? "owner" : "member");
+        setOnboarding((ws.onboarding as Onboarding | undefined) ?? null);
       }
       setClients((cl?.clients as ClientRow[] | undefined) ?? []);
     } catch {
@@ -52,7 +56,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
     };
   }, [reload]);
 
-  return <AgencyCtx.Provider value={{ workspace, role, clients, reload }}>{children}</AgencyCtx.Provider>;
+  return <AgencyCtx.Provider value={{ workspace, onboarding, role, clients, reload }}>{children}</AgencyCtx.Provider>;
 }
 
 export const useAgency = () => useContext(AgencyCtx);
