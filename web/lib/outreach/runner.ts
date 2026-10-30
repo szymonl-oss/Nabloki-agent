@@ -7,6 +7,7 @@ import { benchmarksFor, rateHint, type Benchmarks } from "../benchmarks";
 import { resultsStep } from "../results/runner";
 import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
+import { apiDirectEnabled, socialProfile, type SocialPlatform } from "../agent/apidirect";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { accessForWorkspace } from "../billing";
 import { withExclusiveLock } from "../db";
@@ -150,6 +151,22 @@ async function notifyNew(runId: string) {
   });
 }
 
+/** A business email published on the creator's Instagram, TikTok or YouTube profile (API Direct). */
+async function profileEmail(run: Run, creator: DealContext["creator"]): Promise<{ email: string; sourceUrl: string } | null> {
+  if (run.demo || !apiDirectEnabled()) return null;
+  const order: string[] = ["instagram", "tiktok", "youtube"];
+  const profiles = creator.profiles.filter((p) => order.includes(p.platform)).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform));
+  for (const p of profiles) {
+    try {
+      const found = await socialProfile(p.platform as SocialPlatform, p.url, { workspaceId: run.workspaceId });
+      if (found?.email) return { email: found.email, sourceUrl: p.url };
+    } catch {
+      // No data now (outage, allowance used up): the web search below still runs.
+    }
+  }
+  return null;
+}
+
 async function findContacts(runId: string, engine: OutreachEngine, scale: { hour: number }) {
   const run = (await getRun(runId))!;
   const todo = run.outreach!.deals.filter((d) => d.status === "finding_contact").slice(0, CONTACTS_PER_TICK);
@@ -159,11 +176,14 @@ async function findContacts(runId: string, engine: OutreachEngine, scale: { hour
     const ctx = dealContext(run, deal);
     if (!ctx) continue;
     const emit: Emit = () => {};
-    let contact: { email: string | null; sourceUrl: string | null } = { email: null, sourceUrl: null };
-    try {
-      contact = await engine.findContact(ctx, emit);
-    } catch (err) {
-      console.error("findContact failed", err);
+    // An address the creator published on their own profile first; a web search only without one.
+    let contact: { email: string | null; sourceUrl: string | null } = (await profileEmail(run, ctx.creator)) ?? { email: null, sourceUrl: null };
+    if (!contact.email) {
+      try {
+        contact = await engine.findContact(ctx, emit);
+      } catch (err) {
+        console.error("findContact failed", err);
+      }
     }
     const email = contact.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) ? contact.email.toLowerCase() : null;
     const source = email && contact.sourceUrl && /^https?:\/\//.test(contact.sourceUrl) ? contact.sourceUrl : null;

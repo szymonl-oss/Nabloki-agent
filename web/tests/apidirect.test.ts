@@ -13,6 +13,10 @@ import { verifyCreators } from "@/lib/agent/verify";
 import { socialTools } from "@/lib/agent/claude-engine";
 import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { kvGet } from "@/lib/kv";
+import { demoOutreachEngine } from "@/lib/outreach/engine";
+import { defaultSettings } from "@/lib/outreach/policy";
+import { setMailerForTests, setOutreachEngineForTests, startOutreach, tick } from "@/lib/outreach/runner";
+import { getRun, updateRun } from "@/lib/store";
 
 // A stand-in for API Direct: canned answers per path, and a log of what was asked.
 let server: Server;
@@ -201,5 +205,37 @@ describe("agent tools", () => {
   it("no key, no tools", () => {
     delete process.env.APIDIRECT_API_KEY;
     expect(socialTools({})).toEqual([]);
+  });
+});
+
+describe("contact from the creator's own profile", () => {
+  it("uses the email published on Instagram before searching the web; opt-outs still win", async () => {
+    process.env.NABLOKI_DEMO = "1";
+    process.env.NABLOKI_DEMO_DELAY_MS = "0";
+    const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl" });
+    await fillGaps(created.id);
+    // A real campaign whose first two creators are on Instagram.
+    await updateRun(created.id, (r) => {
+      r.demo = false;
+      r.creators[0].profiles = [{ platform: "instagram", url: "https://instagram.com/ola", handle: "@ola", followers: null, avgViews: null, verified: true }];
+      r.creators[1].profiles = [{ platform: "instagram", url: "https://instagram.com/ghost", handle: "@ghost", followers: null, avgViews: null, verified: true }];
+    });
+    const run = (await getRun(created.id))!;
+    const searched: string[] = [];
+    setOutreachEngineForTests({ ...demoOutreachEngine, findContact: async (ctx) => (searched.push(ctx.creator.name), { email: null, sourceUrl: null }) });
+    setMailerForTests({ send: async () => ({ messageId: "<t@x>" }), fetch: async () => [] });
+    try {
+      await startOutreach(run.id, [run.creators[0].id, run.creators[1].id], defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
+      await tick(run.id);
+    } finally {
+      setOutreachEngineForTests(null);
+      setMailerForTests(null);
+    }
+    const deals = (await getRun(run.id))!.outreach!.deals;
+    const ola = deals.find((d) => d.creatorId === run.creators[0].id)!;
+    expect(ola).toMatchObject({ email: "ola@studio.pl", emailSource: "https://instagram.com/ola", status: "ready" });
+    expect(ola.messages[0].body).toContain("publicznie podany na instagram.com");
+    // No email on the profile: the usual web search runs.
+    expect(searched).toEqual([run.creators[1].name]);
   });
 });
