@@ -17,6 +17,9 @@ import { demoOutreachEngine } from "@/lib/outreach/engine";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { setMailerForTests, setOutreachEngineForTests, startOutreach, tick } from "@/lib/outreach/runner";
 import { getRun, updateRun } from "@/lib/store";
+import { defaultProductionSettings } from "@/lib/production/policy";
+import type { Production } from "@/lib/production/schemas";
+import { hasDisclosure, resultsStep } from "@/lib/results/runner";
 
 // A stand-in for API Direct: canned answers per path, and a log of what was asked.
 let server: Server;
@@ -209,7 +212,7 @@ describe("agent tools", () => {
 });
 
 describe("contact from the creator's own profile", () => {
-  it("uses the email published on Instagram before searching the web; opt-outs still win", async () => {
+  it("uses the email published on Instagram before searching the web", async () => {
     process.env.NABLOKI_DEMO = "1";
     process.env.NABLOKI_DEMO_DELAY_MS = "0";
     const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl" });
@@ -237,5 +240,97 @@ describe("contact from the creator's own profile", () => {
     expect(ola.messages[0].body).toContain("publicznie podany na instagram.com");
     // No email on the profile: the usual web search runs.
     expect(searched).toEqual([run.creators[1].name]);
+  });
+});
+
+describe("results after publication", () => {
+  const stamp = (msAgo: number) => new Date(Date.now() - msAgo).toISOString().replace("T", " ").slice(0, 19);
+  const production = (over: Partial<Production>): Production => ({
+    stage: "published",
+    address: "ul. Kwiatowa 5",
+    postingDate: null,
+    contract: { text: "umowa", status: "accepted" },
+    shipping: { status: "shipped", orderRef: null },
+    discount: { code: "OLA15", percent: 15, source: "local" },
+    brief: { text: "brief", sentAt: null },
+    draftDueAt: null,
+    publishDueAt: new Date().toISOString(),
+    remindersSent: 0,
+    reviews: [{ id: "r1", at: new Date(Date.now() - 2 * 86_400_000).toISOString(), submission: "szkic", verdict: "approve", issues: [], feedback: "ok" }],
+    publishedUrl: "https://www.instagram.com/p/ABC/",
+    task: null,
+    ...over,
+  });
+
+  async function realCampaign(p: Production) {
+    process.env.NABLOKI_DEMO = "1";
+    process.env.NABLOKI_DEMO_DELAY_MS = "0";
+    const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl" });
+    await fillGaps(created.id);
+    const base = (await getRun(created.id))!;
+    setMailerForTests({ send: async () => ({ messageId: "<t@x>" }), fetch: async () => [] });
+    await updateRun(created.id, (r) => (r.demo = false));
+    await startOutreach(created.id, [base.creators[0].id], defaultSettings({ brand: base.brand!, currency: "PLN", locale: "pl" }));
+    setMailerForTests(null);
+    await updateRun(created.id, (r) => {
+      r.creators[0].profiles = [{ platform: "instagram", url: "https://instagram.com/ola", handle: "@ola", followers: null, avgViews: null, verified: true }];
+      r.outreach!.settings.production = defaultProductionSettings({ brand: r.brand!, locale: "pl" });
+      Object.assign(r.outreach!.deals[0], { status: "agreed", email: "ola@studio.pl", agreedRate: { amount: 1500, currency: "PLN" }, messages: [], production: p });
+    });
+    return (await getRun(created.id))!;
+  }
+  const dealOf = async (id: string) => (await getRun(id))!.outreach!.deals[0];
+
+  it("knows an ad label when it sees one", () => {
+    expect(hasDisclosure({ paidPartnership: true, caption: "", hashtags: [] }, ["#reklama"])).toBe(true);
+    expect(hasDisclosure({ paidPartnership: false, caption: "Super krem #Reklama", hashtags: [] }, ["#reklama"])).toBe(true);
+    expect(hasDisclosure({ paidPartnership: null, caption: "Super krem", hashtags: ["reklama"] }, ["#reklama"])).toBe(true);
+    expect(hasDisclosure({ paidPartnership: false, caption: "Super krem", hashtags: [] }, ["#reklama"])).toBe(false);
+  });
+
+  it("flags a post without the ad label, then takes stats from the platform instead of asking the creator", async () => {
+    answers["/v1/instagram/post"] = () => ({ status: 200, body: { post: { url: "https://www.instagram.com/p/ABC/", likes: 900, comments: 40, views: 30_000, snippet: "Kocham ten krem, kod OLA15", hashtags: [], is_paid_partnership: false } } });
+    answers["/v1/instagram/post/comments"] = () => ({ status: 200, body: { comments: [{ text: "super" }] } });
+    const run = await realCampaign(production({}));
+    await resultsStep(run.id);
+    let deal = await dealOf(run.id);
+    expect(deal.production!.task).toMatchObject({ kind: "disclosure_missing", note: expect.stringContaining("#reklama") });
+
+    // A week and a bit later: checkpoints 1 and 7, then the stats step.
+    await updateRun(run.id, (r) => (r.outreach!.deals[0].production!.results!.publishedAt = new Date(Date.now() - 8 * 86_400_000).toISOString()));
+    for (let i = 0; i < 4; i++) await resultsStep(run.id);
+    deal = await dealOf(run.id);
+    expect(deal.production!.results!.snapshots.filter((x) => x.source === "instagram")).toEqual([
+      expect.objectContaining({ views: 30_000, likes: 900, comments: 40 }),
+      expect.objectContaining({ views: 30_000 }),
+    ]);
+    expect(deal.messages.some((m) => m.kind === "stats_request")).toBe(false);
+    expect(calls.some((c) => c.path === "/v1/instagram/post/comments")).toBe(true);
+  });
+
+  it("notices a post the creator didn't report, once a day", async () => {
+    answers["/v1/instagram/user/posts"] = () => ({
+      status: 200,
+      body: {
+        posts: [
+          { url: "https://www.instagram.com/p/OLD/", date: stamp(5 * 86_400_000), snippet: "stary post z kodem OLA15", likes: 1, comments: 0 },
+          { url: "https://www.instagram.com/p/NEW/", date: stamp(3_600_000), snippet: "Mój poranny krem, kod ola15 na -15%", likes: 10, comments: 1 },
+        ],
+      },
+    });
+    const run = await realCampaign(production({ stage: "approved", publishedUrl: null }));
+    await resultsStep(run.id);
+    const deal = await dealOf(run.id);
+    expect(deal.production).toMatchObject({ stage: "published", publishedUrl: "https://www.instagram.com/p/NEW/" });
+    expect((await getRun(run.id))!.outreach!.events.at(-1)).toMatchObject({ kind: "published", detail: expect.stringContaining("wykryte automatycznie") });
+
+    // Not published yet elsewhere: the next look waits a day.
+    const other = await realCampaign(production({ stage: "approved", publishedUrl: null, discount: { code: "NIEMA", percent: 10, source: "local" } }));
+    answers["/v1/instagram/user/posts"] = () => ({ status: 200, body: { posts: [] } });
+    await resultsStep(other.id);
+    const before = calls.length;
+    await resultsStep(other.id);
+    expect(calls.length).toBe(before);
+    expect((await dealOf(other.id)).production!.stage).toBe("approved");
   });
 });

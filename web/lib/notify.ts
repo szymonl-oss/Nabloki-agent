@@ -46,6 +46,7 @@ export function attentionItems(run: Run): Attention[] {
         overdue: ["minął termin szkicu", "draft deadline missed"],
         pay_invoice: ["faktura do zapłaty", "invoice to pay"],
         comment_alert: ["niepokojące komentarze pod postem", "worrying comments under the post"],
+        disclosure_missing: ["post bez oznaczenia reklamy", "post without an ad disclosure"],
       };
       items.push({ key: `task:${d.id}:${task.kind}:${d.production!.reviews.length}`, dealId: d.id, text: `${d.creatorName}: ${(label[task.kind] ?? [task.kind, task.kind])[pl ? 0 : 1]}` });
     }

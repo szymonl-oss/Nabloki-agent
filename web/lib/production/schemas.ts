@@ -45,7 +45,9 @@ export type Production = {
   reviews: ContentReview[];
   publishedUrl: string | null;
   /** Something only a person can do right now (approve the contract, ship by hand, judge content). */
-  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert"; note: string } | null;
+  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert" | "disclosure_missing"; note: string } | null;
+  /** Last daily look at the creator's newest posts for an unreported publication (API Direct). */
+  publicationCheckedAt?: string | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
   /** The agency's client approves the draft on the share page before the creator hears back. */

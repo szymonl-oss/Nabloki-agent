@@ -732,6 +732,14 @@
           "hint": "The agent spotted a possible crisis under the post. Check it and decide whether to respond.",
           "done": "Checked",
           "reply": "Write to the creator"
+        },
+        "disclosure_missing": {
+          "title": "Post without an ad disclosure",
+          "hint": "The agent checked the published post: it isn't marked as an ad. Ask the creator to fix it, or mark it as checked.",
+          "reply": "Message the creator",
+          "done": "Checked",
+          "suggestedPl": "Hej! Dziękujemy za publikację, wygląda świetnie. Prosimy jeszcze o oznaczenie jej jako współpracy reklamowej: „Płatne partnerstwo” na Instagramie albo #reklama w opisie. To wymóg prawny, a zajmie chwilę. Dzięki!",
+          "suggestedEn": "Hi! Thanks for the post, it looks great. Could you please mark it as an ad: the \"Paid partnership\" label on Instagram or #ad in the caption? It's a legal requirement and only takes a moment. Thank you!"
         }
       },
       "settings": {
@@ -1371,7 +1379,8 @@
         "overdue": "overdue",
         "pay_invoice": "invoice",
         "comment_alert": "comments",
-        "client_review": "with client"
+        "client_review": "with client",
+        "disclosure_missing": "ad disclosure missing"
       },
       "closed": {
         "declined": "declined",

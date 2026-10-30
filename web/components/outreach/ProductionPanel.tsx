@@ -18,7 +18,15 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
   const p = deal.production!;
   const task = p.task!;
   const lastReview = p.reviews.at(-1);
-  const [text, setText] = useState(task.kind === "approve_contract" ? (p.contract?.text ?? "") : task.kind === "review_content" ? (lastReview?.feedback ?? "") : "");
+  const [text, setText] = useState(
+    task.kind === "approve_contract"
+      ? (p.contract?.text ?? "")
+      : task.kind === "review_content"
+        ? (lastReview?.feedback ?? "")
+        : task.kind === "disclosure_missing"
+          ? t(deal.language === "pl" ? "tasks.disclosure_missing.suggestedPl" : "tasks.disclosure_missing.suggestedEn")
+          : "",
+  );
 
   return (
     <article className="rounded-2xl border border-violet/40 bg-violet/[0.07] p-5">
@@ -42,7 +50,7 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
         </div>
       ) : null}
 
-      {(task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert") && task.note ? (
+      {(task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert" || task.kind === "disclosure_missing") && task.note ? (
         <p className="mt-3 whitespace-pre-wrap rounded-xl border border-line bg-surface p-3 text-sm text-muted">{task.note}</p>
       ) : null}
 
@@ -85,7 +93,7 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
             </button>
           </>
         ) : null}
-        {task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert" ? (
+        {task.kind === "check_message" || task.kind === "overdue" || task.kind === "comment_alert" || task.kind === "disclosure_missing" ? (
           <>
             <button
               type="button"

@@ -1,6 +1,7 @@
 export type ResultSnapshot = {
   at: string;
-  source: "youtube" | "creator" | "shopify";
+  /** youtube / instagram / tiktok = the platform's data (YouTube API or API Direct); creator = reported by them. */
+  source: "youtube" | "instagram" | "tiktok" | "creator" | "shopify";
   views: number | null;
   likes: number | null;
   comments: number | null;

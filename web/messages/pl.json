@@ -732,6 +732,14 @@
           "hint": "Agent wykrył możliwy kryzys pod postem. Sprawdź i zdecyduj, czy reagować.",
           "done": "Sprawdzone",
           "reply": "Napisz do twórcy"
+        },
+        "disclosure_missing": {
+          "title": "Post bez oznaczenia reklamy",
+          "hint": "Agent sprawdził opublikowany post: brakuje oznaczenia współpracy reklamowej. Poproś twórcę o poprawkę albo oznacz jako sprawdzone.",
+          "reply": "Napisz do twórcy",
+          "done": "Sprawdzone",
+          "suggestedPl": "Hej! Dziękujemy za publikację, wygląda świetnie. Prosimy jeszcze o oznaczenie jej jako współpracy reklamowej: „Płatne partnerstwo” na Instagramie albo #reklama w opisie. To wymóg prawny, a zajmie chwilę. Dzięki!",
+          "suggestedEn": "Hi! Thanks for the post, it looks great. Could you please mark it as an ad: the \"Paid partnership\" label on Instagram or #ad in the caption? It's a legal requirement and only takes a moment. Thank you!"
         }
       },
       "settings": {
@@ -1371,7 +1379,8 @@
         "overdue": "po terminie",
         "pay_invoice": "faktura",
         "comment_alert": "komentarze",
-        "client_review": "u klienta"
+        "client_review": "u klienta",
+        "disclosure_missing": "brak oznaczenia reklamy"
       },
       "closed": {
         "declined": "odmowa",

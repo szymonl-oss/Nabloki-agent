@@ -21,7 +21,7 @@ const plPlural = (n: number, one: string, few: string, many: string) => {
   return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
 };
 
-function demoNarrative(report: RunReport, locale: "pl" | "en") {
+function demoNarrative(report: RunReport, locale: "pl" | "en", creatorReported: boolean) {
   const { totals: tt, currency } = report;
   const best = report.creators[0];
   const loc = locale === "pl" ? "pl-PL" : "en-GB";
@@ -32,7 +32,7 @@ function demoNarrative(report: RunReport, locale: "pl" | "en") {
       `Kody rabatowe dały ${tt.orders} ${plPlural(tt.orders, "zamówienie", "zamówienia", "zamówień")} i ${money(tt.revenue, currency, loc)} przychodu${tt.roas !== null ? `, czyli zwrot ${x(tt.roas)} kosztów` : ""}.`,
       best ? `Najlepszy wynik: ${best.creatorName}${best.roas !== null ? ` (zwrot ${x(best.roas)})` : ""}.` : "",
       `Proponuję przesunąć budżet w stronę twórców z najwyższym zwrotem i zaproponować im stałą współpracę.`,
-      `Liczby z Instagrama i TikToka pochodzą od twórców, więc traktuj je jako szacunek.`,
+      creatorReported ? `Część liczb podali sami twórcy, więc traktuj je jako szacunek.` : "",
     ].filter(Boolean).join(" ");
   }
   return [
@@ -40,16 +40,18 @@ function demoNarrative(report: RunReport, locale: "pl" | "en") {
     `Discount codes drove ${tt.orders} orders and ${money(tt.revenue, currency, loc)} in revenue${tt.roas !== null ? `, a ${x(tt.roas)} return on cost` : ""}.`,
     best ? `${best.creatorName} performed best${best.roas !== null ? ` (${x(best.roas)} return)` : ""}.` : "",
     `I suggest shifting budget towards the highest-return creators and offering them a long-term partnership.`,
-    `Instagram and TikTok numbers are reported by creators, so treat them as estimates.`,
+    creatorReported ? `Some numbers were reported by the creators themselves, so treat them as estimates.` : "",
   ].filter(Boolean).join(" ");
 }
 
 /** Numbers come from `buildReport`; the model only turns them into a short summary. */
 export async function writeReport(run: Run): Promise<{ text: string; at: string; report: RunReport }> {
   const report = buildReport(run);
+  // Say "estimates" only when creator-reported numbers were actually used.
+  const creatorReported = (run.outreach?.deals ?? []).some((d) => d.production?.results?.snapshots.some((x) => x.source === "creator"));
   let text: string;
   if (run.demo) {
-    text = demoNarrative(report, run.locale);
+    text = demoNarrative(report, run.locale, creatorReported);
   } else {
     const res = await runParseStep({
       system: `You write short campaign result summaries for a brand. Use only the numbers given; never invent or recompute figures. Write in ${run.locale === "pl" ? "Polish" : "English"}. Plain text.`,
@@ -58,7 +60,7 @@ export async function writeReport(run: Run): Promise<{ text: string; at: string;
       prompt: `Results (currency ${report.currency}; cpm = cost per 1000 views, cpa = cost per order, roas = revenue / cost; null = no data):
 ${JSON.stringify(report, null, 2)}
 
-Write 5-7 sentences: what was spent and earned, who performed best and worst, one or two concrete recommendations for the next campaign, and a note that creator-reported numbers are estimates.`,
+Write 5-7 sentences: what was spent and earned, who performed best and worst, one or two concrete recommendations for the next campaign${creatorReported ? ", and a note that creator-reported numbers are estimates" : ""}.`,
     });
     text = res.text;
   }
