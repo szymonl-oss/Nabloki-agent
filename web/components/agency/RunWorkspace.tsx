@@ -13,6 +13,7 @@ import { ResultsRoom } from "@/components/results/ResultsRoom";
 import { buttonClass } from "@/components/ui/Button";
 import { useAgency } from "./AgencyContext";
 import { ChatPanel } from "./ChatPanel";
+import { OfferCard } from "./OfferCard";
 import { ClientTab } from "./ClientTab";
 import { typingIn } from "./CommandPalette";
 
@@ -189,7 +190,10 @@ export function RunWorkspace({ runId }: { runId: string }) {
         <div id="preview-pane" role="tabpanel" aria-labelledby={`tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 sm:px-6">
           <motion.div key={tab} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
             {tab === "plan" ? (
-              <CampaignRoom ctl={ctl} onOpenDeals={openDeals} />
+              <>
+                {run.creators.length ? <OfferCard runId={run.id} /> : null}
+                <CampaignRoom ctl={ctl} onOpenDeals={openDeals} />
+              </>
             ) : tab === "deals" ? (
               run.outreach || run.brand ? (
                 <div className="pb-8">

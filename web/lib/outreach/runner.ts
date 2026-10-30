@@ -3,6 +3,7 @@ import type { Run } from "../agent/schemas";
 import { getRun, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
+import { benchmarksFor, rateHint, type Benchmarks } from "../benchmarks";
 import { resultsStep } from "../results/runner";
 import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
@@ -329,6 +330,7 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
     }
   }
 
+  let benchmarks: Benchmarks | null = null;
   for (const inc of incoming) {
     // Record the email first, so it's never processed twice even if analysis fails.
     const inboundId = shortId();
@@ -352,7 +354,8 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
 
     let analysis;
     try {
-      analysis = await engine.analyzeReply({ ...ctx, inbound: inc.text });
+      benchmarks ??= await benchmarksFor(fresh.workspaceId, fresh.outreach!.settings.currency).catch(() => null);
+      analysis = await engine.analyzeReply({ ...ctx, inbound: inc.text, benchmark: benchmarks ? rateHint(benchmarks, deal.tier) : null });
     } catch (err) {
       console.error("analyzeReply failed", err);
       analysis = {

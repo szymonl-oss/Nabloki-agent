@@ -4,8 +4,10 @@ import { isRunning, type ClientFeedback, type Run } from "../agent/schemas";
 import { buildReport } from "../results/policy";
 import type { Workspace } from "../workspace";
 import type { ShareLink } from "./index";
+import { benchmarksFor } from "../benchmarks";
+import { forecast as computeForecast, offerCurrency, type Forecast } from "../benchmarks/forecast";
 
-export function shareView(run: Run, share: ShareLink, workspace: Workspace | null) {
+export function shareView(run: Run, share: ShareLink, workspace: Workspace | null, forecast: Forecast | null = null) {
   const money = share.showPrices;
   // Items the agency already rejected never reach the client.
   const visible = <T extends { archived: boolean; vote: string | null }>(x: T) => !x.archived && x.vote !== "down";
@@ -62,6 +64,21 @@ export function shareView(run: Run, share: ShareLink, workspace: Workspace | nul
         };
       })
       .sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || b.at.localeCompare(a.at)),
+    /** The proposed budget and what it should bring, when the agency chose to show it. */
+    offer:
+      run.offer?.showToClient && forecast
+        ? {
+            budget: forecast.budget,
+            currency: forecast.currency,
+            creators: forecast.creators.length,
+            byTier: forecast.byTier.map((t) => ({ tier: t.tier, count: t.count, spend: money ? t.spend : null })),
+            views: forecast.views,
+            cpm: money ? forecast.cpm : null,
+            revenue: forecast.revenue,
+            sources: forecast.basis.sources,
+            salesFrom: forecast.basis.salesFrom,
+          }
+        : null,
     /** The agent's written summary of the results, when results are shown. */
     summary: share.showResults ? (run.outreach?.report?.text ?? null) : null,
     generatedAt: new Date().toISOString(),
@@ -77,7 +94,7 @@ export function shareView(run: Run, share: ShareLink, workspace: Workspace | nul
 export type ShareView = ReturnType<typeof shareView>;
 
 /** The same view for the agency's own PDF: no link involved, prices optional. */
-export function reportView(run: Run, workspace: Workspace | null, showPrices: boolean) {
+export async function reportView(run: Run, workspace: Workspace | null, showPrices: boolean) {
   const now = new Date().toISOString();
   const share: ShareLink = {
     id: "report",
@@ -91,7 +108,18 @@ export function reportView(run: Run, workspace: Workspace | null, showPrices: bo
     revoked: false,
     lastViewedAt: null,
   };
-  return shareView(run, share, workspace);
+  return shareViewFor(run, share, workspace);
+}
+
+/** The forecast for the offer, computed from the agency's history at the time of viewing. */
+export async function offerForecast(run: Run) {
+  if (!run.offer) return null;
+  return computeForecast(run, run.offer.budget, await benchmarksFor(run.workspaceId, offerCurrency(run)));
+}
+
+/** shareView with the offer's forecast filled in (when the agency shows it). */
+export async function shareViewFor(run: Run, share: ShareLink, workspace: Workspace | null) {
+  return shareView(run, share, workspace, run.offer?.showToClient ? await offerForecast(run) : null);
 }
 
 /** Whether the client may rate this item (it's on their page). */

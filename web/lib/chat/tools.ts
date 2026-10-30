@@ -8,6 +8,8 @@ import { ActionError, applyAction } from "../outreach/actions";
 import { defaultSettings } from "../outreach/policy";
 import { startOutreach } from "../outreach/runner";
 import { buildRoster } from "../creators";
+import { benchmarksFor } from "../benchmarks";
+import { forecast as computeForecast, offerCurrency } from "../benchmarks/forecast";
 import { createShare, shareUrl } from "../share";
 import { siteUrl } from "../site";
 import { getRun, updateRun } from "../store";
@@ -265,6 +267,32 @@ const rawTools = {
     return lines.join("\n");
   },
 
+  /** "What does N buy?": creators from the plan within budget, reach and sales ranges. Saved as the offer's budget. */
+  async forecast(ctx: ToolContext, input: { budget: number }) {
+    const run = (await getRun(ctx.runId))!;
+    if (!run.creators.some((c) => !c.archived)) return t(ctx, "Najpierw muszę dobrać twórców do planu.", "I need to find creators for the plan first.");
+    const budget = Math.max(1, Math.round(input.budget));
+    const currency = offerCurrency(run);
+    const f = computeForecast(run, budget, await benchmarksFor(run.workspaceId, currency));
+    await updateRun(ctx.runId, (r) => {
+      r.offer = { budget, currency, showToClient: r.offer?.showToClient ?? false, updatedAt: new Date().toISOString() };
+    });
+    const loc = ctx.locale === "pl" ? "pl-PL" : "en-GB";
+    const money = (n: number) => new Intl.NumberFormat(loc, { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+    const compact = (n: number) => new Intl.NumberFormat(loc, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+    if (!f.creators.length) return t(ctx, `Za ${money(budget)} nie zmieści się żaden twórca z planu.`, `No creator from the plan fits ${money(budget)}.`);
+    const tiers = f.byTier.map((x) => `${x.tier} × ${x.count}`).join(", ");
+    const sales = f.revenue
+      ? t(ctx, ` Sprzedaż z kodów: ${money(f.revenue.low)}–${money(f.revenue.high)} (z Waszej historii).`, ` Sales from codes: ${money(f.revenue.low)}–${money(f.revenue.high)} (from your history).`)
+      : t(ctx, " Sprzedaży jeszcze nie prognozuję: za mało współprac z wynikami.", " No sales forecast yet: too few collaborations with results.");
+    const market = f.basis.marketTiers.length ? t(ctx, ` Dla ${f.basis.marketTiers.join(", ")} użyłem szacunków rynkowych.`, ` Market estimates used for ${f.basis.marketTiers.join(", ")}.`) : "";
+    return t(
+      ctx,
+      `Za ${money(budget)}: ${f.creators.length} twórców (${tiers}) za ${money(f.spend)}, ok. ${compact(f.views.low)}–${compact(f.views.high)} wyświetleń${f.cpm !== null ? `, CPM ok. ${money(f.cpm)}` : ""}.${sales}${market} Szczegóły i przełącznik „pokaż klientowi” są w karcie „Budżet i prognoza” nad planem.`,
+      `For ${money(budget)}: ${f.creators.length} creators (${tiers}) for ${money(f.spend)}, about ${compact(f.views.low)}–${compact(f.views.high)} views${f.cpm !== null ? `, CPM about ${money(f.cpm)}` : ""}.${sales}${market} Details and the "show to client" switch are in the "Budget and forecast" card above the plan.`,
+    );
+  },
+
   /** The client-facing PDF: plan, creators, feedback and results in the agency's colours. */
   async client_report(ctx: ToolContext) {
     const run = (await getRun(ctx.runId))!;
@@ -342,6 +370,7 @@ const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl
   apply_client_feedback: () => ["Czytam uwagi klienta", "Reading the client feedback"],
   client_report: () => ["Składam raport PDF", "Putting the PDF report together"],
   find_creator: (i) => [`Szukam w bazie twórców: ${i.name}`, `Searching the creator database: ${i.name}`],
+  forecast: (i) => [`Liczę prognozę dla budżetu ${i.budget}`, `Forecasting for a budget of ${i.budget}`],
 };
 
 /** Every tool records its step first, so the chat can show what the agent is doing. */

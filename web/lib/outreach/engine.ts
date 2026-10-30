@@ -10,6 +10,8 @@ export type DealContext = {
   creator: Creator;
   deal: Deal;
   settings: OutreachSettings;
+  /** What this agency usually pays for this tier (lib/benchmarks), to aim for a fair fee. */
+  benchmark?: string | null;
 };
 
 export interface OutreachEngine {
@@ -118,7 +120,7 @@ New email from the creator:
 """
 ${ctx.inbound}
 """
-
+${ctx.benchmark ? `\nWhat's normal for this tier: ${ctx.benchmark} Use it to judge whether the fee is fair and to propose a counter-offer; the limit still applies.\n` : ""}
 Classify it and decide the next step:
 - Questions you can answer from the information above: action "reply" with a helpful answer.
 - A fee within the limit: you may accept it, or politely try a slightly lower fee or a mix of fee and affiliate. If they accept our terms, classification "accepted" and write a confirmation saying we'll send the agreement and brief next.

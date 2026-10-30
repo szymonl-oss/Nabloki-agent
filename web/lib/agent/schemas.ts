@@ -196,6 +196,8 @@ export type Run = {
   clientFeedbackAppliedAt?: string | null;
   /** Last time the agency was told about client feedback (throttles notifications). */
   clientNotifiedAt?: string | null;
+  /** Budget the agency proposes to the client; the forecast is computed from it (lib/benchmarks/forecast). */
+  offer?: { budget: number; currency: string; showToClient: boolean; updatedAt: string } | null;
 };
 
 /** Campaigns and creators with client feedback the agent hasn't used yet. */

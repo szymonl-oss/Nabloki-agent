@@ -3,7 +3,7 @@ import { clientIp, rateLimit } from "@/lib/guard";
 import { notify } from "@/lib/notify";
 import { ClientReviewError, clientDecision } from "@/lib/production/clientReview";
 import { resolveShare } from "@/lib/share";
-import { shareView } from "@/lib/share/view";
+import { shareViewFor } from "@/lib/share/view";
 import { getWorkspace } from "@/lib/workspace";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -34,7 +34,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/shar
         ? pl ? `${deal.creatorName}: klient zaakceptował treść` : `${deal.creatorName}: the client approved the content`
         : pl ? `${deal.creatorName}: klient prosi o poprawki (wiadomość czeka na Twoją akceptację)` : `${deal.creatorName}: the client asked for changes (message awaiting your approval)`;
     await notify(run, [{ key: `client-content:${deal.id}:${Date.now()}`, text }], `/app/${run.id}?tab=deals&deal=${deal.id}`).catch(() => {});
-    return Response.json(shareView(run, share, await getWorkspace(share.workspaceId)), { headers });
+    return Response.json(await shareViewFor(run, share, await getWorkspace(share.workspaceId)), { headers });
   } catch (err) {
     if (err instanceof ClientReviewError) return Response.json({ error: err.message }, { status: 409, headers });
     throw err;

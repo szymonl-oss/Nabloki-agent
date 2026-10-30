@@ -9,5 +9,5 @@ export async function GET(request: Request, { params }: RouteContext<"/api/runs/
   if (access instanceof Response) return access;
   const prices = new URL(request.url).searchParams.get("prices") === "1";
   const workspace = access.run.workspaceId ? await getWorkspace(access.run.workspaceId) : null;
-  return Response.json(reportView(access.run, workspace, prices), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(await reportView(access.run, workspace, prices), { headers: { "Cache-Control": "no-store" } });
 }

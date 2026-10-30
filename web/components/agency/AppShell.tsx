@@ -13,7 +13,7 @@ import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
 
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
-const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|creators(\/|$))[^/]+/.test(path);
+const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|creators(\/|$))[^/]+/.test(path);
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("agency.nav");
@@ -42,7 +42,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app")} aria-current={pathname === "/app" ? "page" : undefined}>
           {t("dashboard")}
         </Link>
-        {(["collabs", "creators", "calendar"] as const).map((k) => {
+        {(["collabs", "creators", "calendar", "rates"] as const).map((k) => {
           const href = `/app/${k}`;
           const active = pathname.startsWith(href);
           return (

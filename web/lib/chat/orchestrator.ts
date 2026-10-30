@@ -73,6 +73,13 @@ function chatTools(ctx: ToolContext) {
       run: (input) => tools.find_creator(ctx, input),
     }),
     betaZodTool({
+      name: "forecast",
+      description:
+        "What a budget buys: picks creators from the plan that fit, estimates views, CPM and (if the agency has history) sales from discount codes, and saves it as the client offer's budget. Use for questions like 'what do we get for 20k?'. Budget in the campaign's currency.",
+      inputSchema: z.object({ budget: z.number().positive() }),
+      run: (input) => tools.forecast(ctx, input),
+    }),
+    betaZodTool({
       name: "client_report",
       description: "Give the agency a link to the client-facing PDF report (plan, creators, client feedback, results) in the agency's colours.",
       inputSchema: z.object({}),

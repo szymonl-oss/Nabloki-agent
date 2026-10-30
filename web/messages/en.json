@@ -484,7 +484,11 @@
         "mailbox_not_configured": "This client has no mailbox connected. Connect one on the client's page under \"Integrations\" (Google, Microsoft or SMTP).",
         "generic": "Couldn't start the Negotiator. Please try again.",
         "read_only": "The account is read-only, so the agent won't send new messages."
-      }
+      },
+      "typicalAgency": "Usually for you: {amount}",
+      "typicalMarket": "Market: about {amount}",
+      "limitsFromData": "Set limits from your agency's data (upper quartile of agreed fees, market where data is thin)",
+      "limitsFromMarket": "Set limits from rough market rates"
     },
     "board": {
       "working": "The agent is working",
@@ -924,7 +928,8 @@
       "collabs": "Collaborations",
       "creators": "Creators",
       "calendar": "Calendar",
-      "billing": "Plan and billing"
+      "billing": "Plan and billing",
+      "rates": "Rates"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1180,7 +1185,8 @@
       },
       "collabs": "Collaborations",
       "creators": "Creators",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "rates": "Rates and results"
     },
     "welcome": {
       "eyebrow": "Welcome to Nabloki",
@@ -1523,6 +1529,71 @@
         "cta": "Choose a plan",
         "askOwner": "Ask the agency owner to choose a plan."
       }
+    },
+    "rates": {
+      "eyebrow": "Agency",
+      "title": "Rates and results",
+      "subtitle": "What you pay creators and what you get, computed from your own collaborations. Where a tier has fewer than 3 agreed collaborations, we show a rough market rate.",
+      "currency": "Currency",
+      "platform": "Platform",
+      "allPlatforms": "All platforms",
+      "n": "n={n}",
+      "stats": {
+        "collaborations": "Agreed collaborations",
+        "withResults": "With results",
+        "roas": "Return on sales (ROAS)"
+      },
+      "empty": "No agreed collaborations in this currency yet. Below are rough market rates; the table fills itself as the negotiator closes deals.",
+      "table": {
+        "tier": "Tier",
+        "typical": "Typical fee per post",
+        "range": "Range (middle half)",
+        "asked": "Creators asked",
+        "views": "Views / post",
+        "cpm": "CPM",
+        "roas": "ROAS"
+      },
+      "source": {
+        "agency": "Your data · {n}",
+        "market": "Market estimate"
+      },
+      "note": "Market rates are rough (Polish market, per post) and only a starting point. ROAS comes from discount-code sales (Shopify), views from the YouTube API or creators."
+    },
+    "offer": {
+      "title": "Budget and forecast for the client",
+      "subtitle": "Enter a budget and the agent picks creators from the plan and estimates reach and sales from your history.",
+      "open": "Calculate",
+      "hide": "Collapse",
+      "budget": "Creator budget",
+      "creators": "Creators in budget",
+      "creatorsValue": "{count} · {spend}",
+      "views": "Views",
+      "cpm": "Cost per 1,000 views",
+      "revenue": "Sales from codes",
+      "noSales": "not enough data",
+      "nothingFits": "No creator from the plan fits this budget.",
+      "list": "Creators in the forecast ({count})",
+      "costSource": {
+        "estimate": "agent's estimate",
+        "agency": "your median",
+        "market": "market"
+      },
+      "basis": "Sources: {sources}. Reach is a range (±40%), not a promise.",
+      "marketTiers": "Market estimates used for: {tiers}.",
+      "showToClient": "Show the budget and forecast to the client on their link",
+      "save": "Save",
+      "saved": "Saved",
+      "savedShown": "Saved, the client will see the forecast on their link",
+      "error": "Couldn't save",
+      "sources": {
+        "cost_estimate": "the agent's creator estimates",
+        "cost_agency": "your median fees",
+        "cost_market": "rough market rates",
+        "views_profile": "average views from profiles",
+        "views_agency": "your past results",
+        "views_market": "rough market reach",
+        "sales": "sales return from {n} collaborations"
+      }
     }
   },
   "share": {
@@ -1574,6 +1645,24 @@
       "approved": "approved",
       "error": "Couldn't save. Please try again.",
       "changesRequested": "changes requested"
+    },
+    "offer": {
+      "title": "Budget and forecast",
+      "budget": "Proposed budget",
+      "creators": "Creators",
+      "views": "Estimated views",
+      "cpm": "Cost per 1,000 views",
+      "revenue": "Estimated sales from codes",
+      "basis": "The agency's estimate. Sources: {sources}. These are ranges, not guaranteed results.",
+      "sources": {
+        "cost_estimate": "creator fee estimates",
+        "cost_agency": "fees from past collaborations",
+        "cost_market": "rough market rates",
+        "views_profile": "average views from creators' profiles",
+        "views_agency": "results of past collaborations",
+        "views_market": "rough market reach",
+        "sales": "sales from {n} past collaborations"
+      }
     }
   },
   "chatDemo": {

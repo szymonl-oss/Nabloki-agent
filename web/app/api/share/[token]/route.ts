@@ -1,5 +1,5 @@
 import { resolveShare, updateShare } from "@/lib/share";
-import { shareView } from "@/lib/share/view";
+import { shareViewFor } from "@/lib/share/view";
 import { getRun } from "@/lib/store";
 import { getWorkspace } from "@/lib/workspace";
 
@@ -16,5 +16,5 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/shar
     await updateShare(share.id, { lastViewedAt: new Date().toISOString() });
   }
   const workspace = await getWorkspace(share.workspaceId);
-  return Response.json(shareView(run, share, workspace), { headers });
+  return Response.json(await shareViewFor(run, share, workspace), { headers });
 }

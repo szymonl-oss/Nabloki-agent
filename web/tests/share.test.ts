@@ -194,10 +194,10 @@ describe("client report", () => {
     });
     const fresh = (await getRun(run.id))!;
     const ws = await getWorkspace(fresh.workspaceId!);
-    const plain = reportView(fresh, ws, false);
+    const plain = await reportView(fresh, ws, false);
     expect(plain.campaigns.every((c) => c.budget === null && c.creators.every((x) => x.rate === null))).toBe(true);
     expect(JSON.stringify(plain)).not.toContain("notatka wewnętrzna");
-    expect(reportView(fresh, ws, true).campaigns[0].budget).not.toBeNull();
+    expect((await reportView(fresh, ws, true)).campaigns[0].budget).not.toBeNull();
     expect(plain.agency.name).toBe("Agencja Testowa");
   });
 

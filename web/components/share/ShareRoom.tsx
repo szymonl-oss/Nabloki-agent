@@ -259,6 +259,46 @@ export function ShareRoom({ token }: { token: string }) {
           {view.working ? <p className="mt-3 text-sm text-muted">{t("working")}</p> : null}
         </section>
 
+        {view.offer ? (
+          <section aria-labelledby="share-offer" className="flex flex-col gap-4">
+            <h2 id="share-offer" className="text-2xl font-semibold tracking-tight">
+              {t("offer.title")}
+            </h2>
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {(
+                [
+                  [t("offer.budget"), fmt(view.offer.budget, view.offer.currency)],
+                  [t("offer.creators"), String(view.offer.creators)],
+                  [t("offer.views"), `${fmt(view.offer.views.low)} – ${fmt(view.offer.views.high)}`],
+                  view.offer.revenue
+                    ? [t("offer.revenue"), `${fmt(view.offer.revenue.low, view.offer.currency)} – ${fmt(view.offer.revenue.high, view.offer.currency)}`]
+                    : view.offer.cpm !== null
+                      ? [t("offer.cpm"), fmt(view.offer.cpm, view.offer.currency)]
+                      : null,
+                ].filter((x): x is string[] => Boolean(x)) as [string, string][]
+              ).map(([label, value]) => (
+                <div key={label} className="card min-w-0 px-4 py-3">
+                  <dt className="eyebrow text-[10px]">{label}</dt>
+                  <dd className="display mt-1 break-words text-2xl sm:text-3xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="flex flex-wrap gap-2 text-sm">
+              {view.offer.byTier.map((x) => (
+                <span key={x.tier} className="rounded-full border border-line-strong px-3 py-1">
+                  {ta(`creator.tiers.${x.tier}`)} × {x.count}
+                  {x.spend !== null ? ` · ${fmt(x.spend, view.offer!.currency)}` : ""}
+                </span>
+              ))}
+            </p>
+            <p className="text-sm text-subtle">
+              {t("offer.basis", {
+                sources: [...view.offer.sources.map((x) => t(`offer.sources.${x}`)), ...(view.offer.salesFrom ? [t("offer.sources.sales", { n: view.offer.salesFrom })] : [])].join(", "),
+              })}
+            </p>
+          </section>
+        ) : null}
+
         {view.contentReviews.length ? (
           <section aria-labelledby="share-content" className="flex flex-col gap-4">
             <h2 id="share-content" className="text-2xl font-semibold tracking-tight">

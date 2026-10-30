@@ -484,7 +484,11 @@
         "mailbox_not_configured": "Ten klient nie ma podłączonej skrzynki. Podłącz ją na stronie klienta w sekcji „Integracje” (Google, Microsoft albo SMTP).",
         "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie.",
         "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości."
-      }
+      },
+      "typicalAgency": "Typowo u Was: {amount}",
+      "typicalMarket": "Rynek: ok. {amount}",
+      "limitsFromData": "Ustaw limity z danych agencji (górny kwartyl uzgodnionych stawek, rynek tam, gdzie danych jest mało)",
+      "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych"
     },
     "board": {
       "working": "Agent pracuje",
@@ -924,7 +928,8 @@
       "collabs": "Współprace",
       "creators": "Twórcy",
       "calendar": "Kalendarz",
-      "billing": "Plan i płatności"
+      "billing": "Plan i płatności",
+      "rates": "Stawki"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1180,7 +1185,8 @@
       },
       "collabs": "Współprace",
       "creators": "Twórcy",
-      "calendar": "Kalendarz"
+      "calendar": "Kalendarz",
+      "rates": "Stawki i wyniki"
     },
     "welcome": {
       "eyebrow": "Witaj w Nabloki",
@@ -1523,6 +1529,71 @@
         "cta": "Wybierz plan",
         "askOwner": "Poproś właściciela agencji o wybranie planu."
       }
+    },
+    "rates": {
+      "eyebrow": "Agencja",
+      "title": "Stawki i wyniki",
+      "subtitle": "Ile płacicie twórcom i co z tego macie, policzone z Waszych współprac. Tam, gdzie macie mniej niż 3 uzgodnione współprace w danym tierze, pokazujemy orientacyjną stawkę rynkową.",
+      "currency": "Waluta",
+      "platform": "Platforma",
+      "allPlatforms": "Wszystkie platformy",
+      "n": "n={n}",
+      "stats": {
+        "collaborations": "Uzgodnione współprace",
+        "withResults": "Z wynikami",
+        "roas": "Zwrot ze sprzedaży (ROAS)"
+      },
+      "empty": "Nie macie jeszcze uzgodnionych współprac w tej walucie. Poniżej orientacyjne stawki rynkowe; tabela wypełni się sama, gdy Negocjator zacznie domykać rozmowy.",
+      "table": {
+        "tier": "Tier",
+        "typical": "Typowa stawka za post",
+        "range": "Zakres (środkowa połowa)",
+        "asked": "Oczekiwania twórców",
+        "views": "Wyświetlenia / post",
+        "cpm": "CPM",
+        "roas": "ROAS"
+      },
+      "source": {
+        "agency": "Wasze dane · {n}",
+        "market": "Szacunek rynkowy"
+      },
+      "note": "Stawki rynkowe są orientacyjne (polski rynek, za post) i służą tylko jako punkt wyjścia. ROAS liczymy ze sprzedaży z kodów rabatowych (Shopify), wyświetlenia z YouTube API lub od twórców."
+    },
+    "offer": {
+      "title": "Budżet i prognoza dla klienta",
+      "subtitle": "Wpisz budżet, a agent dobierze twórców z planu i policzy zasięg oraz sprzedaż z Waszej historii.",
+      "open": "Policz",
+      "hide": "Zwiń",
+      "budget": "Budżet na twórców",
+      "creators": "Twórcy w budżecie",
+      "creatorsValue": "{count} · {spend}",
+      "views": "Wyświetlenia",
+      "cpm": "Koszt 1000 wyświetleń",
+      "revenue": "Sprzedaż z kodów",
+      "noSales": "za mało danych",
+      "nothingFits": "Żaden twórca z planu nie mieści się w tym budżecie.",
+      "list": "Twórcy w prognozie ({count})",
+      "costSource": {
+        "estimate": "wycena agenta",
+        "agency": "Wasza mediana",
+        "market": "rynek"
+      },
+      "basis": "Źródła: {sources}. Zasięg to przedział (±40%), nie obietnica.",
+      "marketTiers": "Dla tierów {tiers} użyliśmy szacunków rynkowych.",
+      "showToClient": "Pokaż budżet i prognozę klientowi w linku",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "savedShown": "Zapisano, klient zobaczy prognozę w linku",
+      "error": "Nie udało się zapisać",
+      "sources": {
+        "cost_estimate": "wyceny twórców przez agenta",
+        "cost_agency": "mediany Waszych stawek",
+        "cost_market": "orientacyjne stawki rynkowe",
+        "views_profile": "średnie wyświetlenia z profili",
+        "views_agency": "wyniki Waszych współprac",
+        "views_market": "orientacyjne zasięgi rynkowe",
+        "sales": "zwrot ze sprzedaży z {n} współprac"
+      }
     }
   },
   "share": {
@@ -1574,6 +1645,24 @@
       "approved": "zaakceptowane",
       "error": "Nie udało się zapisać. Spróbuj ponownie.",
       "changesRequested": "poprawki zgłoszone"
+    },
+    "offer": {
+      "title": "Budżet i prognoza",
+      "budget": "Proponowany budżet",
+      "creators": "Twórców",
+      "views": "Szacowane wyświetlenia",
+      "cpm": "Koszt 1000 wyświetleń",
+      "revenue": "Szacowana sprzedaż z kodów",
+      "basis": "Szacunek agencji. Źródła: {sources}. To przedziały, nie gwarancja wyników.",
+      "sources": {
+        "cost_estimate": "wyceny twórców",
+        "cost_agency": "stawki z wcześniejszych współprac",
+        "cost_market": "orientacyjne stawki rynkowe",
+        "views_profile": "średnie wyświetlenia z profili twórców",
+        "views_agency": "wyniki wcześniejszych współprac",
+        "views_market": "orientacyjne zasięgi rynkowe",
+        "sales": "sprzedaż z {n} wcześniejszych współprac"
+      }
     }
   },
   "chatDemo": {

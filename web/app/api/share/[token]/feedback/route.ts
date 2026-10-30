@@ -2,7 +2,7 @@ import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/guard";
 import { resolveShare } from "@/lib/share";
 import { recordClientFeedback } from "@/lib/share/feedback";
-import { shareView } from "@/lib/share/view";
+import { shareViewFor } from "@/lib/share/view";
 import { getWorkspace } from "@/lib/workspace";
 
 const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -27,5 +27,5 @@ export async function POST(request: Request, { params }: RouteContext<"/api/shar
 
   const run = await recordClientFeedback(share, parsed.data);
   if (!run) return Response.json({ error: "not_found" }, { status: 404, headers });
-  return Response.json(shareView(run, share, await getWorkspace(share.workspaceId)), { headers });
+  return Response.json(await shareViewFor(run, share, await getWorkspace(share.workspaceId)), { headers });
 }

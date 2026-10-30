@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState, type ReactNode } from "react";
+import type { Benchmarks } from "@/lib/benchmarks";
 import { AUTONOMY, type OutreachSettings, type Tier } from "@/lib/outreach/schemas";
 
 const field =
@@ -22,6 +23,22 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
   const t = useTranslations("outreach.setup");
   const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
   const num = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const locale = useLocale();
+  const [bench, setBench] = useState<{ benchmarks: Benchmarks; limits: Record<Tier, number> | null } | null>(null);
+
+  // What the agency usually pays per tier, so the limits aren't a guess.
+  useEffect(() => {
+    if (!/^[A-Z]{3}$/.test(value.currency)) return;
+    let alive = true;
+    fetch(`/api/benchmarks?currency=${value.currency}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => alive && setBench(d))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [value.currency]);
+  const typical = (tier: Tier) => bench?.benchmarks.currency === value.currency ? bench.benchmarks.tiers.find((x) => x.tier === tier)?.typical : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -72,9 +89,19 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-subtle">{value.currency}</span>
               </div>
+              {typical(tier) ? (
+                <span className="text-xs text-subtle">
+                  {t(typical(tier)!.source === "agency" ? "typicalAgency" : "typicalMarket", { amount: new Intl.NumberFormat(locale).format(typical(tier)!.amount) })}
+                </span>
+              ) : null}
             </label>
           ))}
         </div>
+        {bench?.limits && bench.benchmarks.currency === value.currency ? (
+          <button type="button" onClick={() => set("rateLimits", bench.limits!)} className="mt-3 text-sm text-violet underline-offset-4 hover:underline">
+            {t(bench.benchmarks.collaborations ? "limitsFromData" : "limitsFromMarket")}
+          </button>
+        ) : null}
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-3">
