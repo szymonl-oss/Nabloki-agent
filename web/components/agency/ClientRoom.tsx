@@ -12,6 +12,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { OutreachSettingsForm } from "@/components/outreach/OutreachSettingsForm";
 import { useAgency } from "./AgencyContext";
+import { Integrations } from "./Integrations";
 import { fieldClass } from "./NewClientForm";
 import { PromptBox } from "./PromptBox";
 
@@ -226,6 +227,8 @@ export function ClientRoom({ clientId }: { clientId: string }) {
       </section>
 
       <ClientSettings key={client.id} client={client} onSaved={(c) => (setClient(c), reload())} />
+
+      <Integrations clientId={client.id} />
     </div>
   );
 }

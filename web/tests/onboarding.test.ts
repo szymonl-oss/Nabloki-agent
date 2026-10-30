@@ -16,7 +16,7 @@ beforeEach(async () => {
 describe("getting started", () => {
   it("is worked out from what the agency has done", async () => {
     const ws = await createWorkspace("Studio Fala");
-    expect(await onboardingStatus(ws)).toEqual({ brand: false, client: false, campaign: false, share: false, team: false, welcomed: false, hidden: false });
+    expect(await onboardingStatus(ws)).toEqual({ brand: false, client: false, mailbox: false, campaign: false, share: false, team: false, welcomed: false, hidden: false });
 
     await updateWorkspace(ws.id, { brandColor: "#0ea5e9" });
     const client = await createClient({ workspaceId: ws.id, name: "Lumi", url: "https://lumi.pl" });
@@ -26,7 +26,7 @@ describe("getting started", () => {
     await updateWorkspace(ws.id, { onboardedAt: new Date().toISOString() });
 
     const after = await onboardingStatus((await getWorkspace(ws.id))!);
-    expect(after).toEqual({ brand: true, client: true, campaign: true, share: true, team: true, welcomed: true, hidden: false });
+    expect(after).toEqual({ brand: true, client: true, mailbox: false, campaign: true, share: true, team: true, welcomed: true, hidden: false });
   });
 
   it("other agencies' work doesn't count", async () => {

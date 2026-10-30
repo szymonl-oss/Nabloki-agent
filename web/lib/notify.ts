@@ -1,5 +1,6 @@
 // Tells the supervising person when something needs them, so they don't have to
 // keep the app open: a Slack incoming webhook and/or an email.
+import { notifyTargets } from "./integrations/accounts";
 import { mailerConfigured, sendMail } from "./outreach/mailer";
 import { freshClientFeedback, type Run } from "./agent/schemas";
 import { siteUrl } from "./site";
@@ -46,9 +47,13 @@ export function notificationsConfigured() {
   return Boolean(process.env.SLACK_WEBHOOK_URL || (process.env.NOTIFY_EMAIL && mailerConfigured()));
 }
 
-/** Sends one digest of new items. Returns true if anything was sent. */
+/** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
 export async function notify(run: Run, items: Attention[], path = `/app/${run.id}/outreach`) {
-  if (!items.length || !notificationsConfigured()) return false;
+  if (!items.length) return false;
+  const targets = await notifyTargets(run).catch(() => null);
+  const slack = targets ? targets.slackWebhook : (process.env.SLACK_WEBHOOK_URL ?? null);
+  const email = targets ? targets.email : (process.env.NOTIFY_EMAIL ?? null);
+  if (!slack && !(email && mailerConfigured())) return false;
   const pl = run.locale === "pl";
   const link = `${siteUrl}/${run.locale}${path}`;
   const title = pl
@@ -56,9 +61,9 @@ export async function notify(run: Run, items: Attention[], path = `/app/${run.id
     : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
   const body = `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`;
   let sent = false;
-  if (process.env.SLACK_WEBHOOK_URL) {
+  if (slack) {
     try {
-      const res = await fetch(process.env.SLACK_WEBHOOK_URL, {
+      const res = await fetch(slack, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: `*${title}*\n${body}` }),
@@ -69,9 +74,9 @@ export async function notify(run: Run, items: Attention[], path = `/app/${run.id
       console.error("slack notification failed", err);
     }
   }
-  if (process.env.NOTIFY_EMAIL && mailerConfigured()) {
+  if (email && mailerConfigured()) {
     try {
-      await sendMail({ to: process.env.NOTIFY_EMAIL, fromName: "Nabloki", subject: title, text: body });
+      await sendMail({ to: email, fromName: "Nabloki", subject: title, text: body });
       sent = true;
     } catch (err) {
       console.error("email notification failed", err);

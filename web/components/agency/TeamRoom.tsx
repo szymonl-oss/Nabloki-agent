@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
+import { Integrations } from "./Integrations";
 import { fieldClass } from "./NewClientForm";
 
 type Member = { email: string; name: string; role: "owner" | "member" };
@@ -127,6 +128,8 @@ export function TeamRoom() {
       </header>
 
       {workspace ? <Branding key={workspace.id} /> : null}
+
+      <Integrations clientId={null} />
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="members-title">
         <h2 id="members-title" className="text-lg font-semibold tracking-tight">

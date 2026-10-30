@@ -5,7 +5,8 @@ import { analyzeComments, demoComments, type CommentsAnalysis } from "./comments
 import { composeBody, gate } from "../outreach/policy";
 import type { Deal } from "../outreach/schemas";
 import { newMessage, now, pushEvent, replySubject, timeScale, withDeal } from "../outreach/state";
-import { salesForCode, shopifyConfigured } from "../production/shopify";
+import { shopifyFor } from "../integrations/accounts";
+import { salesForCode } from "../production/shopify";
 import { getRun } from "../store";
 import { CHECKPOINT_DAYS, parseCount, rateCollaboration, STATS_REQUEST_DAY } from "./policy";
 import type { Results, ResultSnapshot } from "./schemas";
@@ -83,8 +84,9 @@ export async function resultsStep(runId: string) {
           const base = [8, 2, 15, 1, 10, 4][index % 6];
           const orders = base * (due === 1 ? 1 : due === 7 ? 3 : 4);
           snaps.push({ at, source: "shopify", views: null, likes: null, comments: null, orders, revenue: orders * 249, currency: o.settings.currency });
-        } else if (p.discount.source === "shopify" && shopifyConfigured()) {
-          const s = await salesForCode(p.discount.code, since).catch(() => null);
+        } else if (p.discount.source === "shopify") {
+          const shop = await shopifyFor(run);
+          const s = shop ? await salesForCode(p.discount.code, since, shop).catch(() => null) : null;
           if (s) snaps.push({ at, source: "shopify", views: null, likes: null, comments: null, orders: s.orders, revenue: s.revenue, currency: s.currency });
         }
       }

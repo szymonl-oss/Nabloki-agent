@@ -7,7 +7,8 @@ import { getRun } from "../store";
 import { claudeProductionEngine, demoProductionEngine, type ProductionContext, type ProductionEngine } from "./engine";
 import { checkContent, defaultProductionSettings, discountCodeFor, fillTemplate, isContractAcceptance, mergeReview } from "./policy";
 import type { Production } from "./schemas";
-import { createDiscountCode, createSeedingDraftOrder, shopifyConfigured } from "./shopify";
+import { shopifyFor } from "../integrations/accounts";
+import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 
 const MAX_CHANGE_ROUNDS = 2;
@@ -75,9 +76,10 @@ export async function productionStep(runId: string) {
       if (ctx.production.discountPercent > 0) {
         const code = discountCodeFor(deal.creatorName);
         let source: "shopify" | "local" = "local";
-        if (!run.demo && shopifyConfigured()) {
+        const shop = run.demo ? null : await shopifyFor(run);
+        if (shop) {
           try {
-            await createDiscountCode(code, ctx.production.discountPercent, `Nabloki: ${deal.creatorName}`);
+            await createDiscountCode(code, ctx.production.discountPercent, `Nabloki: ${deal.creatorName}`, shop);
             source = "shopify";
           } catch (err) {
             console.error("shopify discount failed", err);
@@ -111,9 +113,10 @@ export async function productionStep(runId: string) {
     if (p.address && p.shipping.status === "waiting_address") {
       let status: Production["shipping"]["status"] = "manual";
       let orderRef: string | null = null;
-      if (!run.demo && shopifyConfigured() && ctx.production.shopifyVariantIds.length) {
+      const shop = run.demo || !ctx.production.shopifyVariantIds.length ? null : await shopifyFor(run);
+      if (shop) {
         try {
-          orderRef = await createSeedingDraftOrder(ctx.production.shopifyVariantIds, `${deal.creatorName} (${deal.email})\n${p.address}\nNabloki: ${ctx.campaign.name}`);
+          orderRef = await createSeedingDraftOrder(ctx.production.shopifyVariantIds, `${deal.creatorName} (${deal.email})\n${p.address}\nNabloki: ${ctx.campaign.name}`, shop);
           status = "ordered";
         } catch (err) {
           console.error("shopify draft order failed", err);

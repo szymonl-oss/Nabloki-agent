@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { CheckIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 
-const ITEMS = ["brand", "client", "campaign", "share", "team"] as const;
+const ITEMS = ["brand", "client", "mailbox", "campaign", "share", "team"] as const;
 
 /** First steps for a new agency, ticked off from what it has actually done. */
 export function GettingStarted() {
@@ -19,6 +19,7 @@ export function GettingStarted() {
   const href: Record<(typeof ITEMS)[number], string> = {
     brand: "/app/team",
     client: "/app?new=1",
+    mailbox: firstClient ? `/app/c/${firstClient.id}` : "/app/team",
     campaign: firstClient ? `/app/c/${firstClient.id}` : "/app?new=1",
     share: firstClient?.lastRun ? `/app/${firstClient.lastRun.id}?tab=client` : firstClient ? `/app/c/${firstClient.id}` : "/app?new=1",
     team: "/app/team",

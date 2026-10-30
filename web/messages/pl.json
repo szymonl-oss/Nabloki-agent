@@ -480,7 +480,7 @@
       "save": "Zapisz ramy",
       "saved": "Zapisano",
       "errors": {
-        "mailbox_not_configured": "Nie ma skonfigurowanej skrzynki. Dodaj SMTP_HOST, SMTP_USER i SMTP_PASS w .env.local (np. Gmail z hasłem aplikacji).",
+        "mailbox_not_configured": "Ten klient nie ma podłączonej skrzynki. Podłącz ją na stronie klienta w sekcji „Integracje” (Google, Microsoft albo SMTP).",
         "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie."
       }
     },
@@ -1162,7 +1162,86 @@
         "team": {
           "title": "Zaproś zespół",
           "hint": "Wszyscy widzą tych samych klientów"
+        },
+        "mailbox": {
+          "title": "Podłącz skrzynkę",
+          "hint": "Negocjator pisze z adresu klienta"
         }
+      }
+    },
+    "integrations": {
+      "titleClient": "Integracje klienta",
+      "titleAgency": "Integracje agencji",
+      "subtitleClient": "Skrzynka, z której Negocjator pisze w imieniu tej marki, i jej sklep. Bez własnych ustawień klient korzysta z domyślnych agencji.",
+      "subtitleAgency": "Domyślna skrzynka i sklep dla klientów bez własnych oraz gdzie wysyłać powiadomienia „Do Twojej decyzji”.",
+      "noSecretKey": "Administrator musi ustawić NABLOKI_SECRET_KEY w ustawieniach środowiska, żeby bezpiecznie zapisywać hasła i tokeny.",
+      "mailbox": "Skrzynka e-mail",
+      "mailboxHint": "Brak skrzynki: Negocjator nie wyśle maili do twórców.",
+      "shopifyHint": "Opcjonalnie: kody rabatowe, zamówienia produktów dla twórców i sprzedaż z kodów.",
+      "notify": "Powiadomienia",
+      "notifyHint": "Slack i/lub e-mail, gdy coś czeka na decyzję.",
+      "inherited": "Domyślna agencji: {label}",
+      "ok": "działa",
+      "error": "błąd",
+      "test": "Testuj",
+      "remove": "Odłącz",
+      "confirmRemove": "Odłączyć to konto? Zapisane hasło lub token zostaną usunięte.",
+      "removed": "Odłączono",
+      "saved": "Połączono",
+      "save": "Zapisz",
+      "testOk": "Połączenie działa",
+      "testFailed": "Połączenie nie działa",
+      "testing": "Sprawdzam połączenie…",
+      "testAndSave": "Sprawdź i połącz",
+      "oauthMissing": "Wymaga kluczy aplikacji OAuth w ustawieniach środowiska (GOOGLE_CLIENT_ID / MICROSOFT_CLIENT_ID).",
+      "preset": "Dostawca",
+      "presets": {
+        "gmail": "Gmail / Google Workspace",
+        "microsoft": "Microsoft 365",
+        "other": "Inny"
+      },
+      "appPasswordHint": "Przy Gmailu i Microsoft 365 użyj hasła aplikacji, nie głównego hasła. Zapisujemy je zaszyfrowane.",
+      "shopifyHow": "W Shopify: Ustawienia → Aplikacje → Utwórz aplikację niestandardową, uprawnienia: rabaty, zamówienia robocze, zamówienia (odczyt). Wklej token Admin API.",
+      "connect": {
+        "google": "Połącz Google",
+        "microsoft": "Połącz Microsoft",
+        "smtp": "Inna skrzynka (SMTP/IMAP)",
+        "shopify": "Połącz Shopify",
+        "notify": "Ustaw powiadomienia"
+      },
+      "providers": {
+        "google": "Google",
+        "microsoft": "Microsoft",
+        "smtp": "SMTP/IMAP",
+        "shopify": "Shopify",
+        "slack": "Slack / e-mail"
+      },
+      "fields": {
+        "user": "Adres skrzynki (login)",
+        "pass": "Hasło aplikacji",
+        "from": "Nadawca (opcjonalnie)",
+        "fromHint": "domyślnie adres skrzynki",
+        "smtpHost": "Serwer SMTP",
+        "smtpPort": "Port SMTP",
+        "imapHost": "Serwer IMAP",
+        "imapPort": "Port IMAP",
+        "domain": "Domena sklepu",
+        "token": "Token Admin API",
+        "slack": "Webhook Slacka",
+        "notifyEmail": "E-mail do powiadomień"
+      },
+      "oauth": {
+        "connected": "Skrzynka połączona",
+        "cancelled": "Anulowano łączenie",
+        "failed": "Nie udało się połączyć skrzynki"
+      },
+      "errors": {
+        "connection_failed": "Nie udało się połączyć. Sprawdź dane",
+        "host_not_allowed": "Ten adres serwera jest niedozwolony.",
+        "invalid_shop_domain": "Podaj domenę w formacie marka.myshopify.com.",
+        "invalid_slack_webhook": "To nie wygląda na webhook Slacka.",
+        "secret_key_missing": "Brak NABLOKI_SECRET_KEY w ustawieniach środowiska.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
     }
   },

@@ -7,7 +7,8 @@ import { resultsStep } from "../results/runner";
 import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
-import { fetchInbound, mailerConfigured, sendMail } from "./mailer";
+import { hasMailbox, mailboxFor } from "../integrations/accounts";
+import { fetchInbound, sendMail, type MailAccount } from "./mailer";
 import {
   composeBody,
   DAY_MS,
@@ -51,7 +52,7 @@ export class OutreachError extends Error {}
 export async function startOutreach(runId: string, creatorIds: string[], settings: OutreachSettings) {
   const run = await getRun(runId);
   if (!run) throw new OutreachError("not_found");
-  if (!run.demo && !mailOverride && !mailerConfigured()) throw new OutreachError("mailbox_not_configured");
+  if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
 
   // People who opted out in an earlier campaign of this brand are never contacted again.
   const memory = await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId });
@@ -215,6 +216,8 @@ async function sendDue(runId: string) {
       .map((m) => ({ deal: d, message: m })),
   );
   let budget = o.settings.dailyLimit - sentInLastDay(o, now());
+  // Resolved on the first real send (refreshing an OAuth token if needed), then reused.
+  let account: MailAccount | null | undefined;
 
   for (const { deal, message } of due) {
     if (!deal.email || ["opted_out", "stopped", "declined"].includes(deal.status)) continue;
@@ -236,6 +239,7 @@ async function sendDue(runId: string) {
         messageId = `<demo-${message.id}@nabloki.local>`;
       } else {
         const send = mailOverride?.send ?? sendMail;
+        account ??= await mailboxFor(run);
         ({ messageId } = await send({
           to: deal.email,
           fromName: o.settings.senderName,
@@ -243,7 +247,7 @@ async function sendDue(runId: string) {
           text: message.body,
           inReplyTo: lastInbound?.messageId ?? null,
           references: previousIds,
-        }));
+        }, account));
       }
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -298,10 +302,12 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
   } else {
     const fetch = mailOverride?.fetch ?? fetchInbound;
     const since = new Date(new Date(o.createdAt).getTime() - DAY_MS);
-    const mails = await fetch(since, open.map((d) => d.email!)).catch((err) => {
-      console.error("fetchInbound failed", err);
-      return [];
-    });
+    const mails = await mailboxFor(run)
+      .then((account) => fetch(since, open.map((d) => d.email!), account))
+      .catch((err) => {
+        console.error("fetchInbound failed", err);
+        return [];
+      });
     const seen = new Set(o.deals.flatMap((d) => d.messages.map((m) => m.messageId)).filter(Boolean));
     for (const mail of mails) {
       if (mail.messageId && seen.has(mail.messageId)) continue;

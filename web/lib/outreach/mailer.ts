@@ -23,22 +23,48 @@ export type InboundMail = {
   date: string;
 };
 
-export function mailerConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+/** A mailbox to send from and read replies in: a password (app password) or an OAuth access token. */
+export type MailAccount = {
+  host: string;
+  port: number;
+  imapHost: string;
+  imapPort: number;
+  user: string;
+  from: string;
+  auth: { pass: string } | { accessToken: string };
+};
+
+/** The installation-wide mailbox from environment variables (system emails, and the fallback). */
+export function envMailAccount(): MailAccount | null {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
+  return {
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT ?? 465),
+    imapHost: process.env.IMAP_HOST ?? process.env.SMTP_HOST.replace(/^smtp\./, "imap."),
+    imapPort: Number(process.env.IMAP_PORT ?? 993),
+    user: process.env.IMAP_USER ?? process.env.SMTP_USER,
+    from: process.env.SMTP_FROM ?? process.env.SMTP_USER,
+    auth: { pass: process.env.IMAP_PASS ?? process.env.SMTP_PASS },
+  };
 }
 
-const smtpPort = () => Number(process.env.SMTP_PORT ?? 465);
+export function mailerConfigured() {
+  return envMailAccount() !== null;
+}
 
-export async function sendMail(mail: OutgoingMail): Promise<{ messageId: string }> {
-  const transport = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: smtpPort(),
-    secure: smtpPort() === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+function transportFor(account: MailAccount) {
+  return nodemailer.createTransport({
+    host: account.host,
+    port: account.port,
+    secure: account.port === 465,
+    auth: "accessToken" in account.auth ? { type: "OAuth2", user: account.user, accessToken: account.auth.accessToken } : { user: account.user, pass: account.auth.pass },
   });
-  const from = process.env.SMTP_FROM ?? process.env.SMTP_USER!;
-  const info = await transport.sendMail({
-    from: { name: mail.fromName, address: from },
+}
+
+export async function sendMail(mail: OutgoingMail, account: MailAccount | null = envMailAccount()): Promise<{ messageId: string }> {
+  if (!account) throw new Error("mailbox_not_configured");
+  const info = await transportFor(account).sendMail({
+    from: { name: mail.fromName, address: account.from },
     to: mail.to,
     subject: mail.subject,
     text: mail.text,
@@ -48,20 +74,32 @@ export async function sendMail(mail: OutgoingMail): Promise<{ messageId: string 
   return { messageId: info.messageId };
 }
 
+/** Checks both sides of a mailbox before it's saved: SMTP login, then IMAP login. */
+export async function verifyMailAccount(account: MailAccount) {
+  await transportFor(account).verify();
+  const client = imapClient(account);
+  await client.connect();
+  await client.logout().catch(() => {});
+}
+
+function imapClient(account: MailAccount) {
+  return new ImapFlow({
+    host: account.imapHost,
+    port: account.imapPort,
+    secure: account.imapPort === 993,
+    auth: "accessToken" in account.auth ? { user: account.user, accessToken: account.auth.accessToken } : { user: account.user, pass: account.auth.pass },
+    logger: false,
+  });
+}
+
 /**
  * Messages in the inbox from the given senders since `since`. Nothing is changed in
  * the mailbox (no read flags), so it's safe on a shared inbox; the caller skips
  * messages it has already processed by Message-ID.
  */
-export async function fetchInbound(since: Date, fromAddresses: string[]): Promise<InboundMail[]> {
-  if (!mailerConfigured() || fromAddresses.length === 0) return [];
-  const client = new ImapFlow({
-    host: process.env.IMAP_HOST ?? process.env.SMTP_HOST!.replace(/^smtp\./, "imap."),
-    port: Number(process.env.IMAP_PORT ?? 993),
-    secure: true,
-    auth: { user: process.env.IMAP_USER ?? process.env.SMTP_USER!, pass: process.env.IMAP_PASS ?? process.env.SMTP_PASS! },
-    logger: false,
-  });
+export async function fetchInbound(since: Date, fromAddresses: string[], account: MailAccount | null = envMailAccount()): Promise<InboundMail[]> {
+  if (!account || fromAddresses.length === 0) return [];
+  const client = imapClient(account);
   const out: InboundMail[] = [];
   await client.connect();
   const lock = await client.getMailboxLock("INBOX");

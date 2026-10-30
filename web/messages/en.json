@@ -480,7 +480,7 @@
       "save": "Save limits",
       "saved": "Saved",
       "errors": {
-        "mailbox_not_configured": "No mailbox is set up. Add SMTP_HOST, SMTP_USER and SMTP_PASS to .env.local (e.g. Gmail with an app password).",
+        "mailbox_not_configured": "This client has no mailbox connected. Connect one on the client's page under \"Integrations\" (Google, Microsoft or SMTP).",
         "generic": "Couldn't start the Negotiator. Please try again."
       }
     },
@@ -1162,7 +1162,86 @@
         "team": {
           "title": "Invite your team",
           "hint": "Everyone sees the same clients"
+        },
+        "mailbox": {
+          "title": "Connect a mailbox",
+          "hint": "The Negotiator writes from the client's address"
         }
+      }
+    },
+    "integrations": {
+      "titleClient": "Client integrations",
+      "titleAgency": "Agency integrations",
+      "subtitleClient": "The mailbox the Negotiator writes from for this brand, and its store. Without its own, the client uses the agency's defaults.",
+      "subtitleAgency": "The default mailbox and store for clients without their own, and where \"needs you\" notifications go.",
+      "noSecretKey": "An administrator needs to set NABLOKI_SECRET_KEY in the environment settings so passwords and tokens can be stored securely.",
+      "mailbox": "Mailbox",
+      "mailboxHint": "No mailbox: the Negotiator can't email creators.",
+      "shopifyHint": "Optional: discount codes, product orders for creators and sales from codes.",
+      "notify": "Notifications",
+      "notifyHint": "Slack and/or email when something needs a decision.",
+      "inherited": "Agency default: {label}",
+      "ok": "working",
+      "error": "error",
+      "test": "Test",
+      "remove": "Disconnect",
+      "confirmRemove": "Disconnect this account? The stored password or token will be deleted.",
+      "removed": "Disconnected",
+      "saved": "Connected",
+      "save": "Save",
+      "testOk": "Connection works",
+      "testFailed": "Connection failed",
+      "testing": "Checking the connection…",
+      "testAndSave": "Check and connect",
+      "oauthMissing": "Needs OAuth app keys in the environment settings (GOOGLE_CLIENT_ID / MICROSOFT_CLIENT_ID).",
+      "preset": "Provider",
+      "presets": {
+        "gmail": "Gmail / Google Workspace",
+        "microsoft": "Microsoft 365",
+        "other": "Other"
+      },
+      "appPasswordHint": "For Gmail and Microsoft 365 use an app password, not the main password. We store it encrypted.",
+      "shopifyHow": "In Shopify: Settings → Apps → Develop apps → create a custom app with discounts, draft orders and orders (read) access. Paste the Admin API token.",
+      "connect": {
+        "google": "Connect Google",
+        "microsoft": "Connect Microsoft",
+        "smtp": "Other mailbox (SMTP/IMAP)",
+        "shopify": "Connect Shopify",
+        "notify": "Set up notifications"
+      },
+      "providers": {
+        "google": "Google",
+        "microsoft": "Microsoft",
+        "smtp": "SMTP/IMAP",
+        "shopify": "Shopify",
+        "slack": "Slack / email"
+      },
+      "fields": {
+        "user": "Mailbox address (login)",
+        "pass": "App password",
+        "from": "Sender (optional)",
+        "fromHint": "defaults to the mailbox address",
+        "smtpHost": "SMTP server",
+        "smtpPort": "SMTP port",
+        "imapHost": "IMAP server",
+        "imapPort": "IMAP port",
+        "domain": "Store domain",
+        "token": "Admin API token",
+        "slack": "Slack webhook",
+        "notifyEmail": "Notification email"
+      },
+      "oauth": {
+        "connected": "Mailbox connected",
+        "cancelled": "Connection cancelled",
+        "failed": "Couldn't connect the mailbox"
+      },
+      "errors": {
+        "connection_failed": "Couldn't connect. Check the details",
+        "host_not_allowed": "This server address isn't allowed.",
+        "invalid_shop_domain": "Use the brand.myshopify.com domain.",
+        "invalid_slack_webhook": "That doesn't look like a Slack webhook.",
+        "secret_key_missing": "NABLOKI_SECRET_KEY is missing from the environment settings.",
+        "generic": "Something went wrong. Please try again."
       }
     }
   },
