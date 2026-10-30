@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { fieldClass } from "./NewClientForm";
 
-type Data = { connections: PublicConnection[]; oauth: { google: boolean; microsoft: boolean }; secrets: boolean };
+type Data = { connections: PublicConnection[]; oauth: { google: boolean; microsoft: boolean }; slack: boolean; secrets: boolean };
 
 const PRESETS = {
   gmail: { smtpHost: "smtp.gmail.com", smtpPort: "465", imapHost: "imap.gmail.com", imapPort: "993" },
@@ -252,6 +252,20 @@ export function Integrations({ clientId }: { clientId: string | null }) {
       {clientId === null ? (
         <>
           <Row kind="notify" title={t("notify")} hint={t("notifyHint")} own={own("notify")} parent={inherited("notify")} onTest={test} onRemove={remove} />
+          {data.secrets && own("notify")?.provider !== "slack_app" ? (
+            <div className="flex flex-col gap-2 rounded-2xl border border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted">{t("slackApp.hint")}</p>
+              {data.slack ? (
+                <a href={`/api/integrations/slack/start?locale=${locale}`} className={buttonClass("secondary", "h-10 shrink-0 px-4 text-sm")}>
+                  {t("slackApp.connect")}
+                </a>
+              ) : (
+                <span title={t("slackApp.missing")} className={buttonClass("secondary", "h-10 shrink-0 cursor-not-allowed px-4 text-sm opacity-50")}>
+                  {t("slackApp.connect")}
+                </span>
+              )}
+            </div>
+          ) : null}
           {!own("notify") && data.secrets ? (
             form === "notify" ? (
               <form onSubmit={(e) => save(e, "notify")} className="flex flex-col gap-4 rounded-2xl border border-line-strong p-4">

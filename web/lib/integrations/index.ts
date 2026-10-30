@@ -6,12 +6,14 @@ import { decryptJson, encryptJson } from "../crypto";
 import { kvDelete, kvGet, kvList, kvSet } from "../kv";
 
 export type ConnectionKind = "mailbox" | "shopify" | "notify";
-export type Provider = "google" | "microsoft" | "smtp" | "shopify" | "slack";
+export type Provider = "google" | "microsoft" | "smtp" | "shopify" | "slack" | "slack_app";
 
 export type SmtpSecret = { smtpHost: string; smtpPort: number; imapHost: string; imapPort: number; user: string; pass: string; from: string };
 export type OAuthSecret = { email: string; refreshToken: string; accessToken: string | null; expiresAt: number };
 export type ShopifySecret = { domain: string; token: string };
-export type NotifySecret = { slackWebhook: string | null; email: string | null };
+export type SlackApp = { botToken: string; teamId: string; teamName: string; channel: string; channelId: string };
+/** `slackApp`: installed through "Add to Slack", so notifications get approval buttons. */
+export type NotifySecret = { slackWebhook: string | null; email: string | null; slackApp?: SlackApp | null };
 
 export type Connection = {
   id: string;

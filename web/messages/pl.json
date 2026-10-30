@@ -1286,7 +1286,8 @@
         "microsoft": "Microsoft",
         "smtp": "SMTP/IMAP",
         "shopify": "Shopify",
-        "slack": "Slack / e-mail"
+        "slack": "Slack / e-mail",
+        "slack_app": "Aplikacja Slack (z przyciskami)"
       },
       "fields": {
         "user": "Adres skrzynki (login)",
@@ -1314,6 +1315,11 @@
         "invalid_slack_webhook": "To nie wygląda na webhook Slacka.",
         "secret_key_missing": "Brak NABLOKI_SECRET_KEY w ustawieniach środowiska.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      },
+      "slackApp": {
+        "hint": "Aplikacja Slack: powiadomienia z przyciskami „Zatwierdź i wyślij” i „Nie wysyłaj”. Zespół decyduje prosto ze Slacka, także na telefonie.",
+        "connect": "Dodaj do Slacka",
+        "missing": "Aplikacja Slack nie jest skonfigurowana w tej instalacji (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET)."
       }
     },
     "collabs": {

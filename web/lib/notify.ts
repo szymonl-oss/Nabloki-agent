@@ -4,8 +4,15 @@ import { notifyTargets } from "./integrations/accounts";
 import { mailerConfigured, sendMail } from "./outreach/mailer";
 import { freshClientFeedback, type Run } from "./agent/schemas";
 import { siteUrl } from "./site";
+import { slackBlocks } from "./integrations/slack";
 
-export type Attention = { key: string; text: string };
+export type Attention = {
+  key: string;
+  text: string;
+  dealId?: string;
+  /** A message waiting for approval: Slack shows its text with Approve / Don't send buttons. */
+  approve?: { messageId: string; preview: string };
+};
 
 /** Everything in a run that currently waits for a person, with a stable key per item. */
 export function attentionItems(run: Run): Attention[] {
@@ -21,10 +28,13 @@ export function attentionItems(run: Run): Attention[] {
   if (!o) return items;
   for (const d of o.deals) {
     if (d.status === "needs_you" && d.escalation) {
-      items.push({ key: `esc:${d.id}:${d.messages.length}`, text: `${d.creatorName}: ${d.escalation.summary || (pl ? "eskalacja" : "escalation")}` });
+      items.push({ key: `esc:${d.id}:${d.messages.length}`, dealId: d.id, text: `${d.creatorName}: ${d.escalation.summary || (pl ? "eskalacja" : "escalation")}` });
     }
     for (const m of d.messages) {
-      if (m.status === "awaiting_approval") items.push({ key: `msg:${m.id}`, text: `${d.creatorName}: ${pl ? "wiadomość czeka na akceptację" : "message awaiting approval"}` });
+      if (m.status === "awaiting_approval") {
+        const preview = m.body.length > 700 ? `${m.body.slice(0, 700)}…` : m.body;
+        items.push({ key: `msg:${m.id}`, dealId: d.id, text: `${d.creatorName}: ${pl ? "wiadomość czeka na akceptację" : "message awaiting approval"}`, approve: { messageId: m.id, preview } });
+      }
     }
     const task = d.production?.task;
     if (task) {
@@ -37,7 +47,7 @@ export function attentionItems(run: Run): Attention[] {
         pay_invoice: ["faktura do zapłaty", "invoice to pay"],
         comment_alert: ["niepokojące komentarze pod postem", "worrying comments under the post"],
       };
-      items.push({ key: `task:${d.id}:${task.kind}:${d.production!.reviews.length}`, text: `${d.creatorName}: ${(label[task.kind] ?? [task.kind, task.kind])[pl ? 0 : 1]}` });
+      items.push({ key: `task:${d.id}:${task.kind}:${d.production!.reviews.length}`, dealId: d.id, text: `${d.creatorName}: ${(label[task.kind] ?? [task.kind, task.kind])[pl ? 0 : 1]}` });
     }
   }
   return items;
@@ -47,14 +57,16 @@ export function notificationsConfigured() {
   return Boolean(process.env.SLACK_WEBHOOK_URL || (process.env.NOTIFY_EMAIL && mailerConfigured()));
 }
 
-async function send(targets: { slack: string | null; email: string | null }, title: string, body: string) {
+type Targets = { slack: string | null; email: string | null; slackApp: boolean };
+
+async function send(targets: Targets, title: string, body: string, blocks?: unknown[]) {
   let sent = false;
   if (targets.slack) {
     try {
       const res = await fetch(targets.slack, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: `*${title}*\n${body}` }),
+        body: JSON.stringify(blocks ? { text: title, blocks } : { text: `*${title}*\n${body}` }),
         signal: AbortSignal.timeout(10_000),
       });
       sent = res.ok || sent;
@@ -74,9 +86,11 @@ async function send(targets: { slack: string | null; email: string | null }, tit
 }
 
 /** The agency's Slack/email, or the installation's when the agency hasn't set its own. */
-async function targetsFor(workspaceId: string | undefined) {
+async function targetsFor(workspaceId: string | undefined): Promise<Targets> {
   const own = await notifyTargets({ workspaceId }).catch(() => null);
-  return own ? { slack: own.slackWebhook, email: own.email } : { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null };
+  return own
+    ? { slack: own.slackWebhook, email: own.email, slackApp: Boolean(own.slackApp) }
+    : { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null, slackApp: false };
 }
 
 /** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
@@ -89,7 +103,9 @@ export async function notify(run: Run, items: Attention[], path = `/app/${run.id
   const title = pl
     ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
     : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
-  return send(targets, title, `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`);
+  // Only our own Slack app can receive button clicks; a plain webhook gets text and a link.
+  const blocks = targets.slackApp ? slackBlocks(run, title, items, (p) => `${siteUrl}/${run.locale}${p}`) : undefined;
+  return send(targets, title, `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`, blocks);
 }
 
 /** A message for the whole agency (e.g. the daily calendar digest). */

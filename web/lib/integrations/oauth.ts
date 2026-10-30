@@ -50,9 +50,12 @@ type State = { ws: string; client: string | null; user: string; exp: number; n: 
 
 const STATE_TTL_MS = 10 * 60 * 1000;
 
+/** Short-lived, signed and tied to the person who started the flow. */
+export const signedState = (state: Omit<State, "exp" | "n">) => sign(Buffer.from(JSON.stringify({ ...state, exp: Date.now() + STATE_TTL_MS, n: randomBytes(8).toString("hex") })).toString("base64url"));
+
 export function authorizeUrl(p: OAuthProvider, origin: string, state: Omit<State, "exp" | "n">) {
   const cfg = PROVIDERS[p];
-  const signed = sign(Buffer.from(JSON.stringify({ ...state, exp: Date.now() + STATE_TTL_MS, n: randomBytes(8).toString("hex") })).toString("base64url"));
+  const signed = signedState(state);
   const params = new URLSearchParams({
     client_id: cfg.clientId()!,
     redirect_uri: redirectUri(origin, p),

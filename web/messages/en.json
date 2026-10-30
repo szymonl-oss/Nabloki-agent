@@ -1286,7 +1286,8 @@
         "microsoft": "Microsoft",
         "smtp": "SMTP/IMAP",
         "shopify": "Shopify",
-        "slack": "Slack / email"
+        "slack": "Slack / email",
+        "slack_app": "Slack app (with buttons)"
       },
       "fields": {
         "user": "Mailbox address (login)",
@@ -1314,6 +1315,11 @@
         "invalid_slack_webhook": "That doesn't look like a Slack webhook.",
         "secret_key_missing": "NABLOKI_SECRET_KEY is missing from the environment settings.",
         "generic": "Something went wrong. Please try again."
+      },
+      "slackApp": {
+        "hint": "Slack app: notifications with \"Approve and send\" and \"Don't send\" buttons. The team decides right in Slack, on mobile too.",
+        "connect": "Add to Slack",
+        "missing": "The Slack app isn't configured in this installation (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET)."
       }
     },
     "collabs": {
