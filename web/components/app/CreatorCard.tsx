@@ -55,8 +55,8 @@ export function CreatorCard({
   const money = (currency: string) => new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 });
 
   const badge =
-    creator.metricsSource === "youtube_api"
-      ? { text: t("verified"), cls: "border-success/30 bg-success/10 text-success" }
+    creator.metricsSource === "youtube_api" || creator.metricsSource === "social_api"
+      ? { text: t(creator.metricsSource === "social_api" ? "verifiedSocial" : "verified"), cls: "border-success/30 bg-success/10 text-success" }
       : creator.metricsSource === "demo"
         ? { text: t("demo"), cls: "border-violet/30 bg-violet/10 text-violet" }
         : { text: t("estimate"), cls: "border-line-strong bg-white/[0.04] text-muted" };
@@ -109,6 +109,8 @@ export function CreatorCard({
               <p className="text-xs text-muted">
                 {p.followers !== null ? `${compact.format(p.followers)} ${t("followers")}` : "—"}
                 {p.avgViews !== null ? ` · ${compact.format(p.avgViews)} ${t("avgViews")}` : ""}
+                {typeof p.engagementRate === "number" ? ` · ${t("engagement", { value: (p.engagementRate * 100).toLocaleString(locale, { maximumFractionDigits: 1 }) })}` : ""}
+                {p.lastPostAt ? ` · ${t("lastPost", { date: new Date(p.lastPostAt).toLocaleDateString(locale, { day: "numeric", month: "short" }) })}` : ""}
               </p>
             </div>
           </li>

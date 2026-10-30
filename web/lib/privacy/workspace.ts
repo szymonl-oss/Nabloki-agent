@@ -31,6 +31,7 @@ export async function deleteWorkspaceData(workspaceId: string) {
     // Without the account, its sessions no longer resolve to anyone.
     await kvDelete("users", u.email);
   }
+  for (const u of (await kvList<{ workspaceId?: string; month?: string }>("apidirectUsage")).filter((x) => x.workspaceId === workspaceId)) await kvDelete("apidirectUsage", `${workspaceId}:${u.month}`);
   await kvDelete("workspaces", workspaceId);
   return { campaigns: runs.length, people: people.length };
 }

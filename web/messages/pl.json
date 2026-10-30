@@ -298,7 +298,7 @@
         "campaigns_done": "Gotowe koncepcje: {count}",
         "creators_start": "Szukam twórców do „{detail}”",
         "creators_done": "„{detail}”: {count, plural, one {# twórca} few {# twórców} other {# twórców}} po weryfikacji",
-        "verified": "Zweryfikowane w YouTube API: {count}",
+        "verified": "Zweryfikowane w danych platform: {count}",
         "questions_start": "Analizuję, co Ci nie pasowało",
         "questions_done": "Mam {count, plural, one {# pytanie} few {# pytania} other {# pytań}}",
         "correction": "Uwzględniam poprawkę: {detail}",
@@ -380,7 +380,10 @@
         "mid": "Średni",
         "macro": "Makro"
       },
-      "new": "Nowy"
+      "new": "Nowy",
+      "verifiedSocial": "Liczby z danych platform",
+      "engagement": "ER {value}%",
+      "lastPost": "ostatni post {date}"
     },
     "vote": {
       "up": "Pasuje",
@@ -813,7 +816,7 @@
     "write": "Napisz podsumowanie",
     "writing": "Piszę…",
     "rewrite": "Napisz ponownie",
-    "note": "Liczby liczy kod: sprzedaż z kodów rabatowych (Shopify), wyświetlenia z YouTube API albo od twórców (szacunek). Agent tylko je opisuje.",
+    "note": "Liczby liczy kod: sprzedaż z kodów rabatowych (Shopify), wyświetlenia z danych platform (YouTube, Instagram, TikTok) albo od twórców (szacunek). Agent tylko je opisuje.",
     "error": "Nie udało się napisać podsumowania."
   },
   "auth": {
@@ -1528,6 +1531,12 @@
         "readOnly": "Konto jest w trybie tylko do odczytu: agent nie zaczyna nowych kampanii ani nie wysyła wiadomości.",
         "cta": "Wybierz plan",
         "askOwner": "Poproś właściciela agencji o wybranie planu."
+      },
+      "social": {
+        "title": "Dane z social media w tym miesiącu",
+        "usedOf": "{used} z {limit} zapytań",
+        "used": "{used} zapytań",
+        "hint": "Weryfikacja twórców, statystyki postów i komentarze z Instagrama, TikToka i YouTube. Po wykorzystaniu limitu agent do końca miesiąca wraca do szacunków i statystyk od twórców."
       }
     },
     "rates": {
@@ -1557,7 +1566,7 @@
         "agency": "Wasze dane · {n}",
         "market": "Szacunek rynkowy"
       },
-      "note": "Stawki rynkowe są orientacyjne (polski rynek, za post) i służą tylko jako punkt wyjścia. ROAS liczymy ze sprzedaży z kodów rabatowych (Shopify), wyświetlenia z YouTube API lub od twórców."
+      "note": "Stawki rynkowe są orientacyjne (polski rynek, za post) i służą tylko jako punkt wyjścia. ROAS liczymy ze sprzedaży z kodów rabatowych (Shopify), wyświetlenia z danych platform lub od twórców."
     },
     "offer": {
       "title": "Budżet i prognoza dla klienta",
@@ -1771,7 +1780,7 @@
         {
           "h": "Skąd mamy dane twórców i podstawa prawna",
           "p": [
-            "Agent korzysta wyłącznie z informacji publicznie dostępnych (strony twórców, profile w mediach społecznościowych, oficjalne API YouTube). Podstawą jest prawnie uzasadniony interes agencji i jej klienta w nawiązaniu współpracy marketingowej (art. 6 ust. 1 lit. f RODO).",
+            "Agent korzysta wyłącznie z informacji publicznie dostępnych (strony twórców, profile w mediach społecznościowych, oficjalne API YouTube oraz publiczne dane profili i postów z Instagrama, TikToka i YouTube pobierane przez API Direct). Podstawą jest prawnie uzasadniony interes agencji i jej klienta w nawiązaniu współpracy marketingowej (art. 6 ust. 1 lit. f RODO).",
             "Każda pierwsza wiadomość informuje, skąd pochodzi adres, i daje możliwość wypisania się. Wypis jest respektowany automatycznie i trwale."
           ]
         },
@@ -1793,7 +1802,7 @@
         {
           "h": "Podmioty przetwarzające i bezpieczeństwo",
           "p": [
-            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta), API Direct (publiczne dane z mediów społecznościowych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
             "Dane są szyfrowane w transmisji, hasła i tokeny integracji szyfrowane w spoczynku, dostęp mają wyłącznie osoby z danej agencji."
           ]
         },

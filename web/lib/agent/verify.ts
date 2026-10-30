@@ -1,3 +1,5 @@
+import { apiDirectEnabled, recentPosts, socialProfile, SOCIAL_PLATFORMS, type SocialPlatform } from "./apidirect";
+import { profileMetrics, redFlags, tierFromFollowers } from "./socialMetrics";
 import { channelFromUrl, youtubeEnabled, type YouTubeChannel } from "./youtube";
 import type { CreatorDraft, Platform, VerifiedProfile } from "./schemas";
 
@@ -43,63 +45,126 @@ export function creatorKeys(c: { name: string; profiles: { url: string }[] }) {
   return [`name:${c.name.trim().toLowerCase()}`, ...c.profiles.map((p) => `url:${p.url.toLowerCase()}`)];
 }
 
-type LookupYouTube = (url: string) => Promise<YouTubeChannel | null>;
+export type LookupResult =
+  | { status: "found"; source: "youtube_api" | "social_api"; profile: Omit<VerifiedProfile, "platform" | "url">; flags: string[] }
+  /** The platform says the account doesn't exist: likely made up. */
+  | { status: "missing" }
+  /** Couldn't check (no key, outage, allowance used up): keep it, unverified. */
+  | { status: "unknown" };
+export type Lookup = (platform: Platform, url: string) => Promise<LookupResult>;
+
+type LookupOptions = { workspaceId?: string | null; market?: string | null; locale?: "pl" | "en" };
+
+/** Official YouTube API when its key is set, API Direct for Instagram, TikTok (and YouTube without that key). */
+export function defaultLookup(opts: LookupOptions = {}, lookupYouTube: (url: string) => Promise<YouTubeChannel | null> = channelFromUrl): Lookup {
+  const scope = { workspaceId: opts.workspaceId };
+  return async (platform, url) => {
+    if (platform === "youtube" && youtubeEnabled()) {
+      const channel = await lookupYouTube(url);
+      if (!channel) return { status: "missing" };
+      return {
+        status: "found",
+        source: "youtube_api",
+        profile: {
+          handle: channel.handle,
+          followers: channel.subscribers,
+          avgViews: channel.viewCount !== null && channel.videoCount ? Math.round(channel.viewCount / channel.videoCount) : null,
+          verified: true,
+          country: channel.country,
+          checkedAt: new Date().toISOString(),
+        },
+        flags: [],
+      };
+    }
+    if (!apiDirectEnabled() || !(SOCIAL_PLATFORMS as string[]).includes(platform)) return { status: "unknown" };
+    try {
+      const profile = await socialProfile(platform as SocialPlatform, url, scope);
+      if (!profile) return { status: "missing" };
+      const posts = await recentPosts(profile.platform, url, scope).catch(() => []);
+      const m = profileMetrics(profile, posts);
+      const ytAverage = profile.totalViews !== null && profile.posts ? Math.round(profile.totalViews / profile.posts) : null;
+      return {
+        status: "found",
+        source: "social_api",
+        profile: {
+          handle: profile.handle || null,
+          followers: m.followers,
+          avgViews: m.avgViews ?? ytAverage,
+          verified: true,
+          engagementRate: m.engagementRate,
+          lastPostAt: m.lastPostAt,
+          country: profile.country,
+          checkedAt: new Date().toISOString(),
+        },
+        flags: redFlags(m, profile, { market: opts.market, locale: opts.locale }),
+      };
+    } catch {
+      return { status: "unknown" };
+    }
+  };
+}
 
 export type VerifiedCreator = Omit<CreatorDraft, "profiles"> & {
   profiles: VerifiedProfile[];
-  metricsSource: "youtube_api" | "estimate" | "demo";
+  metricsSource: "youtube_api" | "social_api" | "estimate" | "demo";
 };
 
 /**
  * Checks what the model returned instead of trusting it:
  * - drops profiles whose URL isn't on the platform's domain, and creators left with none
  * - drops creators already shown (same name or profile URL)
- * - when a YouTube key is set, replaces YouTube numbers with API data and drops
- *   YouTube profiles the API can't find (likely made up)
+ * - where the platform data is available (YouTube API, API Direct), replaces the model's
+ *   numbers with real ones, drops profiles that don't exist (likely made up), corrects the
+ *   tier from the follower count and adds what looks off to the risks
  */
-export async function verifyCreators(
-  drafts: CreatorDraft[],
-  seenKeys: Set<string>,
-  lookupYouTube: LookupYouTube = channelFromUrl,
-  checkYouTube = youtubeEnabled(),
-): Promise<VerifiedCreator[]> {
+export async function verifyCreators(drafts: CreatorDraft[], seenKeys: Set<string>, opts: LookupOptions & { lookup?: Lookup } = {}): Promise<VerifiedCreator[]> {
+  const lookup = opts.lookup ?? defaultLookup(opts);
   const out: VerifiedCreator[] = [];
 
   for (const draft of drafts) {
-    const profiles: VerifiedProfile[] = [];
+    // Cheap checks first, so we never pay to look up a creator we'd drop anyway.
+    const candidates: { p: CreatorDraft["profiles"][number]; url: string }[] = [];
     for (const p of draft.profiles) {
       const url = normalizeProfileUrl(p.platform, p.url);
-      if (!url || profiles.some((q) => q.url === url)) continue;
+      if (url && !candidates.some((c) => c.url === url)) candidates.push({ p, url });
+    }
+    if (!candidates.length) continue;
+    const keys = creatorKeys({ name: draft.name, profiles: candidates.map((c) => ({ url: c.url })) });
+    if (keys.some((k) => seenKeys.has(k))) continue;
 
-      if (p.platform === "youtube" && checkYouTube) {
-        const channel = await lookupYouTube(url);
-        if (!channel) continue;
-        profiles.push({
-          platform: "youtube",
-          url: channel.url,
-          handle: channel.handle ?? p.handle,
-          followers: channel.subscribers,
-          avgViews:
-            channel.viewCount !== null && channel.videoCount ? Math.round(channel.viewCount / channel.videoCount) : null,
-          verified: true,
-        });
+    const profiles: VerifiedProfile[] = [];
+    const flags: string[] = [];
+    let social = false;
+    let official = false;
+    for (const { p, url } of candidates) {
+      const found = await lookup(p.platform, url);
+      if (found.status === "missing") continue;
+      if (found.status === "unknown") {
+        profiles.push({ ...p, url, verified: false });
         continue;
       }
-      profiles.push({ ...p, url, verified: false });
+      profiles.push({ ...p, ...found.profile, handle: found.profile.handle ?? p.handle, platform: p.platform, url });
+      flags.push(...found.flags);
+      if (found.source === "social_api") social = true;
+      else official = true;
     }
     if (profiles.length === 0) continue;
 
+    // The tier follows the real audience, not the model's guess.
+    const reach = Math.max(0, ...profiles.filter((p) => p.verified).map((p) => p.followers ?? 0));
     const creator: VerifiedCreator = {
       ...draft,
+      tier: reach > 0 ? tierFromFollowers(reach) : draft.tier,
+      risks: [...draft.risks, ...flags.filter((f) => !draft.risks.includes(f))],
       profiles,
       fitScore: Math.max(0, Math.min(100, Math.round(draft.fitScore))),
       evidence: draft.evidence.filter((e) => isHttpUrl(e.url)).slice(0, 5),
-      metricsSource: profiles.some((p) => p.verified) ? "youtube_api" : "estimate",
+      metricsSource: social ? "social_api" : official ? "youtube_api" : "estimate",
     };
 
-    const keys = creatorKeys(creator);
-    if (keys.some((k) => seenKeys.has(k))) continue;
-    keys.forEach((k) => seenKeys.add(k));
+    const finalKeys = creatorKeys(creator);
+    if (finalKeys.some((k) => seenKeys.has(k))) continue;
+    finalKeys.forEach((k) => seenKeys.add(k));
     out.push(creator);
   }
 

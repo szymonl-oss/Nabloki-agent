@@ -16,10 +16,34 @@ type Data = {
   billing?: { plan: string; status: string; trialEndsAt: string; currentPeriodEnd: string | null; hasCustomer: boolean };
   prices?: Record<string, { month: boolean; year: boolean }>;
   clients: number;
+  social?: { used: number; limit: number | null; enabled: boolean };
   owner?: boolean;
 };
 
 const PLANS = ["studio", "agency", "network"] as const;
+
+/** Social media data (creator verification, post stats) used this month. */
+function SocialUsage({ social }: { social?: Data["social"] }) {
+  const t = useTranslations("agency.billing.social");
+  const locale = useLocale();
+  if (!social?.enabled) return null;
+  const fmt = (n: number) => n.toLocaleString(locale);
+  const share = social.limit ? Math.min(1, social.used / social.limit) : 0;
+  return (
+    <section className="card flex flex-col gap-2 p-5" aria-label={t("title")}>
+      <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <span className="text-muted">{t("title")}</span>
+        <span className="font-mono">{social.limit ? t("usedOf", { used: fmt(social.used), limit: fmt(social.limit) }) : t("used", { used: fmt(social.used) })}</span>
+      </p>
+      {social.limit ? (
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuemin={0} aria-valuemax={social.limit} aria-valuenow={social.used}>
+          <div className={`h-full rounded-full ${share >= 1 ? "bg-coral" : "bg-violet"}`} style={{ width: `${share * 100}%` }} />
+        </div>
+      ) : null}
+      <p className="text-xs text-subtle">{t("hint")}</p>
+    </section>
+  );
+}
 
 export function BillingRoom() {
   const t = useTranslations("agency.billing");
@@ -69,7 +93,10 @@ export function BillingRoom() {
       {!data ? (
         <div className="h-48 animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />
       ) : !data.enabled ? (
-        <p className="card p-6 text-muted">{t("disabled", { clients: data.clients })}</p>
+        <>
+          <p className="card p-6 text-muted">{t("disabled", { clients: data.clients })}</p>
+          <SocialUsage social={data.social} />
+        </>
       ) : (
         <>
           <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
@@ -92,6 +119,7 @@ export function BillingRoom() {
             ) : null}
           </section>
 
+          <SocialUsage social={data.social} />
           {!data.owner ? <p className="text-sm text-subtle">{t("ownerOnly")}</p> : null}
 
           <div role="radiogroup" aria-label={t("interval")} className="flex self-start rounded-full border border-line p-1">

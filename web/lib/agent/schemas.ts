@@ -122,7 +122,14 @@ export type Campaign = CampaignDraft & {
   clientFeedback?: ClientFeedback | null;
 } & Feedback;
 
-export type VerifiedProfile = z.infer<typeof creatorProfileSchema> & { verified: boolean };
+export type VerifiedProfile = z.infer<typeof creatorProfileSchema> & {
+  verified: boolean;
+  /** From the platform's data (API Direct): median (likes + comments) ÷ followers. */
+  engagementRate?: number | null;
+  lastPostAt?: string | null;
+  country?: string | null;
+  checkedAt?: string;
+};
 
 export type Creator = Omit<CreatorDraft, "profiles"> & {
   id: string;
@@ -130,7 +137,7 @@ export type Creator = Omit<CreatorDraft, "profiles"> & {
   round: number;
   archived: boolean;
   profiles: VerifiedProfile[];
-  metricsSource: "youtube_api" | "estimate" | "demo";
+  metricsSource: "youtube_api" | "social_api" | "estimate" | "demo";
   clientFeedback?: ClientFeedback | null;
 } & Feedback;
 

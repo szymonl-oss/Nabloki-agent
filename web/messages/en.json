@@ -298,7 +298,7 @@
         "campaigns_done": "Concepts ready: {count}",
         "creators_start": "Finding creators for “{detail}”",
         "creators_done": "“{detail}”: {count, plural, one {# creator} other {# creators}} after verification",
-        "verified": "Verified via YouTube API: {count}",
+        "verified": "Verified with platform data: {count}",
         "questions_start": "Looking at what didn't work for you",
         "questions_done": "I have {count, plural, one {# question} other {# questions}}",
         "correction": "Applying your correction: {detail}",
@@ -380,7 +380,10 @@
         "mid": "Mid",
         "macro": "Macro"
       },
-      "new": "New"
+      "new": "New",
+      "verifiedSocial": "Numbers from platform data",
+      "engagement": "ER {value}%",
+      "lastPost": "last post {date}"
     },
     "vote": {
       "up": "Good fit",
@@ -813,7 +816,7 @@
     "write": "Write a summary",
     "writing": "Writing…",
     "rewrite": "Write again",
-    "note": "Numbers are computed in code: sales from discount codes (Shopify), views from the YouTube API or reported by creators (estimates). The agent only describes them.",
+    "note": "Numbers are computed in code: sales from discount codes (Shopify), views from platform data (YouTube, Instagram, TikTok) or reported by creators (estimate). The agent only describes them.",
     "error": "Couldn't write the summary."
   },
   "auth": {
@@ -1528,6 +1531,12 @@
         "readOnly": "The account is read-only: the agent doesn't start new campaigns or send messages.",
         "cta": "Choose a plan",
         "askOwner": "Ask the agency owner to choose a plan."
+      },
+      "social": {
+        "title": "Social media data this month",
+        "usedOf": "{used} of {limit} requests",
+        "used": "{used} requests",
+        "hint": "Creator checks, post stats and comments from Instagram, TikTok and YouTube. Once the allowance is used, the agent falls back to estimates and creator-reported stats until the month ends."
       }
     },
     "rates": {
@@ -1557,7 +1566,7 @@
         "agency": "Your data · {n}",
         "market": "Market estimate"
       },
-      "note": "Market rates are rough (Polish market, per post) and only a starting point. ROAS comes from discount-code sales (Shopify), views from the YouTube API or creators."
+      "note": "Market rates are rough (Polish market, per post) and only a starting point. ROAS comes from discount-code sales (Shopify), views from platform data or creators."
     },
     "offer": {
       "title": "Budget and forecast for the client",
@@ -1771,7 +1780,7 @@
         {
           "h": "Where creator data comes from and legal basis",
           "p": [
-            "The agent only uses publicly available information (creators' sites, social profiles, the official YouTube API). The basis is the legitimate interest of the agency and its client in starting a marketing collaboration (Art. 6(1)(f) GDPR).",
+            "The agent only uses publicly available information (creators' sites, social profiles, the official YouTube API, and public profile and post data from Instagram, TikTok and YouTube fetched through API Direct). The basis is the legitimate interest of the agency and its client in starting a marketing collaboration (Art. 6(1)(f) GDPR).",
             "Every first message says where the address came from and offers an opt-out, which is honoured automatically and permanently."
           ]
         },
@@ -1793,7 +1802,7 @@
         {
           "h": "Processors and security",
           "p": [
-            "We use: [hosting and database provider], Anthropic (the agent's AI model), Stripe (payments), plus the mail services and stores the agency connects.",
+            "We use: [hosting and database provider], Anthropic (the agent's AI model), API Direct (public social media data), Stripe (payments), plus the mail services and stores the agency connects.",
             "Data is encrypted in transit, integration passwords and tokens are encrypted at rest, and only people from the agency have access."
           ]
         },

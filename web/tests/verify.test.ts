@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeProfileUrl, verifyCreators } from "@/lib/agent/verify";
+import { defaultLookup, normalizeProfileUrl, verifyCreators } from "@/lib/agent/verify";
 import type { CreatorDraft } from "@/lib/agent/schemas";
 
 const draft = (over: Partial<CreatorDraft> = {}): CreatorDraft => ({
@@ -33,7 +33,7 @@ describe("normalizeProfileUrl", () => {
 });
 
 describe("verifyCreators", () => {
-  const noYouTube = async () => null;
+  const unchecked = { lookup: async () => ({ status: "unknown" as const }) };
 
   it("drops creators with no valid profile and filters evidence links", async () => {
     const out = await verifyCreators(
@@ -43,8 +43,7 @@ describe("verifyCreators", () => {
         draft({ name: "Bad evidence", profiles: [{ platform: "x", url: "https://x.com/bad", handle: null, followers: null, avgViews: null }], evidence: [{ url: "not a url", description: "" }] }),
       ],
       new Set(),
-      noYouTube,
-      false,
+      unchecked,
     );
     expect(out.map((c) => c.name)).toEqual(["Ola", "Bad evidence"]);
     expect(out[1].evidence).toEqual([]);
@@ -56,13 +55,13 @@ describe("verifyCreators", () => {
     const out = await verifyCreators(
       [draft(), draft({ name: "OLA" }), draft({ name: "Other", profiles: draft().profiles }), draft({ name: "Anna", profiles: [{ platform: "x", url: "https://x.com/anna", handle: null, followers: null, avgViews: null }] })],
       seen,
-      noYouTube,
-      false,
+      unchecked,
     );
     expect(out.map((c) => c.name)).toEqual(["Ola"]);
   });
 
   it("replaces YouTube numbers with API data and drops channels the API can't find", async () => {
+    process.env.YOUTUBE_API_KEY = "test";
     const lookup = async (url: string) =>
       url.includes("@real")
         ? { id: "UC1", title: "Real", handle: "@real", url: "https://www.youtube.com/@real", subscribers: 120000, videoCount: 100, viewCount: 5_000_000, country: "PL", description: "" }
@@ -73,20 +72,19 @@ describe("verifyCreators", () => {
         draft({ name: "Ghost", profiles: [{ platform: "youtube", url: "https://youtube.com/@ghost", handle: "@ghost", followers: 50000, avgViews: 1 }] }),
       ],
       new Set(),
-      lookup,
-      true,
+      { lookup: defaultLookup({}, lookup) },
     );
     expect(out).toHaveLength(1);
     expect(out[0].profiles[0]).toMatchObject({ followers: 120000, avgViews: 50000, verified: true });
     expect(out[0].metricsSource).toBe("youtube_api");
+    delete process.env.YOUTUBE_API_KEY;
   });
 
   it("clamps fit scores and sorts best first", async () => {
     const out = await verifyCreators(
       [draft({ name: "A", fitScore: 140 }), draft({ name: "B", fitScore: 50, profiles: [{ platform: "x", url: "https://x.com/b", handle: null, followers: null, avgViews: null }] })],
       new Set(),
-      noYouTube,
-      false,
+      unchecked,
     );
     expect(out.map((c) => [c.name, c.fitScore])).toEqual([["A", 100], ["B", 50]]);
   });

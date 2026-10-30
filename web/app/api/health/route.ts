@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { secretsEnabled } from "@/lib/crypto";
 import { billingEnabled } from "@/lib/billing";
 import { getSql } from "@/lib/db";
+import { apiDirectEnabled } from "@/lib/agent/apidirect";
 import { mailerConfigured } from "@/lib/outreach/mailer";
 
 /** For uptime monitors and deploy checks: is the app up, is the database reachable, what's configured. */
@@ -25,6 +26,7 @@ export async function GET() {
     secrets: secretsEnabled(),
     billing: billingEnabled(),
     mailbox: mailerConfigured(),
+    socialData: apiDirectEnabled(),
     background: process.env.CRON_SECRET ? "cron" : "timer",
   };
   return Response.json(body, { status: body.ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });

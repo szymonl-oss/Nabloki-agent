@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import type { Creator, Run } from "../agent/schemas";
 import { getCreatorRecord, normalizeProfileUrl, type RosterEntry } from "../creators";
 import { kvDelete, kvGet, kvList, kvSet } from "../kv";
+import { forgetProfile } from "../agent/apidirect";
 import type { Deal } from "../outreach/schemas";
 import { listRunsByWorkspace, updateRun } from "../store";
 
@@ -95,6 +96,8 @@ export async function eraseCreator(workspaceId: string, entry: RosterEntry) {
       for (const d of r.outreach?.deals ?? []) if (ids.includes(d.creatorId)) eraseDeal(d);
     });
   }
+  // What we cached from their social profiles goes too.
+  for (const p of entry.profiles) await forgetProfile(p.url).catch(() => {});
   // Their portal link stops working. An uploaded invoice stays: accounting law requires keeping it.
   for (const dealId of dealIds) await kvDelete("creatorPortals", dealId);
   await kvDelete("creatorNotes", `${workspaceId}:${entry.key}`);

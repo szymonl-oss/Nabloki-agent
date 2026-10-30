@@ -200,8 +200,10 @@ async function findCreatorsFor(runId: string, campaign: Campaign, engine: Engine
 
   const latest = (await getRun(runId))!;
   const seen = new Set(latest.creators.flatMap((c) => creatorKeys(c)));
-  const verified = latest.demo ? dedupeDemo(allowed, seen) : await verifyCreators(allowed, seen);
-  const verifiedCount = verified.filter((v) => v.metricsSource === "youtube_api").length;
+  const verified = latest.demo
+    ? dedupeDemo(allowed, seen)
+    : await verifyCreators(allowed, seen, { workspaceId: latest.workspaceId, market: latest.brand?.market.country, locale: latest.locale });
+  const verifiedCount = verified.filter((v) => v.metricsSource === "youtube_api" || v.metricsSource === "social_api").length;
 
   // Re-check against the latest state: a parallel campaign may have added the same creator.
   await updateRun(runId, (r) => {
