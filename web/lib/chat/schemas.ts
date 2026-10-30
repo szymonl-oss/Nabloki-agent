@@ -13,4 +13,9 @@ export type ChatMessage = {
   text: string;
   at: string;
   cards?: ChatCard[];
+  /** What the agent did during this turn, shown as "what the agent did". */
+  steps?: string[];
 };
+
+/** One step of the turn in progress, shown live in the chat. */
+export type ChatStep = { text: string; at: string; done: boolean };

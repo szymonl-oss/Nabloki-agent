@@ -12,6 +12,7 @@ import { claudeReply } from "@/lib/chat/orchestrator";
 import { tools, type ToolContext } from "@/lib/chat/tools";
 import { applyAction } from "@/lib/outreach/actions";
 import { getRun, updateRun } from "@/lib/store";
+import { GET as liveRoute } from "@/app/api/runs/[id]/chat/live/route";
 
 beforeEach(async () => {
   process.env.NABLOKI_DATA_DIR = await mkdtemp(path.join(tmpdir(), "nabloki-chat-"));
@@ -48,6 +49,20 @@ describe("demo chat", () => {
     expect(active.some((c) => c.id === liked.id)).toBe(true);
     expect(active.filter((c) => c.round === 2).length).toBeGreaterThanOrEqual(2);
     expect(after.status).toBe("review");
+  });
+
+  it("records what the agent did, step by step, and clears the live steps after the reply", async () => {
+    const run = await readyRun();
+    const after = await say(run.id, "bardziej odważne kampanie");
+    const reply = after.chat!.at(-1)!;
+    expect(reply.steps).toEqual(["Czytam polecenie", "Przebudowuję kampanie"]);
+    expect(after.chatActivity).toBeNull();
+  });
+
+  it("the live endpoint needs access to the campaign", async () => {
+    const run = await readyRun();
+    const res = await liveRoute(new Request(`http://localhost/api/runs/${run.id}/chat/live`), { params: Promise.resolve({ id: run.id }) });
+    expect(res.status).toBe(401);
   });
 
   it("'more creators for <campaign>' adds creators to that campaign only", async () => {

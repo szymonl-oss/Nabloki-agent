@@ -1024,7 +1024,9 @@
           "link": "Link",
           "copy": "Tekst"
         }
-      }
+      },
+      "working": "Agent pracuje",
+      "didSteps": "Co zrobił agent ({count, plural, one {# krok} few {# kroki} other {# kroków}})"
     },
     "clientTab": {
       "eyebrow": "Akceptacja przez klienta",

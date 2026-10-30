@@ -21,7 +21,19 @@ export type ToolContext = {
   cards: ChatCard[];
   /** Where the app is served, for links (the share-link tool). */
   origin?: string;
+  /** Demo only: a short pause after each step so the progress is visible. */
+  pace?: () => Promise<void>;
 };
+
+/** Records a step of the current turn; the chat shows it live. */
+export async function recordStep(ctx: ToolContext, text: string) {
+  const at = new Date().toISOString();
+  await updateRun(ctx.runId, (r) => {
+    const done = (r.chatActivity ?? []).map((s) => ({ ...s, done: true }));
+    r.chatActivity = [...done, { text, at, done: false }];
+  });
+  await ctx.pace?.();
+}
 
 const t = (ctx: ToolContext, pl: string, en: string) => (ctx.locale === "pl" ? pl : en);
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").trim();
@@ -84,7 +96,7 @@ export function describeRun(run: Run) {
   };
 }
 
-export const tools = {
+const rawTools = {
   async get_status(ctx: ToolContext) {
     const run = (await getRun(ctx.runId))!;
     ctx.cards.push(...pendingCards(run, ctx.locale));
@@ -263,6 +275,40 @@ export const tools = {
     );
   },
 };
+
+type Tools = typeof rawTools;
+
+/** The step each tool shows in the chat while it runs. */
+const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl: string, en: string] } = {
+  get_status: () => ["Sprawdzam stan kampanii", "Checking the campaign"],
+  refine_plan: (i) =>
+    i.scope === "brand"
+      ? ["Poprawiam profil marki", "Updating the brand profile"]
+      : i.scope === "campaigns"
+        ? ["Przebudowuję kampanie", "Rebuilding the campaigns"]
+        : ["Dobieram nowych twórców", "Finding new creators"],
+  add_creators: (i) => [`Szukam twórców (${i.count})`, `Finding creators (${i.count})`],
+  vote: (i) => [`Oznaczam: ${i.name}`, `Marking: ${i.name}`],
+  hand_over: () => ["Przekazuję twórców Negocjatorowi", "Handing creators to the Negotiator"],
+  update_limits: () => ["Zmieniam ramy negocjacji", "Updating negotiation limits"],
+  pause: () => ["Wstrzymuję wysyłkę", "Pausing sending"],
+  resume: () => ["Wznawiam wysyłkę", "Resuming sending"],
+  client_update: () => ["Piszę aktualizację dla klienta", "Writing the client update"],
+  share_link: () => ["Tworzę link dla klienta", "Creating the client link"],
+  apply_client_feedback: () => ["Czytam uwagi klienta", "Reading the client feedback"],
+};
+
+/** Every tool records its step first, so the chat can show what the agent is doing. */
+export const tools = Object.fromEntries(
+  Object.entries(rawTools).map(([name, fn]) => [
+    name,
+    async (ctx: ToolContext, input?: unknown) => {
+      const [pl, en] = (STEP_LABELS[name as keyof Tools] as (i: unknown) => [string, string])(input);
+      await recordStep(ctx, t(ctx, pl, en));
+      return (fn as (c: ToolContext, i?: unknown) => Promise<string>)(ctx, input);
+    },
+  ]),
+) as Tools;
 
 function roundError(ctx: ToolContext, err: unknown) {
   if (err instanceof RoundError) {

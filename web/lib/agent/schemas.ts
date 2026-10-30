@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Outreach } from "../outreach/schemas";
-import type { ChatMessage } from "../chat/schemas";
+import type { ChatMessage, ChatStep } from "../chat/schemas";
 
 export const PLATFORMS = ["youtube", "tiktok", "instagram", "facebook", "x"] as const;
 export const platformSchema = z.enum(PLATFORMS);
@@ -190,6 +190,8 @@ export type Run = {
   chat?: ChatMessage[];
   /** True while the agent is answering in the chat. */
   chatBusy?: boolean;
+  /** Steps of the chat turn in progress (cleared when the reply is saved). */
+  chatActivity?: ChatStep[] | null;
   /** Client feedback newer than this has not been worked into the plan yet. */
   clientFeedbackAppliedAt?: string | null;
   /** Last time the agency was told about client feedback (throttles notifications). */

@@ -5,7 +5,10 @@ import { getRun, updateRun } from "../store";
 import { claudeReply } from "./orchestrator";
 import { demoReply } from "./demo";
 import type { ChatCard, ChatMessage } from "./schemas";
-import type { ToolContext } from "./tools";
+import { recordStep, type ToolContext } from "./tools";
+
+// Demo: the steps take a moment, like the real agent, so the live progress is visible.
+const demoPause = () => new Promise<void>((r) => setTimeout(r, Number(process.env.NABLOKI_DEMO_DELAY_MS ?? 450)));
 
 const MAX_CHAT = 200;
 
@@ -17,18 +20,22 @@ export function chatMessage(role: ChatMessage["role"], text: string, cards?: Cha
 export async function handleChat(runId: string, origin?: string) {
   const run = await getRun(runId);
   if (!run) return;
-  const ctx: ToolContext = { runId, locale: run.locale, work: [], cards: [], origin };
+  const demo = run.demo || isDemoMode();
+  const ctx: ToolContext = { runId, locale: run.locale, work: [], cards: [], origin, pace: demo ? demoPause : undefined };
+  await recordStep(ctx, run.locale === "pl" ? "Czytam polecenie" : "Reading your instruction");
   let text: string;
   try {
-    text = run.demo || isDemoMode() ? await demoReply(run, ctx) : await claudeReply(run, ctx);
+    text = demo ? await demoReply(run, ctx) : await claudeReply(run, ctx);
   } catch (err) {
     console.error(`chat ${runId} failed:`, err);
     const code = err instanceof AgentError ? err.code : "unexpected";
     text = run.locale === "pl" ? `Nie udało mi się tego zrobić (${code}). Spróbuj inaczej sformułować polecenie.` : `I couldn't do that (${code}). Try phrasing it differently.`;
   }
   await updateRun(runId, (r) => {
-    r.chat = [...(r.chat ?? []), chatMessage("agent", text, ctx.cards)].slice(-MAX_CHAT);
+    const steps = (r.chatActivity ?? []).map((s) => s.text);
+    r.chat = [...(r.chat ?? []), { ...chatMessage("agent", text, ctx.cards), ...(steps.length > 1 ? { steps } : {}) }].slice(-MAX_CHAT);
     r.chatBusy = false;
+    r.chatActivity = null;
   });
   for (const work of ctx.work) await work();
 }

@@ -1,12 +1,13 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { freshClientFeedback, isRunning, type Run } from "@/lib/agent/schemas";
-import type { ChatCard, ChatMessage } from "@/lib/chat/schemas";
+import type { ChatCard, ChatMessage, ChatStep } from "@/lib/chat/schemas";
 import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 
 type CardState = "busy" | "done" | "stale";
 
@@ -94,16 +95,93 @@ function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: Car
   );
 }
 
-function Bubble({ m, children }: { m: Pick<ChatMessage, "role" | "text">; children?: ReactNode }) {
+const LIVE_MS = 600;
+
+/** Reveals a fresh agent reply character by character; history and reduced motion show it at once. */
+function useTypewriter(text: string, animate: boolean) {
+  const [shown, setShown] = useState(animate ? 0 : text.length);
+  useEffect(() => {
+    if (!animate) return;
+    let frame = 0;
+    const start = performance.now();
+    // About 1.2 s for an average reply, never slower than ~90 characters per second.
+    const duration = Math.min(1800, Math.max(400, text.length * 11));
+    const tick = (now: number) => {
+      const n = Math.min(text.length, Math.ceil(((now - start) / duration) * text.length));
+      setShown(n);
+      if (n < text.length) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [text, animate]);
+  return { visible: text.slice(0, shown), done: shown >= text.length };
+}
+
+function Bubble({ m, fresh, children }: { m: Pick<ChatMessage, "role" | "text" | "steps">; fresh?: boolean; children?: ReactNode }) {
+  const t = useTranslations("agency.chat");
+  const reduce = useReducedMotion();
   const user = m.role === "user";
+  const { visible, done } = useTypewriter(m.text, Boolean(fresh && !user && !reduce));
   return (
-    <li className={`flex flex-col gap-2 ${user ? "items-end" : "items-start"}`}>
+    <motion.li
+      initial={fresh && !reduce && !user ? { opacity: 0, y: 8 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className={`flex flex-col gap-2 ${user ? "items-end" : "items-start"}`}
+    >
+      {m.steps?.length ? (
+        <details className="group max-w-[92%] text-xs text-subtle">
+          <summary className="cursor-pointer list-none hover:text-muted">
+            <span className="inline-block transition-transform group-open:rotate-90">›</span> {t("didSteps", { count: m.steps.length })}
+          </summary>
+          <ol className="mt-1.5 flex flex-col gap-1 border-l border-line pl-3">
+            {m.steps.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
       <p
         className={`max-w-[92%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${user ? "rounded-br-md bg-violet/90 text-white" : "rounded-bl-md border border-line bg-surface-2 text-fg"}`}
       >
-        {m.text}
+        {visible}
+        {!done ? <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-fg/70" aria-hidden /> : null}
       </p>
-      {children ? <div className="flex w-full max-w-[92%] flex-col gap-2">{children}</div> : null}
+      {children && done ? (
+        <motion.div initial={fresh && !reduce ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} className="flex w-full max-w-[92%] flex-col gap-2">
+          {children}
+        </motion.div>
+      ) : null}
+    </motion.li>
+  );
+}
+
+/** The agent's turn in progress: each step with a spinner, then a check. */
+function LiveSteps({ steps }: { steps: ChatStep[] }) {
+  const t = useTranslations("agency.chat");
+  const reduce = useReducedMotion();
+  return (
+    <li className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface-2/60 px-4 py-3 text-sm" role="status">
+      <span className="eyebrow text-[10px]">{t("working")}</span>
+      <ol className="flex flex-col gap-1.5">
+        <AnimatePresence initial={false}>
+          {(steps.length ? steps : [{ text: t("typing"), at: "", done: false }]).map((s, i) => (
+            <motion.li
+              key={`${i}-${s.text}`}
+              initial={reduce ? false : { opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              className={`flex items-center gap-2 ${s.done ? "text-muted" : "text-fg"}`}
+            >
+              {s.done ? (
+                <CheckIcon width={14} height={14} className="shrink-0 text-success" />
+              ) : (
+                <span className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-violet/30 border-t-violet" aria-hidden />
+              )}
+              {s.text}
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </ol>
     </li>
   );
 }
@@ -123,17 +201,45 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
   const tc = useTranslations("agency.chat.chips");
   const { run, restartPolling } = ctl;
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<string, CardState>>({});
+  const [activity, setActivity] = useState<ChatStep[]>([]);
+  // Messages already there when the page opened are history: no typing effect for them.
+  const [history] = useState(() => new Set((run.chat ?? []).map((m) => m.id)));
   const list = useRef<HTMLDivElement>(null);
   const messages = run.chat ?? [];
-  const busy = sending || Boolean(run.chatBusy);
+  const busy = pending !== null || Boolean(run.chatBusy);
+  const steps = run.chatBusy ? (activity.length ? activity : (run.chatActivity ?? [])) : [];
 
   // Keep the newest message in view.
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-  }, [messages.length, busy]);
+  }, [messages.length, busy, steps.length]);
+
+  // While the agent answers: a light poll for its steps, then the full run once the reply is in.
+  const chatLength = messages.length;
+  useEffect(() => {
+    if (!run.chatBusy) return;
+    let stopped = false;
+    const id = setInterval(async () => {
+      const res = await fetch(`/api/runs/${run.id}/chat/live`, { cache: "no-store" }).catch(() => null);
+      if (stopped || !res?.ok) return;
+      const live = (await res.json()) as { busy: boolean; activity: ChatStep[]; chatLength: number };
+      setActivity(live.activity);
+      if (!live.busy || live.chatLength > chatLength) {
+        stopped = true;
+        clearInterval(id);
+        const full = await fetch(`/api/runs/${run.id}`, { cache: "no-store" }).catch(() => null);
+        if (full?.ok) restartPolling((await full.json()) as Run);
+        setActivity([]);
+      }
+    }, LIVE_MS);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [run.chatBusy, run.id, chatLength, restartPolling]);
 
   async function send(value: string, e?: FormEvent) {
     e?.preventDefault();
@@ -143,19 +249,23 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
       setError(t("errors.busy"));
       return;
     }
-    setSending(true);
+    // Show the message right away; the server's copy replaces it a moment later.
+    setPending(msg);
+    setText("");
     setError(null);
     const res = await fetch(`/api/runs/${run.id}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: msg }),
     }).catch(() => null);
-    setSending(false);
+    setPending(null);
     if (res?.ok) {
-      setText("");
       onSent();
       restartPolling((await res.json()) as Run);
-    } else setError(t(res?.status === 409 ? "errors.busy" : "errors.generic"));
+    } else {
+      setText(msg);
+      setError(t(res?.status === 409 ? "errors.busy" : "errors.generic"));
+    }
   }
 
   async function act(card: ChatCard, body: Record<string, unknown>) {
@@ -181,28 +291,20 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
     <div className="flex h-full min-h-0 flex-col">
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4 py-5" aria-live="polite">
         <ul className="flex flex-col gap-4">
-          {messages.length === 0 ? <Bubble m={{ role: "agent", text: t("welcome") }} /> : null}
+          {messages.length === 0 && !pending ? <Bubble m={{ role: "agent", text: t("welcome") }} /> : null}
           {messages.map((m) => (
-            <Bubble key={m.id} m={m}>
-              {m.cards?.map((c) => (
-                <Card key={cardKey(c)} card={c} state={cards[cardKey(c)]} onAct={(body) => act(c, body)} onOpenDeals={onOpenDeals} />
-              ))}
+            <Bubble key={m.id} m={m} fresh={!history.has(m.id)}>
+              {m.cards?.length
+                ? m.cards.map((c) => <Card key={cardKey(c)} card={c} state={cards[cardKey(c)]} onAct={(body) => act(c, body)} onOpenDeals={onOpenDeals} />)
+                : null}
             </Bubble>
           ))}
-          {busy ? (
-            <li className="flex items-center gap-2 text-sm text-muted" role="status">
-              <span className="flex gap-1" aria-hidden>
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="size-1.5 animate-pulse rounded-full bg-muted" style={{ animationDelay: `${i * 150}ms` }} />
-                ))}
-              </span>
-              {t("typing")}
-            </li>
-          ) : null}
+          {pending ? <Bubble m={{ role: "user", text: pending }} fresh /> : null}
+          {busy ? <LiveSteps steps={steps} /> : null}
         </ul>
       </div>
 
-      <div className="border-t border-line p-3">
+      <div className="border-t border-line p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {isRunning(run.status) ? (
           <p className="mb-2 flex items-center gap-2 px-1 text-xs text-success">
             <span className="size-1.5 animate-pulse rounded-full bg-success" />
@@ -216,13 +318,13 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
               type="button"
               disabled={busy}
               onClick={() => send(s)}
-              className="shrink-0 rounded-full border border-line px-3 py-1 text-[13px] text-muted transition-colors hover:border-line-strong hover:text-fg disabled:opacity-50"
+              className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[13px] text-muted transition-colors hover:border-line-strong hover:text-fg disabled:opacity-50"
             >
               {s}
             </button>
           ))}
         </div>
-        <form onSubmit={(e) => send(text, e)} className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 focus-within:border-violet">
+        <form onSubmit={(e) => send(text, e)} className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 transition-colors focus-within:border-violet">
           <label htmlFor="chat-input" className="sr-only">
             {t("label")}
           </label>

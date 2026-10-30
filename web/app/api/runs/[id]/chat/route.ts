@@ -18,6 +18,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   const run = await updateRun(id, (r) => {
     r.chat = [...(r.chat ?? []), chatMessage("user", parsed.data.text)];
     r.chatBusy = true;
+    r.chatActivity = [];
   });
   after(() => handleChat(id, new URL(request.url).origin));
   return Response.json(run, { status: 202 });
