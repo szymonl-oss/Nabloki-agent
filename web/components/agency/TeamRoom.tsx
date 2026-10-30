@@ -1,0 +1,187 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { buttonClass } from "@/components/ui/Button";
+import { useAgency } from "./AgencyContext";
+import { fieldClass } from "./NewClientForm";
+
+type Member = { email: string; name: string; role: "owner" | "member" };
+type PendingInvite = { code: string; email: string | null; createdAt: string };
+
+function Branding() {
+  const t = useTranslations("agency.team");
+  const { workspace, role, reload } = useAgency();
+  const [name, setName] = useState(workspace?.name ?? "");
+  const [color, setColor] = useState(workspace?.brandColor ?? "#8b5cf6");
+  const [logo, setLogo] = useState(workspace?.logoUrl ?? "");
+  const [state, setState] = useState<"idle" | "saved" | "error">("idle");
+  const owner = role === "owner";
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/workspaces/current", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, brandColor: color, logoUrl: logo.trim() || null }),
+    });
+    setState(res.ok ? "saved" : "error");
+    if (res.ok) reload();
+  }
+
+  return (
+    <form onSubmit={save} className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="branding-title">
+      <div>
+        <h2 id="branding-title" className="text-lg font-semibold tracking-tight">
+          {t("branding")}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t("brandingHint")}</p>
+      </div>
+      <fieldset disabled={!owner} className="grid gap-4 disabled:opacity-60 sm:grid-cols-[1fr_auto]">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm text-muted">{t("name")}</span>
+          <input className={`${fieldClass} h-11`} value={name} onChange={(e) => (setName(e.target.value), setState("idle"))} />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm text-muted">{t("color")}</span>
+          <input type="color" className="h-11 w-20 cursor-pointer rounded-xl border border-line-strong bg-bg/70 p-1" value={color} onChange={(e) => (setColor(e.target.value), setState("idle"))} />
+        </label>
+        <label className="flex flex-col gap-1.5 sm:col-span-2">
+          <span className="text-sm text-muted">{t("logo")}</span>
+          <input className={`${fieldClass} h-11`} value={logo} placeholder="https://…/logo.png" inputMode="url" onChange={(e) => (setLogo(e.target.value), setState("idle"))} />
+        </label>
+      </fieldset>
+      {owner ? (
+        <div className="flex items-center gap-3">
+          <button type="submit" className={buttonClass("primary")}>
+            {t("save")}
+          </button>
+          <p role="status" className={`text-sm ${state === "error" ? "text-coral" : "text-success"}`}>
+            {state === "saved" ? t("saved") : state === "error" ? t("saveError") : null}
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-subtle">{t("ownerOnly")}</p>
+      )}
+    </form>
+  );
+}
+
+export function TeamRoom() {
+  const t = useTranslations("agency.team");
+  const locale = useLocale();
+  const { workspace, role } = useAgency();
+  const [members, setMembers] = useState<Member[] | null>(null);
+  const [invites, setInvites] = useState<PendingInvite[]>([]);
+  const [email, setEmail] = useState("");
+  const [send, setSend] = useState(true);
+  const [result, setResult] = useState<{ link: string; sent: boolean } | null>(null);
+  const [error, setError] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/workspaces/current/members", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { members: Member[]; invites: PendingInvite[] };
+    setMembers(data.members);
+    setInvites(data.invites);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const first = () => alive && load();
+    first();
+    return () => {
+      alive = false;
+    };
+  }, [load]);
+
+  async function invite(e: FormEvent) {
+    e.preventDefault();
+    setError(false);
+    setCopied(false);
+    const res = await fetch("/api/workspaces/current/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() || null, locale, send: send && Boolean(email.trim()) }),
+    });
+    if (!res.ok) return setError(true);
+    const data = (await res.json()) as { link: string; sent: boolean };
+    setResult(data);
+    setEmail("");
+    load();
+  }
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 pt-10 pb-20 sm:px-8">
+      <header>
+        <p className="eyebrow">{workspace?.name}</p>
+        <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>
+        <p className="mt-3 text-muted">{t("subtitle")}</p>
+      </header>
+
+      {workspace ? <Branding key={workspace.id} /> : null}
+
+      <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="members-title">
+        <h2 id="members-title" className="text-lg font-semibold tracking-tight">
+          {t("members")}
+        </h2>
+        {members === null ? (
+          <div className="h-16 animate-pulse rounded-xl bg-white/[0.03]" />
+        ) : (
+          <ul className="flex flex-col divide-y divide-line">
+            {members.map((m) => (
+              <li key={m.email} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{m.name}</span>
+                  <span className="block truncate text-subtle">{m.email}</span>
+                </span>
+                <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{t(`roles.${m.role}`)}</span>
+              </li>
+            ))}
+            {invites.map((i) => (
+              <li key={i.code} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span className="truncate text-muted">{i.email ?? t("anyone")}</span>
+                <span className="shrink-0 rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs text-subtle">{t("pending")}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {role === "owner" ? (
+          <form onSubmit={invite} className="flex flex-col gap-3 border-t border-line pt-4">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm text-muted">{t("inviteEmail")}</span>
+              <input type="email" className={`${fieldClass} h-11`} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="anna@agencja.pl" />
+            </label>
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} className="size-4 accent-[var(--violet)]" />
+              {t("sendEmail")}
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className={buttonClass("primary")}>
+                {t("invite")}
+              </button>
+              {error ? <p className="text-sm text-coral">{t("inviteError")}</p> : null}
+            </div>
+            {result ? (
+              <div className="flex flex-col gap-2 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm">
+                <p className="text-success">{result.sent ? t("sent") : t("shareLink")}</p>
+                <div className="flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{result.link}</code>
+                  <button
+                    type="button"
+                    onClick={() => navigator.clipboard?.writeText(result.link).then(() => setCopied(true))}
+                    className={buttonClass("secondary", "h-9 shrink-0 px-3 text-sm")}
+                  >
+                    {copied ? t("copied") : t("copy")}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </form>
+        ) : null}
+      </section>
+    </div>
+  );
+}

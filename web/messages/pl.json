@@ -906,5 +906,177 @@
       "creators": "{campaigns} kampanie · {creators} twórców",
       "demo": "demo"
     }
+  },
+  "agency": {
+    "nav": {
+      "label": "Nawigacja agencji",
+      "agency": "Agencja",
+      "dashboard": "Pulpit",
+      "clients": "Klienci",
+      "newClient": "Nowy klient",
+      "noClients": "Nie masz jeszcze klientów.",
+      "working": "Agent pracuje",
+      "needsYou": "Czeka na Twoją decyzję",
+      "team": "Zespół i marka agencji",
+      "open": "Otwórz menu",
+      "close": "Zamknij menu"
+    },
+    "dashboard": {
+      "eyebrow": "Pulpit agencji",
+      "title": "Pulpit agencji",
+      "subtitle": "Agent pracuje dla wszystkich Twoich klientów naraz. Tu widzisz tylko to, co wymaga Twojej decyzji.",
+      "decisions": "Do Twojej decyzji",
+      "noDecisions": "Nic nie czeka. Agent zajmuje się resztą.",
+      "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}}",
+      "questions": "Agent ma pytania do planu",
+      "working": "Teraz pracuje",
+      "round": "runda {round}",
+      "clients": "Klienci",
+      "addClient": "Dodaj klienta",
+      "campaigns": "{count, plural, =0 {brak kampanii} one {# kampania} few {# kampanie} other {# kampanii}}",
+      "agentWorking": "agent pracuje"
+    },
+    "newClient": {
+      "title": "Nowy klient",
+      "subtitle": "Marka, dla której agencja prowadzi influencer marketing. Brief klienta trafi do każdej jego kampanii.",
+      "name": "Nazwa klienta",
+      "namePlaceholder": "np. Lumi Cosmetics",
+      "url": "Strona marki",
+      "urlPlaceholder": "lumicosmetics.pl",
+      "brief": "Stały brief klienta (opcjonalnie)",
+      "briefPlaceholder": "Wartości marki, czego unikać, ulubieni twórcy, budżety…",
+      "briefHint": "Możesz go uzupełnić później.",
+      "submit": "Dodaj klienta",
+      "saving": "Zapisuję…",
+      "cancel": "Anuluj",
+      "errors": {
+        "required": "Podaj nazwę i adres strony.",
+        "url": "Podaj poprawny, publiczny adres strony.",
+        "generic": "Nie udało się zapisać klienta."
+      }
+    },
+    "prompt": {
+      "label": "Nowa kampania dla {client}",
+      "placeholder": "Opisz kampanię swoimi słowami: cel, budżet, platformy, termin, jacy twórcy…",
+      "hint": "Ctrl + Enter, żeby wysłać",
+      "submit": "Zbuduj kampanię",
+      "submitting": "Uruchamiam agenta…",
+      "examples": [
+        "Kampania na Black Friday, budżet 40 tys. zł, TikTok + Instagram",
+        "Premiera nowego produktu z 10 mikrotwórcami",
+        "Kampania UGC do reklam, do 15 tys. zł",
+        "Program ambasadorski na cały rok"
+      ],
+      "errors": {
+        "empty": "Napisz, jakiej kampanii potrzebujesz.",
+        "rate_limited": "Wykorzystano dzienny limit analiz. Spróbuj jutro.",
+        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie."
+      }
+    },
+    "client": {
+      "eyebrow": "Klient",
+      "notFound": "Nie ma takiego klienta albo nie masz do niego dostępu.",
+      "back": "Wróć do pulpitu",
+      "name": "Nazwa",
+      "url": "Strona",
+      "brief": "Stały brief klienta",
+      "briefHint": "Agent dołącza go do każdej nowej kampanii tego klienta.",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "saveError": "Nie udało się zapisać.",
+      "edit": "Edytuj",
+      "campaigns": "Kampanie",
+      "noCampaigns": "Nie ma jeszcze kampanii. Opisz pierwszą powyżej.",
+      "summary": "{campaigns, plural, one {# koncepcja} few {# koncepcje} other {# koncepcji}} · {creators, plural, one {# twórca} few {# twórców} other {# twórców}} · {deals, plural, one {# rozmowa} few {# rozmowy} other {# rozmów}}",
+      "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}} do decyzji",
+      "agreed": "dogadani: {count}",
+      "settings": "Domyślne ramy negocjacji",
+      "settingsSet": "Zapisane. Negocjator użyje ich w każdej kampanii tego klienta.",
+      "settingsDefault": "Stawki, limity i autonomia, z których negocjator startuje dla tego klienta.",
+      "saveSettings": "Zapisz ramy",
+      "saved": "Zapisano"
+    },
+    "team": {
+      "title": "Zespół",
+      "subtitle": "Osoby z Twojej agencji widzą wszystkich klientów i kampanie.",
+      "branding": "Marka agencji",
+      "brandingHint": "Nazwa, kolor i logo pojawią się na stronie, którą wysyłasz klientom do akceptacji.",
+      "name": "Nazwa agencji",
+      "color": "Kolor",
+      "logo": "Adres logo (https)",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "saveError": "Nie udało się zapisać. Sprawdź adres logo.",
+      "ownerOnly": "Zmieniać może właściciel agencji.",
+      "members": "Członkowie",
+      "roles": {
+        "owner": "właściciel",
+        "member": "członek"
+      },
+      "anyone": "dowolny adres",
+      "pending": "zaproszenie",
+      "inviteEmail": "E-mail osoby z zespołu (opcjonalnie)",
+      "sendEmail": "Wyślij zaproszenie mailem",
+      "invite": "Zaproś do zespołu",
+      "inviteError": "Nie udało się utworzyć zaproszenia.",
+      "sent": "Zaproszenie wysłane. Możesz też przekazać link:",
+      "shareLink": "Przekaż ten link osobie z zespołu:",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano"
+    },
+    "workspace": {
+      "panes": "Widok",
+      "chat": "Czat",
+      "preview": "Podgląd",
+      "tabs": {
+        "plan": "Plan",
+        "deals": "Negocjacje",
+        "results": "Wyniki"
+      },
+      "demo": "demo",
+      "backToDashboard": "Wróć do pulpitu",
+      "dealsLater": "Negocjacje będą możliwe, gdy agent skończy analizę marki.",
+      "resultsLater": "Wyniki pojawią się, gdy twórcy zaczną publikować."
+    },
+    "chat": {
+      "welcome": "Cześć! Napisz, co zmienić w planie, a ja to zrobię. Np. „bardziej odważne kampanie”, „dobierz 5 mikrotwórców”, „przekaż polubionych do negocjacji” albo „status”. Umów, płatności i wysyłki nie zatwierdzam sam: pokażę je tu jako karty do kliknięcia.",
+      "typing": "Agent pisze…",
+      "label": "Polecenie dla agenta",
+      "placeholder": "Napisz polecenie, np. „bardziej odważnie”…",
+      "send": "Wyślij polecenie",
+      "errors": {
+        "busy": "Agent jeszcze odpowiada na poprzednią wiadomość.",
+        "generic": "Nie udało się wysłać. Spróbuj ponownie."
+      },
+      "chips": {
+        "status": "Status",
+        "bolder": "Bardziej odważne kampanie",
+        "moreCreators": "Dobierz 5 mikrotwórców",
+        "handOver": "Przekaż polubionych do negocjacji",
+        "pause": "Wstrzymaj",
+        "resume": "Wznów",
+        "clientUpdate": "Napisz aktualizację dla klienta"
+      },
+      "cards": {
+        "send": "Wyślij",
+        "open": "Otwórz",
+        "approveContract": "Zatwierdź umowę",
+        "markPaid": "Oznacz jako opłacone",
+        "decide": "Zdecyduj",
+        "openLink": "Otwórz",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano",
+        "done": "Zrobione",
+        "stale": "Już obsłużone",
+        "kinds": {
+          "approve_message": "Wiadomość",
+          "approve_contract": "Umowa",
+          "pay_invoice": "Faktura",
+          "escalation": "Decyzja",
+          "link": "Link",
+          "copy": "Tekst"
+        }
+      }
+    }
   }
 }

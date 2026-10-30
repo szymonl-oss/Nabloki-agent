@@ -9,12 +9,13 @@ import { buttonClass } from "@/components/ui/Button";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
 
-export function OutreachSetup({ run, onStarted }: { run: Run; onStarted: (run: Run) => void }) {
+export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults?: OutreachSettings | null; onStarted: (run: Run) => void }) {
   const t = useTranslations("outreach");
   const liked = useMemo(() => run.creators.filter((c) => !c.archived && c.vote === "up"), [run]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(liked.map((c) => c.id)));
+  // The client's saved limits come first; otherwise sensible defaults for the brand.
   const [settings, setSettings] = useState<OutreachSettings>(() =>
-    defaultSettings({
+    defaults ?? defaultSettings({
       brand: run.brand!,
       currency: run.campaigns.find((c) => !c.archived)?.budget.currency ?? (run.locale === "pl" ? "PLN" : "EUR"),
       locale: run.locale,

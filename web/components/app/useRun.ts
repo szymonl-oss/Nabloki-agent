@@ -24,7 +24,8 @@ export function useRun(runId: string, pollWhile: (run: Run) => boolean = (r) => 
       }
       if (!res.ok) return null;
       const data = (await res.json()) as Run;
-      setRun(data);
+      // A poll that started before an action may answer after it: never go back in time.
+      setRun((cur) => (cur && cur.id === data.id && cur.updatedAt > data.updatedAt ? cur : data));
       return data;
     } catch {
       return null;
@@ -62,3 +63,10 @@ export function useRun(runId: string, pollWhile: (run: Run) => boolean = (r) => 
 
   return { run, setRun, notFound, restartPolling };
 }
+
+/** What the preview panes get from the page that loads and polls the run. */
+export type RunControl = {
+  run: Run;
+  setRun: (run: Run) => void;
+  restartPolling: (run: Run) => void;
+};

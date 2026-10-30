@@ -1,24 +1,7 @@
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
-import { OutreachRoom } from "@/components/outreach/OutreachRoom";
+import { redirect } from "@/i18n/navigation";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/app/[runId]/outreach">): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "outreach" });
-  return { title: `${t("title")} · Nabloki`, robots: { index: false } };
-}
-
-async function Room({ params }: { params: PageProps<"/[locale]/app/[runId]/outreach">["params"] }) {
+/** Old address: the view is now a tab of the campaign page. */
+export default async function LegacyPage({ params }: PageProps<"/[locale]/app/[runId]/outreach">) {
   const { locale, runId } = await params;
-  setRequestLocale(locale);
-  return <OutreachRoom runId={runId} />;
-}
-
-export default function OutreachPage({ params }: PageProps<"/[locale]/app/[runId]/outreach">) {
-  return (
-    <Suspense fallback={<div className="mx-auto h-40 max-w-6xl animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />}>
-      <Room params={params} />
-    </Suspense>
-  );
+  redirect({ href: `/app/${runId}?tab=deals`, locale });
 }

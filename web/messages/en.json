@@ -906,5 +906,177 @@
       "creators": "{campaigns} campaigns · {creators} creators",
       "demo": "demo"
     }
+  },
+  "agency": {
+    "nav": {
+      "label": "Agency navigation",
+      "agency": "Agency",
+      "dashboard": "Dashboard",
+      "clients": "Clients",
+      "newClient": "New client",
+      "noClients": "No clients yet.",
+      "working": "Agent is working",
+      "needsYou": "Waiting for your decision",
+      "team": "Team and agency brand",
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "dashboard": {
+      "eyebrow": "Agency dashboard",
+      "title": "Agency dashboard",
+      "subtitle": "The agent works for all your clients at once. Here you only see what needs your decision.",
+      "decisions": "Needs your decision",
+      "noDecisions": "Nothing is waiting. The agent is handling the rest.",
+      "needsYou": "{count, plural, one {# item} other {# items}}",
+      "questions": "The agent has questions about the plan",
+      "working": "Working now",
+      "round": "round {round}",
+      "clients": "Clients",
+      "addClient": "Add client",
+      "campaigns": "{count, plural, =0 {no campaigns} one {# campaign} other {# campaigns}}",
+      "agentWorking": "agent working"
+    },
+    "newClient": {
+      "title": "New client",
+      "subtitle": "A brand your agency runs influencer marketing for. The client brief goes into every campaign.",
+      "name": "Client name",
+      "namePlaceholder": "e.g. Lumi Cosmetics",
+      "url": "Brand website",
+      "urlPlaceholder": "lumicosmetics.com",
+      "brief": "Standing client brief (optional)",
+      "briefPlaceholder": "Brand values, what to avoid, favourite creators, budgets…",
+      "briefHint": "You can fill it in later.",
+      "submit": "Add client",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "errors": {
+        "required": "Enter a name and a website.",
+        "url": "Enter a valid, public website address.",
+        "generic": "Couldn't save the client."
+      }
+    },
+    "prompt": {
+      "label": "New campaign for {client}",
+      "placeholder": "Describe the campaign in your own words: goal, budget, platforms, dates, what kind of creators…",
+      "hint": "Ctrl + Enter to send",
+      "submit": "Build campaign",
+      "submitting": "Starting the agent…",
+      "examples": [
+        "Black Friday campaign, €10k budget, TikTok + Instagram",
+        "New product launch with 10 micro creators",
+        "UGC for ads, up to €4k",
+        "Year-long ambassador programme"
+      ],
+      "errors": {
+        "empty": "Tell the agent what campaign you need.",
+        "rate_limited": "Daily analysis limit reached. Try again tomorrow.",
+        "generic": "Couldn't start the agent. Please try again."
+      }
+    },
+    "client": {
+      "eyebrow": "Client",
+      "notFound": "This client doesn't exist or you don't have access.",
+      "back": "Back to dashboard",
+      "name": "Name",
+      "url": "Website",
+      "brief": "Standing client brief",
+      "briefHint": "The agent adds it to every new campaign for this client.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saveError": "Couldn't save.",
+      "edit": "Edit",
+      "campaigns": "Campaigns",
+      "noCampaigns": "No campaigns yet. Describe the first one above.",
+      "summary": "{campaigns, plural, one {# concept} other {# concepts}} · {creators, plural, one {# creator} other {# creators}} · {deals, plural, one {# conversation} other {# conversations}}",
+      "needsYou": "{count, plural, one {# decision} other {# decisions}} waiting",
+      "agreed": "agreed: {count}",
+      "settings": "Default negotiation limits",
+      "settingsSet": "Saved. The negotiator uses them in every campaign for this client.",
+      "settingsDefault": "Rates, limits and autonomy the negotiator starts from for this client.",
+      "saveSettings": "Save limits",
+      "saved": "Saved"
+    },
+    "team": {
+      "title": "Team",
+      "subtitle": "People in your agency see every client and campaign.",
+      "branding": "Agency brand",
+      "brandingHint": "The name, colour and logo appear on the page you send clients for approval.",
+      "name": "Agency name",
+      "color": "Colour",
+      "logo": "Logo URL (https)",
+      "save": "Save",
+      "saved": "Saved",
+      "saveError": "Couldn't save. Check the logo URL.",
+      "ownerOnly": "Only the agency owner can change this.",
+      "members": "Members",
+      "roles": {
+        "owner": "owner",
+        "member": "member"
+      },
+      "anyone": "any address",
+      "pending": "invited",
+      "inviteEmail": "Teammate's email (optional)",
+      "sendEmail": "Send the invitation by email",
+      "invite": "Invite to the team",
+      "inviteError": "Couldn't create the invitation.",
+      "sent": "Invitation sent. You can also share the link:",
+      "shareLink": "Share this link with your teammate:",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "workspace": {
+      "panes": "View",
+      "chat": "Chat",
+      "preview": "Preview",
+      "tabs": {
+        "plan": "Plan",
+        "deals": "Negotiations",
+        "results": "Results"
+      },
+      "demo": "demo",
+      "backToDashboard": "Back to dashboard",
+      "dealsLater": "Negotiations open once the agent has finished analysing the brand.",
+      "resultsLater": "Results appear once creators start publishing."
+    },
+    "chat": {
+      "welcome": "Hi! Tell me what to change in the plan and I'll do it. E.g. \"bolder campaigns\", \"find 5 more micro creators\", \"hand over the liked creators\" or \"status\". I never approve contracts, payments or sending on my own: I'll show those here as cards for you to click.",
+      "typing": "Agent is typing…",
+      "label": "Instruction for the agent",
+      "placeholder": "Type an instruction, e.g. \"bolder\"…",
+      "send": "Send instruction",
+      "errors": {
+        "busy": "The agent is still answering your previous message.",
+        "generic": "Couldn't send. Please try again."
+      },
+      "chips": {
+        "status": "Status",
+        "bolder": "Bolder campaigns",
+        "moreCreators": "Find 5 more micro creators",
+        "handOver": "Hand over the liked creators",
+        "pause": "Pause",
+        "resume": "Resume",
+        "clientUpdate": "Write an update for the client"
+      },
+      "cards": {
+        "send": "Send",
+        "open": "Open",
+        "approveContract": "Approve contract",
+        "markPaid": "Mark as paid",
+        "decide": "Decide",
+        "openLink": "Open",
+        "copy": "Copy",
+        "copied": "Copied",
+        "done": "Done",
+        "stale": "Already handled",
+        "kinds": {
+          "approve_message": "Message",
+          "approve_contract": "Contract",
+          "pay_invoice": "Invoice",
+          "escalation": "Decision",
+          "link": "Link",
+          "copy": "Text"
+        }
+      }
+    }
   }
 }

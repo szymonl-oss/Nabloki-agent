@@ -1,0 +1,199 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { LangSwitch } from "@/components/sections/Nav";
+import { Logo } from "@/components/ui/Logo";
+import { MenuIcon, PlusIcon, XIcon } from "@/components/ui/icons";
+import { useMe } from "@/components/auth/useMe";
+import { AgencyProvider, useAgency } from "./AgencyContext";
+
+/** A campaign page (/app/<runId>…) uses the whole width for chat + preview. */
+const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$)[^/]+/.test(path);
+
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations("agency.nav");
+  const ta = useTranslations("auth.account");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const me = useMe();
+  const { workspace, clients } = useAgency();
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.replace(`/${locale}/login`);
+  }
+
+  const item = (href: string, active: boolean) =>
+    `flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${active ? "bg-white/[0.07] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg"}`;
+
+  return (
+    <nav aria-label={t("label")} className="flex h-full flex-col gap-6 overflow-y-auto p-4">
+      <div className="px-3">
+        <p className="eyebrow text-[10px]">{t("agency")}</p>
+        <p className="mt-1 truncate font-medium">{workspace?.name ?? "…"}</p>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app")} aria-current={pathname === "/app" ? "page" : undefined}>
+          {t("dashboard")}
+        </Link>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between px-3">
+          <p className="eyebrow text-[10px]">{t("clients")}</p>
+          <Link href="/app?new=1" onClick={onNavigate} aria-label={t("newClient")} title={t("newClient")} className="grid size-7 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-fg">
+            <PlusIcon width={15} height={15} />
+          </Link>
+        </div>
+        {clients === null ? (
+          <div className="mx-3 h-16 animate-pulse rounded-xl bg-white/[0.03]" />
+        ) : clients.length === 0 ? (
+          <p className="px-3 text-sm text-subtle">{t("noClients")}</p>
+        ) : (
+          <ul className="flex flex-col gap-0.5">
+            {clients.map((c) => {
+              const href = `/app/c/${c.id}`;
+              const active = pathname === href;
+              return (
+                <li key={c.id}>
+                  <Link href={href} onClick={onNavigate} className={item(href, active)} aria-current={active ? "page" : undefined}>
+                    <span className="truncate">{c.name}</span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {c.working ? <span className="size-1.5 animate-pulse rounded-full bg-success" title={t("working")} /> : null}
+                      {c.needsYou ? (
+                        <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral" title={t("needsYou")}>
+                          {c.needsYou}
+                        </span>
+                      ) : null}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
+        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")}>
+          {t("team")}
+        </Link>
+        {me?.role === "admin" ? (
+          <Link href="/app/admin" onClick={onNavigate} className={item("/app/admin", pathname === "/app/admin")}>
+            {ta("admin")}
+          </Link>
+        ) : null}
+        <div className="flex items-center justify-between gap-2 px-3 pt-2">
+          <LangSwitch />
+          <button type="button" onClick={logout} title={me ? ta("signedInAs", { email: me.email }) : undefined} className="text-sm text-muted hover:text-fg">
+            {ta("logout")}
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  const t = useTranslations("agency.nav");
+  const ts = useTranslations("app");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const me = useMe();
+  const reduced = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const wide = !isRunPage(pathname);
+
+  // Session expired or cookie removed: back to sign-in.
+  useEffect(() => {
+    if (me === null) window.location.replace(`/${locale}/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }, [me, locale]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 h-16 border-b border-line bg-bg/80 px-4 backdrop-blur-xl">
+        <div className="flex h-full items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={t("open")}
+              aria-expanded={open}
+              className={`grid size-9 place-items-center rounded-full border border-line text-muted hover:text-fg ${wide ? "lg:hidden" : ""}`}
+            >
+              <MenuIcon width={18} height={18} />
+            </button>
+            <Link href="/" aria-label={ts("backToSite")}>
+              <Logo />
+            </Link>
+          </div>
+          <Link href="/app" className="truncate text-sm text-subtle hover:text-fg">
+            {t("dashboard")}
+          </Link>
+        </div>
+      </header>
+
+      <div className="flex">
+        {wide ? (
+          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 border-r border-line lg:block">
+            <Sidebar />
+          </aside>
+        ) : null}
+        <main className="relative min-w-0 flex-1">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_at_top,rgb(139_92_246/0.16),transparent_65%)]" />
+          {children}
+        </main>
+      </div>
+
+      <AnimatePresence>
+        {open ? (
+          <div className="fixed inset-0 z-50">
+            <motion.button
+              type="button"
+              aria-label={t("close")}
+              onClick={() => setOpen(false)}
+              className="absolute inset-0 bg-black/60"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("label")}
+              className="absolute inset-y-0 left-0 w-[min(300px,86vw)] border-r border-line bg-surface"
+              initial={{ x: reduced ? 0 : -320 }}
+              animate={{ x: 0 }}
+              exit={{ x: reduced ? 0 : -320 }}
+              transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
+            >
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("close")} className="absolute top-4 right-4 grid size-8 place-items-center rounded-full text-muted hover:text-fg">
+                <XIcon width={16} height={16} />
+              </button>
+              <Sidebar onNavigate={() => setOpen(false)} />
+            </motion.aside>
+          </div>
+        ) : null}
+      </AnimatePresence>
+    </>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <AgencyProvider>
+      <Shell>{children}</Shell>
+    </AgencyProvider>
+  );
+}

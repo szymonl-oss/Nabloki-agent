@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { isRunning, PLATFORMS, type Platform, type Run, type Vote } from "@/lib/agent/schemas";
 import { buttonClass } from "@/components/ui/Button";
 import { AgentLog } from "./AgentLog";
@@ -10,7 +9,7 @@ import { BrandCard } from "./BrandCard";
 import { CampaignCard } from "./CampaignCard";
 import { PlatformIcon } from "./PlatformIcon";
 import { QuestionsPanel } from "./QuestionsPanel";
-import { useRun } from "./useRun";
+import type { RunControl } from "./useRun";
 
 type RoundBody =
   | { mode: "more" }
@@ -19,18 +18,19 @@ type RoundBody =
   | { mode: "answers"; answers: { questionId: string; answer: string }[] }
   | { mode: "correction"; correction: string };
 
-export function CampaignRoom({ runId }: { runId: string }) {
+export function CampaignRoom({ ctl, onOpenDeals }: { ctl: RunControl; onOpenDeals: () => void }) {
   const t = useTranslations("app");
   const to = useTranslations("outreach");
-  const { run, setRun, notFound, restartPolling } = useRun(runId);
+  const { run, setRun, restartPolling } = ctl;
+  const runId = run.id;
   const [filter, setFilter] = useState<Platform | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const working = run ? isRunning(run.status) : true;
+  const working = isRunning(run.status);
 
-  const activeCampaigns = useMemo(() => run?.campaigns.filter((c) => !c.archived) ?? [], [run]);
-  const activeCreators = useMemo(() => run?.creators.filter((c) => !c.archived) ?? [], [run]);
-  const archivedCount = run ? run.campaigns.filter((c) => c.archived).length : 0;
+  const activeCampaigns = useMemo(() => run.campaigns.filter((c) => !c.archived), [run]);
+  const activeCreators = useMemo(() => run.creators.filter((c) => !c.archived), [run]);
+  const archivedCount = run.campaigns.filter((c) => c.archived).length;
   const likedCreators = activeCreators.filter((c) => c.vote === "up").length;
   const votes = useMemo(() => {
     const all = [...activeCampaigns, ...activeCreators];
@@ -38,7 +38,6 @@ export function CampaignRoom({ runId }: { runId: string }) {
   }, [activeCampaigns, activeCreators]);
 
   async function vote(kind: "campaign" | "creator", id: string, value: Vote, reason: string | null) {
-    if (!run) return;
     // Optimistic update, then take the server's version.
     setRun({
       ...run,
@@ -62,47 +61,34 @@ export function CampaignRoom({ runId }: { runId: string }) {
     });
     if (res.ok) {
       restartPolling((await res.json()) as Run);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("preview-pane")?.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       setActionError(data.error === "nothing_liked" ? t("actions.moreHint") : t("error.codes.unexpected"));
     }
   }
 
-  if (notFound) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-32 text-center">
-        <p className="text-lg text-muted">{t("notFound")}</p>
-        <Link href="/app" className={buttonClass("primary")}>
-          {t("newRun")}
-        </Link>
-      </div>
-    );
-  }
-
-  if (!run) {
-    return <div className="mx-auto h-40 max-w-6xl animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />;
-  }
 
   const platformsInUse = PLATFORMS.filter((p) => activeCreators.some((c) => c.profiles.some((x) => x.platform === p)));
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 pb-40">
+    <div className="flex flex-col gap-6">
       {run.demo ? (
         <p className="rounded-2xl border border-violet/30 bg-violet/10 px-4 py-3 text-sm text-[#d8ccff]">{t("demoBadge")}</p>
       ) : null}
 
       {run.outreach ? (
-        <Link
-          href={`/app/${runId}/outreach`}
-          className="flex items-center justify-between gap-4 rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success hover:bg-success/15"
+        <button
+          type="button"
+          onClick={onOpenDeals}
+          className="flex items-center justify-between gap-4 rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-left text-sm text-success hover:bg-success/15"
         >
           <span>
             {to("open")} · {to("board.stats.agreed")}: {run.outreach.deals.filter((d) => d.status === "agreed").length} ·{" "}
             {to("board.stats.needsYou")}: {run.outreach.deals.filter((d) => d.status === "needs_you").length}
           </span>
           <span aria-hidden>→</span>
-        </Link>
+        </button>
       ) : null}
 
       <AgentLog run={run} />
@@ -181,20 +167,21 @@ export function CampaignRoom({ runId }: { runId: string }) {
       ) : null}
 
       {run.status === "review" ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 px-4 pb-4">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 rounded-3xl border border-line-strong bg-surface/90 p-2 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:justify-between sm:p-3 sm:pl-6">
+        <div className="sticky bottom-0 z-20 -mx-1 pb-4">
+          <div className="flex items-center gap-3 rounded-3xl border border-line-strong bg-surface/90 p-2 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:justify-between sm:p-3 sm:pl-6">
             <p className="hidden text-sm text-muted sm:block">
               {t("actions.summary", votes)}
               {actionError ? <span className="ml-3 text-coral">{actionError}</span> : null}
             </p>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
               {likedCreators ? (
-                <Link
-                  href={`/app/${runId}/outreach`}
+                <button
+                  type="button"
+                  onClick={onOpenDeals}
                   className={buttonClass("secondary", "h-11 basis-full px-3 text-sm leading-tight !border-success/50 !text-success sm:basis-auto sm:px-5")}
                 >
                   {to("handoff", { count: likedCreators })}
-                </Link>
+                </button>
               ) : null}
               <button
                 type="button"
@@ -214,7 +201,7 @@ export function CampaignRoom({ runId }: { runId: string }) {
               </button>
             </div>
           </div>
-          {actionError ? <p className="mx-auto mt-2 max-w-6xl text-center text-sm text-coral sm:hidden">{actionError}</p> : null}
+          {actionError ? <p className="mt-2 text-center text-sm text-coral sm:hidden">{actionError}</p> : null}
         </div>
       ) : null}
     </div>

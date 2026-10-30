@@ -285,7 +285,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
             {o.paused ? t("board.paused") : t("board.working")}
           </span>
           {o.deals.some((d) => d.production?.results) ? (
-            <Link href={`/app/${run.id}/results`} className={buttonClass("secondary", "h-10 px-4 text-sm !border-success/50 !text-success")}>
+            <Link href={`/app/${run.id}?tab=results`} className={buttonClass("secondary", "h-10 px-4 text-sm !border-success/50 !text-success")}>
               {tr("open")}
             </Link>
           ) : null}

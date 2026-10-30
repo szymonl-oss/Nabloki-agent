@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import type { RunReport } from "@/lib/results/schemas";
 import { buttonClass } from "@/components/ui/Button";
 
@@ -73,10 +72,7 @@ export function ResultsRoom({ runId }: { runId: string }) {
   ];
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 pb-24">
-      <Link href={`/app/${runId}/outreach`} className="self-start text-sm text-muted hover:text-fg">
-        ← {t("back")}
-      </Link>
+    <div className="flex flex-col gap-6 pb-8">
       <header>
         <p className="eyebrow">{t("eyebrow")}</p>
         <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>

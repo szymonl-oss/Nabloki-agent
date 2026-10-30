@@ -1,0 +1,58 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import type { RunSummary } from "@/lib/summary";
+import type { Client, Workspace } from "@/lib/workspace";
+
+export type ClientRow = Client & { campaigns: number; working: boolean; needsYou: number; lastRun: RunSummary | null };
+
+type Agency = {
+  workspace: Workspace | null;
+  role: "owner" | "member";
+  /** null while loading. */
+  clients: ClientRow[] | null;
+  reload: () => Promise<void>;
+};
+
+const AgencyCtx = createContext<Agency>({ workspace: null, role: "member", clients: null, reload: async () => {} });
+
+const REFRESH_MS = 15000;
+
+/** The signed-in agency and its clients, shared by the sidebar and the pages. */
+export function AgencyProvider({ children }: { children: ReactNode }) {
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [role, setRole] = useState<"owner" | "member">("member");
+  const [clients, setClients] = useState<ClientRow[] | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      const [ws, cl] = await Promise.all([
+        fetch("/api/workspaces/current", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+        fetch("/api/clients", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      ]);
+      if (ws) {
+        setWorkspace(ws.workspace as Workspace);
+        setRole(ws.role === "owner" ? "owner" : "member");
+      }
+      setClients((cl?.clients as ClientRow[] | undefined) ?? []);
+    } catch {
+      setClients((c) => c ?? []);
+    }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const tick = () => alive && reload();
+    tick();
+    // Counters in the sidebar ("needs you", "working") stay fresh without a reload.
+    const id = setInterval(tick, REFRESH_MS);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [reload]);
+
+  return <AgencyCtx.Provider value={{ workspace, role, clients, reload }}>{children}</AgencyCtx.Provider>;
+}
+
+export const useAgency = () => useContext(AgencyCtx);

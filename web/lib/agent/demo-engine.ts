@@ -159,8 +159,8 @@ const TIERS: { tier: CreatorDraft["tier"]; followers: number }[] = [
   { tier: "macro", followers: 620000 },
 ];
 
-// 80 clearly fictional creators, enough for several rounds without repeats.
-const creatorPool: PoolCreator[] = Array.from({ length: 80 }, (_, i) => {
+// 240 clearly fictional creators, enough for many chat-driven rounds without repeats.
+const creatorPool: PoolCreator[] = Array.from({ length: 240 }, (_, i) => {
   const n = NICHES[i % NICHES.length];
   const tier = TIERS[i % TIERS.length];
   return {

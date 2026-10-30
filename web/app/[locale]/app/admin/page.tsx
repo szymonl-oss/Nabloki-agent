@@ -7,5 +7,9 @@ export const metadata: Metadata = { title: "Admin · Nabloki", robots: { index: 
 export default async function AdminPage({ params }: PageProps<"/[locale]/app/admin">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <InvitesAdmin />;
+  return (
+    <div className="px-4 pt-10 pb-16">
+      <InvitesAdmin />
+    </div>
+  );
 }
