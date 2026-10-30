@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "Nabloki: an influencer campaign plan from just a link",
-    "description": "Paste your brand's website. The AI agent analyses the brand, proposes campaigns and finds creators on YouTube, TikTok, Instagram, Facebook and X."
+    "title": "Nabloki: the AI influencer marketing agent for agencies",
+    "description": "Serve more clients without growing the team. Describe a campaign in the chat and the agent builds the plan, finds creators, negotiates and collects your client's approval."
   },
   "nav": {
     "how": "How it works",
     "features": "Features",
     "pricing": "Pricing",
     "faq": "FAQ",
-    "cta": "Join the waitlist",
+    "cta": "Request access",
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
@@ -16,132 +16,134 @@
     "login": "Sign in"
   },
   "hero": {
-    "badge": "The whole agent is live: from plan to results",
-    "titleA": "Paste your website.",
-    "titleB": "The agent does the rest.",
-    "subtitle": "Nabloki analyses your brand, comes up with campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X. You rate with a thumb, and the agent refines until it fits.",
+    "badge": "For marketing agencies",
+    "titleA": "Run influencer marketing for more clients.",
+    "titleB": "Without growing the team.",
+    "subtitle": "Describe a campaign in the chat and watch the plan build itself next to it: concepts, creators from 5 platforms, conversations and results. Your client approves it via a link in your agency's colours. The agent works, you supervise.",
+    "ctaPrimary": "Request access",
     "ctaSecondary": "See how it works",
-    "note": "No sign-up. Your first plan in a few minutes."
+    "note": "Invite-only access. Already have an account?",
+    "login": "Sign in"
   },
   "integrations": {
     "label": "Works where you already work"
   },
   "vs": {
-    "eyebrow": "Database vs agent",
-    "title": "Tools give you a database. Nabloki gives you a plan.",
-    "dashboardLabel": "A typical influencer tool",
-    "agentLabel": "Nabloki",
+    "eyebrow": "Your agency today vs with Nabloki",
+    "title": "Less manual work per client. More clients per person.",
+    "dashboardLabel": "A typical agency process",
+    "agentLabel": "With Nabloki",
     "rows": [
       {
-        "dashboard": "You brief an agency and wait a week for a strategy",
-        "agent": "A campaign plan from just a link in a few minutes"
+        "dashboard": "A strategy for a new client takes a week",
+        "agent": "A campaign plan from a prompt in minutes, refined in the chat"
       },
       {
-        "dashboard": "You filter a database and scroll through 200 profiles",
-        "agent": "Creators picked for a specific campaign, each with a reason"
+        "dashboard": "A junior scrolls through hundreds of profiles",
+        "agent": "Creators matched to each campaign, with reasons and the source of every number"
       },
       {
-        "dashboard": "Every platform is a separate tool",
-        "agent": "YouTube, TikTok, Instagram, Facebook and X in one plan"
+        "dashboard": "A deck for the client, feedback by email, another version",
+        "agent": "A link in your colours: the client clicks 👍/👎, the agent updates the plan"
       },
       {
-        "dashboard": "Numbers with no context or source",
-        "agent": "You know what's verified and what's an estimate"
+        "dashboard": "Outreach and follow-ups in a spreadsheet",
+        "agent": "The agent writes, replies and negotiates within the limits you set"
       },
       {
-        "dashboard": "Doesn't fit? Start over",
-        "agent": "Click 👎 and the agent asks and refines the plan"
+        "dashboard": "A report stitched together at month end",
+        "agent": "Results, discount codes and ROAS tracked as they happen"
       }
     ]
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "From a link to a plan. You just rate.",
-    "subtitle": "The agent runs the whole process and only stops where the decision is yours.",
+    "title": "From prompt to report. You supervise, the agent works.",
+    "subtitle": "Every client has its own brief, limits and campaigns. The agent only stops where a person should decide.",
     "steps": [
       {
-        "tag": "01 · Analysis",
-        "title": "Reads your site like a strategist",
-        "body": "Products, prices, audience, tone and look and feel, plus your social media and competitors. Then it shows you “how I understand your brand”, and you can correct it in one sentence.",
+        "tag": "01 · Prompt",
+        "title": "Describe the campaign in your own words",
+        "body": "\"Black Friday, €10k, TikTok + IG, micro creators.\" The agent knows the client's standing brief and history, so you don't repeat yourself.",
         "mock": [
-          "Segment: mid-range",
-          "Audience: women 25–40",
-          "Competitors: 4"
+          "Client: Lumi Skin",
+          "Budget: €10k",
+          "Platforms: TikTok, Instagram"
         ]
       },
       {
-        "tag": "02 · Campaigns",
-        "title": "Proposes several different ideas",
-        "body": "Safe, bold and sales-driven. Each with an insight, a mechanic, video hooks, KPIs, a budget in three sizes and a timeline.",
+        "tag": "02 · Live plan",
+        "title": "The plan builds next to the chat",
+        "body": "Brand analysis, several concepts and creators from 5 platforms. Refine with instructions (\"bolder\", \"find 5 micro creators\") or with a thumb.",
         "mock": [
-          "Concepts: 4",
-          "Video hooks: 12",
-          "Budget: S / M / L"
-        ]
-      },
-      {
-        "tag": "03 · Creators",
-        "title": "Finds creators on 5 platforms",
-        "body": "For each campaign: YouTube, TikTok, Instagram, Facebook and X. YouTube channels are checked against the official API; other numbers are marked as estimates.",
-        "mock": [
-          "Creators in the plan: 38",
-          "Verified on YouTube: 9",
-          "Dropped in verification: 21"
-        ]
-      },
-      {
-        "tag": "04 · Refinement",
-        "title": "Refines until it fits",
-        "body": "You rate with a thumb: more of what you like, less of what you don't. If nothing fits, the agent finds the pattern in your rejections and asks a few sharp questions.",
-        "mock": [
-          "Good fit: 6 · Not a fit: 4",
-          "Questions from the agent: 3",
+          "Concepts: 3",
+          "Creators in the plan: 24",
           "Round 2 ready"
+        ]
+      },
+      {
+        "tag": "03 · Client approval",
+        "title": "Your client approves via a link",
+        "body": "A page with your agency's logo and colours, no account needed. The client gives 👍/👎 and comments; the agent works them into the next round. Prices show only if you want.",
+        "mock": [
+          "Client: 👍 5 · 👎 1",
+          "Comments: 2",
+          "Applied in round 3"
+        ]
+      },
+      {
+        "tag": "04 · Delivery",
+        "title": "Negotiation, production and results",
+        "body": "The agent contacts creators, negotiates within your limits, prepares contracts and briefs, checks content and tracks results. Contracts, payments and anything outside the limits go to a person.",
+        "mock": [
+          "Conversations: 18 · agreed: 7",
+          "Waiting for you: 2",
+          "ROAS: 3.4×"
         ]
       }
     ]
   },
   "features": {
     "eyebrow": "Features",
-    "title": "Built to get your brand right, not to bury you in data.",
+    "title": "Built for agencies running many clients at once.",
     "items": [
       {
-        "title": "Thumbs up, thumbs down",
-        "body": "Rate every campaign and creator in one click. The agent learns your taste and gets closer in the next round.",
+        "title": "You decide how much the agent does alone",
+        "body": "Per client, set fee ranges, daily limits and autonomy: each message waits for approval, goes out after a veto window, or sends on its own.",
         "levels": [
-          "Good fit",
-          "Not a fit",
-          "Ask me"
+          "Approval",
+          "Veto window",
+          "Autopilot"
         ]
       },
       {
-        "title": "Honest numbers",
-        "body": "YouTube channels are checked against the official API. Other numbers are labelled as estimates, so you know what to verify."
+        "title": "A chat instead of forms",
+        "body": "Type what to change and the preview next to it updates live. The buttons stay; the chat is just the faster way to steer."
       },
       {
-        "title": "5 platforms, one plan",
-        "body": "YouTube, TikTok, Instagram, Facebook and X. All of a creator's profiles in one card."
+        "title": "Money always goes through a person",
+        "body": "The agent never approves contracts, payments or fees above your limits. It shows them in the chat as cards to click."
       },
       {
-        "title": "No made-up accounts",
-        "body": "The agent only lists profiles it actually found. Links outside the platforms and channels the API can't find are dropped automatically."
+        "title": "An approval link in your colours",
+        "body": "Your client sees the plan with your agency's logo and colour, not ours. Internal notes, emails and rejected ideas stay with you."
       },
       {
-        "title": "A brief when you need one",
-        "body": "A link is enough. A brief only comes up when the agent misses, as a few specific questions."
+        "title": "Clients, team and memory",
+        "body": "Every client has a standing brief, negotiation limits and campaign history. The agent remembers what each client liked, and the whole team sees the same work."
       },
       {
-        "title": "From plan to results",
-        "body": "Hand over the creators you liked and the agent runs the rest: outreach, negotiation, agreement, product, brief, content checks and results. You supervise: you approve agreements, payments and anything outside your limits."
+        "title": "From prompt to report",
+        "body": "One place for the whole process, for every client. The dashboard shows only what's waiting for your decision."
       }
     ],
-    "digestLabel": "The agent from plan to results",
+    "digestLabel": "Who does the work",
     "digestSample": [
-      "Strategist: a campaign plan and creators from just a link.",
-      "Negotiator: outreach, follow-ups and negotiation within your limits.",
-      "Producer: agreement, product, discount code, brief and content checks.",
-      "Analyst: results after 1, 7 and 30 days, sales from codes and ROAS.",
-      "Relationship manager: collaboration ratings and ambassador offers."
+      "Strategist: brand analysis, campaign concepts and creators from 5 platforms.",
+      "Chat conductor: turns your instructions into plan changes.",
+      "Negotiator: outreach, follow-ups and negotiation within your ranges.",
+      "Producer: contract, product, discount code, brief and content checks.",
+      "Analyst: results after 1, 7 and 30 days, sales from codes and ROAS."
     ]
   },
   "email": {
@@ -165,103 +167,103 @@
   },
   "pricing": {
     "eyebrow": "Pricing",
-    "title": "Pay for work done, not for dashboard seats.",
+    "title": "Pay per client, not per seat.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "yearlyBadge": "2 months free",
     "perMonth": "/ mo",
     "billedYearly": "billed yearly",
     "popular": "Most popular",
-    "cta": "Join the waitlist",
-    "note": "Early-access prices, excl. VAT. Features marked “coming soon” arrive in later stages.",
+    "cta": "Request access",
+    "note": "Early-access prices, excl. VAT. Your whole agency team at no extra cost.",
     "plans": [
       {
-        "name": "Starter",
-        "description": "For brands planning their first creator campaigns.",
+        "name": "Studio",
+        "description": "For a boutique agency or a team inside a full-service agency.",
         "features": [
-          "1 brand",
-          "Campaign strategist",
-          "Creators from 5 platforms",
-          "YouTube channel verification",
-          "Unlimited refinement rounds"
-        ]
-      },
-      {
-        "name": "Growth",
-        "description": "For brands that want a steady stream of collaborations.",
-        "features": [
-          "Up to 3 brands",
-          "Everything in Starter",
-          "Negotiator: outreach and negotiation",
-          "Producer: agreements, briefs, content checks",
-          "Results and ROAS report"
+          "Up to 5 clients",
+          "Chat + live preview",
+          "Strategist, Negotiator, Producer and Results",
+          "Approval link for clients",
+          "Unlimited team members"
         ]
       },
       {
         "name": "Agency",
-        "description": "For agencies running many brands.",
+        "description": "For agencies running influencer marketing for many brands.",
         "features": [
-          "Up to 15 brands",
-          "Everything in Growth",
-          "Separate workspaces and briefs",
-          "Verified data provider (coming soon)",
-          "Priority support"
+          "Up to 20 clients",
+          "Everything in Studio",
+          "Your logo and colours on the client page",
+          "Default negotiation limits per client",
+          "Slack and email notifications"
+        ]
+      },
+      {
+        "name": "Network",
+        "description": "For networks and agency groups.",
+        "features": [
+          "Unlimited clients",
+          "Everything in Agency",
+          "Custom domain for client links (soon)",
+          "Verified creator-data provider (soon)",
+          "Priority support and onboarding"
         ]
       }
     ]
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Questions we hear the most",
+    "title": "Questions agencies ask us",
     "items": [
       {
-        "q": "Where does the agent find creators?",
-        "a": "It searches the web for creators on YouTube, TikTok, Instagram, Facebook and X: search results, rankings and industry articles. YouTube channels are confirmed via the official API. It only lists profiles it actually found."
+        "q": "Does my client need an account?",
+        "a": "No. You send them a link to the plan in your agency's colours. They rate campaigns and creators with a thumb and leave comments. You can turn the link off at any time, and prices only show if you choose."
       },
       {
-        "q": "What does “estimate, to be verified” mean?",
-        "a": "Instagram, TikTok, Facebook and X don't offer a public API for finding creators, so numbers from those platforms come from what the agent saw on the web. Check them before you sign. A licensed data provider is coming in a later stage."
+        "q": "What does the client see, and what not?",
+        "a": "They see the brand, campaigns, suggested creators and (optionally) budgets and results. They don't see your notes, votes, rejected ideas, creators' emails or conversations."
       },
       {
-        "q": "Do I have to write a brief?",
-        "a": "No. A link to your website is enough. You can add a brief up front, and if the suggestions miss, the agent asks a few questions itself."
+        "q": "Does the agent approve contracts or payments itself?",
+        "a": "No. Contracts, payments, fees above your limits and anything outside the agreed limits always wait for a person. The agent shows them in the chat as cards with a button."
       },
       {
-        "q": "What if nothing fits?",
-        "a": "Click “Nothing fits”. The agent looks for the pattern in your rejections, asks 3–5 questions and builds a new plan. Whatever you liked stays."
+        "q": "How many people from my agency can use Nabloki?",
+        "a": "As many as you like. The owner invites the team, and everyone sees the same clients and campaigns. You pay per client, not per seat."
       },
       {
-        "q": "Does the agent contact creators itself?",
-        "a": "Yes, once you hand creators over. The negotiator finds a public email, writes, follows up and negotiates within your limits. You decide how much it does alone: each message can wait for approval or go out after a veto window. Fees above your limit always come to you, and one click pauses everything. It doesn't send Instagram or TikTok DMs itself; it drafts them for you to send by hand. Once a deal is agreed, the producer collects the address, prepares the agreement (you approve it), a discount code and the brief, then checks the content draft before it goes live."
+        "q": "Where do creators and numbers come from?",
+        "a": "The agent searches the web for creators on YouTube, TikTok, Instagram, Facebook and X. YouTube channels are confirmed via the official API; other numbers are labelled as estimates to verify. It only lists profiles it actually found."
       },
       {
         "q": "How is this different from Modash or HypeAuditor?",
-        "a": "Those are databases with a dashboard: you get a list to go through. Nabloki starts from your brand: it designs campaigns, picks creators for each one and then refines the plan based on your ratings."
+        "a": "Those are databases with a dashboard: you get a list to go through. Nabloki does the work, from the plan and creator selection through client approval and negotiation to results. You keep the decisions."
       }
     ]
   },
   "cta": {
     "title": "Hand over the work. Keep the decisions.",
-    "subtitle": "Join the waitlist to get access to the version with team accounts and integrations.",
+    "subtitle": "We onboard our first agencies by hand, together with you. Leave your details and we'll send an invitation.",
     "email": "Work email",
-    "emailPlaceholder": "you@yourbrand.com",
-    "brand": "Brand or agency",
-    "brandPlaceholder": "e.g. Your Brand",
+    "emailPlaceholder": "you@agency.com",
+    "brand": "Agency",
+    "brandPlaceholder": "e.g. Wave Studio",
     "role": "Who are you?",
     "roles": {
       "brand": "D2C brand",
       "agency": "Agency",
       "other": "Other"
     },
-    "submit": "Count me in",
+    "submit": "Request access",
     "submitting": "Saving…",
-    "success": "You’re on the list. We’ll write to you before anyone else sees the product.",
+    "success": "Thanks! We'll be in touch with an invitation for your agency.",
     "errorEmail": "Please enter a valid email address.",
     "errorGeneric": "Something went wrong. Please try again in a moment.",
-    "consent": "We’ll only use your email to contact you about Nabloki. Unsubscribe in one click."
+    "consent": "We'll only use your email to contact you about Nabloki. Unsubscribe in one click."
   },
   "footer": {
-    "tagline": "The influencer marketing agent that does the work.",
+    "tagline": "The AI influencer marketing agent for agencies.",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
     "contact": "Contact"
@@ -270,31 +272,6 @@
     "title": "Campaign room",
     "backToSite": "Home",
     "demoBadge": "Demo mode: a sample brand and fictional creators. Add an Anthropic API key to have the agent analyse real websites.",
-    "start": {
-      "eyebrow": "Campaign strategist",
-      "title": "Paste your brand's website",
-      "subtitle": "The agent analyses the brand, proposes campaigns and finds creators for them on YouTube, TikTok, Instagram, Facebook and X.",
-      "urlLabel": "Website",
-      "urlPlaceholder": "yourbrand.com",
-      "briefToggle": "Add a brief (optional)",
-      "briefLabel": "Brief",
-      "briefPlaceholder": "Campaign goal, budget, what to avoid, creators you like…",
-      "submit": "Build my campaign",
-      "submitting": "Starting the agent…",
-      "note": "Analysis usually takes a few minutes. You can close the tab; the result will wait at the same link.",
-      "steps": [
-        "Brand analysis",
-        "Campaign ideas",
-        "Creators from 5 platforms",
-        "Your 👍 and 👎"
-      ],
-      "errors": {
-        "invalid_url": "Please enter a valid public website address.",
-        "rate_limited": "Daily analysis limit reached. Please try again tomorrow.",
-        "generic": "Couldn't start the agent. Please try again.",
-        "unauthorized": "Sign in to start the agent."
-      }
-    },
     "status": {
       "queued": "Queued",
       "analyzing": "Analysing the brand",
@@ -446,38 +423,6 @@
     },
     "notFound": "We couldn't find this campaign.",
     "newRun": "New brand"
-  },
-  "buildDemo": {
-    "label": "Example: how the agent builds a plan",
-    "url": "lumiskin.com",
-    "stages": [
-      "Reading the site",
-      "Understanding the brand",
-      "Designing campaigns",
-      "Finding creators"
-    ],
-    "brandChips": [
-      "Facial skincare",
-      "Women 25–40",
-      "Mid-range",
-      "Tone: matter-of-fact, warm"
-    ],
-    "campaigns": [
-      {
-        "label": "Safe",
-        "name": "SPF isn't just for summer"
-      },
-      {
-        "label": "Bold",
-        "name": "Ingredients under the microscope"
-      },
-      {
-        "label": "Sales",
-        "name": "The 3-step routine"
-      }
-    ],
-    "creators": "38 creators from 5 platforms, 9 verified via YouTube API",
-    "example": "Fictional brand and numbers, for illustration only"
   },
   "outreach": {
     "title": "Negotiator",
@@ -1160,5 +1105,52 @@
     "footer": "Page prepared by {agency}. The link works until {date}.",
     "notFound": "This link no longer works",
     "notFoundHint": "It expired or the agency turned it off. Ask for a new link."
+  },
+  "chatDemo": {
+    "label": "Example: a campaign for an agency client",
+    "client": "Lumi Skin · Black Friday",
+    "tabs": [
+      "Plan",
+      "Negotiations",
+      "Results",
+      "Client"
+    ],
+    "user1": "Black Friday campaign for Lumi: €10k, TikTok + Instagram, micro creators.",
+    "agent1": "Analysing the brand and designing campaigns. The preview updates live.",
+    "user2": "Make the second campaign bolder, less education.",
+    "agent2": "Round 2: a new concept replaces the second one. Liked ones stay.",
+    "clientCard": {
+      "title": "Client",
+      "text": "“Love it, let’s start after 20 November”",
+      "button": "Apply feedback"
+    },
+    "brandChips": [
+      "Facial skincare",
+      "Women 25–40",
+      "Mid-range"
+    ],
+    "campaigns": [
+      {
+        "label": "Safe",
+        "name": "SPF isn't just for summer"
+      },
+      {
+        "label": "Bold",
+        "name": "Ingredients under the microscope"
+      },
+      {
+        "label": "Sales",
+        "name": "The 3-step routine"
+      }
+    ],
+    "bolder": {
+      "label": "Bold",
+      "name": "Bare-faced Black Friday"
+    },
+    "round2": "round 2",
+    "clientLiked": "Client 👍",
+    "creators": "24 micro creators from TikTok and Instagram",
+    "placeholder": "Type an instruction…",
+    "example": "Fictional brand and data, for illustration only"
   }
 }

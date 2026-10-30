@@ -86,7 +86,7 @@ export function WaitlistForm() {
             </label>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm text-muted">{t("role")}</span>
-              <select name="role" defaultValue="brand" className={`${fieldClass} appearance-none`}>
+              <select name="role" defaultValue="agency" className={`${fieldClass} appearance-none`}>
                 {roles.map((role) => (
                   <option key={role} value={role}>
                     {t(`roles.${role}`)}

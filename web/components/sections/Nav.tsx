@@ -94,9 +94,9 @@ export function Nav() {
           <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
             {t("login")}
           </Link>
-          <Link href="/app" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
-            {t("app")}
-          </Link>
+          <a href="#waitlist" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+            {t("cta")}
+          </a>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -138,9 +138,9 @@ export function Nav() {
               <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
                 {t("login")}
               </Link>
-              <Link href="/app" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
-                {t("app")}
-              </Link>
+              <a href="#waitlist" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+                {t("cta")}
+              </a>
             </div>
           </motion.div>
         ) : null}

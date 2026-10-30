@@ -1,8 +1,9 @@
 import { useTranslations } from "next-intl";
-import { Suspense } from "react";
-import { StartForm } from "@/components/app/StartForm";
+import { Link } from "@/i18n/navigation";
+import { buttonClass } from "@/components/ui/Button";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/Reveal";
-import { CampaignBuildDemo } from "./CampaignBuildDemo";
+import { ChatPreviewDemo } from "./ChatPreviewDemo";
 
 export function Hero() {
   const t = useTranslations("hero");
@@ -25,7 +26,7 @@ export function Hero() {
         </Reveal>
 
         <Reveal delay={0.05}>
-          <h1 className="display mt-7 max-w-5xl text-balance text-[clamp(44px,7.6vw,104px)]">
+          <h1 className="display mt-7 max-w-5xl text-balance text-[clamp(42px,7vw,96px)]">
             {t("titleA")} <span className="text-gradient">{t("titleB")}</span>
           </h1>
         </Reveal>
@@ -34,22 +35,26 @@ export function Hero() {
           <p className="mx-auto mt-7 max-w-2xl text-pretty text-lg text-muted sm:text-xl">{t("subtitle")}</p>
         </Reveal>
 
-        <Reveal delay={0.18} className="mt-10 w-full max-w-2xl text-left">
-          <Suspense>
-            <StartForm variant="hero" />
-          </Suspense>
+        <Reveal delay={0.18} className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
+          <a href="#waitlist" className={buttonClass("primary", "h-12 px-6 text-base")}>
+            {t("ctaPrimary")}
+            <ArrowRightIcon />
+          </a>
+          <a href="#how" className={buttonClass("secondary", "h-12 px-6 text-base")}>
+            {t("ctaSecondary")}
+          </a>
         </Reveal>
         <Reveal delay={0.22}>
-          <p className="text-sm text-subtle">
+          <p className="mt-5 text-sm text-subtle">
             {t("note")}{" "}
-            <a href="#how" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
-              {t("ctaSecondary")}
-            </a>
+            <Link href="/login" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+              {t("login")}
+            </Link>
           </p>
         </Reveal>
 
         <Reveal delay={0.3} className="mt-16 w-full sm:mt-20">
-          <CampaignBuildDemo />
+          <ChatPreviewDemo />
         </Reveal>
       </div>
     </section>

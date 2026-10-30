@@ -1,6 +1,6 @@
 # Nabloki: AI Influencer Marketing Agent
 
-**Agent pracuje, człowiek czuwa.** Klient wkleja link do strony marki, a Nabloki samo wymyśla kampanie, znajduje twórców na YouTube, TikToku, Instagramie, Facebooku i X, a w kolejnych etapach dogaduje współpracę, pilnuje realizacji i rozlicza wyniki. Człowiek ustala ramy i decyduje tylko w sytuacjach, które z nich wychodzą.
+**Software dla agencji marketingowych. Agent pracuje, człowiek czuwa.** Agencja prowadzi wielu klientów: opisuje kampanię w czacie, a obok na żywo powstaje plan, który klient akceptuje przez link w barwach agencji. Pod spodem: klient wkleja link do strony marki, a Nabloki samo wymyśla kampanie, znajduje twórców na YouTube, TikToku, Instagramie, Facebooku i X, a w kolejnych etapach dogaduje współpracę, pilnuje realizacji i rozlicza wyniki. Człowiek ustala ramy i decyduje tylko w sytuacjach, które z nich wychodzą.
 
 ---
 
@@ -122,7 +122,19 @@ Zasada: **liczby liczy kod** (`buildReport`, `rateCollaboration`, `parseCount`),
 
 ---
 
-## 8. Kolejne kroki
+## 8. Wersja dla agencji (zbudowana)
+
+| Część | Co robi |
+|---|---|
+| Agencja i klienci (`lib/workspace`, `lib/auth/access.ts`) | Workspace agencji z zespołem (właściciel, członek), klienci ze stałym briefem i domyślnymi ramami negocjacji. Stare konta i kampanie migrują się same przy logowaniu. |
+| Pulpit i strona klienta (`components/agency`) | Klienci w sidebarze, „Do Twojej decyzji” ze wszystkich klientów, duże pole promptu „Nowa kampania”. |
+| Czat + podgląd (`lib/chat`, `components/agency/RunWorkspace.tsx`) | Polecenia w czacie (Claude albo słowa kluczowe w demo) wywołują te same funkcje co przyciski. Obok zakładki Plan, Negocjacje, Wyniki i Klient. Umowy, płatności i wysyłka trafiają do czatu jako karty do kliknięcia, a nie jako narzędzia agenta. |
+| Link dla klienta (`lib/share`, `/[locale]/share/[token]`) | Token przechowywany jako hash, ważny 30 dni, z możliwością wyłączenia. Strona w barwach i z logo agencji, z 👍/👎 i komentarzami, bez e-maili, notatek i odrzuconych pomysłów. Ceny pokazują się tylko na życzenie. „Uwzględnij uwagi klienta” uruchamia nową rundę. |
+| Strona główna | Pod agencje: animacja czatu z podglądem, cennik według liczby klientów (Studio, Agency, Network; ceny jako placeholdery w `lib/pricing.ts`) i FAQ dla agencji. |
+
+---
+
+## 9. Kolejne kroki
 
 | Etap | Zakres | Wartość |
 |---|---|---|
@@ -130,5 +142,6 @@ Zasada: **liczby liczy kod** (`buildReport`, `rateCollaboration`, `parseCount`),
 | ✅ | Pamięć marki między kampaniami: ambasadorzy, „nie wracamy”, trwałe wypisy | Agent planuje lepiej z każdą kampanią |
 | ✅ | Monitoring komentarzy pod filmami YouTube: nastroje, pytania, kryzys | Szybka reakcja na problemy |
 | ✅ | Konta: e-mail + hasło, rejestracja z zaproszenia, reset hasła, kampanie przypisane do właściciela, panel zaproszeń | Wczesny dostęp pod kontrolą |
-| Do decyzji | Zespoły (workspace’y), logowanie przez Google, podpinanie skrzynki przez Google (OAuth), dostawca zweryfikowanych danych o twórcach | Wymaga wyboru dostawcy i kluczy |
-| Równolegle | Dostawca zweryfikowanych danych o twórcach, konta użytkowników i workspace’y, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |
+| ✅ | Zespoły (workspace’y agencji), klienci, czat + podgląd, link do akceptacji dla klienta | Software dla agencji |
+| Do decyzji | Logowanie przez Google, podpinanie skrzynki przez Google (OAuth), dostawca zweryfikowanych danych o twórcach | Wymaga wyboru dostawcy i kluczy |
+| Równolegle | Dostawca zweryfikowanych danych o twórcach, własna domena dla linków klienta, eksport planu (PDF / Docs), ewaluacje jakości (zestawy marek i twórców ocenionych przez marketera) | Jakość i gotowość do sprzedaży |
