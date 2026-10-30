@@ -6,11 +6,12 @@ import { newMessage, now, pushEvent, replySubject, timeScale, withDeal } from ".
 import { getRun } from "../store";
 import { claudeProductionEngine, demoProductionEngine, type ProductionContext, type ProductionEngine } from "./engine";
 import { checkContent, defaultProductionSettings, discountCodeFor, fillTemplate, isContractAcceptance, mergeReview } from "./policy";
-import type { Production } from "./schemas";
+import type { Production, ProductionReply } from "./schemas";
 import { shopifyFor } from "../integrations/accounts";
 import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 import { clientApprovalRequired, sendToClient } from "./clientReview";
+import { portalFooterFor } from "../portal";
 
 const MAX_CHANGE_ROUNDS = 2;
 
@@ -95,6 +96,7 @@ export async function productionStep(runId: string) {
         console.error("detailsRequest failed", err);
         continue;
       }
+      const footer = await portalFooterFor(run, deal);
       await withDeal(runId, deal.id, (d, out) => {
         if (d.production) return;
         out.settings.production ??= ctx.production;
@@ -102,7 +104,7 @@ export async function productionStep(runId: string) {
         p.discount = discount;
         d.production = p;
         const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
-        d.messages.push(newMessage({ direction: "out", kind: "details_request", subject: replySubject(d), body: composeBody(request, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        d.messages.push(newMessage({ direction: "out", kind: "details_request", subject: replySubject(d), body: composeBody(request, out.settings, footer), status: g.status, sendAt: g.sendAt }));
         pushEvent(out, { kind: "production_started", dealId: d.id, detail: d.creatorName });
       });
       continue;
@@ -179,13 +181,14 @@ export async function productionStep(runId: string) {
         console.error("brief failed", err);
         continue;
       }
+      const footer = await portalFooterFor(run, deal);
       await withDeal(runId, deal.id, (d, out) => {
         const pp = d.production!;
         if (pp.brief) return;
         pp.brief = { text: brief, sentAt: null };
         pp.stage = "content";
         const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
-        d.messages.push(newMessage({ direction: "out", kind: "brief", subject: replySubject(d), body: composeBody(brief, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        d.messages.push(newMessage({ direction: "out", kind: "brief", subject: replySubject(d), body: composeBody(brief, out.settings, footer), status: g.status, sendAt: g.sendAt }));
         pushEvent(out, { kind: "brief_sent", dealId: d.id, detail: d.creatorName });
       });
       continue;
@@ -196,6 +199,7 @@ export async function productionStep(runId: string) {
       const due = new Date(p.draftDueAt).getTime();
       const t = now().getTime();
       if (p.remindersSent === 0 && t > due - scale.day) {
+        const footer = await portalFooterFor(run, deal);
         await withDeal(runId, deal.id, (d, out) => {
           const pp = d.production!;
           if (pp.remindersSent) return;
@@ -204,7 +208,7 @@ export async function productionStep(runId: string) {
             d.language === "pl"
               ? `Hej! Przypominam, że szkic do akceptacji czekamy do ${fmtDate(new Date(pp.draftDueAt!), locale)}. Gdyby coś było niejasne w briefie, pisz śmiało.`
               : `Hi! A friendly reminder that we're expecting your draft by ${fmtDate(new Date(pp.draftDueAt!), locale)}. If anything in the brief is unclear, just ask.`;
-          d.messages.push(newMessage({ direction: "out", kind: "reminder", subject: replySubject(d), body: composeBody(body, out.settings, null), status: "scheduled", sendAt: now().toISOString() }));
+          d.messages.push(newMessage({ direction: "out", kind: "reminder", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: "scheduled", sendAt: now().toISOString() }));
           pushEvent(out, { kind: "reminder", dealId: d.id, detail: d.creatorName });
         });
       } else if (t > due + 2 * scale.day && !p.task) {
@@ -225,7 +229,6 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
   const ctx = context(run, deal);
   if (!ctx) return false;
   const engine = engineFor(run);
-  const scale = timeScale(run);
   const p = deal.production;
 
   // Contract acceptance is recognised in code too, so it doesn't depend on the model.
@@ -242,6 +245,22 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
     });
     return true;
   }
+  return applyProductionReply(runId, dealId, analysis, inbound);
+}
+
+/**
+ * Moves a deal forward from what the creator sent: an email the model read, or a
+ * form in the creator's portal (already structured, no model needed).
+ */
+export async function applyProductionReply(runId: string, dealId: string, analysis: ProductionReply, inbound: string) {
+  const run = (await getRun(runId))!;
+  const deal = run.outreach!.deals.find((d) => d.id === dealId);
+  if (!deal?.production) return false;
+  const ctx = context(run, deal);
+  if (!ctx) return false;
+  const engine = engineFor(run);
+  const scale = timeScale(run);
+  const p = deal.production;
 
   if (await resultsInbound(runId, dealId, analysis)) return true;
 
@@ -256,6 +275,7 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
       review = { ...review, verdict: "escalate" };
     }
     const viaClient = review.verdict === "approve" && (await clientApprovalRequired(run));
+    const footer = review.verdict === "changes" ? await portalFooterFor(run, deal) : null;
     await withDeal(runId, dealId, (d, out) => {
       const pp = d.production!;
       pp.reviews.push({ id: crypto.randomUUID().slice(0, 8), at: now().toISOString(), submission: analysis.submission!, ...review });
@@ -271,7 +291,7 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
       }
       const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
       const body = review.verdict === "changes" && review.issues.length && !review.feedback.includes(review.issues[0]) ? `${review.feedback}\n\n${review.issues.map((i) => `• ${i}`).join("\n")}` : review.feedback;
-      d.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(d), body: composeBody(body, out.settings, null), status: g.status, sendAt: g.sendAt }));
+      d.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: g.status, sendAt: g.sendAt }));
       if (review.verdict === "approve") {
         pp.stage = "approved";
         pp.task = null;

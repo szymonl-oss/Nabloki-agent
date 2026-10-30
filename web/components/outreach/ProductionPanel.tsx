@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Deal } from "@/lib/outreach/schemas";
 import type { ProductionSettings } from "@/lib/production/schemas";
 import { buttonClass } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
 
@@ -110,7 +111,45 @@ export function ProductionTaskCard({ deal, act }: { deal: Deal; act: Act }) {
 type StepState = "done" | "current" | "todo";
 
 /** Where an agreed deal is: address → agreement → product → brief → content → published. */
-export function ProductionSummary({ deal }: { deal: Deal }) {
+/** The creator's own page: the team copies the link, sees when it was opened, can replace it. */
+function PortalLink({ runId, deal }: { runId: string; deal: Deal }) {
+  const t = useTranslations("outreach.production.portal");
+  const locale = useLocale();
+  const toast = useToast();
+  const [viewed, setViewed] = useState<string | null | undefined>(undefined);
+  const file = deal.production?.results?.invoice.file;
+
+  async function get(method: "GET" | "POST") {
+    const res = await fetch(`/api/runs/${runId}/deals/${deal.id}/portal`, { method, cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return toast(t("error"), "error");
+    const data = (await res.json()) as { url: string; lastViewedAt: string | null };
+    setViewed(data.lastViewedAt);
+    await navigator.clipboard?.writeText(data.url).catch(() => {});
+    toast(t(method === "POST" ? "rotated" : "copied"));
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      <span className="text-subtle" title={t("hint")}>
+        {t("title")}
+      </span>
+      <button type="button" onClick={() => get("GET")} className="rounded-full border border-line-strong px-3 py-1 text-xs hover:bg-white/5">
+        {t("copy")}
+      </button>
+      <button type="button" onClick={() => window.confirm(t("rotateConfirm")) && get("POST")} className="rounded-full px-2 py-1 text-xs text-subtle hover:text-fg">
+        {t("rotate")}
+      </button>
+      {viewed !== undefined ? <span className="text-xs text-subtle">{viewed ? t("viewed", { date: new Date(viewed).toLocaleString(locale) }) : t("never")}</span> : null}
+      {file ? (
+        <a href={`/api/runs/${runId}/deals/${deal.id}/invoice`} className="text-xs text-violet underline underline-offset-4">
+          {t("invoice")} ({file.name})
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }) {
   const t = useTranslations("outreach.production");
   const locale = useLocale();
   const p = deal.production!;
@@ -183,6 +222,7 @@ export function ProductionSummary({ deal }: { deal: Deal }) {
         </div>
       </dl>
       {p.results ? <ResultsLine deal={deal} /> : null}
+      <PortalLink runId={runId} deal={deal} />
     </div>
   );
 }

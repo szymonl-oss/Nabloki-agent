@@ -240,7 +240,8 @@ async function sendDue(runId: string) {
     budget--;
 
     const previousIds = deal.messages.map((m) => m.messageId).filter((x): x is string => Boolean(x));
-    const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in");
+    // Thread under the last email (portal entries have no email behind them).
+    const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in" && m.messageId);
     let messageId: string | null = null;
     let error: string | null = null;
     try {

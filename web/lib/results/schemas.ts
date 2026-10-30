@@ -19,7 +19,13 @@ export type Results = {
   /** Which checkpoints (1, 7, 30 days after publication) were already collected. */
   checkpointsDone: number[];
   statsRequestedAt: string | null;
-  invoice: { status: "not_needed" | "requested" | "received" | "paid"; amount: number | null; currency: string | null };
+  invoice: {
+    status: "not_needed" | "requested" | "received" | "paid";
+    amount: number | null;
+    currency: string | null;
+    /** Uploaded in the creator's portal; the file itself is in kv "portalFiles". */
+    file?: { name: string; type: string; size: number; at: string } | null;
+  };
   rating: { score: number; label: CollaborationLabel; reasons: string[] } | null;
   nextOfferDrafted: boolean;
   /** Comment monitoring (YouTube API; fictional in demo). */

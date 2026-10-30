@@ -582,7 +582,8 @@
         "feedback": "Content feedback",
         "stats_request": "Stats request",
         "invoice_request": "Invoice request",
-        "next_offer": "Long-term offer"
+        "next_offer": "Long-term offer",
+        "portal": "Creator hub"
       },
       "log": {
         "title": "Negotiator log",
@@ -761,6 +762,19 @@
         "pending": "Waiting for the client's approval (client link).",
         "approved": "The client approved the content.",
         "changes": "The client asked for changes. The message to the creator awaits your approval."
+      },
+      "portal": {
+        "title": "Creator hub",
+        "hint": "The creator adds their address, accepts the agreement and sends the draft, post link, stats and invoice here. The link is in the emails to the creator.",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "rotate": "New link",
+        "rotateConfirm": "The old link will stop working, including in emails already sent. Continue?",
+        "rotated": "New link copied",
+        "viewed": "Last opened: {date}",
+        "never": "The creator hasn't opened it yet",
+        "invoice": "Download invoice",
+        "error": "Couldn't get the link"
       }
     }
   },
@@ -1741,5 +1755,119 @@
         }
       ]
     }
+  },
+  "portal": {
+    "title": "Collaboration hub",
+    "eyebrow": "Collaboration hub",
+    "hello": "Hi, {name}!",
+    "intro": "Everything for your collaboration with {brand} ({campaign}) in one place: address, agreement, draft, post link, stats and invoice. No digging through emails.",
+    "closed": "This collaboration has ended. If you'd like to add something, message us below.",
+    "notFound": "This link doesn't work",
+    "notFoundHint": "It may have been replaced. Ask the team for the current link to your hub.",
+    "formats": "Format: {formats}",
+    "facts": {
+      "fee": "Fee",
+      "gifting": "Products (gifting)",
+      "code": "Your discount code",
+      "draftDue": "Draft due",
+      "publishDue": "Post by"
+    },
+    "state": {
+      "done": "Done",
+      "you": "Your turn",
+      "us": "With us",
+      "later": "Later"
+    },
+    "details": {
+      "title": "Shipping address",
+      "hint": "Tell us where to ship the products and, if you like, your preferred posting date.",
+      "address": "Address (full name, street, postcode, city, phone for the courier)",
+      "addressPlaceholder": "Anna Smith\n1 Example Street\nLondon N1 1AA\n+44 7700 900000",
+      "date": "Preferred posting date (optional)",
+      "save": "Save address",
+      "update": "Update address",
+      "locked": "The parcel is already on its way, so the address can't be changed here. Message us if anything changed."
+    },
+    "contract": {
+      "title": "Agreement",
+      "text": "Agreement text",
+      "agree": "I have read the agreement and accept its terms.",
+      "accept": "Accept agreement",
+      "accepted": "Agreement accepted. Show text",
+      "preparing": "We're preparing the agreement. It will appear here and in your inbox.",
+      "afterDetails": "We'll prepare the agreement once you've added your address."
+    },
+    "brief": {
+      "title": "Brief",
+      "later": "The brief appears once the agreement is accepted."
+    },
+    "draft": {
+      "title": "Draft for review",
+      "label": "Paste the text or a link to your draft (Google Drive, WeTransfer, a private video link)",
+      "newVersion": "New version of the draft",
+      "placeholder": "https://… or the caption and script",
+      "send": "Send draft",
+      "feedback": "Our feedback",
+      "history": "Versions sent ({count})",
+      "status": {
+        "not_yet": "You'll send the draft after receiving the brief.",
+        "waiting": "",
+        "submitted": "Thank you! We're reviewing the draft and will get back to you soon.",
+        "client": "The draft is with the brand for approval. We'll let you know as soon as they reply.",
+        "changes": "",
+        "approved": "Draft approved. You can post as scheduled."
+      }
+    },
+    "publish": {
+      "title": "Post",
+      "hint": "Once it's live, paste the link to the post or video. Deadline: {date}.",
+      "url": "Link to the post",
+      "send": "Send link",
+      "later": "You'll add the link after the draft is approved."
+    },
+    "stats": {
+      "title": "Stats",
+      "hint": "Add the numbers from your insights (e.g. after 7 days). You can add them more than once.",
+      "views": "Views",
+      "likes": "Likes",
+      "comments": "Comments",
+      "send": "Send stats"
+    },
+    "invoice": {
+      "title": "Invoice",
+      "hint": "Upload your invoice for {amount}. We pay within 14 days.",
+      "file": "File (PDF, PNG or JPG, up to 4 MB)",
+      "tooBig": "The file is too large (max 4 MB).",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. invoice number or \"sent by email\"",
+      "send": "Send invoice",
+      "status": {
+        "later": "You'll invoice after the post goes live.",
+        "received": "We've got your invoice {file}. Payment within 14 days.",
+        "paid": "Paid. Thank you!",
+        "not_needed": "No invoice needed."
+      }
+    },
+    "messages": {
+      "title": "Message the team",
+      "label": "Question or update",
+      "placeholder": "Tell us what you need",
+      "send": "Send",
+      "history": "Whole conversation ({count})",
+      "you": "You"
+    },
+    "errors": {
+      "generic": "Couldn't send. Please try again.",
+      "not_now": "This step isn't available right now. Refresh the page.",
+      "address_locked": "The address can no longer be changed.",
+      "no_contract": "There's no agreement waiting for acceptance.",
+      "closed": "This collaboration has ended.",
+      "not_started": "The hub opens once the collaboration is agreed.",
+      "file_too_large": "The file is too large (max 4 MB).",
+      "invalid_input": "Please check what you entered.",
+      "rate_limited": "Too many attempts. Try again in a moment."
+    },
+    "footer": "This link is just for you: please don't forward it. Your data is processed by {agency}.",
+    "privacy": "Privacy policy"
   }
 }

@@ -582,7 +582,8 @@
         "feedback": "Uwagi do treści",
         "stats_request": "Prośba o statystyki",
         "invoice_request": "Prośba o fakturę",
-        "next_offer": "Propozycja stałej współpracy"
+        "next_offer": "Propozycja stałej współpracy",
+        "portal": "Panel twórcy"
       },
       "log": {
         "title": "Dziennik Negocjatora",
@@ -761,6 +762,19 @@
         "pending": "Czeka na akceptację klienta (link dla klienta).",
         "approved": "Klient zaakceptował treść.",
         "changes": "Klient prosi o poprawki. Wiadomość do twórcy czeka na Twoją akceptację."
+      },
+      "portal": {
+        "title": "Panel twórcy",
+        "hint": "Twórca podaje tu adres, akceptuje umowę, wysyła szkic, link, statystyki i fakturę. Link jest w mailach do twórcy.",
+        "copy": "Kopiuj link",
+        "copied": "Link skopiowany",
+        "rotate": "Nowy link",
+        "rotateConfirm": "Stary link przestanie działać, także w wysłanych mailach. Kontynuować?",
+        "rotated": "Nowy link skopiowany",
+        "viewed": "Ostatnio otwarty: {date}",
+        "never": "Twórca jeszcze go nie otwierał",
+        "invoice": "Pobierz fakturę",
+        "error": "Nie udało się pobrać linku"
       }
     }
   },
@@ -1741,5 +1755,119 @@
         }
       ]
     }
+  },
+  "portal": {
+    "title": "Panel współpracy",
+    "eyebrow": "Panel współpracy",
+    "hello": "Cześć, {name}!",
+    "intro": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): adres, umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili.",
+    "closed": "Ta współpraca jest zakończona. Jeśli chcesz coś dodać, napisz do nas niżej.",
+    "notFound": "Link nie działa",
+    "notFoundHint": "Mógł zostać zmieniony. Poproś zespół o aktualny link do panelu.",
+    "formats": "Format: {formats}",
+    "facts": {
+      "fee": "Wynagrodzenie",
+      "gifting": "Produkty (barter)",
+      "code": "Twój kod rabatowy",
+      "draftDue": "Szkic do",
+      "publishDue": "Publikacja do"
+    },
+    "state": {
+      "done": "Gotowe",
+      "you": "Twoja kolej",
+      "us": "Po naszej stronie",
+      "later": "Później"
+    },
+    "details": {
+      "title": "Adres do wysyłki",
+      "hint": "Podaj adres, na który wyślemy produkty, i jeśli chcesz, preferowaną datę publikacji.",
+      "address": "Adres (imię i nazwisko, ulica, kod, miasto, telefon dla kuriera)",
+      "addressPlaceholder": "Anna Kowalska\nul. Przykładowa 1/2\n00-001 Warszawa\n+48 600 000 000",
+      "date": "Preferowana data publikacji (opcjonalnie)",
+      "save": "Zapisz adres",
+      "update": "Zaktualizuj adres",
+      "locked": "Paczka jest już w drodze, więc adresu nie da się zmienić tutaj. W razie zmian napisz do nas."
+    },
+    "contract": {
+      "title": "Umowa",
+      "text": "Treść umowy",
+      "agree": "Przeczytałem/am umowę i akceptuję jej warunki.",
+      "accept": "Akceptuję umowę",
+      "accepted": "Umowa zaakceptowana. Pokaż treść",
+      "preparing": "Przygotowujemy umowę. Pojawi się tutaj i w mailu.",
+      "afterDetails": "Umowę przygotujemy, gdy podasz adres."
+    },
+    "brief": {
+      "title": "Brief",
+      "later": "Brief pojawi się po akceptacji umowy."
+    },
+    "draft": {
+      "title": "Szkic do akceptacji",
+      "label": "Wklej tekst albo link do szkicu (Google Drive, WeTransfer, prywatny link do filmu)",
+      "newVersion": "Nowa wersja szkicu",
+      "placeholder": "https://… albo tekst opisu i scenariusz",
+      "send": "Wyślij szkic",
+      "feedback": "Nasze uwagi",
+      "history": "Wysłane wersje ({count})",
+      "status": {
+        "not_yet": "Szkic wyślesz po otrzymaniu briefu.",
+        "waiting": "",
+        "submitted": "Dziękujemy! Sprawdzamy szkic i wkrótce wrócimy z odpowiedzią.",
+        "client": "Szkic czeka na akceptację marki. Damy znać, gdy tylko odpowie.",
+        "changes": "",
+        "approved": "Szkic zaakceptowany. Możesz publikować zgodnie z terminem."
+      }
+    },
+    "publish": {
+      "title": "Publikacja",
+      "hint": "Po publikacji wklej link do posta lub filmu. Termin: {date}.",
+      "url": "Link do publikacji",
+      "send": "Wyślij link",
+      "later": "Link podasz po akceptacji szkicu."
+    },
+    "stats": {
+      "title": "Statystyki",
+      "hint": "Podaj liczby z panelu statystyk (np. po 7 dniach). Możesz dodać je kilka razy.",
+      "views": "Wyświetlenia",
+      "likes": "Polubienia",
+      "comments": "Komentarze",
+      "send": "Wyślij statystyki"
+    },
+    "invoice": {
+      "title": "Faktura",
+      "hint": "Prześlij fakturę lub rachunek na {amount}. Płacimy w ciągu 14 dni.",
+      "file": "Plik (PDF, PNG lub JPG, do 4 MB)",
+      "tooBig": "Plik jest za duży (maks. 4 MB).",
+      "note": "Uwagi (opcjonalnie)",
+      "notePlaceholder": "np. numer faktury albo „wysłałem/am mailem”",
+      "send": "Wyślij fakturę",
+      "status": {
+        "later": "Fakturę wystawisz po publikacji.",
+        "received": "Mamy fakturę {file}. Płatność w ciągu 14 dni.",
+        "paid": "Zapłacone. Dziękujemy!",
+        "not_needed": "Faktura nie jest potrzebna."
+      }
+    },
+    "messages": {
+      "title": "Wiadomość do zespołu",
+      "label": "Pytanie albo informacja",
+      "placeholder": "Napisz, czego potrzebujesz",
+      "send": "Wyślij",
+      "history": "Cała rozmowa ({count})",
+      "you": "Ty"
+    },
+    "errors": {
+      "generic": "Nie udało się wysłać. Spróbuj ponownie.",
+      "not_now": "Ten krok jest teraz niedostępny. Odśwież stronę.",
+      "address_locked": "Adresu nie można już zmienić.",
+      "no_contract": "Umowa nie czeka na akceptację.",
+      "closed": "Współpraca jest zakończona.",
+      "not_started": "Panel ruszy po uzgodnieniu współpracy.",
+      "file_too_large": "Plik jest za duży (maks. 4 MB).",
+      "invalid_input": "Sprawdź wpisane dane.",
+      "rate_limited": "Za dużo prób. Spróbuj za chwilę."
+    },
+    "footer": "Ten link jest tylko dla Ciebie: nie przekazuj go dalej. Dane przetwarza {agency}.",
+    "privacy": "Polityka prywatności"
   }
 }

@@ -8,6 +8,7 @@ import { newMessage, now, pushEvent, replySubject, timeScale, withDeal } from ".
 import { shopifyFor } from "../integrations/accounts";
 import { salesForCode } from "../production/shopify";
 import { getRun } from "../store";
+import { portalFooterFor } from "../portal";
 import { CHECKPOINT_DAYS, parseCount, rateCollaboration, STATS_REQUEST_DAY } from "./policy";
 import type { Results, ResultSnapshot } from "./schemas";
 
@@ -44,6 +45,7 @@ export async function resultsStep(runId: string) {
     // 1. Start: invoice request if there's a fee.
     if (!p.results) {
       const fee = deal.agreedRate;
+      const footer = fee ? await portalFooterFor(run, deal) : null;
       await withDeal(runId, deal.id, (d, out) => {
         const pp = d.production!;
         if (pp.results) return;
@@ -58,7 +60,7 @@ export async function resultsStep(runId: string) {
         };
         if (fee) {
           const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
-          d.messages.push(newMessage({ direction: "out", kind: "invoice_request", subject: replySubject(d), body: composeBody(msgs.invoice, out.settings, null), status: g.status, sendAt: g.sendAt }));
+          d.messages.push(newMessage({ direction: "out", kind: "invoice_request", subject: replySubject(d), body: composeBody(msgs.invoice, out.settings, footer), status: g.status, sendAt: g.sendAt }));
           pushEvent(out, { kind: "invoice_requested", dealId: d.id, detail: d.creatorName });
         }
       });
@@ -120,12 +122,13 @@ export async function resultsStep(runId: string) {
     // 3. Creator-reported stats when the API can't see the post.
     const hasApiViews = r.snapshots.some((s) => s.source === "youtube");
     if (!hasApiViews && !r.statsRequestedAt && age >= STATS_REQUEST_DAY * scale.day) {
+      const footer = await portalFooterFor(run, deal);
       await withDeal(runId, deal.id, (d, out) => {
         const rr = d.production!.results!;
         if (rr.statsRequestedAt) return;
         rr.statsRequestedAt = now().toISOString();
         const g = gate(out.settings.autonomy.followUp, out.settings, now(), scale.hour);
-        d.messages.push(newMessage({ direction: "out", kind: "stats_request", subject: replySubject(d), body: composeBody(msgs.stats, out.settings, null), status: g.status, sendAt: g.sendAt }));
+        d.messages.push(newMessage({ direction: "out", kind: "stats_request", subject: replySubject(d), body: composeBody(msgs.stats, out.settings, footer), status: g.status, sendAt: g.sendAt }));
         pushEvent(out, { kind: "stats_requested", dealId: d.id, detail: d.creatorName });
       });
       continue;

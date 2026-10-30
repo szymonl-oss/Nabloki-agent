@@ -10,7 +10,13 @@ import { listClients } from "../workspace";
 
 export async function deleteWorkspaceData(workspaceId: string) {
   const runs = await listRunsByWorkspace(workspaceId);
-  for (const r of runs) await deleteRun(r.id);
+  for (const r of runs) {
+    for (const d of r.outreach?.deals ?? []) {
+      await kvDelete("creatorPortals", d.id);
+      await kvDelete("portalFiles", `${d.id}:invoice`);
+    }
+    await deleteRun(r.id);
+  }
   for (const c of await listClients(workspaceId)) await kvDelete("clients", c.id);
   for (const s of await listSharesByWorkspace(workspaceId)) await kvDelete("shares", s.id);
   for (const c of await listConnections(workspaceId)) await deleteConnection(c.id);

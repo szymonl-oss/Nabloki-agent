@@ -41,6 +41,8 @@ export type MessageKind =
   | "reply"
   | "dm"
   | "inbound"
+  // sent by the creator through their portal (no email thread behind it)
+  | "portal"
   // producer (stage 3)
   | "details_request"
   | "contract"

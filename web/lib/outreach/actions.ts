@@ -1,7 +1,8 @@
 // What the supervising person can do. Every action is applied to the stored run.
 import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
-import { updateRun } from "../store";
+import { getRun, updateRun } from "../store";
+import { portalFooterFor } from "../portal";
 import { sendToClient } from "../production/clientReview";
 import { composeBody } from "./policy";
 import { newMessage, replySubject } from "./state";
@@ -43,8 +44,14 @@ function findMessage(o: Outreach, messageId: string): { deal: Deal; message: Mes
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
 
 /** Applies a person's action. `actor` (their email) goes into the deal's history. */
-export async function applyAction(runId: string, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean } = {}): Promise<Run> {
+export async function applyAction(runId: string, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean; portalFooter?: string | null } = {}): Promise<Run> {
   let failure: string | null = null;
+  // The agreement email carries the creator's portal link (computed before the locked update).
+  if (a.action === "approve_contract" && opts.portalFooter === undefined) {
+    const current = await getRun(runId);
+    const deal = current?.outreach?.deals.find((d) => d.id === a.dealId);
+    opts = { ...opts, portalFooter: current && deal ? await portalFooterFor(current, deal) : null };
+  }
   const run = await updateRun(runId, (r) => {
     try {
       apply(r, a, actor, opts);
@@ -60,7 +67,7 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
   return run;
 }
 
-function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean } = {}) {
+function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean; portalFooter?: string | null } = {}) {
   const o = r.outreach;
   if (!o) throw new ActionError("no_outreach");
   const nowIso = new Date().toISOString();
@@ -131,7 +138,7 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
       const text = (a.body ?? deal.escalation?.suggestedReply ?? "").trim();
       if (!text) throw new ActionError("empty_reply");
       if (!deal.email) throw new ActionError("no_email");
-      const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in");
+      const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in" && m.messageId);
       const lastSubject = lastInbound?.subject ?? deal.messages.find((m) => m.kind === "first")?.subject ?? "";
       // The person wrote or approved this reply, so it goes out right away.
       deal.messages.push({
@@ -166,12 +173,12 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
       if (a.text?.trim()) p.contract.text = a.text.trim();
       const pl = deal.language === "pl";
       const intro = pl
-        ? "Przesyłam umowę do naszej współpracy. Jeśli wszystko się zgadza, odpisz proszę jednym słowem: AKCEPTUJĘ."
-        : "Here's the agreement for our collaboration. If everything looks right, please reply with: I ACCEPT.";
+        ? "Przesyłam umowę do naszej współpracy. Jeśli wszystko się zgadza, odpisz proszę jednym słowem: AKCEPTUJĘ (albo zaakceptuj ją w swoim panelu współpracy, link poniżej)."
+        : "Here's the agreement for our collaboration. If everything looks right, please reply with: I ACCEPT (or accept it in your collaboration hub, link below).";
       deal.messages.push(
         newMessage({ direction: "out", kind: "contract", subject: replySubject(deal), body: composeBody(`${intro}
 
-${p.contract.text}`, o.settings, null), status: "scheduled", sendAt: nowIso }),
+${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled", sendAt: nowIso }),
       );
       p.contract.status = "sent";
       if (p.task?.kind === "approve_contract") p.task = null;

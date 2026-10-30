@@ -1,0 +1,488 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import type { PortalView } from "@/lib/portal";
+
+const REFRESH_MS = 20000;
+const MAX_FILE = 4 * 1024 * 1024;
+
+const field =
+  "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
+const primary = "inline-flex h-11 items-center justify-center rounded-full bg-violet px-5 text-sm font-medium text-white transition-opacity disabled:opacity-50";
+
+type StepState = "done" | "you" | "us" | "later";
+type Send = (body: Record<string, unknown>) => Promise<string | null>;
+
+function Step({ n, title, state, children }: { n: number; title: string; state: StepState; children?: ReactNode }) {
+  const t = useTranslations("portal.state");
+  const badge = {
+    done: "border-success/40 bg-success/10 text-success",
+    you: "border-violet/60 bg-violet/15 text-fg",
+    us: "border-line-strong text-muted",
+    later: "border-line text-subtle",
+  }[state];
+  return (
+    <li className={`card flex flex-col gap-3 p-5 sm:p-6 ${state === "you" ? "!border-violet/50" : ""} ${state === "later" ? "opacity-60" : ""}`}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
+          <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full border text-xs ${badge}`}>
+            {state === "done" ? "✓" : n}
+          </span>
+          {title}
+        </h2>
+        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${badge}`}>{t(state)}</span>
+      </div>
+      {children}
+    </li>
+  );
+}
+
+function Linkified({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <p className={`whitespace-pre-line break-words ${className}`}>
+      {text.split(/(https?:\/\/\S+)/g).map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-violet underline underline-offset-4">
+            {part}
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
+function useSubmit(send: Send) {
+  const t = useTranslations("portal");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    setError(null);
+    const err = await send(body);
+    setBusy(false);
+    if (err) setError(t.has(`errors.${err}`) ? t(`errors.${err}`) : t("errors.generic"));
+    return !err;
+  };
+  const status = error ? (
+    <p role="alert" className="text-sm text-coral">
+      {error}
+    </p>
+  ) : null;
+  return { busy, submit, status };
+}
+
+function DetailsForm({ view, send }: { view: PortalView; send: Send }) {
+  const t = useTranslations("portal.details");
+  const [address, setAddress] = useState(view.address ?? "");
+  const [date, setDate] = useState(view.postingDate?.slice(0, 10) ?? "");
+  const { busy, submit, status } = useSubmit(send);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit({ type: "details", address, postingDate: date || null });
+      }}
+    >
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        {t("address")}
+        <textarea required minLength={5} maxLength={500} rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("addressPlaceholder")} className={`${field} py-2`} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        {t("date")}
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${field} h-11 sm:max-w-60`} />
+      </label>
+      {status}
+      <button type="submit" disabled={busy || address.trim().length < 5} className={`${primary} self-start`}>
+        {view.address ? t("update") : t("save")}
+      </button>
+    </form>
+  );
+}
+
+function ContractBox({ text, send }: { text: string; send: Send }) {
+  const t = useTranslations("portal.contract");
+  const [agree, setAgree] = useState(false);
+  const { busy, submit, status } = useSubmit(send);
+  return (
+    <div className="flex flex-col gap-3">
+      <pre tabIndex={0} aria-label={t("text")} className="max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-bg/60 p-4 font-sans text-sm leading-relaxed">
+        {text}
+      </pre>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 accent-[var(--violet)]" />
+        {t("agree")}
+      </label>
+      {status}
+      <button type="button" disabled={!agree || busy} onClick={() => submit({ type: "accept_contract", confirm: true })} className={`${primary} self-start`}>
+        {t("accept")}
+      </button>
+    </div>
+  );
+}
+
+function TextForm({ type, label, placeholder, button, rows = 5, send }: { type: "draft" | "message"; label: string; placeholder: string; button: string; rows?: number; send: Send }) {
+  const [text, setText] = useState("");
+  const { busy, submit, status } = useSubmit(send);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await submit({ type, text })) setText("");
+      }}
+    >
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        {label}
+        <textarea required rows={rows} maxLength={type === "draft" ? 5000 : 3000} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} className={`${field} py-2`} />
+      </label>
+      {status}
+      <button type="submit" disabled={busy || !text.trim()} className={`${primary} self-start`}>
+        {button}
+      </button>
+    </form>
+  );
+}
+
+function PublishForm({ send }: { send: Send }) {
+  const t = useTranslations("portal.publish");
+  const [url, setUrl] = useState("");
+  const { busy, submit, status } = useSubmit(send);
+  return (
+    <form
+      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit({ type: "published", url: url.trim() });
+      }}
+    >
+      <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm text-muted">
+        {t("url")}
+        <input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className={`${field} h-11`} />
+      </label>
+      <button type="submit" disabled={busy || !/^https?:\/\/\S+\.\S+/.test(url.trim())} className={primary}>
+        {t("send")}
+      </button>
+      {status}
+    </form>
+  );
+}
+
+function StatsForm({ send }: { send: Send }) {
+  const t = useTranslations("portal.stats");
+  const [v, setV] = useState({ views: "", likes: "", comments: "" });
+  const { busy, submit, status } = useSubmit(send);
+  const num = (s: string) => (s.trim() === "" ? null : Math.max(0, Math.round(Number(s.replace(/\s/g, "")))));
+  const valid = Object.values(v).some((s) => s.trim() !== "" && Number.isFinite(Number(s.replace(/\s/g, ""))));
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await submit({ type: "stats", views: num(v.views), likes: num(v.likes), comments: num(v.comments) })) setV({ views: "", likes: "", comments: "" });
+      }}
+    >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {(["views", "likes", "comments"] as const).map((k) => (
+          <label key={k} className="flex flex-col gap-1.5 text-sm text-muted">
+            {t(k)}
+            <input inputMode="numeric" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} className={`${field} h-11`} />
+          </label>
+        ))}
+      </div>
+      {status}
+      <button type="submit" disabled={busy || !valid} className={`${primary} self-start`}>
+        {t("send")}
+      </button>
+    </form>
+  );
+}
+
+function InvoiceForm({ send }: { send: Send }) {
+  const t = useTranslations("portal.invoice");
+  const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState("");
+  const [tooBig, setTooBig] = useState(false);
+  const { busy, submit, status } = useSubmit(send);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    let payload: { name: string; type: string; data: string } | null = null;
+    if (file) {
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      payload = { name: file.name, type: file.type, data };
+    }
+    await submit({ type: "invoice", note: note.trim() || null, file: payload });
+  }
+
+  return (
+    <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        {t("file")}
+        <input
+          type="file"
+          accept="application/pdf,image/png,image/jpeg"
+          onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            setTooBig(Boolean(f && f.size > MAX_FILE));
+            setFile(f && f.size <= MAX_FILE ? f : null);
+          }}
+          className="text-sm file:mr-3 file:h-10 file:rounded-full file:border file:border-line-strong file:bg-transparent file:px-4 file:text-fg"
+        />
+      </label>
+      {tooBig ? <p className="text-sm text-coral">{t("tooBig")}</p> : null}
+      <label className="flex flex-col gap-1.5 text-sm text-muted">
+        {t("note")}
+        <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} className={`${field} h-11`} />
+      </label>
+      {status}
+      <button type="submit" disabled={busy || (!file && !note.trim())} className={`${primary} self-start`}>
+        {t("send")}
+      </button>
+    </form>
+  );
+}
+
+export function PortalRoom({ token }: { token: string }) {
+  const t = useTranslations("portal");
+  const locale = useLocale();
+  const [view, setView] = useState<PortalView | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch(`/api/portal/${token}`, { cache: "no-store" }).catch(() => null);
+    if (!res) return;
+    if (res.status === 404) return setMissing(true);
+    if (res.ok) setView((await res.json()) as PortalView);
+  }, [token]);
+
+  useEffect(() => {
+    let alive = true;
+    const tick = () => alive && load();
+    tick();
+    // Our answers (feedback, approval) arrive while the page is open.
+    const id = setInterval(tick, REFRESH_MS);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [load]);
+
+  const send: Send = useCallback(
+    async (body) => {
+      const res = await fetch(`/api/portal/${token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+      if (!res) return "generic";
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return (data as { error?: string }).error ?? "generic";
+      setView(data as PortalView);
+      return null;
+    },
+    [token],
+  );
+
+  if (missing) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="display text-4xl">{t("notFound")}</h1>
+        <p className="text-muted">{t("notFoundHint")}</p>
+      </main>
+    );
+  }
+  if (!view) return <main className="mx-auto mt-24 h-40 max-w-3xl animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />;
+
+  const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : "—");
+  const money = (n: number, currency: string) => new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+  const style = { "--violet": view.agency.brandColor } as CSSProperties;
+  const first = view.creatorName.split(" ")[0];
+  const d = view.draft;
+
+  const detailsState: StepState = view.address ? "done" : "you";
+  const contractState: StepState = view.contract.status === "accepted" ? "done" : view.contract.status === "sent" ? "you" : view.address ? "us" : "later";
+  const briefState: StepState = view.brief ? "done" : view.contract.status === "accepted" ? "us" : "later";
+  const draftState: StepState = d.status === "approved" ? "done" : d.status === "waiting" || d.status === "changes" ? "you" : d.status === "not_yet" ? "later" : "us";
+  const publishState: StepState = view.publishedUrl ? "done" : view.canPublish ? "you" : "later";
+  const invoice = view.results?.invoice;
+  const invoiceState: StepState = !invoice ? "later" : invoice.status === "paid" ? "done" : invoice.status === "requested" ? "you" : "us";
+
+  let n = 0;
+  return (
+    <div style={style} className="min-h-dvh">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--violet)_26%,transparent),transparent_65%)]" />
+      <header className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-6 sm:px-8">
+        {view.agency.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- the agency's own logo, any host
+          <img src={view.agency.logoUrl} alt={view.agency.name} className="h-9 max-w-[180px] object-contain" referrerPolicy="no-referrer" />
+        ) : (
+          <p className="text-lg font-semibold tracking-tight">{view.agency.name}</p>
+        )}
+      </header>
+
+      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 pb-20 sm:px-8">
+        <section className="pt-4">
+          <p className="eyebrow">{t("eyebrow")}</p>
+          <h1 className="display mt-4 text-[clamp(34px,6vw,60px)]">{t("hello", { name: first })}</h1>
+          <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t("intro", { brand: view.brand, campaign: view.campaign.name })}</p>
+          {view.closed ? <p className="mt-4 rounded-2xl border border-line-strong px-4 py-3 text-sm text-muted">{t("closed")}</p> : null}
+        </section>
+
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(
+            [
+              [t("facts.fee"), view.fee ? money(view.fee.amount, view.fee.currency) : t("facts.gifting")],
+              [t("facts.code"), view.discount ? `${view.discount.code} · −${view.discount.percent}%` : "—"],
+              [t("facts.draftDue"), date(view.draftDueAt)],
+              [t("facts.publishDue"), date(view.publishDueAt)],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="card min-w-0 px-4 py-3">
+              <dt className="eyebrow text-[10px]">{label}</dt>
+              <dd className="mt-1 break-words font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {view.campaign.formats.length ? <p className="-mt-4 text-sm text-muted">{t("formats", { formats: view.campaign.formats.join(" · ") })}</p> : null}
+
+        <ol className="flex flex-col gap-4">
+          <Step n={++n} title={t("details.title")} state={detailsState}>
+            {view.addressLocked ? (
+              <>
+                <p className="whitespace-pre-line rounded-xl bg-bg/60 px-3 py-2 text-sm">{view.address}</p>
+                <p className="text-sm text-muted">{t("details.locked")}</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted">{t("details.hint")}</p>
+                <DetailsForm view={view} send={send} />
+              </>
+            )}
+          </Step>
+
+          <Step n={++n} title={t("contract.title")} state={contractState}>
+            {view.contract.status === "sent" && view.contract.text ? (
+              <ContractBox text={view.contract.text} send={send} />
+            ) : view.contract.status === "accepted" ? (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted">{t("contract.accepted")}</summary>
+                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-bg/60 p-4 font-sans text-sm">{view.contract.text}</pre>
+              </details>
+            ) : (
+              <p className="text-sm text-muted">{t(view.address ? "contract.preparing" : "contract.afterDetails")}</p>
+            )}
+          </Step>
+
+          <Step n={++n} title={t("brief.title")} state={briefState}>
+            {view.brief ? <Linkified text={view.brief} className="rounded-xl bg-bg/60 px-4 py-3 text-sm leading-relaxed" /> : <p className="text-sm text-muted">{t("brief.later")}</p>}
+          </Step>
+
+          <Step n={++n} title={t("draft.title")} state={draftState}>
+            {d.status === "changes" && d.feedback ? (
+              <div className="rounded-xl border border-violet/40 bg-violet/10 px-4 py-3 text-sm">
+                <p className="eyebrow mb-1 text-[10px]">{t("draft.feedback")}</p>
+                <Linkified text={d.feedback} />
+              </div>
+            ) : null}
+            {d.status === "waiting" || d.status === "changes" ? (
+              <TextForm type="draft" send={send} label={t(d.status === "changes" ? "draft.newVersion" : "draft.label")} placeholder={t("draft.placeholder")} button={t("draft.send")} />
+            ) : (
+              <p className="text-sm text-muted">{t(`draft.status.${d.status}`)}</p>
+            )}
+            {d.submissions.length ? (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted">{t("draft.history", { count: d.submissions.length })}</summary>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {d.submissions.map((s) => (
+                    <li key={s.at} className="rounded-xl bg-bg/60 px-3 py-2">
+                      <p className="mb-1 text-xs text-subtle">{date(s.at)}</p>
+                      <Linkified text={s.text} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </Step>
+
+          <Step n={++n} title={t("publish.title")} state={publishState}>
+            {view.publishedUrl ? (
+              <a href={view.publishedUrl} target="_blank" rel="noreferrer noopener" className="break-all text-sm text-violet underline underline-offset-4">
+                {view.publishedUrl}
+              </a>
+            ) : view.canPublish ? (
+              <>
+                <p className="text-sm text-muted">{t("publish.hint", { date: date(view.publishDueAt) })}</p>
+                <PublishForm send={send} />
+              </>
+            ) : (
+              <p className="text-sm text-muted">{t("publish.later")}</p>
+            )}
+          </Step>
+
+          {view.results ? (
+            <Step n={++n} title={t("stats.title")} state={view.results.stats.length ? "done" : "you"}>
+              <p className="text-sm text-muted">{t("stats.hint")}</p>
+              {view.results.stats.length ? (
+                <ul className="flex flex-col gap-1 text-sm">
+                  {view.results.stats.map((s) => (
+                    <li key={s.at} className="text-muted">
+                      {date(s.at)}: {[s.views !== null ? `${t("stats.views")} ${s.views}` : "", s.likes !== null ? `${t("stats.likes")} ${s.likes}` : "", s.comments !== null ? `${t("stats.comments")} ${s.comments}` : ""].filter(Boolean).join(" · ")}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <StatsForm send={send} />
+            </Step>
+          ) : null}
+
+          {view.fee ? (
+            <Step n={++n} title={t("invoice.title")} state={invoiceState}>
+              {invoice?.status === "requested" ? (
+                <>
+                  <p className="text-sm text-muted">{t("invoice.hint", { amount: money(invoice.amount ?? view.fee.amount, invoice.currency ?? view.fee.currency) })}</p>
+                  <InvoiceForm send={send} />
+                </>
+              ) : (
+                <p className="text-sm text-muted">{t(`invoice.status.${invoice?.status ?? "later"}`, { file: invoice?.fileName ?? "" })}</p>
+              )}
+            </Step>
+          ) : null}
+        </ol>
+
+        <section aria-labelledby="portal-messages" className="flex flex-col gap-4">
+          <h2 id="portal-messages" className="text-2xl font-semibold tracking-tight">
+            {t("messages.title")}
+          </h2>
+          <TextForm type="message" send={send} rows={3} label={t("messages.label")} placeholder={t("messages.placeholder")} button={t("messages.send")} />
+          {view.messages.length ? (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-muted">{t("messages.history", { count: view.messages.length })}</summary>
+              <ol className="mt-3 flex flex-col gap-2">
+                {view.messages.map((m, i) => (
+                  <li key={`${m.at}-${i}`} className={`rounded-xl border p-3 ${m.direction === "in" ? "border-line bg-surface sm:ml-12" : "border-line-strong bg-white/[0.04] sm:mr-12"}`}>
+                    <p className="mb-1 text-xs text-subtle">
+                      {m.direction === "in" ? t("messages.you") : view.agency.name} · {date(m.at)}
+                    </p>
+                    <Linkified text={m.body} />
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : null}
+        </section>
+
+        <footer className="border-t border-line pt-6 text-sm text-subtle">
+          {t("footer", { agency: view.agency.name })}{" "}
+          <a href={`/${locale}/privacy`} className="underline underline-offset-4 hover:text-fg">
+            {t("privacy")}
+          </a>
+        </footer>
+      </main>
+    </div>
+  );
+}

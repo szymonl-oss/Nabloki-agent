@@ -246,7 +246,7 @@ function DealTeam({ deal, events, act, locale }: { deal: Deal; events: OutreachE
   );
 }
 
-function DealRow({ deal, act, locale, events, focus }: { deal: Deal; act: Act; locale: string; events: OutreachEvent[]; focus: boolean }) {
+function DealRow({ runId, deal, act, locale, events, focus }: { runId: string; deal: Deal; act: Act; locale: string; events: OutreachEvent[]; focus: boolean }) {
   const t = useTranslations("outreach.board");
   const [open, setOpen] = useState(focus);
   const row = useRef<HTMLLIElement>(null);
@@ -297,7 +297,7 @@ function DealRow({ deal, act, locale, events, focus }: { deal: Deal; act: Act; l
         </div>
       </div>
 
-      {deal.production ? <ProductionSummary deal={deal} /> : null}
+      {deal.production ? <ProductionSummary runId={runId} deal={deal} /> : null}
 
       {manual && open ? (
         <div className="mx-4 mb-3 rounded-xl border border-violet/30 bg-violet/10 p-3 text-sm text-[#d8ccff]">
@@ -505,7 +505,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
         {o.deals.length ? (
           <ul className="mt-4 flex flex-col gap-2">
             {o.deals.map((d) => (
-              <DealRow key={d.id} deal={d} act={act} locale={locale} events={o.events} focus={focusDeal === d.id} />
+              <DealRow key={d.id} runId={run.id} deal={d} act={act} locale={locale} events={o.events} focus={focusDeal === d.id} />
             ))}
           </ul>
         ) : (

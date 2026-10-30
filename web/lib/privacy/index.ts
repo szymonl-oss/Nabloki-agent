@@ -50,6 +50,7 @@ export async function exportCreator(workspaceId: string, entry: RosterEntry) {
                   shippingAddress: deal.production?.address ?? null,
                   contract: deal.production?.contract?.text ?? null,
                   publishedUrl: deal.production?.publishedUrl ?? null,
+                  invoice: deal.production?.results?.invoice ?? null,
                 }
               : null,
           };
@@ -80,10 +81,12 @@ export async function eraseCreator(workspaceId: string, entry: RosterEntry) {
   const at = new Date().toISOString();
   for (const id of identifiers(entry, entry.email)) await kvSet("erasures", `${workspaceId}:${hash(id)}`, { workspaceId, hash: hash(id), at });
   let touched = 0;
+  const dealIds: string[] = [];
   for (const run of await listRunsByWorkspace(workspaceId)) {
     const ids = run.creators.filter((c) => matches(entry, c)).map((c) => c.id);
     if (!ids.length) continue;
     touched++;
+    for (const d of run.outreach?.deals ?? []) if (ids.includes(d.creatorId)) dealIds.push(d.id);
     await updateRun(run.id, (r) => {
       for (const c of r.creators) {
         if (!ids.includes(c.id)) continue;
@@ -92,6 +95,8 @@ export async function eraseCreator(workspaceId: string, entry: RosterEntry) {
       for (const d of r.outreach?.deals ?? []) if (ids.includes(d.creatorId)) eraseDeal(d);
     });
   }
+  // Their portal link stops working. An uploaded invoice stays: accounting law requires keeping it.
+  for (const dealId of dealIds) await kvDelete("creatorPortals", dealId);
   await kvDelete("creatorNotes", `${workspaceId}:${entry.key}`);
   return { campaigns: touched };
 }
