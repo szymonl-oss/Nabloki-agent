@@ -12,6 +12,12 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
 
   if (has(text, /wstrzymaj|zatrzymaj wszystko|pause|stop sending/)) return tools.pause(ctx);
   if (has(text, /wzn[oó]w|resume/)) return tools.resume(ctx);
+  if (has(text, /uwagi klienta|uwzgl[eę]dnij.*klient|feedback klienta|opini[ae] klienta|client'?s? (feedback|comments)|apply.*client/)) {
+    return tools.apply_client_feedback(ctx);
+  }
+  if (has(text, /link.*(klient|akceptac)|udost[eę]pnij.*klient|share|(client|approval) link|link for the client/)) {
+    return tools.share_link(ctx, { showPrices: has(text, /cen|stawk|price|rate/) && !has(text, /bez cen|without price|no price/) });
+  }
   if (has(text, /przeka[zż]|negocjator|napisz do (nich|tw[oó]rc)|hand over|reach out/)) {
     return tools.hand_over(ctx, { creators: "liked" });
   }
@@ -43,7 +49,7 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
     return say("Poprawiam profil marki i przebudowuję plan.", "Updating the brand profile and rebuilding the plan.");
   }
   return say(
-    "W trybie demo rozumiem m.in.: „status”, „bardziej odważne kampanie”, „dobierz więcej twórców”, „przekaż polubionych”, „wstrzymaj”, „aktualizacja dla klienta”. Z kluczem API zrozumiem dowolne polecenie.",
-    "In demo mode I understand e.g.: \"status\", \"bolder campaigns\", \"find more creators\", \"hand over the liked ones\", \"pause\", \"update for the client\". With an API key I understand any instruction.",
+    "W trybie demo rozumiem m.in.: „status”, „bardziej odważne kampanie”, „dobierz więcej twórców”, „przekaż polubionych”, „wstrzymaj”, „aktualizacja dla klienta”, „link dla klienta”, „uwzględnij uwagi klienta”. Z kluczem API zrozumiem dowolne polecenie.",
+    "In demo mode I understand e.g.: \"status\", \"bolder campaigns\", \"find more creators\", \"hand over the liked ones\", \"pause\", \"update for the client\", \"link for the client\", \"apply the client feedback\". With an API key I understand any instruction.",
   );
 }

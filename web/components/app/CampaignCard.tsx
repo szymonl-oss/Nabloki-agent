@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Campaign, Creator, Platform, Vote } from "@/lib/agent/schemas";
 import { CreatorCard } from "./CreatorCard";
 import { PlatformIcon } from "./PlatformIcon";
+import { ClientVoteBadge } from "./ClientVoteBadge";
 import { VoteButtons } from "./VoteButtons";
 
 const labelStyle = {
@@ -67,6 +68,7 @@ export function CampaignCard({
               {t(`labels.${campaign.label}`)}
             </span>
             <span className="text-xs text-subtle">{t("round", { round: campaign.round })}</span>
+            <ClientVoteBadge feedback={campaign.clientFeedback} />
             <span className="flex gap-1.5 text-muted">
               {campaign.platforms.map((p) => (
                 <span key={p} title={tp(p)}>

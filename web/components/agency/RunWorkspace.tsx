@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { isRunning, type Run } from "@/lib/agent/schemas";
+import { freshClientFeedback, isRunning, type Run } from "@/lib/agent/schemas";
 import { CampaignRoom } from "@/components/app/CampaignRoom";
 import { useRun, type RunControl } from "@/components/app/useRun";
 import { OutreachRoom, outreachActive } from "@/components/outreach/OutreachRoom";
@@ -12,8 +12,9 @@ import { ResultsRoom } from "@/components/results/ResultsRoom";
 import { buttonClass } from "@/components/ui/Button";
 import { useAgency } from "./AgencyContext";
 import { ChatPanel } from "./ChatPanel";
+import { ClientTab } from "./ClientTab";
 
-const TABS = ["plan", "deals", "results"] as const;
+const TABS = ["plan", "deals", "results", "client"] as const;
 type Tab = (typeof TABS)[number];
 
 /** After a chat message the agent may start work a moment later: keep polling meanwhile. */
@@ -65,6 +66,9 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const client = clients?.find((c) => c.id === run.clientId) ?? null;
   const openDeals = () => setTab("deals");
   const needsYou = run.outreach?.deals.filter((d) => d.status === "needs_you" || d.production?.task).length ?? 0;
+  const fresh = freshClientFeedback(run);
+  const clientNew = fresh.campaigns.length + fresh.creators.length;
+  const markGrace = () => (grace.current = Date.now() + GRACE_MS);
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col lg:grid lg:grid-cols-[minmax(340px,420px)_1fr]">
@@ -96,7 +100,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
           </div>
           {run.demo ? <span className="shrink-0 rounded-full border border-violet/40 px-2 py-0.5 text-[11px] text-[#c4b5fd]">{t("demo")}</span> : null}
         </header>
-        <ChatPanel ctl={ctl} onSent={() => (grace.current = Date.now() + GRACE_MS)} onOpenDeals={openDeals} />
+        <ChatPanel ctl={ctl} onSent={markGrace} onOpenDeals={openDeals} />
       </section>
 
       <section aria-label={t("preview")} className={`min-h-0 flex-1 flex-col lg:flex ${pane === "preview" ? "flex" : "hidden"}`}>
@@ -114,6 +118,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
             >
               {t(`tabs.${k}`)}
               {k === "deals" && needsYou ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{needsYou}</span> : null}
+              {k === "client" && clientNew ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] text-coral">{clientNew}</span> : null}
             </button>
           ))}
         </div>
@@ -128,6 +133,8 @@ export function RunWorkspace({ runId }: { runId: string }) {
             ) : (
               <p className="card p-6 text-muted">{t("dealsLater")}</p>
             )
+          ) : tab === "client" ? (
+            <ClientTab ctl={ctl} onSent={markGrace} />
           ) : run.outreach ? (
             <ResultsRoom runId={run.id} />
           ) : (

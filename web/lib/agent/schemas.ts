@@ -110,12 +110,16 @@ export type Vote = "up" | "down" | null;
 
 export type Feedback = { vote: Vote; reason: string | null };
 
+/** What the agency's client said on the share page (stage C). */
+export type ClientFeedback = { vote: Vote; comment: string | null; at: string };
+
 export type Campaign = CampaignDraft & {
   id: string;
   round: number;
   archived: boolean;
   /** How many more creators the pipeline should find for this campaign. */
   creatorsWanted: number;
+  clientFeedback?: ClientFeedback | null;
 } & Feedback;
 
 export type VerifiedProfile = z.infer<typeof creatorProfileSchema> & { verified: boolean };
@@ -127,6 +131,7 @@ export type Creator = Omit<CreatorDraft, "profiles"> & {
   archived: boolean;
   profiles: VerifiedProfile[];
   metricsSource: "youtube_api" | "estimate" | "demo";
+  clientFeedback?: ClientFeedback | null;
 } & Feedback;
 
 export const RUNNING_STATUSES = ["queued", "analyzing", "campaigns", "creators", "thinking_questions"] as const;
@@ -185,7 +190,19 @@ export type Run = {
   chat?: ChatMessage[];
   /** True while the agent is answering in the chat. */
   chatBusy?: boolean;
+  /** Client feedback newer than this has not been worked into the plan yet. */
+  clientFeedbackAppliedAt?: string | null;
+  /** Last time the agency was told about client feedback (throttles notifications). */
+  clientNotifiedAt?: string | null;
 };
+
+/** Campaigns and creators with client feedback the agent hasn't used yet. */
+export function freshClientFeedback(run: Run) {
+  const since = run.clientFeedbackAppliedAt ?? "";
+  const fresh = <T extends { clientFeedback?: ClientFeedback | null; archived: boolean }>(list: T[]) =>
+    list.filter((x) => !x.archived && x.clientFeedback && x.clientFeedback.at > since && (x.clientFeedback.vote || x.clientFeedback.comment));
+  return { campaigns: fresh(run.campaigns), creators: fresh(run.creators) };
+}
 
 export function isRunning(status: RunStatus) {
   return (RUNNING_STATUSES as readonly string[]).includes(status);

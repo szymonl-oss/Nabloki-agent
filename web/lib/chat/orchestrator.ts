@@ -59,6 +59,19 @@ function chatTools(ctx: ToolContext) {
       inputSchema: z.object({}),
       run: () => tools.client_update(ctx),
     }),
+    betaZodTool({
+      name: "share_link",
+      description:
+        "Create a link for the agency's client: a page in the agency's colours where the client rates campaigns and creators (👍/👎 + comments) without an account. Prices are hidden unless showPrices is true.",
+      inputSchema: z.object({ showPrices: z.boolean() }),
+      run: (input) => tools.share_link(ctx, input),
+    }),
+    betaZodTool({
+      name: "apply_client_feedback",
+      description: "Work the client's new 👍/👎 and comments from the share page into the plan (copies their votes and starts a new round if they rejected or commented on something).",
+      inputSchema: z.object({}),
+      run: () => tools.apply_client_feedback(ctx),
+    }),
   ];
 }
 

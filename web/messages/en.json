@@ -1031,7 +1031,8 @@
       "tabs": {
         "plan": "Plan",
         "deals": "Negotiations",
-        "results": "Results"
+        "results": "Results",
+        "client": "Client"
       },
       "demo": "demo",
       "backToDashboard": "Back to dashboard",
@@ -1055,7 +1056,9 @@
         "handOver": "Hand over the liked creators",
         "pause": "Pause",
         "resume": "Resume",
-        "clientUpdate": "Write an update for the client"
+        "clientUpdate": "Write an update for the client",
+        "shareLink": "Link for the client",
+        "applyFeedback": "Apply the client feedback"
       },
       "cards": {
         "send": "Send",
@@ -1077,6 +1080,85 @@
           "copy": "Text"
         }
       }
+    },
+    "clientTab": {
+      "eyebrow": "Client approval",
+      "title": "Client",
+      "subtitle": "Send your client a link to the plan in your agency's colours. They rate campaigns and creators without an account, and their feedback lands here and with the agent.",
+      "newLink": "New link for the client",
+      "showPrices": "Show budgets and creator fees",
+      "showResults": "Show results once creators start publishing",
+      "create": "Create link",
+      "hint": "Works for 30 days. The link is shown only once, right after you create it.",
+      "created": "Link ready. Copy it now, it won't be shown again:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "open": "Open",
+      "links": "Links",
+      "linkFrom": "Link from {date}",
+      "withPrices": "with prices",
+      "noPrices": "no prices",
+      "expires": "works until {date}",
+      "expired": "expired",
+      "revoked": "turned off",
+      "viewed": "last viewed {date}",
+      "notViewed": "not opened yet",
+      "hidePrices": "Hide prices",
+      "revealPrices": "Show prices",
+      "revoke": "Turn off",
+      "feedback": "Client feedback",
+      "new": "new: {count}",
+      "newOne": "new",
+      "apply": "Apply the client feedback",
+      "applyPrompt": "Apply the client feedback",
+      "noFeedback": "The client hasn't rated anything yet.",
+      "badge": "Client",
+      "kinds": {
+        "campaign": "Campaign",
+        "creator": "Creator"
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "busy": "The agent is still answering in the chat."
+      }
     }
+  },
+  "share": {
+    "title": "Campaign proposal",
+    "eyebrow": "Influencer marketing proposal",
+    "preparedFor": "Prepared for {brand}",
+    "intro": "Rate the campaigns and creators: 👍 or 👎, and add a comment if you like. {agency} sees your feedback right away and works it into the next version of the plan.",
+    "working": "The agency is still refining the plan. This page refreshes on its own.",
+    "campaigns": "Campaigns",
+    "creators": "Suggested creators",
+    "noCreators": "Creators for this campaign are still being selected.",
+    "insight": "Insight",
+    "mechanic": "Mechanic",
+    "formats": "Formats",
+    "timeline": "Timeline",
+    "kpis": "KPIs",
+    "budget": "Budget (S / M / L)",
+    "rate": "Estimated fee per post",
+    "yes": "Yes",
+    "no": "No",
+    "comment": "Add a comment",
+    "commentPlaceholder": "What do you like, and what should change?",
+    "save": "Save",
+    "saved": "Saved",
+    "error": "Couldn't save. Please try again.",
+    "results": "Results",
+    "totals": {
+      "published": "Posts published",
+      "views": "Views",
+      "orders": "Orders",
+      "revenue": "Revenue"
+    },
+    "table": {
+      "creator": "Creator",
+      "campaign": "Campaign"
+    },
+    "footer": "Page prepared by {agency}. The link works until {date}.",
+    "notFound": "This link no longer works",
+    "notFoundHint": "It expired or the agency turned it off. Ask for a new link."
   }
 }

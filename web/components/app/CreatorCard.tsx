@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Creator, Vote } from "@/lib/agent/schemas";
 import { PlatformIcon } from "./PlatformIcon";
+import { ClientVoteBadge } from "./ClientVoteBadge";
 import { VoteButtons } from "./VoteButtons";
 
 function FitRing({ score }: { score: number }) {
@@ -145,6 +146,7 @@ export function CreatorCard({
         ) : null}
       </div>
 
+      <ClientVoteBadge feedback={creator.clientFeedback} />
       <VoteButtons vote={creator.vote} reason={creator.reason} onVote={onVote} disabled={disabled} size="sm" />
     </article>
   );

@@ -1031,7 +1031,8 @@
       "tabs": {
         "plan": "Plan",
         "deals": "Negocjacje",
-        "results": "Wyniki"
+        "results": "Wyniki",
+        "client": "Klient"
       },
       "demo": "demo",
       "backToDashboard": "Wróć do pulpitu",
@@ -1055,7 +1056,9 @@
         "handOver": "Przekaż polubionych do negocjacji",
         "pause": "Wstrzymaj",
         "resume": "Wznów",
-        "clientUpdate": "Napisz aktualizację dla klienta"
+        "clientUpdate": "Napisz aktualizację dla klienta",
+        "shareLink": "Link dla klienta",
+        "applyFeedback": "Uwzględnij uwagi klienta"
       },
       "cards": {
         "send": "Wyślij",
@@ -1077,6 +1080,85 @@
           "copy": "Tekst"
         }
       }
+    },
+    "clientTab": {
+      "eyebrow": "Akceptacja przez klienta",
+      "title": "Klient",
+      "subtitle": "Wyślij klientowi link do planu w barwach agencji. Klient oceni kampanie i twórców bez zakładania konta, a jego uwagi trafią tutaj i do agenta.",
+      "newLink": "Nowy link dla klienta",
+      "showPrices": "Pokaż budżety i stawki twórców",
+      "showResults": "Pokaż wyniki, gdy twórcy zaczną publikować",
+      "create": "Utwórz link",
+      "hint": "Ważny 30 dni. Link widać tylko raz, zaraz po utworzeniu.",
+      "created": "Link gotowy. Skopiuj go teraz, później nie będzie widoczny:",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "open": "Otwórz",
+      "links": "Linki",
+      "linkFrom": "Link z {date}",
+      "withPrices": "z cenami",
+      "noPrices": "bez cen",
+      "expires": "ważny do {date}",
+      "expired": "wygasł",
+      "revoked": "wyłączony",
+      "viewed": "ostatnio oglądany {date}",
+      "notViewed": "jeszcze nieotwarty",
+      "hidePrices": "Ukryj ceny",
+      "revealPrices": "Pokaż ceny",
+      "revoke": "Wyłącz",
+      "feedback": "Uwagi klienta",
+      "new": "nowe: {count}",
+      "newOne": "nowe",
+      "apply": "Uwzględnij uwagi klienta",
+      "applyPrompt": "Uwzględnij uwagi klienta",
+      "noFeedback": "Klient jeszcze nic nie ocenił.",
+      "badge": "Klient",
+      "kinds": {
+        "campaign": "Kampania",
+        "creator": "Twórca"
+      },
+      "errors": {
+        "generic": "Nie udało się. Spróbuj ponownie.",
+        "busy": "Agent jeszcze odpowiada w czacie."
+      }
     }
+  },
+  "share": {
+    "title": "Propozycja kampanii",
+    "eyebrow": "Propozycja kampanii influencer marketingu",
+    "preparedFor": "Przygotowane dla {brand}",
+    "intro": "Oceń kampanie i twórców: 👍 albo 👎, a jeśli chcesz, dopisz komentarz. {agency} zobaczy Twoje uwagi od razu i uwzględni je w kolejnej wersji planu.",
+    "working": "Agencja wciąż dopracowuje plan. Ta strona odświeży się sama.",
+    "campaigns": "Kampanie",
+    "creators": "Proponowani twórcy",
+    "noCreators": "Twórcy do tej kampanii są jeszcze dobierani.",
+    "insight": "Insight",
+    "mechanic": "Mechanika",
+    "formats": "Formaty",
+    "timeline": "Harmonogram",
+    "kpis": "KPI",
+    "budget": "Budżet (S / M / L)",
+    "rate": "Szacunkowa stawka za post",
+    "yes": "Tak",
+    "no": "Nie",
+    "comment": "Dodaj komentarz",
+    "commentPlaceholder": "Co Ci się podoba, a co zmienić?",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "error": "Nie udało się zapisać. Spróbuj ponownie.",
+    "results": "Wyniki",
+    "totals": {
+      "published": "Publikacje",
+      "views": "Wyświetlenia",
+      "orders": "Zamówienia",
+      "revenue": "Przychód"
+    },
+    "table": {
+      "creator": "Twórca",
+      "campaign": "Kampania"
+    },
+    "footer": "Strona przygotowana przez {agency}. Link jest ważny do {date}.",
+    "notFound": "Ten link już nie działa",
+    "notFoundHint": "Wygasł albo agencja go wyłączyła. Poproś o nowy link."
   }
 }

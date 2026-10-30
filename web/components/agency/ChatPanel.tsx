@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { isRunning, type Run } from "@/lib/agent/schemas";
+import { freshClientFeedback, isRunning, type Run } from "@/lib/agent/schemas";
 import type { ChatCard, ChatMessage } from "@/lib/chat/schemas";
 import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
@@ -110,9 +110,11 @@ function Bubble({ m, children }: { m: Pick<ChatMessage, "role" | "text">; childr
 
 function suggestions(run: Run, t: (k: string) => string): string[] {
   if (isRunning(run.status)) return [t("status")];
-  if (run.outreach) return [t("status"), run.outreach.paused ? t("resume") : t("pause"), t("clientUpdate")];
+  const fresh = freshClientFeedback(run);
+  const feedback = fresh.campaigns.length + fresh.creators.length ? [t("applyFeedback")] : [];
+  if (run.outreach) return [...feedback, t("status"), run.outreach.paused ? t("resume") : t("pause"), t("clientUpdate"), t("shareLink")];
   const liked = run.creators.some((c) => !c.archived && c.vote === "up");
-  return [t("bolder"), t("moreCreators"), ...(liked ? [t("handOver")] : []), t("status")];
+  return [...feedback, t("bolder"), t("moreCreators"), ...(liked ? [t("handOver")] : []), t("shareLink"), t("status")];
 }
 
 export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSent: () => void; onOpenDeals: () => void }) {

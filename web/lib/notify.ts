@@ -1,7 +1,7 @@
 // Tells the supervising person when something needs them, so they don't have to
 // keep the app open: a Slack incoming webhook and/or an email.
 import { mailerConfigured, sendMail } from "./outreach/mailer";
-import type { Run } from "./agent/schemas";
+import { freshClientFeedback, type Run } from "./agent/schemas";
 import { siteUrl } from "./site";
 
 export type Attention = { key: string; text: string };
@@ -9,9 +9,15 @@ export type Attention = { key: string; text: string };
 /** Everything in a run that currently waits for a person, with a stable key per item. */
 export function attentionItems(run: Run): Attention[] {
   const o = run.outreach;
-  if (!o) return [];
   const pl = run.locale === "pl";
   const items: Attention[] = [];
+  const fresh = freshClientFeedback(run);
+  const count = fresh.campaigns.length + fresh.creators.length;
+  if (count) {
+    const last = [...fresh.campaigns, ...fresh.creators].map((x) => x.clientFeedback!.at).sort().at(-1);
+    items.push({ key: `client:${last}`, text: pl ? `Klient zostawił uwagi (${count})` : `Client feedback (${count})` });
+  }
+  if (!o) return items;
   for (const d of o.deals) {
     if (d.status === "needs_you" && d.escalation) {
       items.push({ key: `esc:${d.id}:${d.messages.length}`, text: `${d.creatorName}: ${d.escalation.summary || (pl ? "eskalacja" : "escalation")}` });
@@ -41,10 +47,10 @@ export function notificationsConfigured() {
 }
 
 /** Sends one digest of new items. Returns true if anything was sent. */
-export async function notify(run: Run, items: Attention[]) {
+export async function notify(run: Run, items: Attention[], path = `/app/${run.id}/outreach`) {
   if (!items.length || !notificationsConfigured()) return false;
   const pl = run.locale === "pl";
-  const link = `${siteUrl}/${run.locale}/app/${run.id}/outreach`;
+  const link = `${siteUrl}/${run.locale}${path}`;
   const title = pl
     ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
     : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;

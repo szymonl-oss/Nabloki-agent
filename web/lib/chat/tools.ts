@@ -3,10 +3,12 @@
 // agreements, payments and outgoing messages is not here on purpose: the chat
 // returns those as cards for the person to click.
 import { prepareRound, RoundError } from "../agent/pipeline";
-import { isRunning, type Run } from "../agent/schemas";
+import { freshClientFeedback, isRunning, type Run } from "../agent/schemas";
 import { ActionError, applyAction } from "../outreach/actions";
 import { defaultSettings } from "../outreach/policy";
 import { startOutreach } from "../outreach/runner";
+import { createShare, shareUrl } from "../share";
+import { siteUrl } from "../site";
 import { getRun, updateRun } from "../store";
 import { getClient } from "../workspace";
 import type { ChatCard } from "./schemas";
@@ -17,7 +19,7 @@ export type ToolContext = {
   /** Background work to start after the reply is saved (new rounds…). */
   work: (() => Promise<void>)[];
   cards: ChatCard[];
-  /** For tests and the share-link tool (stage C). */
+  /** Where the app is served, for links (the share-link tool). */
   origin?: string;
 };
 
@@ -202,6 +204,63 @@ export const tools = {
     const text = lines.join("\n");
     ctx.cards.push({ kind: "copy", title: pl ? "Wiadomość do klienta" : "Message for the client", text });
     return text;
+  },
+
+  /** A link for the agency's client: the plan in the agency's colours, with 👍/👎 and comments. */
+  async share_link(ctx: ToolContext, input: { showPrices: boolean }) {
+    const run = (await getRun(ctx.runId))!;
+    if (!run.workspaceId) return t(ctx, "Ta kampania nie jest przypisana do agencji.", "This campaign isn't assigned to an agency.");
+    if (!run.campaigns.some((c) => !c.archived)) return t(ctx, "Najpierw muszę przygotować kampanie.", "I need to prepare the campaigns first.");
+    const { token } = await createShare({ runId: run.id, workspaceId: run.workspaceId, createdBy: "chat", showPrices: input.showPrices, showResults: true });
+    const url = shareUrl(ctx.origin ?? siteUrl, run.locale, token);
+    ctx.cards.push({ kind: "link", title: t(ctx, "Link dla klienta", "Link for the client"), url });
+    ctx.cards.push({ kind: "copy", title: t(ctx, "Do skopiowania", "To copy"), text: url });
+    return t(
+      ctx,
+      `Gotowe: link ważny 30 dni, ${input.showPrices ? "z cenami" : "bez cen"}. Klient oceni kampanie i twórców bez zakładania konta, a jego uwagi zobaczysz w zakładce Klient.`,
+      `Done: the link works for 30 days, ${input.showPrices ? "with prices" : "without prices"}. Your client can rate campaigns and creators without an account; their feedback shows up in the Client tab.`,
+    );
+  },
+
+  /** Works the client's 👍/👎 and comments into the plan. */
+  async apply_client_feedback(ctx: ToolContext) {
+    const run = (await getRun(ctx.runId))!;
+    const fresh = freshClientFeedback(run);
+    const items = [...fresh.campaigns.map((c) => ({ kind: "campaign" as const, item: c })), ...fresh.creators.map((c) => ({ kind: "creator" as const, item: c }))];
+    if (!items.length) return t(ctx, "Klient nie zostawił nowych uwag.", "The client hasn't left any new feedback.");
+    const mark = (v: string | null) => (v === "up" ? "👍" : v === "down" ? "👎" : "💬");
+    const lines = items.map(({ kind, item }) => {
+      const f = item.clientFeedback!;
+      const what = kind === "campaign" ? t(ctx, "Kampania", "Campaign") : t(ctx, "Twórca", "Creator");
+      return `${what} „${item.name}”: ${mark(f.vote)}${f.comment ? ` ${f.comment}` : ""}`;
+    });
+    const now = new Date().toISOString();
+    // The client's thumbs become the plan's votes where the agency hasn't decided yet.
+    await updateRun(ctx.runId, (r) => {
+      for (const { kind, item } of items) {
+        const x = (kind === "campaign" ? r.campaigns : r.creators).find((i) => i.id === item.id);
+        if (x && x.vote === null && x.clientFeedback?.vote) {
+          x.vote = x.clientFeedback.vote;
+          x.reason = x.clientFeedback.vote === "down" ? x.clientFeedback.comment : null;
+        }
+      }
+      r.clientFeedbackAppliedAt = now;
+    });
+    const needsRound = items.some(({ item }) => item.clientFeedback!.vote === "down" || item.clientFeedback!.comment);
+    if (!needsRound) {
+      return t(ctx, `Przeniosłem 👍 klienta do planu (${items.length}). Nic nie trzeba zmieniać.`, `Copied the client's 👍 into the plan (${items.length}). Nothing to change.`);
+    }
+    const scope = fresh.campaigns.some((c) => c.clientFeedback!.vote === "down" || c.clientFeedback!.comment) ? "campaigns" : "creators";
+    try {
+      ctx.work.push(await prepareRound(ctx.runId, { mode: "instruction", text: `${t(ctx, "Uwagi klienta", "Client feedback")}:\n${lines.join("\n")}`, scope }));
+    } catch (err) {
+      return roundError(ctx, err);
+    }
+    return t(
+      ctx,
+      `Uwzględniam uwagi klienta (${items.length}) i przebudowuję ${scope === "campaigns" ? "kampanie" : "listę twórców"}. To, co klient polubił, zostaje.`,
+      `Working in the client's feedback (${items.length}) and rebuilding the ${scope === "campaigns" ? "campaigns" : "creator list"}. What the client liked stays.`,
+    );
   },
 };
 
