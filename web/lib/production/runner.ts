@@ -10,6 +10,7 @@ import type { Production } from "./schemas";
 import { shopifyFor } from "../integrations/accounts";
 import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
+import { clientApprovalRequired, sendToClient } from "./clientReview";
 
 const MAX_CHANGE_ROUNDS = 2;
 
@@ -254,12 +255,18 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
     if (review.verdict === "changes" && p.reviews.filter((r) => r.verdict === "changes").length >= MAX_CHANGE_ROUNDS) {
       review = { ...review, verdict: "escalate" };
     }
+    const viaClient = review.verdict === "approve" && (await clientApprovalRequired(run));
     await withDeal(runId, dealId, (d, out) => {
       const pp = d.production!;
       pp.reviews.push({ id: crypto.randomUUID().slice(0, 8), at: now().toISOString(), submission: analysis.submission!, ...review });
       pushEvent(out, { kind: "draft_received", dealId: d.id, detail: d.creatorName });
       if (review.verdict === "escalate") {
         pp.task = { kind: "review_content", note: review.issues.join(" ") };
+        return;
+      }
+      if (viaClient) {
+        sendToClient(pp, analysis.submission!, review.feedback, now().toISOString());
+        pushEvent(out, { kind: "client_review_requested", dealId: d.id, detail: d.creatorName });
         return;
       }
       const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);

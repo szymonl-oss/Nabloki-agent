@@ -3,6 +3,7 @@ import { z } from "zod";
 import { listUsers } from "@/lib/auth";
 import { requireRun } from "@/lib/auth/access";
 import { ActionError, applyAction } from "@/lib/outreach/actions";
+import { clientApprovalRequired } from "@/lib/production/clientReview";
 import { tick } from "@/lib/outreach/runner";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
 
@@ -52,7 +53,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
       const members = (await listUsers()).filter((u) => u.workspaceId === access.run.workspaceId).map((u) => u.email);
       if (!members.includes(parsed.data.assignee)) return Response.json({ error: "not_a_member" }, { status: 400 });
     }
-    const run = await applyAction(runId, parsed.data, access.user.email);
+    const clientApproval = parsed.data.action === "approve_content" && (await clientApprovalRequired(access.run));
+    const run = await applyAction(runId, parsed.data, access.user.email, { clientApproval });
     // Approvals and "send now" should go out without waiting for the next timer.
     after(() => tick(runId));
     return Response.json(run);

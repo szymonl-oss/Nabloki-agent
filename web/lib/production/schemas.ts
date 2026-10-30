@@ -48,6 +48,18 @@ export type Production = {
   task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert"; note: string } | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
+  /** The agency's client approves the draft on the share page before the creator hears back. */
+  clientReview?: ClientReview | null;
+};
+
+export type ClientReview = {
+  status: "pending" | "approved" | "changes";
+  submission: string;
+  /** What the agency (or agent) will tell the creator once the client approves. */
+  feedbackToCreator: string;
+  at: string;
+  comment: string | null;
+  decidedAt: string | null;
 };
 
 // ---- What the model returns ----

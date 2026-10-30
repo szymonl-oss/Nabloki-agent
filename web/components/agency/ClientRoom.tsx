@@ -226,6 +226,29 @@ export function ClientRoom({ clientId }: { clientId: string }) {
         )}
       </section>
 
+      <label className="card flex cursor-pointer items-start gap-3 p-5 sm:p-6">
+        <input
+          type="checkbox"
+          className="mt-1 size-4 accent-[var(--violet)]"
+          checked={Boolean(client.requireClientContentApproval)}
+          onChange={async (e) => {
+            const res = await fetch(`/api/clients/${client.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ requireClientContentApproval: e.target.checked }),
+            });
+            if (res.ok) {
+              setClient(((await res.json()) as { client: Client }).client);
+              toast(t("saved"));
+            }
+          }}
+        />
+        <span>
+          <span className="block font-medium">{t("contentApproval")}</span>
+          <span className="mt-1 block text-sm text-muted">{t("contentApprovalHint")}</span>
+        </span>
+      </label>
+
       <ClientSettings key={client.id} client={client} onSaved={(c) => (setClient(c), reload())} />
 
       <Integrations clientId={client.id} />

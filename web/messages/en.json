@@ -624,7 +624,10 @@
           "invoice_received": "Invoice to pay: {detail}",
           "paid": "Paid: {detail}",
           "rated": "Collaboration rated: {detail}",
-          "next_offer_drafted": "Long-term offer awaiting approval: {detail}"
+          "next_offer_drafted": "Long-term offer awaiting approval: {detail}",
+          "client_review_requested": "Draft sent to the client: {detail}",
+          "client_approved": "Client approved the content: {detail}",
+          "client_changes": "Client asked for changes: {detail}"
         }
       },
       "team": {
@@ -751,6 +754,11 @@
         },
         "comments": "Comments",
         "sentiment": "{positive} positive · {neutral} neutral · {negative} negative"
+      },
+      "clientReview": {
+        "pending": "Waiting for the client's approval (client link).",
+        "approved": "The client approved the content.",
+        "changes": "The client asked for changes. The message to the creator awaits your approval."
       }
     }
   },
@@ -898,7 +906,8 @@
       "close": "Close menu",
       "search": "Search…",
       "collabs": "Collaborations",
-      "creators": "Creators"
+      "creators": "Creators",
+      "calendar": "Calendar"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -973,7 +982,9 @@
       "settingsSet": "Saved. The negotiator uses them in every campaign for this client.",
       "settingsDefault": "Rates, limits and autonomy the negotiator starts from for this client.",
       "saveSettings": "Save limits",
-      "saved": "Saved"
+      "saved": "Saved",
+      "contentApproval": "The client approves content before it goes live",
+      "contentApprovalHint": "Approved creator drafts go to the client first (on their link). The creator hears back only after the client decides, and the client's notes go through you."
     },
     "team": {
       "title": "Team",
@@ -1141,7 +1152,8 @@
         "help": "This cheat sheet"
       },
       "collabs": "Collaborations",
-      "creators": "Creators"
+      "creators": "Creators",
+      "calendar": "Calendar"
     },
     "welcome": {
       "eyebrow": "Welcome to Nabloki",
@@ -1391,6 +1403,44 @@
       "unblock": "Remove from blacklist",
       "unblocked": "Removed from the blacklist",
       "error": "Something went wrong. Please try again."
+    },
+    "calendar": {
+      "eyebrow": "All clients",
+      "title": "Calendar",
+      "subtitle": "Drafts, posts, shipping, contracts and results checks across all collaborations.",
+      "overdue": "{count, plural, one {# deadline passed} other {# deadlines passed}}",
+      "subscribe": "Subscribe in Google / Outlook",
+      "feedHint": "Add this address in Google Calendar (Other calendars → From URL) or Outlook. It's a private link: don't share it. Making a new one turns the old one off.",
+      "feedError": "Couldn't create the link.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "prev": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "client": "Client",
+      "allClients": "All clients",
+      "mine": "Mine",
+      "more": "+{count} more",
+      "empty": "Nothing planned this month.",
+      "kinds": {
+        "draft_due": "Draft due",
+        "publish_due": "Publication due",
+        "posting": "Planned post",
+        "published": "Published",
+        "shipped": "Product shipped",
+        "contract_sent": "Contract sent",
+        "checkpoint": "Results check"
+      },
+      "short": {
+        "draft_due": "Draft",
+        "publish_due": "Publish",
+        "posting": "Post",
+        "published": "✓ Post",
+        "shipped": "Shipping",
+        "contract_sent": "Contract",
+        "checkpoint": "Results"
+      },
+      "less": "Show less"
     }
   },
   "share": {
@@ -1430,7 +1480,19 @@
     "footer": "Page prepared by {agency}. The link works until {date}.",
     "notFound": "This link no longer works",
     "notFoundHint": "It expired or the agency turned it off. Ask for a new link.",
-    "pdf": "Download PDF"
+    "pdf": "Download PDF",
+    "content": {
+      "title": "Content to approve",
+      "subtitle": "Creator drafts the agency has already checked. The creator hears back after your decision.",
+      "approve": "Approve",
+      "changes": "Ask for changes",
+      "sendChanges": "Send notes to the agency",
+      "commentLabel": "What should change?",
+      "commentPlaceholder": "E.g. show the product in the first 3 seconds, no \"the best\" claims…",
+      "approved": "approved",
+      "error": "Couldn't save. Please try again.",
+      "changesRequested": "changes requested"
+    }
   },
   "chatDemo": {
     "label": "Example: a campaign for an agency client",

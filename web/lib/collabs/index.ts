@@ -79,7 +79,9 @@ export function collaborationsOf(run: Run, clientName: string | null, now = Date
     closed: CLOSED.includes(d.status),
     status: d.status,
     needsYou: needsDecision(d),
-    task: d.production?.task?.kind ?? (d.status === "needs_you" ? "escalation" : d.messages.some((m) => m.status === "awaiting_approval") ? "approve_message" : null),
+    task:
+      d.production?.task?.kind ??
+      (d.status === "needs_you" ? "escalation" : d.messages.some((m) => m.status === "awaiting_approval") ? "approve_message" : d.production?.clientReview?.status === "pending" ? "client_review" : null),
     fee: d.agreedRate ?? d.proposedRate,
     feeAgreed: Boolean(d.agreedRate),
     due: nextDue(d),

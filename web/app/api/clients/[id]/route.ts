@@ -19,6 +19,7 @@ const schema = z.object({
   url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url").optional(),
   brief: z.string().trim().max(4000).optional(),
   settings: outreachSettingsSchema.nullable().optional(),
+  requireClientContentApproval: z.boolean().optional(),
 });
 
 export async function PATCH(request: Request, { params }: RouteContext<"/api/clients/[id]">) {

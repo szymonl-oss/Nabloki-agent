@@ -46,6 +46,22 @@ export function shareView(run: Run, share: ShareLink, workspace: Workspace | nul
           clientFeedback: feedback(x.clientFeedback),
         })),
     })),
+    /** Creator drafts the agency sent for the client's approval (newest first). */
+    contentReviews: (run.outreach?.deals ?? [])
+      .filter((d) => d.production?.clientReview)
+      .map((d) => {
+        const r = d.production!.clientReview!;
+        return {
+          dealId: d.id,
+          creatorName: d.creatorName,
+          campaignName: run.campaigns.find((c) => c.id === d.campaignId)?.name ?? "",
+          submission: r.submission,
+          at: r.at,
+          status: r.status,
+          comment: r.comment,
+        };
+      })
+      .sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || b.at.localeCompare(a.at)),
     /** The agent's written summary of the results, when results are shown. */
     summary: share.showResults ? (run.outreach?.report?.text ?? null) : null,
     generatedAt: new Date().toISOString(),

@@ -40,6 +40,7 @@ function Card({ c, members }: { c: Collaboration; members: Member[] }) {
       </p>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {c.needsYou ? <span className="rounded-full bg-coral/15 px-2 py-0.5 text-coral">{t(`tasks.${c.task ?? "escalation"}`)}</span> : null}
+        {!c.needsYou && c.task === "client_review" ? <span className="rounded-full bg-violet/20 px-2 py-0.5 text-[#d8ccff]">{t("tasks.client_review")}</span> : null}
         {c.closed ? <span className="rounded-full border border-line px-2 py-0.5 text-muted">{t(`closed.${c.status}`)}</span> : null}
         {c.fee ? (
           <span className={`rounded-full border px-2 py-0.5 ${c.feeAgreed ? "border-success/40 text-success" : "border-line text-muted"}`}>

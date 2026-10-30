@@ -141,6 +141,14 @@ export function ProductionSummary({ deal }: { deal: Deal }) {
           </li>
         ))}
       </ol>
+      {p.clientReview ? (
+        <p
+          className={`rounded-xl border px-3 py-2 text-sm ${p.clientReview.status === "pending" ? "border-violet/40 bg-violet/10 text-[#d8ccff]" : p.clientReview.status === "approved" ? "border-success/30 bg-success/5 text-success" : "border-coral/40 bg-coral/10 text-coral"}`}
+        >
+          {t(`clientReview.${p.clientReview.status}`)}
+          {p.clientReview.comment ? <span className="mt-1 block text-muted">„{p.clientReview.comment}”</span> : null}
+        </p>
+      ) : null}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
         {p.discount ? (
           <div>

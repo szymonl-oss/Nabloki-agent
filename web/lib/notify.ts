@@ -47,23 +47,11 @@ export function notificationsConfigured() {
   return Boolean(process.env.SLACK_WEBHOOK_URL || (process.env.NOTIFY_EMAIL && mailerConfigured()));
 }
 
-/** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
-export async function notify(run: Run, items: Attention[], path = `/app/${run.id}/outreach`) {
-  if (!items.length) return false;
-  const targets = await notifyTargets(run).catch(() => null);
-  const slack = targets ? targets.slackWebhook : (process.env.SLACK_WEBHOOK_URL ?? null);
-  const email = targets ? targets.email : (process.env.NOTIFY_EMAIL ?? null);
-  if (!slack && !(email && mailerConfigured())) return false;
-  const pl = run.locale === "pl";
-  const link = `${siteUrl}/${run.locale}${path}`;
-  const title = pl
-    ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
-    : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
-  const body = `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`;
+async function send(targets: { slack: string | null; email: string | null }, title: string, body: string) {
   let sent = false;
-  if (slack) {
+  if (targets.slack) {
     try {
-      const res = await fetch(slack, {
+      const res = await fetch(targets.slack, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: `*${title}*\n${body}` }),
@@ -74,13 +62,39 @@ export async function notify(run: Run, items: Attention[], path = `/app/${run.id
       console.error("slack notification failed", err);
     }
   }
-  if (email && mailerConfigured()) {
+  if (targets.email && mailerConfigured()) {
     try {
-      await sendMail({ to: email, fromName: "Nabloki", subject: title, text: body });
+      await sendMail({ to: targets.email, fromName: "Nabloki", subject: title, text: body });
       sent = true;
     } catch (err) {
       console.error("email notification failed", err);
     }
   }
   return sent;
+}
+
+/** The agency's Slack/email, or the installation's when the agency hasn't set its own. */
+async function targetsFor(workspaceId: string | undefined) {
+  const own = await notifyTargets({ workspaceId }).catch(() => null);
+  return own ? { slack: own.slackWebhook, email: own.email } : { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null };
+}
+
+/** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
+export async function notify(run: Run, items: Attention[], path = `/app/${run.id}/outreach`) {
+  if (!items.length) return false;
+  const targets = await targetsFor(run.workspaceId);
+  if (!targets.slack && !(targets.email && mailerConfigured())) return false;
+  const pl = run.locale === "pl";
+  const link = `${siteUrl}/${run.locale}${path}`;
+  const title = pl
+    ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
+    : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
+  return send(targets, title, `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`);
+}
+
+/** A message for the whole agency (e.g. the daily calendar digest). */
+export async function notifyWorkspace(workspaceId: string, locale: "pl" | "en", title: string, lines: string[], path: string) {
+  const targets = await targetsFor(workspaceId);
+  if (!targets.slack && !(targets.email && mailerConfigured())) return false;
+  return send(targets, title, `${lines.map((l) => `• ${l}`).join("\n")}\n\n${siteUrl}/${locale}${path}`);
 }

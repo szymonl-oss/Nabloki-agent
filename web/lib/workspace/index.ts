@@ -25,6 +25,8 @@ export type Client = {
   brief: string;
   /** Default limits for this client's negotiator (fees, autonomy…). */
   settings: OutreachSettings | null;
+  /** Approved creator drafts go to the client (share link) before the creator hears back. */
+  requireClientContentApproval?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -74,7 +76,7 @@ export async function listClients(workspaceId: string) {
   return (await kvList<Client>("clients")).filter((c) => c.workspaceId === workspaceId).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings">>) {
+export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings" | "requireClientContentApproval">>) {
   const c = await getClient(clientId);
   if (!c) return null;
   const next = { ...c, ...patch, updatedAt: new Date().toISOString() };

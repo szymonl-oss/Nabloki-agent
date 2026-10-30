@@ -86,6 +86,85 @@ function RateBox({ item, kind, onSave }: { item: Rated; kind: "campaign" | "crea
   );
 }
 
+type ContentReview = ShareView["contentReviews"][number];
+
+/** Links in a draft (Drive, a private reel…) become clickable; the rest stays as text. */
+function Submission({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/\S+)/g);
+  return (
+    <p className="whitespace-pre-line break-words rounded-xl bg-bg/60 px-3 py-2 text-sm">
+      {parts.map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-violet underline underline-offset-4">
+            {part}
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
+function ContentReviewCard({ item, onDecide }: { item: ContentReview; onDecide: (dealId: string, decision: "approve" | "changes", comment: string | null) => Promise<boolean> }) {
+  const t = useTranslations("share.content");
+  const [comment, setComment] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function decide(decision: "approve" | "changes") {
+    if (decision === "changes" && !comment.trim()) return setAsking(true);
+    setBusy(true);
+    setError(false);
+    const ok = await onDecide(item.dealId, decision, decision === "changes" ? comment : null);
+    setBusy(false);
+    if (!ok) setError(true);
+  }
+
+  return (
+    <li className="card flex flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p>
+          <span className="font-medium">{item.creatorName}</span>
+          <span className="text-sm text-subtle"> · {item.campaignName}</span>
+        </p>
+        {item.status !== "pending" ? (
+          <span className={`rounded-full border px-2.5 py-0.5 text-xs ${item.status === "approved" ? "border-success/40 text-success" : "border-coral/40 text-coral"}`}>{t(item.status === "approved" ? "approved" : "changesRequested")}</span>
+        ) : null}
+      </div>
+      <Submission text={item.submission} />
+      {item.status === "pending" ? (
+        <>
+          {asking ? (
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+              maxLength={2000}
+              autoFocus
+              aria-label={t("commentLabel")}
+              placeholder={t("commentPlaceholder")}
+              className="w-full rounded-xl border border-line-strong bg-bg/70 px-3 py-2 text-[15px] text-fg placeholder:text-subtle outline-none focus:border-violet focus:ring-4 focus:ring-violet/20"
+            />
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" disabled={busy} onClick={() => decide("approve")} className="h-10 rounded-full bg-violet px-4 text-sm font-medium text-white disabled:opacity-60">
+              ✓ {t("approve")}
+            </button>
+            <button type="button" disabled={busy} onClick={() => decide("changes")} className="h-10 rounded-full border border-line-strong px-4 text-sm disabled:opacity-60">
+              {asking ? t("sendChanges") : t("changes")}
+            </button>
+            {error ? <span className="text-sm text-coral">{t("error")}</span> : null}
+          </div>
+        </>
+      ) : item.comment ? (
+        <p className="text-sm text-muted">„{item.comment}”</p>
+      ) : null}
+    </li>
+  );
+}
+
 export function ShareRoom({ token }: { token: string }) {
   const t = useTranslations("share");
   const ta = useTranslations("app");
@@ -125,6 +204,17 @@ export function ShareRoom({ token }: { token: string }) {
     },
     [token],
   );
+
+  const onDecide = async (dealId: string, decision: "approve" | "changes", comment: string | null) => {
+    const res = await fetch(`/api/share/${token}/content`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dealId, decision, comment }),
+    }).catch(() => null);
+    if (!res?.ok) return false;
+    setView((await res.json()) as ShareView);
+    return true;
+  };
 
   if (missing) {
     return (
@@ -168,6 +258,23 @@ export function ShareRoom({ token }: { token: string }) {
           <p className="mt-6 max-w-3xl rounded-2xl border border-violet/40 bg-violet/10 px-4 py-3 text-[15px]">{t("intro", { agency: view.agency.name })}</p>
           {view.working ? <p className="mt-3 text-sm text-muted">{t("working")}</p> : null}
         </section>
+
+        {view.contentReviews.length ? (
+          <section aria-labelledby="share-content" className="flex flex-col gap-4">
+            <h2 id="share-content" className="text-2xl font-semibold tracking-tight">
+              {t("content.title")}
+              {view.contentReviews.some((c) => c.status === "pending") ? (
+                <span className="ml-2 rounded-full bg-violet/20 px-2 py-0.5 align-middle text-sm text-fg">{view.contentReviews.filter((c) => c.status === "pending").length}</span>
+              ) : null}
+            </h2>
+            <p className="-mt-2 text-sm text-muted">{t("content.subtitle")}</p>
+            <ul className="flex flex-col gap-3">
+              {view.contentReviews.map((item) => (
+                <ContentReviewCard key={item.dealId} item={item} onDecide={onDecide} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section aria-labelledby="share-campaigns" className="flex flex-col gap-6">
           <h2 id="share-campaigns" className="text-2xl font-semibold tracking-tight">

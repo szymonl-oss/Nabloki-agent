@@ -61,6 +61,7 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
       { id: "dash", group: "go", label: t("dashboard"), href: "/app" },
       { id: "collabs", group: "go", label: t("collabs"), href: "/app/collabs" },
       { id: "creators", group: "go", label: t("creators"), href: "/app/creators" },
+      { id: "calendar", group: "go", label: t("calendar"), href: "/app/calendar" },
       { id: "new", group: "go", label: t("newClient"), href: "/app?new=1" },
       { id: "team", group: "go", label: t("team"), href: "/app/team" },
       ...(clients ?? []).map((c) => ({ id: `c-${c.id}`, group: "clients" as const, label: c.name, hint: host(c.url), href: `/app/c/${c.id}` })),

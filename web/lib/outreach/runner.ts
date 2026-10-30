@@ -419,4 +419,6 @@ async function followUps(runId: string, engine: OutreachEngine, scale: { day: nu
 export async function tickAll() {
   const { listActiveOutreachRunIds } = await import("../store");
   for (const id of await listActiveOutreachRunIds()) await tick(id);
+  const { dailyDigests } = await import("../calendar/digest");
+  await dailyDigests().catch((err) => console.error("daily digests failed", err));
 }

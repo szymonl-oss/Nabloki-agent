@@ -624,7 +624,10 @@
           "invoice_received": "Faktura do zapłaty: {detail}",
           "paid": "Zapłacono: {detail}",
           "rated": "Oceniono współpracę: {detail}",
-          "next_offer_drafted": "Propozycja stałej współpracy do akceptacji: {detail}"
+          "next_offer_drafted": "Propozycja stałej współpracy do akceptacji: {detail}",
+          "client_review_requested": "Szkic u klienta do akceptacji: {detail}",
+          "client_approved": "Klient zaakceptował treść: {detail}",
+          "client_changes": "Klient prosi o poprawki: {detail}"
         }
       },
       "team": {
@@ -751,6 +754,11 @@
         },
         "comments": "Komentarze",
         "sentiment": "{positive} pozyt. · {neutral} neutr. · {negative} negat."
+      },
+      "clientReview": {
+        "pending": "Czeka na akceptację klienta (link dla klienta).",
+        "approved": "Klient zaakceptował treść.",
+        "changes": "Klient prosi o poprawki. Wiadomość do twórcy czeka na Twoją akceptację."
       }
     }
   },
@@ -898,7 +906,8 @@
       "close": "Zamknij menu",
       "search": "Szukaj…",
       "collabs": "Współprace",
-      "creators": "Twórcy"
+      "creators": "Twórcy",
+      "calendar": "Kalendarz"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -973,7 +982,9 @@
       "settingsSet": "Zapisane. Negocjator użyje ich w każdej kampanii tego klienta.",
       "settingsDefault": "Stawki, limity i autonomia, z których negocjator startuje dla tego klienta.",
       "saveSettings": "Zapisz ramy",
-      "saved": "Zapisano"
+      "saved": "Zapisano",
+      "contentApproval": "Klient akceptuje treści przed publikacją",
+      "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie."
     },
     "team": {
       "title": "Zespół",
@@ -1141,7 +1152,8 @@
         "help": "Ta ściąga"
       },
       "collabs": "Współprace",
-      "creators": "Twórcy"
+      "creators": "Twórcy",
+      "calendar": "Kalendarz"
     },
     "welcome": {
       "eyebrow": "Witaj w Nabloki",
@@ -1391,6 +1403,44 @@
       "unblock": "Usuń z czarnej listy",
       "unblocked": "Usunięto z czarnej listy",
       "error": "Nie udało się. Spróbuj ponownie."
+    },
+    "calendar": {
+      "eyebrow": "Wszyscy klienci",
+      "title": "Kalendarz",
+      "subtitle": "Szkice, publikacje, wysyłki, umowy i punkty wyników ze wszystkich współprac.",
+      "overdue": "{count, plural, one {# termin minął} few {# terminy minęły} other {# terminów minęło}}",
+      "subscribe": "Subskrybuj w Google / Outlook",
+      "feedHint": "Dodaj ten adres w Google Calendar (Inne kalendarze → Z adresu URL) albo w Outlooku. To prywatny link: nie udostępniaj go. Wygenerowanie nowego wyłącza poprzedni.",
+      "feedError": "Nie udało się utworzyć linku.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "prev": "Poprzedni miesiąc",
+      "next": "Następny miesiąc",
+      "today": "Dziś",
+      "client": "Klient",
+      "allClients": "Wszyscy klienci",
+      "mine": "Moje",
+      "more": "+{count} więcej",
+      "empty": "W tym miesiącu nic nie zaplanowano.",
+      "kinds": {
+        "draft_due": "Termin szkicu",
+        "publish_due": "Termin publikacji",
+        "posting": "Planowana publikacja",
+        "published": "Opublikowano",
+        "shipped": "Wysłano produkt",
+        "contract_sent": "Umowa wysłana",
+        "checkpoint": "Wyniki"
+      },
+      "short": {
+        "draft_due": "Szkic",
+        "publish_due": "Publikacja",
+        "posting": "Post",
+        "published": "✓ Post",
+        "shipped": "Wysyłka",
+        "contract_sent": "Umowa",
+        "checkpoint": "Wyniki"
+      },
+      "less": "Zwiń"
     }
   },
   "share": {
@@ -1430,7 +1480,19 @@
     "footer": "Strona przygotowana przez {agency}. Link jest ważny do {date}.",
     "notFound": "Ten link już nie działa",
     "notFoundHint": "Wygasł albo agencja go wyłączyła. Poproś o nowy link.",
-    "pdf": "Pobierz PDF"
+    "pdf": "Pobierz PDF",
+    "content": {
+      "title": "Treści do akceptacji",
+      "subtitle": "Szkice od twórców, które agencja już sprawdziła. Twórca dostanie odpowiedź po Twojej decyzji.",
+      "approve": "Akceptuję",
+      "changes": "Poproś o poprawki",
+      "sendChanges": "Wyślij uwagi agencji",
+      "commentLabel": "Co poprawić?",
+      "commentPlaceholder": "Np. pokaż produkt w pierwszych 3 sekundach, bez słowa „najlepszy”…",
+      "approved": "zaakceptowane",
+      "error": "Nie udało się zapisać. Spróbuj ponownie.",
+      "changesRequested": "poprawki zgłoszone"
+    }
   },
   "chatDemo": {
     "label": "Przykład: kampania dla klienta agencji",

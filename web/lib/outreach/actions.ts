@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
 import { updateRun } from "../store";
+import { sendToClient } from "../production/clientReview";
 import { composeBody } from "./policy";
 import { newMessage, replySubject } from "./state";
 import type { Deal, Message, Outreach, OutreachEvent, OutreachSettings } from "./schemas";
@@ -42,11 +43,11 @@ function findMessage(o: Outreach, messageId: string): { deal: Deal; message: Mes
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
 
 /** Applies a person's action. `actor` (their email) goes into the deal's history. */
-export async function applyAction(runId: string, a: OutreachAction, actor?: string): Promise<Run> {
+export async function applyAction(runId: string, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean } = {}): Promise<Run> {
   let failure: string | null = null;
   const run = await updateRun(runId, (r) => {
     try {
-      apply(r, a, actor);
+      apply(r, a, actor, opts);
       if (actor && r.outreach) {
         const dealId = "dealId" in a ? a.dealId : "messageId" in a ? r.outreach.deals.find((d) => d.messages.some((m) => m.id === a.messageId))?.id : undefined;
         push(r.outreach, { kind: "person_action", dealId, detail: a.action, by: actor });
@@ -59,7 +60,7 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
   return run;
 }
 
-function apply(r: Run, a: OutreachAction, actor?: string) {
+function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean } = {}) {
   const o = r.outreach;
   if (!o) throw new ActionError("no_outreach");
   const nowIso = new Date().toISOString();
@@ -199,8 +200,15 @@ ${p.contract.text}`, o.settings, null), status: "scheduled", sendAt: nowIso }),
         : approve ? "Looks great, approved! Go ahead and publish as planned." : "";
       const text = (a.feedback ?? fallback).trim();
       if (!text) throw new ActionError("empty_reply");
-      deal.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(deal), body: composeBody(text, o.settings, null), status: "scheduled", sendAt: nowIso }));
+      // The client approves the draft first; the creator hears back after that.
       const last = p.reviews.at(-1);
+      if (approve && opts.clientApproval && last) {
+        last.verdict = "approve";
+        sendToClient(p, last.submission, text, nowIso);
+        push(o, { kind: "client_review_requested", dealId: deal.id, detail: deal.creatorName });
+        return;
+      }
+      deal.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(deal), body: composeBody(text, o.settings, null), status: "scheduled", sendAt: nowIso }));
       if (last) last.verdict = approve ? "approve" : "changes";
       if (approve) p.stage = "approved";
       p.task = null;
