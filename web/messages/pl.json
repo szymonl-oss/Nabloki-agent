@@ -266,7 +266,8 @@
     "tagline": "AI agent influencer marketingu dla agencji.",
     "rights": "Wszelkie prawa zastrzeżone.",
     "privacy": "Prywatność",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "terms": "Regulamin"
   },
   "app": {
     "title": "Pokój kampanii",
@@ -481,7 +482,8 @@
       "saved": "Zapisano",
       "errors": {
         "mailbox_not_configured": "Ten klient nie ma podłączonej skrzynki. Podłącz ją na stronie klienta w sekcji „Integracje” (Google, Microsoft albo SMTP).",
-        "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie."
+        "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie.",
+        "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości."
       }
     },
     "board": {
@@ -907,7 +909,8 @@
       "search": "Szukaj…",
       "collabs": "Współprace",
       "creators": "Twórcy",
-      "calendar": "Kalendarz"
+      "calendar": "Kalendarz",
+      "billing": "Plan i płatności"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -940,7 +943,9 @@
       "errors": {
         "required": "Podaj nazwę i adres strony.",
         "url": "Podaj poprawny, publiczny adres strony.",
-        "generic": "Nie udało się zapisać klienta."
+        "generic": "Nie udało się zapisać klienta.",
+        "plan_limit": "Twój plan nie pozwala na więcej klientów. Zmień plan w „Plan i płatności”.",
+        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować."
       }
     },
     "prompt": {
@@ -958,7 +963,8 @@
       "errors": {
         "empty": "Napisz, jakiej kampanii potrzebujesz.",
         "rate_limited": "Wykorzystano dzienny limit analiz. Spróbuj jutro.",
-        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie."
+        "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie.",
+        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować."
       }
     },
     "client": {
@@ -1012,7 +1018,14 @@
       "sent": "Zaproszenie wysłane. Możesz też przekazać link:",
       "shareLink": "Przekaż ten link osobie z zespołu:",
       "copy": "Kopiuj",
-      "copied": "Skopiowano"
+      "copied": "Skopiowano",
+      "danger": {
+        "title": "Usuń agencję",
+        "hint": "Usuwa wszystkie kampanie, klientów, linki, integracje, notatki i konta członków zespołu. Tej operacji nie da się cofnąć. Wpisz nazwę agencji, żeby potwierdzić.",
+        "confirm": "Wpisz nazwę agencji, aby potwierdzić",
+        "delete": "Usuń agencję na zawsze",
+        "error": "Nie udało się. Sprawdź nazwę."
+      }
     },
     "workspace": {
       "panes": "Widok",
@@ -1402,7 +1415,16 @@
       "blocked": "Dodano do czarnej listy",
       "unblock": "Usuń z czarnej listy",
       "unblocked": "Usunięto z czarnej listy",
-      "error": "Nie udało się. Spróbuj ponownie."
+      "error": "Nie udało się. Spróbuj ponownie.",
+      "gdpr": {
+        "title": "Dane osobowe (RODO)",
+        "hint": "Na prośbę twórcy możesz wyeksportować wszystkie jego dane albo je usunąć. Usunięcie anonimizuje go we wszystkich kampaniach agencji, a agent już nigdy go nie zaproponuje ani nie napisze.",
+        "export": "Eksportuj dane (JSON)",
+        "confirmPlaceholder": "Wpisz: {name}",
+        "confirmLabel": "Potwierdź nazwę twórcy",
+        "erase": "Usuń dane twórcy",
+        "erased": "Dane twórcy usunięte"
+      }
     },
     "calendar": {
       "eyebrow": "Wszyscy klienci",
@@ -1441,6 +1463,46 @@
         "checkpoint": "Wyniki"
       },
       "less": "Zwiń"
+    },
+    "billing": {
+      "eyebrow": "Agencja",
+      "title": "Plan i płatności",
+      "disabled": "Płatności są wyłączone w tej instalacji (brak kluczy Stripe), więc nie ma limitów. Klienci: {clients}.",
+      "current": "Obecny plan",
+      "trial": "Okres próbny",
+      "status": {
+        "trial": "próbny",
+        "trial_ended": "próbny się skończył",
+        "past_due": "płatność nieudana",
+        "canceled": "anulowany",
+        "active": "aktywny",
+        "trialing": "próbny"
+      },
+      "clientsUsed": "Klienci: {used} z {limit}",
+      "daysLeft": "{count, plural, one {# dzień} other {# dni}} do końca",
+      "renews": "odnowienie {date}",
+      "manage": "Zarządzaj płatnościami",
+      "ownerOnly": "Plan zmienia właściciel agencji.",
+      "interval": "Okres rozliczeń",
+      "choose": "Wybierz plan",
+      "currentPlan": "Obecny plan",
+      "priceMissing": "Ten plan nie jest jeszcze skonfigurowany w Stripe.",
+      "note": "Płatność kartą, BLIK lub Przelewy24 przez Stripe. Faktury i anulowanie w „Zarządzaj płatnościami”. Jeśli trwa okres próbny, pierwsza opłata nastąpi po jego końcu.",
+      "checkoutSuccess": "Dziękujemy! Plan jest aktywny.",
+      "checkoutCancelled": "Płatność anulowana.",
+      "errors": {
+        "price": "Ten plan nie jest jeszcze dostępny.",
+        "generic": "Nie udało się otworzyć płatności. Spróbuj ponownie."
+      },
+      "banner": {
+        "trial": "Okres próbny kończy się za {days} dni.",
+        "trial_ended": "Okres próbny się skończył. Za {days} dni konto przejdzie w tryb tylko do odczytu.",
+        "past_due": "Płatność się nie udała. Za {days} dni konto przejdzie w tryb tylko do odczytu.",
+        "canceled": "Subskrypcja anulowana.",
+        "readOnly": "Konto jest w trybie tylko do odczytu: agent nie zaczyna nowych kampanii ani nie wysyła wiadomości.",
+        "cta": "Wybierz plan",
+        "askOwner": "Poproś właściciela agencji o wybranie planu."
+      }
     }
   },
   "share": {
@@ -1575,5 +1637,109 @@
     "missing": "Raport jest niedostępny.",
     "backToCampaign": "Wróć do kampanii",
     "backToPlan": "Wróć do planu"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Polityka prywatności",
+      "updated": "Wersja z października 2026",
+      "draft": "Wersja robocza do weryfikacji przez prawnika przed uruchomieniem sprzedaży. Uzupełnij dane w nawiasach kwadratowych.",
+      "sections": [
+        {
+          "h": "Kto przetwarza dane",
+          "p": [
+            "Administratorem danych klientów Nabloki (agencji i ich zespołów) jest [Nazwa spółki], [adres], NIP [numer], kontakt: [e-mail].",
+            "Wobec danych twórców i klientów agencji Nabloki działa jako podmiot przetwarzający na zlecenie agencji, na podstawie umowy powierzenia przetwarzania danych (DPA), którą zawieramy z każdą agencją."
+          ]
+        },
+        {
+          "h": "Jakie dane przetwarzamy",
+          "p": [
+            "Konta: imię, e-mail, hasło (przechowywane wyłącznie jako skrót), sesje logowania.",
+            "Dane agencji: klienci, briefy, kampanie, ustawienia, połączone skrzynki i sklepy (hasła i tokeny zaszyfrowane).",
+            "Dane twórców: publiczne profile i statystyki, publicznie podane służbowe adresy e-mail, korespondencja dotycząca współpracy, a po jej dogadaniu dane potrzebne do realizacji (adres wysyłki, umowa, wyniki publikacji)."
+          ]
+        },
+        {
+          "h": "Skąd mamy dane twórców i podstawa prawna",
+          "p": [
+            "Agent korzysta wyłącznie z informacji publicznie dostępnych (strony twórców, profile w mediach społecznościowych, oficjalne API YouTube). Podstawą jest prawnie uzasadniony interes agencji i jej klienta w nawiązaniu współpracy marketingowej (art. 6 ust. 1 lit. f RODO).",
+            "Każda pierwsza wiadomość informuje, skąd pochodzi adres, i daje możliwość wypisania się. Wypis jest respektowany automatycznie i trwale."
+          ]
+        },
+        {
+          "h": "Jak długo przechowujemy dane",
+          "p": [
+            "Dane twórców, z którymi nie nawiązano kontaktu, są usuwane automatycznie po [180] dniach bezczynności kampanii.",
+            "Dane współprac przechowujemy przez czas trwania umowy z agencją oraz okres wymagany przepisami (np. rozliczenia).",
+            "Agencja może w każdej chwili usunąć dane konkretnego twórcy albo całe konto."
+          ]
+        },
+        {
+          "h": "Prawa osób",
+          "p": [
+            "Każda osoba ma prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz sprzeciwu. Agencja może wyeksportować dane twórcy (JSON) i usunąć je jednym kliknięciem w bazie twórców.",
+            "Skargę można złożyć do Prezesa Urzędu Ochrony Danych Osobowych."
+          ]
+        },
+        {
+          "h": "Podmioty przetwarzające i bezpieczeństwo",
+          "p": [
+            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Dane są szyfrowane w transmisji, hasła i tokeny integracji szyfrowane w spoczynku, dostęp mają wyłącznie osoby z danej agencji."
+          ]
+        },
+        {
+          "h": "Pliki cookies",
+          "p": [
+            "Używamy jednego niezbędnego pliku cookie sesji logowania. Nie używamy cookies reklamowych ani analitycznych firm trzecich."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Regulamin",
+      "updated": "Wersja z października 2026",
+      "draft": "Wersja robocza do weryfikacji przez prawnika przed uruchomieniem sprzedaży.",
+      "sections": [
+        {
+          "h": "Usługa",
+          "p": [
+            "Nabloki to oprogramowanie dla agencji marketingowych, w którym agent AI planuje kampanie influencer marketingu, dobiera twórców, prowadzi korespondencję i negocjacje w ramach ustawionych przez agencję oraz zbiera wyniki."
+          ]
+        },
+        {
+          "h": "Odpowiedzialność za decyzje",
+          "p": [
+            "Agent nie zatwierdza samodzielnie umów, płatności ani stawek przekraczających ramy ustawione przez agencję. Decyzje te podejmuje człowiek. Agencja odpowiada za ustawienia autonomii, treść zatwierdzanych wiadomości oraz zgodność kampanii z prawem i regulaminami platform.",
+            "Liczby spoza oficjalnych API (np. Instagram, TikTok) są szacunkami i wymagają weryfikacji."
+          ]
+        },
+        {
+          "h": "Plany i płatności",
+          "p": [
+            "Usługa jest płatna według planu (liczba klientów agencji), miesięcznie lub rocznie, przez Stripe. Okres próbny trwa 14 dni. Po nieudanej płatności przysługuje 7 dni na jej uregulowanie, po czym konto przechodzi w tryb tylko do odczytu.",
+            "Subskrypcję można anulować w dowolnym momencie; obowiązuje do końca opłaconego okresu."
+          ]
+        },
+        {
+          "h": "Dane i poufność",
+          "p": [
+            "Dane agencji należą do agencji. Przetwarzamy je zgodnie z Polityką prywatności i umową powierzenia. Agencja może w każdej chwili wyeksportować lub usunąć dane."
+          ]
+        },
+        {
+          "h": "Zakazane użycie",
+          "p": [
+            "Zabronione jest wykorzystywanie usługi do wysyłania niezamówionych masowych wiadomości, kontaktowania osób, które się wypisały, lub obchodzenia regulaminów platform społecznościowych."
+          ]
+        },
+        {
+          "h": "Kontakt",
+          "p": [
+            "[Nazwa spółki], [adres], [e-mail]. Prawo właściwe: polskie."
+          ]
+        }
+      ]
+    }
   }
 }

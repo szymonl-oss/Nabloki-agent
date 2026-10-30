@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { prepareRound, RoundError } from "@/lib/agent/pipeline";
 import { requireRun } from "@/lib/auth/access";
-import { checkRateLimit } from "@/lib/guard";
+import { rateLimit } from "@/lib/guard";
 import { getRun } from "@/lib/store";
 
 export const maxDuration = 300;
@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   const access = await requireRun(request, id);
   if (access instanceof Response) return access;
   const { run, user } = access;
-  if (!run.demo && user.role !== "admin" && !checkRateLimit(new Request(request.url, { headers: { "x-real-ip": `user:${user.id}` } }))) {
+  if (!run.demo && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY ?? 20)))) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 

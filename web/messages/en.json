@@ -266,7 +266,8 @@
     "tagline": "The AI influencer marketing agent for agencies.",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
-    "contact": "Contact"
+    "contact": "Contact",
+    "terms": "Terms"
   },
   "app": {
     "title": "Campaign room",
@@ -481,7 +482,8 @@
       "saved": "Saved",
       "errors": {
         "mailbox_not_configured": "This client has no mailbox connected. Connect one on the client's page under \"Integrations\" (Google, Microsoft or SMTP).",
-        "generic": "Couldn't start the Negotiator. Please try again."
+        "generic": "Couldn't start the Negotiator. Please try again.",
+        "read_only": "The account is read-only, so the agent won't send new messages."
       }
     },
     "board": {
@@ -907,7 +909,8 @@
       "search": "Search…",
       "collabs": "Collaborations",
       "creators": "Creators",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "billing": "Plan and billing"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -940,7 +943,9 @@
       "errors": {
         "required": "Enter a name and a website.",
         "url": "Enter a valid, public website address.",
-        "generic": "Couldn't save the client."
+        "generic": "Couldn't save the client.",
+        "plan_limit": "Your plan doesn't allow more clients. Upgrade under \"Plan and billing\".",
+        "read_only": "The account is read-only. Choose a plan to continue."
       }
     },
     "prompt": {
@@ -958,7 +963,8 @@
       "errors": {
         "empty": "Tell the agent what campaign you need.",
         "rate_limited": "Daily analysis limit reached. Try again tomorrow.",
-        "generic": "Couldn't start the agent. Please try again."
+        "generic": "Couldn't start the agent. Please try again.",
+        "read_only": "The account is read-only. Choose a plan to continue."
       }
     },
     "client": {
@@ -1012,7 +1018,14 @@
       "sent": "Invitation sent. You can also share the link:",
       "shareLink": "Share this link with your teammate:",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "danger": {
+        "title": "Delete agency",
+        "hint": "Deletes all campaigns, clients, links, integrations, notes and team members' accounts. This can't be undone. Type the agency's name to confirm.",
+        "confirm": "Type the agency name to confirm",
+        "delete": "Delete agency forever",
+        "error": "Couldn't delete. Check the name."
+      }
     },
     "workspace": {
       "panes": "View",
@@ -1402,7 +1415,16 @@
       "blocked": "Added to the blacklist",
       "unblock": "Remove from blacklist",
       "unblocked": "Removed from the blacklist",
-      "error": "Something went wrong. Please try again."
+      "error": "Something went wrong. Please try again.",
+      "gdpr": {
+        "title": "Personal data (GDPR)",
+        "hint": "At the creator's request you can export all their data or erase it. Erasing anonymises them in all of the agency's campaigns, and the agent never proposes or contacts them again.",
+        "export": "Export data (JSON)",
+        "confirmPlaceholder": "Type: {name}",
+        "confirmLabel": "Confirm the creator's name",
+        "erase": "Erase creator's data",
+        "erased": "Creator's data erased"
+      }
     },
     "calendar": {
       "eyebrow": "All clients",
@@ -1441,6 +1463,46 @@
         "checkpoint": "Results"
       },
       "less": "Show less"
+    },
+    "billing": {
+      "eyebrow": "Agency",
+      "title": "Plan and billing",
+      "disabled": "Billing is turned off on this installation (no Stripe keys), so there are no limits. Clients: {clients}.",
+      "current": "Current plan",
+      "trial": "Free trial",
+      "status": {
+        "trial": "trial",
+        "trial_ended": "trial ended",
+        "past_due": "payment failed",
+        "canceled": "canceled",
+        "active": "active",
+        "trialing": "trial"
+      },
+      "clientsUsed": "Clients: {used} of {limit}",
+      "daysLeft": "{count, plural, one {# day} other {# days}} left",
+      "renews": "renews {date}",
+      "manage": "Manage billing",
+      "ownerOnly": "The agency owner changes the plan.",
+      "interval": "Billing period",
+      "choose": "Choose plan",
+      "currentPlan": "Current plan",
+      "priceMissing": "This plan isn't set up in Stripe yet.",
+      "note": "Pay by card, BLIK or Przelewy24 via Stripe. Invoices and cancellation under \"Manage billing\". During the trial, the first charge happens when it ends.",
+      "checkoutSuccess": "Thank you! Your plan is active.",
+      "checkoutCancelled": "Payment cancelled.",
+      "errors": {
+        "price": "This plan isn't available yet.",
+        "generic": "Couldn't open the payment page. Please try again."
+      },
+      "banner": {
+        "trial": "Your trial ends in {days} days.",
+        "trial_ended": "Your trial has ended. In {days} days the account becomes read-only.",
+        "past_due": "A payment failed. In {days} days the account becomes read-only.",
+        "canceled": "Subscription canceled.",
+        "readOnly": "The account is read-only: the agent doesn't start new campaigns or send messages.",
+        "cta": "Choose a plan",
+        "askOwner": "Ask the agency owner to choose a plan."
+      }
     }
   },
   "share": {
@@ -1575,5 +1637,109 @@
     "missing": "The report isn't available.",
     "backToCampaign": "Back to the campaign",
     "backToPlan": "Back to the plan"
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy policy",
+      "updated": "Version of October 2026",
+      "draft": "Draft for legal review before commercial launch. Fill in the details in square brackets.",
+      "sections": [
+        {
+          "h": "Who processes the data",
+          "p": [
+            "The controller of Nabloki customers' data (agencies and their teams) is [Company name], [address], VAT [number], contact: [email].",
+            "For data about creators and agencies' clients, Nabloki acts as a processor on behalf of the agency, under a data processing agreement (DPA) we sign with every agency."
+          ]
+        },
+        {
+          "h": "What data we process",
+          "p": [
+            "Accounts: name, email, password (stored only as a hash), login sessions.",
+            "Agency data: clients, briefs, campaigns, settings, connected mailboxes and stores (passwords and tokens encrypted).",
+            "Creator data: public profiles and statistics, publicly listed business emails, correspondence about collaborations and, once agreed, what's needed to deliver it (shipping address, contract, post results)."
+          ]
+        },
+        {
+          "h": "Where creator data comes from and legal basis",
+          "p": [
+            "The agent only uses publicly available information (creators' sites, social profiles, the official YouTube API). The basis is the legitimate interest of the agency and its client in starting a marketing collaboration (Art. 6(1)(f) GDPR).",
+            "Every first message says where the address came from and offers an opt-out, which is honoured automatically and permanently."
+          ]
+        },
+        {
+          "h": "How long we keep data",
+          "p": [
+            "Data about creators who were never contacted is deleted automatically after [180] days of campaign inactivity.",
+            "Collaboration data is kept for the duration of the agreement with the agency and as long as the law requires (e.g. accounting).",
+            "The agency can delete a specific creator's data or the whole account at any time."
+          ]
+        },
+        {
+          "h": "People's rights",
+          "p": [
+            "Everyone has the right to access, rectify, erase, restrict, port and object to the processing of their data. Agencies can export a creator's data (JSON) and erase it in one click in the creator database.",
+            "Complaints can be lodged with the data protection authority."
+          ]
+        },
+        {
+          "h": "Processors and security",
+          "p": [
+            "We use: [hosting and database provider], Anthropic (the agent's AI model), Stripe (payments), plus the mail services and stores the agency connects.",
+            "Data is encrypted in transit, integration passwords and tokens are encrypted at rest, and only people from the agency have access."
+          ]
+        },
+        {
+          "h": "Cookies",
+          "p": [
+            "We use one essential session cookie for signing in. We don't use third-party advertising or analytics cookies."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of service",
+      "updated": "Version of October 2026",
+      "draft": "Draft for legal review before commercial launch.",
+      "sections": [
+        {
+          "h": "The service",
+          "p": [
+            "Nabloki is software for marketing agencies in which an AI agent plans influencer marketing campaigns, finds creators, runs correspondence and negotiations within the agency's limits, and collects results."
+          ]
+        },
+        {
+          "h": "Responsibility for decisions",
+          "p": [
+            "The agent never approves contracts, payments or fees above the agency's limits on its own; a person decides. The agency is responsible for its autonomy settings, the messages it approves and the compliance of its campaigns with the law and platform rules.",
+            "Numbers from outside official APIs (e.g. Instagram, TikTok) are estimates and should be verified."
+          ]
+        },
+        {
+          "h": "Plans and payments",
+          "p": [
+            "The service is paid by plan (number of agency clients), monthly or yearly, via Stripe. The trial lasts 14 days. After a failed payment there are 7 days to settle it, after which the account becomes read-only.",
+            "Subscriptions can be cancelled at any time and run until the end of the paid period."
+          ]
+        },
+        {
+          "h": "Data and confidentiality",
+          "p": [
+            "The agency's data belongs to the agency. We process it under the Privacy policy and the data processing agreement. The agency can export or delete its data at any time."
+          ]
+        },
+        {
+          "h": "Prohibited use",
+          "p": [
+            "You may not use the service to send unsolicited bulk messages, contact people who opted out, or circumvent social platforms' rules."
+          ]
+        },
+        {
+          "h": "Contact",
+          "p": [
+            "[Company name], [address], [email]. Governing law: Polish."
+          ]
+        }
+      ]
+    }
   }
 }

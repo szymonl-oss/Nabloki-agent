@@ -50,7 +50,7 @@ export function NewClientForm({
       return;
     }
     setBusy(false);
-    setError(t(res.status === 400 ? "errors.url" : "errors.generic"));
+    setError(t(res.status === 400 ? "errors.url" : res.status === 403 ? "errors.plan_limit" : res.status === 402 ? "errors.read_only" : "errors.generic"));
   }
 
   return (

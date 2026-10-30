@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { CreatorNote, RosterEntry } from "@/lib/creators";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { useAgency } from "./AgencyContext";
 import { fieldClass } from "./NewClientForm";
 
 type Info = { notes: CreatorNote[]; tags: string[]; blacklisted: boolean; blacklistReason: string | null };
@@ -24,6 +25,16 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
   const [tags, setTags] = useState<string | null>(null);
   const [target, setTarget] = useState("");
   const [reason, setReason] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const { role } = useAgency();
+  const router = useRouter();
+
+  async function erase() {
+    const res = await fetch(`/api/creators/${creatorKey}/erase`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm }) });
+    if (!res.ok) return toast(t("error"), "error");
+    toast(t("gdpr.erased"));
+    router.push("/app/creators");
+  }
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/creators/${creatorKey}`, { cache: "no-store" });
@@ -176,6 +187,26 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
             {t("addNote")}
           </button>
         </form>
+      </section>
+
+      <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="creator-gdpr">
+        <h2 id="creator-gdpr" className="text-lg font-semibold tracking-tight">
+          {t("gdpr.title")}
+        </h2>
+        <p className="text-sm text-muted">{t("gdpr.hint")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <a href={`/api/creators/${creatorKey}/export`} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
+            {t("gdpr.export")}
+          </a>
+          {role === "owner" ? (
+            <>
+              <input className={`${fieldClass} h-10 max-w-60`} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t("gdpr.confirmPlaceholder", { name: c.name })} aria-label={t("gdpr.confirmLabel")} />
+              <button type="button" disabled={confirm.trim() !== c.name} onClick={erase} className={buttonClass("secondary", "h-10 px-4 text-sm !border-coral/40 !text-coral disabled:opacity-40")}>
+                {t("gdpr.erase")}
+              </button>
+            </>
+          ) : null}
+        </div>
       </section>
 
       <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="creator-blacklist">

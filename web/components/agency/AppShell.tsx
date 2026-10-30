@@ -13,7 +13,7 @@ import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
 
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
-const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|creators(\/|$))[^/]+/.test(path);
+const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|creators(\/|$))[^/]+/.test(path);
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("agency.nav");
@@ -21,7 +21,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const locale = useLocale();
   const pathname = usePathname();
   const me = useMe();
-  const { workspace, clients } = useAgency();
+  const { workspace, clients, access, role } = useAgency();
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -93,6 +93,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")}>
           {t("team")}
         </Link>
+        {access?.enabled && role === "owner" ? (
+          <Link href="/app/billing" onClick={onNavigate} className={item("/app/billing", pathname === "/app/billing")}>
+            {t("billing")}
+          </Link>
+        ) : null}
         {me?.role === "admin" ? (
           <Link href="/app/admin" onClick={onNavigate} className={item("/app/admin", pathname === "/app/admin")}>
             {ta("admin")}
@@ -106,6 +111,26 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
     </nav>
+  );
+}
+
+/** Trial ending, payment failed or read-only: shown above every page until it's sorted. */
+function BillingBanner() {
+  const t = useTranslations("agency.billing.banner");
+  const { access, role } = useAgency();
+  if (!access?.enabled || !access.reason || (access.reason === "trial" && (access.daysLeft ?? 99) > 5)) return null;
+  const tone = access.readOnly ? "border-coral/40 bg-coral/10 text-coral" : "border-violet/40 bg-violet/10 text-[#d8ccff]";
+  return (
+    <div className={`border-b px-4 py-2.5 text-center text-sm print:hidden ${tone}`} role="status">
+      {t(access.readOnly ? "readOnly" : access.reason, { days: access.daysLeft ?? 0 })}{" "}
+      {role === "owner" ? (
+        <Link href="/app/billing" className="font-medium underline underline-offset-4">
+          {t("cta")}
+        </Link>
+      ) : (
+        t("askOwner")
+      )}
+    </div>
   );
 }
 
@@ -166,6 +191,7 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <CommandPalette open={overlay} onOpenChange={setOverlay} />
+      <BillingBanner />
 
       <div className="flex">
         {wide ? (

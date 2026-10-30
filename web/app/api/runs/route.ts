@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
 import { requireClient, requireWorkspace } from "@/lib/auth/access";
-import { checkRateLimit, isPublicUrl, normalizeInputUrl } from "@/lib/guard";
+import { accessForWorkspace } from "@/lib/billing";
+import { isPublicUrl, normalizeInputUrl, rateLimit } from "@/lib/guard";
 import { chatMessage } from "@/lib/chat/handle";
 import { listRunsByWorkspace, updateRun } from "@/lib/store";
 import { runSummary } from "@/lib/summary";
@@ -38,8 +39,10 @@ export async function POST(request: Request) {
   const { user, workspace } = access;
   const client: Client = "client" in access ? (access.client as Client) : await clientForUrl(workspace.id, url!);
 
+  if ((await accessForWorkspace(workspace.id)).readOnly) return Response.json({ error: "read_only" }, { status: 402 });
+
   // Daily limit per account (real analyses cost API credits).
-  if (!isDemoMode() && user.role !== "admin" && !checkRateLimit(new Request(request.url, { headers: { "x-real-ip": `user:${user.id}` } }))) {
+  if (!isDemoMode() && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY ?? 20)))) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 

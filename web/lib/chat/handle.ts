@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AgentError } from "../agent/engine";
+import { reportError } from "../monitoring";
 import { isDemoMode } from "../agent/pipeline";
 import { getRun, updateRun } from "../store";
 import { claudeReply } from "./orchestrator";
@@ -27,7 +28,7 @@ export async function handleChat(runId: string, origin?: string) {
   try {
     text = demo ? await demoReply(run, ctx) : await claudeReply(run, ctx);
   } catch (err) {
-    console.error(`chat ${runId} failed:`, err);
+    reportError(err, { where: "chat", runId });
     const code = err instanceof AgentError ? err.code : "unexpected";
     text = run.locale === "pl" ? `Nie udało mi się tego zrobić (${code}). Spróbuj inaczej sformułować polecenie.` : `I couldn't do that (${code}). Try phrasing it differently.`;
   }

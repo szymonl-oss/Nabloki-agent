@@ -40,7 +40,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (res.ok) onStarted(data as Run);
-    else setError(t(`setup.errors.${data.error === "mailbox_not_configured" ? "mailbox_not_configured" : "generic"}`));
+    else setError(t(`setup.errors.${data.error === "mailbox_not_configured" || data.error === "read_only" ? data.error : "generic"}`));
   }
 
   return (

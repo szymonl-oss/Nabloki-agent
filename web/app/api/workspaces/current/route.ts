@@ -1,13 +1,21 @@
 import { z } from "zod";
 import { requireWorkspace } from "@/lib/auth/access";
+import { SESSION_COOKIE } from "@/lib/auth";
+import { deleteWorkspaceData } from "@/lib/privacy/workspace";
 import { updateWorkspace } from "@/lib/workspace";
+import { accessForWorkspace } from "@/lib/billing";
 import { onboardingStatus } from "@/lib/workspace/onboarding";
 
 export async function GET(request: Request) {
   const ws = await requireWorkspace(request);
   if (ws instanceof Response) return ws;
   return Response.json(
-    { workspace: ws.workspace, role: ws.user.workspaceRole ?? "member", onboarding: await onboardingStatus(ws.workspace) },
+    {
+      workspace: { ...ws.workspace, billing: undefined },
+      role: ws.user.workspaceRole ?? "member",
+      onboarding: await onboardingStatus(ws.workspace),
+      access: await accessForWorkspace(ws.workspace.id).then((a) => ({ ...a, clientLimit: Number.isFinite(a.clientLimit) ? a.clientLimit : null })),
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -36,5 +44,20 @@ export async function PATCH(request: Request) {
     ...(onboarded ? { onboardedAt: now } : {}),
     ...(hideChecklist ? { checklistHiddenAt: now } : {}),
   });
-  return Response.json({ workspace });
+  return Response.json({ workspace: workspace ? { ...workspace, billing: undefined } : null });
+}
+
+const deleteSchema = z.object({ confirm: z.string().max(200) });
+
+/** Deletes the agency and everything it owns (owners only, typing the agency's name). */
+export async function DELETE(request: Request) {
+  const ws = await requireWorkspace(request);
+  if (ws instanceof Response) return ws;
+  if (ws.user.workspaceRole !== "owner") return Response.json({ error: "forbidden" }, { status: 403 });
+  const parsed = deleteSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success || parsed.data.confirm.trim() !== ws.workspace.name) return Response.json({ error: "confirm_mismatch" }, { status: 400 });
+  const result = await deleteWorkspaceData(ws.workspace.id);
+  const res = Response.json({ deleted: true, ...result });
+  res.headers.append("Set-Cookie", `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
+  return res;
 }

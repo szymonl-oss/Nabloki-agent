@@ -1,3 +1,5 @@
+import { ensureTable, getSql } from "./db";
+
 // Keeps one account from spending the whole Anthropic budget: a simple daily
 // limit (in memory, per server instance), plus URL validation for analyses.
 
@@ -39,4 +41,21 @@ export function isPublicUrl(raw: string) {
 export function normalizeInputUrl(raw: string) {
   const trimmed = raw.trim();
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+/**
+ * The same daily limit, shared by all server instances when there's a database
+ * (counted in Postgres), otherwise in memory like checkRateLimit.
+ */
+export async function rateLimit(key: string, limit: number, windowMs = DAY): Promise<boolean> {
+  const sql = getSql();
+  if (!sql) return checkRateLimit(new Request("http://local/", { headers: { "x-real-ip": key } }), limit);
+  await ensureTable("rate_limits", (db) => db`create table if not exists rate_limits (key text primary key, window_start timestamptz not null, count int not null)`);
+  const [row] = await sql<{ count: number }[]>`
+    insert into rate_limits (key, window_start, count) values (${key}, now(), 1)
+    on conflict (key) do update set
+      count = case when rate_limits.window_start < now() - (${windowMs} * interval '1 millisecond') then 1 else rate_limits.count + 1 end,
+      window_start = case when rate_limits.window_start < now() - (${windowMs} * interval '1 millisecond') then now() else rate_limits.window_start end
+    returning count`;
+  return row.count <= limit;
 }

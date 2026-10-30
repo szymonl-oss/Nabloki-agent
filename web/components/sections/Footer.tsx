@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
@@ -13,8 +14,9 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-3 text-sm text-subtle sm:items-end">
           <div className="flex gap-6">
-            {/* TODO: real privacy policy page and contact address before launch */}
-            <a href="#" className="hover:text-fg">{t("privacy")}</a>
+            {/* TODO: contact address before launch */}
+            <Link href="/privacy" className="hover:text-fg">{t("privacy")}</Link>
+            <Link href="/terms" className="hover:text-fg">{t("terms")}</Link>
             <a href="mailto:hello@nabloki.com" className="hover:text-fg">{t("contact")}</a>
           </div>
           <p>© 2026 Nabloki. {t("rights")}</p>

@@ -13,9 +13,16 @@ export async function register() {
     try {
       await tickAll();
     } catch (err) {
-      console.error("outreach timer failed:", err);
+      const { reportError } = await import("./lib/monitoring");
+      reportError(err, { where: "outreach timer" });
     } finally {
       running = false;
     }
   }, every);
+}
+
+/** Errors thrown while rendering or in route handlers (Next.js calls this on the server). */
+export async function onRequestError(err: unknown, request: { path: string; method: string }, context: { routerKind: string; routePath: string; routeType: string }) {
+  const { reportError } = await import("./lib/monitoring");
+  reportError(err, { where: "request", method: request.method, route: context.routePath, kind: context.routeType });
 }

@@ -13,12 +13,14 @@ type Agency = {
   role: "owner" | "member";
   /** null while loading. */
   clients: ClientRow[] | null;
+  /** Plan limits and trial/payment state (lib/billing). */
+  access: { enabled: boolean; readOnly: boolean; daysLeft: number | null; reason: string | null; clientLimit: number | null } | null;
   /** The agency's team, for assigning collaborations. */
   members: { email: string; name: string }[];
   reload: () => Promise<void>;
 };
 
-const AgencyCtx = createContext<Agency>({ workspace: null, onboarding: null, role: "member", clients: null, members: [], reload: async () => {} });
+const AgencyCtx = createContext<Agency>({ workspace: null, onboarding: null, role: "member", clients: null, access: null, members: [], reload: async () => {} });
 
 const REFRESH_MS = 15000;
 
@@ -27,6 +29,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [role, setRole] = useState<"owner" | "member">("member");
   const [onboarding, setOnboarding] = useState<Onboarding | null>(null);
+  const [access, setAccess] = useState<Agency["access"]>(null);
   const [clients, setClients] = useState<ClientRow[] | null>(null);
   const [members, setMembers] = useState<Agency["members"]>([]);
 
@@ -51,6 +54,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
         setWorkspace(ws.workspace as Workspace);
         setRole(ws.role === "owner" ? "owner" : "member");
         setOnboarding((ws.onboarding as Onboarding | undefined) ?? null);
+        setAccess((ws.access as Agency["access"]) ?? null);
       }
       setClients((cl?.clients as ClientRow[] | undefined) ?? []);
     } catch {
@@ -70,7 +74,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
     };
   }, [reload]);
 
-  return <AgencyCtx.Provider value={{ workspace, onboarding, role, clients, members, reload }}>{children}</AgencyCtx.Provider>;
+  return <AgencyCtx.Provider value={{ workspace, onboarding, role, clients, access, members, reload }}>{children}</AgencyCtx.Provider>;
 }
 
 export const useAgency = () => useContext(AgencyCtx);

@@ -7,6 +7,9 @@ import { resultsStep } from "../results/runner";
 import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
+import { accessForWorkspace } from "../billing";
+import { withExclusiveLock } from "../db";
+import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
 import { fetchInbound, sendMail, type MailAccount } from "./mailer";
 import {
@@ -53,6 +56,7 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   const run = await getRun(runId);
   if (!run) throw new OutreachError("not_found");
   if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
+  if ((await accessForWorkspace(run.workspaceId)).readOnly) throw new OutreachError("read_only");
 
   // People who opted out in an earlier campaign of this brand are never contacted again.
   const memory = await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId });
@@ -106,25 +110,28 @@ export async function tick(runId: string) {
   if (ticking.has(runId)) return;
   ticking.add(runId);
   try {
-    const run = await getRun(runId);
-    if (!run?.outreach || run.outreach.paused) return;
-    const engine = engineFor(run);
-    const scale = timeScale(run);
+    // Several server instances (or the timer and the cron) never work on the same campaign at once.
+    await withExclusiveLock(`tick:${runId}`, async () => {
+      const run = await getRun(runId);
+      if (!run?.outreach || run.outreach.paused) return;
+      const engine = engineFor(run);
+      const scale = timeScale(run);
 
-    await findContacts(runId, engine, scale);
-    await sendDue(runId);
-    await readReplies(runId, engine, scale);
-    await followUps(runId, engine, scale);
-    await productionStep(runId);
-    await resultsStep(runId);
-    await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
+      await findContacts(runId, engine, scale);
+      await sendDue(runId);
+      await readReplies(runId, engine, scale);
+      await followUps(runId, engine, scale);
+      await productionStep(runId);
+      await resultsStep(runId);
+      await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
 
-    await notifyNew(runId);
-    await updateRun(runId, (r) => {
-      if (r.outreach) r.outreach.lastTickAt = now().toISOString();
+      await notifyNew(runId);
+      await updateRun(runId, (r) => {
+        if (r.outreach) r.outreach.lastTickAt = now().toISOString();
+      });
     });
   } catch (err) {
-    console.error(`outreach tick ${runId} failed:`, err);
+    reportError(err, { where: "outreach tick", runId });
   } finally {
     ticking.delete(runId);
   }
@@ -215,6 +222,8 @@ async function sendDue(runId: string) {
       .filter((m) => m.status === "scheduled" && m.sendAt && new Date(m.sendAt) <= now())
       .map((m) => ({ deal: d, message: m })),
   );
+  // An agency that hasn't paid after its grace period doesn't send anything new.
+  if (due.length && (await accessForWorkspace(run.workspaceId)).readOnly) return;
   let budget = o.settings.dailyLimit - sentInLastDay(o, now());
   // Resolved on the first real send (refreshing an OAuth token if needed), then reused.
   let account: MailAccount | null | undefined;
@@ -420,5 +429,7 @@ export async function tickAll() {
   const { listActiveOutreachRunIds } = await import("../store");
   for (const id of await listActiveOutreachRunIds()) await tick(id);
   const { dailyDigests } = await import("../calendar/digest");
-  await dailyDigests().catch((err) => console.error("daily digests failed", err));
+  await dailyDigests().catch((err) => reportError(err, { where: "daily digests" }));
+  const { retentionSweep } = await import("../privacy");
+  await retentionSweep().catch((err) => reportError(err, { where: "retention" }));
 }

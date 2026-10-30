@@ -73,6 +73,37 @@ function Branding() {
   );
 }
 
+/** Deleting the agency: typed confirmation, then everything is removed and you're signed out. */
+function DangerZone() {
+  const t = useTranslations("agency.team.danger");
+  const locale = useLocale();
+  const { workspace } = useAgency();
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState(false);
+
+  async function remove() {
+    const res = await fetch("/api/workspaces/current", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm }) });
+    if (!res.ok) return setError(true);
+    window.location.replace(`/${locale}`);
+  }
+
+  return (
+    <section className="card flex flex-col gap-3 !border-coral/30 p-5 sm:p-6" aria-labelledby="danger-title">
+      <h2 id="danger-title" className="text-lg font-semibold tracking-tight text-coral">
+        {t("title")}
+      </h2>
+      <p className="text-sm text-muted">{t("hint")}</p>
+      <div className="flex flex-wrap gap-2">
+        <input className={`${fieldClass} h-11 max-w-sm flex-1`} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={workspace?.name} aria-label={t("confirm")} />
+        <button type="button" disabled={confirm.trim() !== workspace?.name} onClick={remove} className={buttonClass("secondary", "!border-coral/50 !text-coral disabled:opacity-40")}>
+          {t("delete")}
+        </button>
+      </div>
+      {error ? <p className="text-sm text-coral">{t("error")}</p> : null}
+    </section>
+  );
+}
+
 export function TeamRoom() {
   const t = useTranslations("agency.team");
   const toast = useToast();
@@ -130,6 +161,8 @@ export function TeamRoom() {
       {workspace ? <Branding key={workspace.id} /> : null}
 
       <Integrations clientId={null} />
+
+      {role === "owner" ? <DangerZone /> : null}
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="members-title">
         <h2 id="members-title" className="text-lg font-semibold tracking-tight">

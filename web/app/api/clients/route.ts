@@ -3,6 +3,7 @@ import { requireWorkspace } from "@/lib/auth/access";
 import { isPublicUrl, normalizeInputUrl } from "@/lib/guard";
 import { listRunsByWorkspace } from "@/lib/store";
 import { runSummary } from "@/lib/summary";
+import { accessForWorkspace } from "@/lib/billing";
 import { createClient, listClients } from "@/lib/workspace";
 
 /** Clients with a short status each, for the sidebar and the dashboard. */
@@ -38,6 +39,11 @@ export async function POST(request: Request) {
   if (ws instanceof Response) return ws;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
+  const access = await accessForWorkspace(ws.workspace.id);
+  if (access.readOnly) return Response.json({ error: "read_only" }, { status: 402 });
+  if ((await listClients(ws.workspace.id)).length >= access.clientLimit) {
+    return Response.json({ error: "plan_limit", limit: access.clientLimit }, { status: 403 });
+  }
   const client = await createClient({ workspaceId: ws.workspace.id, ...parsed.data });
   return Response.json({ client }, { status: 201 });
 }

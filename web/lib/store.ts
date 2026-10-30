@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { dataDir, ensureTable, getSql } from "./db";
 import type { Run } from "./agent/schemas";
@@ -61,7 +61,9 @@ export async function getRun(id: string): Promise<Run | null> {
 }
 
 /** Atomically applies `mutate` to the latest stored version of the run and returns the result. */
-export async function updateRun(id: string, mutate: (run: Run) => void): Promise<Run> {
+export async function updateRun(id: string, mutate: (run: Run) => void, opts: { touch?: boolean } = {}): Promise<Run> {
+  // Housekeeping (retention) passes touch: false so an old campaign doesn't look recently active.
+  const touch = opts.touch ?? true;
   const sql = getSql();
   if (sql) {
     await ensureRunsTable();
@@ -70,7 +72,7 @@ export async function updateRun(id: string, mutate: (run: Run) => void): Promise
       const run = rows[0]?.data;
       if (!run) throw new Error(`run ${id} not found`);
       mutate(run);
-      run.updatedAt = new Date().toISOString();
+      if (touch) run.updatedAt = new Date().toISOString();
       await tx`update runs set data = ${tx.json(run as never)}, updated_at = now() where id = ${id}`;
       return run;
     }) as Promise<Run>;
@@ -80,7 +82,7 @@ export async function updateRun(id: string, mutate: (run: Run) => void): Promise
     const run = await getRun(id);
     if (!run) throw new Error(`run ${id} not found`);
     mutate(run);
-    run.updatedAt = new Date().toISOString();
+    if (touch) run.updatedAt = new Date().toISOString();
     const tmp = `${runFile(id)}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
     await writeFile(tmp, JSON.stringify(run));
     await rename(tmp, runFile(id));
@@ -109,6 +111,18 @@ export async function listActiveOutreachRunIds(): Promise<string[]> {
     if (run?.outreach && !run.outreach.paused) ids.push(run.id);
   }
   return ids;
+}
+
+/** Every campaign id (housekeeping jobs). */
+export async function listAllRunIds(): Promise<string[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureRunsTable();
+    return (await sql<{ id: string }[]>`select id from runs`).map((r) => r.id);
+  }
+  const { readdir } = await import("node:fs/promises");
+  const files = await readdir(path.join(dataDir(), "runs")).catch(() => [] as string[]);
+  return files.filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
 }
 
 /** All runs for the same brand website (by hostname), newest first. */
@@ -183,4 +197,16 @@ export async function listRunsByWorkspace(workspaceId: string, clientId?: string
     return rows.map((r) => r.data);
   }
   return (await allRuns()).filter((r) => r.workspaceId === workspaceId && (!clientId || r.clientId === clientId));
+}
+
+/** Removes a campaign for good (agency deletion). */
+export async function deleteRun(id: string) {
+  if (!/^[a-zA-Z0-9_-]{6,64}$/.test(id)) return;
+  const sql = getSql();
+  if (sql) {
+    await ensureRunsTable();
+    await sql`delete from runs where id = ${id}`;
+    return;
+  }
+  await rm(runFile(id), { force: true });
 }

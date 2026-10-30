@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkRateLimit, clientIp } from "@/lib/guard";
+import { clientIp, rateLimit } from "@/lib/guard";
 import { resolveShare } from "@/lib/share";
 import { recordClientFeedback } from "@/lib/share/feedback";
 import { shareView } from "@/lib/share/view";
@@ -21,8 +21,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/shar
   const share = await resolveShare(token);
   if (!share) return Response.json({ error: "not_found" }, { status: 404, headers });
   // Per link and address, so one page can't flood the agency's run.
-  const key = new Request(request.url, { headers: { "x-real-ip": `share:${share.id}:${clientIp(request)}` } });
-  if (!checkRateLimit(key, PER_DAY)) return Response.json({ error: "rate_limited" }, { status: 429, headers });
+  if (!(await rateLimit(`share:${share.id}:${clientIp(request)}`, PER_DAY))) return Response.json({ error: "rate_limited" }, { status: 429, headers });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400, headers });
 

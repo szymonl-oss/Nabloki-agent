@@ -20,3 +20,29 @@ export function ensureTable(key: string, create: (sql: postgres.Sql) => Promise<
 const ready: Record<string, Promise<unknown>> = {};
 
 export const dataDir = () => process.env.NABLOKI_DATA_DIR ?? `${process.cwd()}/.data`;
+
+/**
+ * Runs `fn` only if no other server instance is running it for the same key (Postgres
+ * advisory lock on a dedicated connection). Without a database, there's one process
+ * and the caller's in-memory guard is enough. Returns false when someone else holds it.
+ */
+export async function withExclusiveLock(key: string, fn: () => Promise<void>): Promise<boolean> {
+  const client = getSql();
+  if (!client) {
+    await fn();
+    return true;
+  }
+  const conn = await client.reserve();
+  try {
+    const [{ locked }] = await conn<{ locked: boolean }[]>`select pg_try_advisory_lock(hashtext(${key})) as locked`;
+    if (!locked) return false;
+    try {
+      await fn();
+    } finally {
+      await conn`select pg_advisory_unlock(hashtext(${key}))`;
+    }
+    return true;
+  } finally {
+    conn.release();
+  }
+}

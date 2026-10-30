@@ -1,6 +1,7 @@
 // Agencies (workspaces) and their clients. A person belongs to one workspace,
 // recorded on the account (lib/auth); members are the accounts that point to it.
 import { randomBytes } from "node:crypto";
+import type { Billing } from "../billing";
 import type { OutreachSettings } from "../outreach/schemas";
 import { kvGet, kvList, kvSet } from "../kv";
 
@@ -15,6 +16,8 @@ export type Workspace = {
   onboardedAt?: string | null;
   /** The "getting started" list on the dashboard was hidden. */
   checklistHiddenAt?: string | null;
+  /** Plan, trial and Stripe ids (lib/billing). */
+  billing?: Billing;
 };
 
 export type Client = {
@@ -45,7 +48,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;
