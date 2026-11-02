@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Run } from "@/lib/agent/schemas";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/schemas";
@@ -23,6 +23,26 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Without the client's own limits, start from what the agency (or the market) usually pays,
+  // so "Start" works with one click; everything stays editable below.
+  const [suggested, setSuggested] = useState(false);
+  useEffect(() => {
+    if (defaults) return;
+    let alive = true;
+    fetch(`/api/benchmarks?currency=${settings.currency}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { limits: OutreachSettings["rateLimits"] | null } | null) => {
+        if (!alive || !d?.limits) return;
+        setSettings((s) => ({ ...s, rateLimits: d.limits! }));
+        setSuggested(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // Once, for the starting currency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function start() {
     const valid = outreachSettingsSchema.safeParse(settings);
@@ -49,6 +69,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
         <p className="eyebrow">{t("eyebrow")}</p>
         <h1 className="display mt-3 text-balance text-[clamp(34px,5vw,60px)]">{t("setup.title")}</h1>
         <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t("setup.subtitle")}</p>
+        {suggested ? <p className="mt-3 max-w-2xl rounded-2xl border border-success/30 bg-success/5 px-4 py-3 text-sm">{t("setup.suggested")}</p> : null}
       </header>
 
       <section className="card p-6 sm:p-8" aria-labelledby="setup-creators">

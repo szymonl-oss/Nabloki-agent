@@ -504,7 +504,8 @@
       "typicalAgency": "Typowo u Was: {amount}",
       "typicalMarket": "Rynek: ok. {amount}",
       "limitsFromData": "Ustaw limity z danych agencji (górny kwartyl uzgodnionych stawek, rynek tam, gdzie danych jest mało)",
-      "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych"
+      "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych",
+      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, pierwsze maile wychodzą po 2-godzinnym oknie weta. Możesz od razu kliknąć „Uruchom Negocjatora” albo zmienić je niżej."
     },
     "board": {
       "working": "Agent pracuje",
@@ -997,7 +998,8 @@
       "rates": "Stawki",
       "brand": "Marka",
       "campaigns": "Kampanie",
-      "teamBrand": "Zespół i marka"
+      "teamBrand": "Zespół i marka",
+      "inbox": "Do decyzji"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1257,7 +1259,8 @@
       "collabs": "Współprace",
       "creators": "Twórcy",
       "calendar": "Kalendarz",
-      "rates": "Stawki i wyniki"
+      "rates": "Stawki i wyniki",
+      "inbox": "Do decyzji"
     },
     "welcome": {
       "eyebrow": "Witaj w Nabloki",
@@ -1285,7 +1288,21 @@
       "previewNote": "Podgląd strony, którą wyślesz klientowi do akceptacji.",
       "yes": "Tak",
       "no": "Nie",
-      "save": "Zapisz"
+      "save": "Zapisz",
+      "brand": {
+        "title": "Zacznijmy od Twojej marki",
+        "subtitle": "Dwa krótkie kroki, a agent zacznie szukać twórców. Wszystko zmienisz później.",
+        "steps": {
+          "brand": "Twoja marka",
+          "campaign": "Pierwsza kampania",
+          "launch": "Uruchomienie"
+        },
+        "name": "Nazwa marki",
+        "url": "Adres strony lub sklepu",
+        "urlHint": "Agent przeanalizuje stronę: produkty, ton marki i klientów.",
+        "color": "Kolor marki (strona dla twórców i raporty)",
+        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do Negocjatora”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty."
+      }
     },
     "gettingStarted": {
       "title": "Pierwsze kroki",
@@ -1680,6 +1697,20 @@
       "resend": "Wyślij link ponownie",
       "retry": "Spróbuj ponownie",
       "sent": "Wysłano nowy link."
+    },
+    "inbox": {
+      "eyebrow": "Wszystkie kampanie",
+      "title": "Do decyzji",
+      "subtitle": "Agent pracuje sam, a tutaj czeka tylko to, co wymaga Twojej zgody. Wiadomości zatwierdzisz jednym kliknięciem, także z telefonu.",
+      "empty": "Nic nie czeka na Twoją decyzję. Agent pracuje dalej.",
+      "questions": "Agent ma pytania do planu kampanii",
+      "approve": "Zatwierdź i wyślij",
+      "cancel": "Nie wysyłaj",
+      "edit": "Edytuj",
+      "open": "Otwórz",
+      "approved": "Zatwierdzone, wiadomość zaraz wyjdzie",
+      "cancelled": "Wiadomość nie zostanie wysłana",
+      "error": "Nie udało się. Odśwież i spróbuj ponownie."
     }
   },
   "share": {

@@ -81,6 +81,7 @@ describe("notifications", () => {
     expect(await notify(fresh, items)).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body);
-    expect(body.text).toContain(`/pl/app/${run.id}/outreach`);
+    // The link opens the decisions list, where the person can act right away.
+    expect(body.text).toContain("/pl/app/inbox");
   });
 });

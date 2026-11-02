@@ -13,7 +13,7 @@ import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
 
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
-const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|creators(\/|$))[^/]+/.test(path);
+const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|inbox$|welcome$|creators(\/|$))[^/]+/.test(path);
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("agency.nav");
@@ -25,6 +25,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   // A brand is its own only client: no client list, its page is "Campaigns".
   const brand = workspace?.kind === "brand";
   const own = brand ? clients?.[0] : undefined;
+  const decisions = (clients ?? []).reduce((n, c) => n + c.needsYou, 0);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -52,6 +53,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {t("dashboard")}
           </Link>
         )}
+        <Link href="/app/inbox" onClick={onNavigate} className={item("/app/inbox", pathname === "/app/inbox")} aria-current={pathname === "/app/inbox" ? "page" : undefined}>
+          <span>{t("inbox")}</span>
+          {decisions ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral">{decisions}</span> : null}
+        </Link>
         {(["collabs", "creators", "calendar", "rates"] as const).map((k) => {
           const href = `/app/${k}`;
           const active = pathname.startsWith(href);

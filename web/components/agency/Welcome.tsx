@@ -53,7 +53,124 @@ function ClientPreview({ name, color, logo, client }: { name: string; color: str
   );
 }
 
+const BRAND_STEPS = ["brand", "campaign", "launch"] as const;
+
+/**
+ * A brand's first minutes: confirm the brand (its site was given at sign-up), describe
+ * the first campaign, then start the Negotiator with ready settings inside the campaign.
+ */
+function BrandWelcome() {
+  const t = useTranslations("agency.welcome.brand");
+  const tw = useTranslations("agency.welcome");
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const { workspace, clients, reload } = useAgency();
+  const own = clients?.[0] ?? null;
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState<string | null>(null);
+  const [url, setUrl] = useState<string | null>(null);
+  const [color, setColor] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const brandName = name ?? own?.name ?? workspace?.name ?? "";
+  const brandUrl = url ?? own?.url ?? "";
+  const brandColor = color ?? workspace?.brandColor ?? SWATCHES[0];
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!own) return;
+    setError(false);
+    const [a, b] = await Promise.all([
+      fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: brandName.trim() || workspace?.name, brandColor }) }),
+      fetch(`/api/clients/${own.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: brandName.trim() || own.name, url: brandUrl.trim() || own.url }) }),
+    ]);
+    if (!a.ok || !b.ok) return setError(true);
+    await reload();
+    setStep(1);
+  }
+
+  async function skip() {
+    await markOnboarded();
+    await reload();
+    router.push(own ? `/app/c/${own.id}` : "/app");
+  }
+
+  const slide = reduce ? {} : { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16 }, transition: { duration: 0.22 } };
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 pt-10 pb-20 sm:px-8">
+      <header>
+        <p className="eyebrow">{tw("eyebrow")}</p>
+        <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>
+        <p className="mt-3 text-pretty text-muted">{t("subtitle")}</p>
+      </header>
+
+      <ol className="flex gap-2" aria-label={tw("progress")}>
+        {BRAND_STEPS.map((s, i) => (
+          <li key={s} className="flex flex-1 flex-col gap-2" aria-current={i === step ? "step" : undefined}>
+            <span className={`h-1 rounded-full transition-colors duration-500 ${i <= step ? "bg-violet" : "bg-white/10"}`} />
+            <span className={`flex items-center gap-1.5 text-xs ${i === step ? "text-fg" : "text-subtle"}`}>
+              {i < step ? <CheckIcon width={12} height={12} className="text-success" /> : <span className="font-mono">{i + 1}</span>}
+              {t(`steps.${s}`)}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <AnimatePresence mode="wait">
+        {step === 0 ? (
+          <motion.form key="brand" {...slide} onSubmit={save} className="card flex flex-col gap-5 p-5 sm:p-6">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm text-muted">{t("name")}</span>
+              <input className={`${fieldClass} h-11`} value={brandName} onChange={(e) => setName(e.target.value)} autoFocus />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm text-muted">{t("url")}</span>
+              <input className={`${fieldClass} h-11`} value={brandUrl} onChange={(e) => setUrl(e.target.value)} inputMode="url" />
+              <span className="text-xs text-subtle">{t("urlHint")}</span>
+            </label>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1.5 text-sm text-muted">{t("color")}</legend>
+              <div className="flex flex-wrap items-center gap-2">
+                {SWATCHES.map((c) => (
+                  <button key={c} type="button" aria-label={c} aria-pressed={brandColor === c} onClick={() => setColor(c)} className={`size-9 rounded-full border-2 transition-transform ${brandColor === c ? "scale-110 border-fg" : "border-transparent"}`} style={{ background: c }} />
+                ))}
+              </div>
+            </fieldset>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" disabled={!own} className={buttonClass("primary", "disabled:opacity-60")}>
+                {tw("next")}
+              </button>
+              {error ? <p className="text-sm text-coral">{tw("error")}</p> : null}
+            </div>
+          </motion.form>
+        ) : (
+          <motion.div key="campaign" {...slide} className="card flex flex-col gap-4 p-5 sm:p-6">
+            {own ? <PromptBox clientId={own.id} clientName={own.name} onStarted={markOnboarded} /> : null}
+            <p className="text-sm text-subtle">{t("launchHint")}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        {step > 0 ? (
+          <button type="button" onClick={() => setStep(step - 1)} className="text-muted hover:text-fg">
+            ← {tw("back")}
+          </button>
+        ) : null}
+        <button type="button" onClick={skip} className="text-subtle underline-offset-4 hover:text-fg hover:underline">
+          {tw("skip")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Welcome() {
+  const { workspace } = useAgency();
+  return workspace?.kind === "brand" ? <BrandWelcome /> : <AgencyWelcome />;
+}
+
+function AgencyWelcome() {
   const t = useTranslations("agency.welcome");
   const router = useRouter();
   const reduce = useReducedMotion();

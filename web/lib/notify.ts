@@ -86,16 +86,28 @@ async function send(targets: Targets, title: string, body: string, blocks?: unkn
   return sent;
 }
 
-/** The agency's Slack/email, or the installation's when the agency hasn't set its own. */
-async function targetsFor(workspaceId: string | undefined): Promise<Targets> {
+/** The workspace owner's address: the default for accounts that set nothing up. */
+async function ownerEmail(workspaceId: string | undefined) {
+  if (!workspaceId) return null;
+  const { listUsers } = await import("./auth");
+  return (await listUsers()).find((u) => u.workspaceId === workspaceId && u.workspaceRole === "owner")?.email ?? null;
+}
+
+/**
+ * The agency's own Slack/email; otherwise the owner's email. The installation's
+ * SLACK_WEBHOOK_URL / NOTIFY_EMAIL are a fallback only for invite-only installs: with
+ * open sign-up they'd receive other companies' campaign details.
+ */
+export async function targetsFor(workspaceId: string | undefined): Promise<Targets> {
   const own = await notifyTargets({ workspaceId }).catch(() => null);
-  return own
-    ? { slack: own.slackWebhook, email: own.email, slackApp: Boolean(own.slackApp) }
-    : { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null, slackApp: false };
+  if (own) return { slack: own.slackWebhook, email: own.email, slackApp: Boolean(own.slackApp) };
+  const installation = { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null, slackApp: false };
+  if (process.env.NABLOKI_OPEN_SIGNUP !== "1" && (installation.slack || installation.email)) return installation;
+  return { slack: null, email: await ownerEmail(workspaceId), slackApp: false };
 }
 
 /** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
-export async function notify(run: Run, items: Attention[], path = `/app/${run.id}/outreach`) {
+export async function notify(run: Run, items: Attention[], path = "/app/inbox") {
   if (!items.length) return false;
   const targets = await targetsFor(run.workspaceId);
   if (!targets.slack && !(targets.email && mailerConfigured())) return false;

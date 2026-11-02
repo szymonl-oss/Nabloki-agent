@@ -44,13 +44,14 @@ export function Dashboard() {
   }, []);
 
   // A brand-new agency owner starts with the welcome steps.
-  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && clients.length === 0 && !fromLink;
+  const brand = workspace?.kind === "brand";
+  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !fromLink;
   useEffect(() => {
     if (firstVisit) router.replace("/app/welcome");
   }, [firstVisit, router]);
 
   // A brand's home is its own campaigns page.
-  const brandHome = workspace?.kind === "brand" && clients?.length ? `/app/c/${clients[0].id}` : null;
+  const brandHome = brand && !firstVisit && clients?.length ? `/app/c/${clients[0].id}` : null;
   useEffect(() => {
     if (brandHome && !fromLink) router.replace(brandHome);
   }, [brandHome, fromLink, router]);

@@ -504,7 +504,8 @@
       "typicalAgency": "Usually for you: {amount}",
       "typicalMarket": "Market: about {amount}",
       "limitsFromData": "Set limits from your agency's data (upper quartile of agreed fees, market where data is thin)",
-      "limitsFromMarket": "Set limits from rough market rates"
+      "limitsFromMarket": "Set limits from rough market rates",
+      "suggested": "Settings are ready: fee limits from market data and your collaborations, first emails go out after a 2-hour veto window. Click \"Start the Negotiator\" right away or change them below."
     },
     "board": {
       "working": "The agent is working",
@@ -997,7 +998,8 @@
       "rates": "Rates",
       "brand": "Brand",
       "campaigns": "Campaigns",
-      "teamBrand": "Team and brand"
+      "teamBrand": "Team and brand",
+      "inbox": "Decisions"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1257,7 +1259,8 @@
       "collabs": "Collaborations",
       "creators": "Creators",
       "calendar": "Calendar",
-      "rates": "Rates and results"
+      "rates": "Rates and results",
+      "inbox": "Decisions"
     },
     "welcome": {
       "eyebrow": "Welcome to Nabloki",
@@ -1285,7 +1288,21 @@
       "previewNote": "A preview of the page you send your client for approval.",
       "yes": "Yes",
       "no": "No",
-      "save": "Save"
+      "save": "Save",
+      "brand": {
+        "title": "Let's start with your brand",
+        "subtitle": "Two short steps and the agent starts looking for creators. You can change everything later.",
+        "steps": {
+          "brand": "Your brand",
+          "campaign": "First campaign",
+          "launch": "Launch"
+        },
+        "name": "Brand name",
+        "url": "Website or shop address",
+        "urlHint": "The agent analyses the site: products, tone and customers.",
+        "color": "Brand colour (creator hub and reports)",
+        "launchHint": "When the plan is ready, like the creators and click \"Hand over to the Negotiator\". Settings are already chosen; you approve every important decision (agreement, contract, payment)."
+      }
     },
     "gettingStarted": {
       "title": "Getting started",
@@ -1680,6 +1697,20 @@
       "resend": "Send the link again",
       "retry": "Try again",
       "sent": "A new link is on its way."
+    },
+    "inbox": {
+      "eyebrow": "All campaigns",
+      "title": "Your decisions",
+      "subtitle": "The agent works on its own; only what needs your approval waits here. Approve messages with one tap, on your phone too.",
+      "empty": "Nothing needs your decision. The agent keeps working.",
+      "questions": "The agent has questions about the campaign plan",
+      "approve": "Approve and send",
+      "cancel": "Don't send",
+      "edit": "Edit",
+      "open": "Open",
+      "approved": "Approved, the message goes out shortly",
+      "cancelled": "The message won't be sent",
+      "error": "That didn't work. Refresh and try again."
     }
   },
   "share": {
