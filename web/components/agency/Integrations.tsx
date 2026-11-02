@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { PublicConnection } from "@/lib/integrations";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { useAgency } from "./AgencyContext";
 import { fieldClass } from "./NewClientForm";
 
 type Data = { connections: PublicConnection[]; oauth: { google: boolean; microsoft: boolean }; slack: boolean; secrets: boolean; managedAddress: string | null };
@@ -83,6 +84,8 @@ export function Integrations({ clientId }: { clientId: string | null }) {
   const locale = useLocale();
   const toast = useToast();
   const [data, setData] = useState<Data | null>(null);
+  const { workspace } = useAgency();
+  const brand = workspace?.kind === "brand";
   const [form, setForm] = useState<"smtp" | "shopify" | "notify" | null>(null);
   const [preset, setPreset] = useState<keyof typeof PRESETS>("gmail");
   const [fields, setFields] = useState<Record<string, string>>({ ...PRESETS.gmail, user: "", pass: "", from: "", domain: "", token: "", slackWebhook: "", email: "" });
@@ -162,13 +165,13 @@ export function Integrations({ clientId }: { clientId: string | null }) {
     <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby={`integrations-${clientId ?? "agency"}`}>
       <div>
         <h2 id={`integrations-${clientId ?? "agency"}`} className="text-lg font-semibold tracking-tight">
-          {clientId ? t("titleClient") : t("titleAgency")}
+          {clientId ? t(brand ? "titleBrand" : "titleClient") : t("titleAgency")}
         </h2>
-        <p className="mt-1 text-sm text-muted">{clientId ? t("subtitleClient") : t("subtitleAgency")}</p>
+        <p className="mt-1 text-sm text-muted">{clientId ? t(brand ? "subtitleBrand" : "subtitleClient") : t("subtitleAgency")}</p>
       </div>
       {!data.secrets ? <p className="rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm text-coral">{t("noSecretKey")}</p> : null}
 
-      <Row kind="mailbox" title={t("mailbox")} hint={t("mailboxHint")} own={own("mailbox")} parent={inherited("mailbox")} onTest={test} onRemove={remove} />
+      <Row kind="mailbox" title={t("mailbox")} hint={data.managedAddress ? t("mailboxManagedHint", { address: data.managedAddress }) : t("mailboxHint")} own={own("mailbox")} parent={inherited("mailbox")} onTest={test} onRemove={remove} />
       {!own("mailbox") && !inherited("mailbox") && data.managedAddress ? (
         <p className="rounded-2xl border border-success/30 bg-success/5 px-4 py-3 text-sm">
           {t.rich("managed", { address: data.managedAddress, b: (chunks) => <span className="font-mono">{chunks}</span> })}

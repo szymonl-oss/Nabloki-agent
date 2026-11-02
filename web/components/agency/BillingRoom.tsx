@@ -94,7 +94,7 @@ export function BillingRoom() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 pt-10 pb-20 sm:px-8">
       <header>
-        <p className="eyebrow">{t("eyebrow")}</p>
+        <p className="eyebrow">{t(workspace?.kind === "brand" ? "eyebrowBrand" : "eyebrow")}</p>
         <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>
       </header>
 
@@ -115,8 +115,8 @@ export function BillingRoom() {
                 <span className={`ml-3 rounded-full border px-2.5 py-0.5 align-middle text-xs ${data.access.readOnly ? "border-coral/40 text-coral" : "border-success/40 text-success"}`}>{t(`status.${data.access.reason ?? data.billing!.status}`)}</span>
               </p>
               <p className="mt-1 text-sm text-muted">
-                {t("clientsUsed", { used: data.clients, limit: data.access.clientLimit ?? "∞" })}
-                {data.access.daysLeft !== null ? ` · ${t("daysLeft", { count: data.access.daysLeft })}` : ""}
+                {workspace?.kind === "brand" ? "" : t("clientsUsed", { used: data.clients, limit: data.access.clientLimit ?? "∞" })}
+                {data.access.daysLeft !== null ? `${workspace?.kind === "brand" ? "" : " · "}${t("daysLeft", { count: data.access.daysLeft })}` : ""}
                 {data.billing!.currentPeriodEnd ? ` · ${t("renews", { date: new Date(data.billing!.currentPeriodEnd).toLocaleDateString(locale) })}` : ""}
               </p>
             </div>

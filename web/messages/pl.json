@@ -1091,7 +1091,8 @@
       "saved": "Zapisano",
       "contentApproval": "Klient akceptuje treści przed publikacją",
       "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie.",
-      "eyebrowBrand": "Twoja marka"
+      "eyebrowBrand": "Twoja marka",
+      "settingsDefaultBrand": "Stawki, limity i autonomia, z których negocjator startuje w Twoich kampaniach."
     },
     "team": {
       "title": "Zespół",
@@ -1424,7 +1425,10 @@
         "connect": "Dodaj do Slacka",
         "missing": "Aplikacja Slack nie jest skonfigurowana w tej instalacji (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET)."
       },
-      "managed": "Bez podłączonej skrzynki agent pisze z adresu <b>{address}</b>, a odpowiedzi twórców trafiają prosto do aplikacji. Własna skrzynka (Google, Microsoft, SMTP) ma pierwszeństwo."
+      "managed": "Bez podłączonej skrzynki agent pisze z adresu <b>{address}</b>, a odpowiedzi twórców trafiają prosto do aplikacji. Własna skrzynka (Google, Microsoft, SMTP) ma pierwszeństwo.",
+      "titleBrand": "Integracje marki",
+      "subtitleBrand": "Skrzynka, z której Negocjator pisze w imieniu marki, i Twój sklep.",
+      "mailboxManagedHint": "Agent pisze z adresu Nabloki: {address}"
     },
     "collabs": {
       "eyebrow": "Wszyscy klienci",
@@ -1634,7 +1638,8 @@
         "usedOf": "{used} z {limit} zapytań",
         "used": "{used} zapytań",
         "hint": "Weryfikacja twórców, statystyki postów i komentarze z Instagrama, TikToka i YouTube. Po wykorzystaniu limitu agent do końca miesiąca wraca do szacunków i statystyk od twórców."
-      }
+      },
+      "eyebrowBrand": "Marka"
     },
     "rates": {
       "eyebrow": "Agencja",

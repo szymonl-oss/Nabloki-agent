@@ -1,5 +1,5 @@
 import { requireWorkspace } from "@/lib/auth/access";
-import { accessFor, billingEnabled, billingOf, PLANS } from "@/lib/billing";
+import { accessFor, accessForWorkspace, billingEnabled, billingOf, PLANS } from "@/lib/billing";
 import { priceFor } from "@/lib/billing/stripe";
 import { listClients } from "@/lib/workspace";
 import { socialUsage } from "@/lib/agent/apidirect";
@@ -13,7 +13,8 @@ export async function GET(request: Request) {
   const social = await socialUsage(ws.workspace.id);
   if (!billingEnabled()) return Response.json({ enabled: false, access: accessFor(null), clients, social }, { headers: { "Cache-Control": "no-store" } });
   const billing = await billingOf(ws.workspace);
-  const access = accessFor(billing);
+  // The account's own checks (a brand is one client; suspended or unconfirmed accounts are read-only).
+  const access = await accessForWorkspace(ws.workspace.id);
   return Response.json(
     {
       enabled: true,

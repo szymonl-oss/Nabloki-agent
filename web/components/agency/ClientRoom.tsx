@@ -20,6 +20,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 
 function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Client) => void }) {
   const t = useTranslations("agency.client");
+  const brand = useAgency().workspace?.kind === "brand";
   const toast = useToast();
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -54,7 +55,7 @@ function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Clie
           <span id="client-settings-title" className="block text-lg font-semibold tracking-tight">
             {t("settings")}
           </span>
-          <span className="mt-1 block text-sm text-muted">{client.settings ? t("settingsSet") : t("settingsDefault")}</span>
+          <span className="mt-1 block text-sm text-muted">{client.settings ? t("settingsSet") : t(brand ? "settingsDefaultBrand" : "settingsDefault")}</span>
         </span>
         <span aria-hidden className={`text-muted transition-transform ${open ? "rotate-90" : ""}`}>
           →
