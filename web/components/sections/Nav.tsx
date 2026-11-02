@@ -52,8 +52,9 @@ export function LangSwitch() {
   );
 }
 
-export function Nav() {
+export function Nav({ openSignup = false }: { openSignup?: boolean }) {
   const t = useTranslations("nav");
+  const locale = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -94,8 +95,8 @@ export function Nav() {
           <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
             {t("login")}
           </Link>
-          <a href="#waitlist" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
-            {t("cta")}
+          <a href={openSignup ? `/${locale}/register` : "#waitlist"} className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+            {t(openSignup ? "ctaOpen" : "cta")}
           </a>
           <button
             type="button"
@@ -138,8 +139,8 @@ export function Nav() {
               <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
                 {t("login")}
               </Link>
-              <a href="#waitlist" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
-                {t("cta")}
+              <a href={openSignup ? `/${locale}/register` : "#waitlist"} onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+                {t(openSignup ? "ctaOpen" : "cta")}
               </a>
             </div>
           </motion.div>

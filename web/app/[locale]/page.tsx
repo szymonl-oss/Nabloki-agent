@@ -10,24 +10,29 @@ import { Pricing } from "@/components/sections/Pricing";
 import { Faq } from "@/components/sections/Faq";
 import { Cta } from "@/components/sections/Cta";
 import { Footer } from "@/components/sections/Footer";
+import { Audiences } from "@/components/sections/Audiences";
+import { openSignupEnabled } from "@/lib/auth";
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // With open sign-up the calls to action lead to registration; otherwise to the waitlist.
+  const openSignup = await openSignupEnabled();
 
   return (
     <>
-      <Nav />
+      <Nav openSignup={openSignup} />
       <main>
-        <Hero />
+        <Hero openSignup={openSignup} />
         <Integrations />
+        <Audiences openSignup={openSignup} />
         <VsDashboard />
         <HowItWorks />
         <Features />
         <EmailDemo />
-        <Pricing />
+        <Pricing openSignup={openSignup} />
         <Faq />
-        <Cta />
+        <Cta openSignup={openSignup} />
       </main>
       <Footer />
     </>

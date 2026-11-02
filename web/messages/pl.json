@@ -13,17 +13,20 @@
     "close": "Zamknij",
     "language": "Język",
     "app": "Wypróbuj",
-    "login": "Zaloguj się"
+    "login": "Zaloguj się",
+    "ctaOpen": "Załóż konto"
   },
   "hero": {
-    "badge": "Dla agencji marketingowych",
-    "titleA": "Obsłuż więcej klientów influencer marketingu.",
-    "titleB": "Bez powiększania zespołu.",
-    "subtitle": "Opisz kampanię w czacie, a obok na żywo powstaje plan: koncepcje, twórcy z 5 platform, rozmowy i wyniki. Klient akceptuje go przez link w barwach Twojej agencji. Agent pracuje, Wy czuwacie.",
+    "badge": "Dla marek, sklepów i agencji",
+    "titleA": "Influencer marketing, który prowadzi się sam.",
+    "titleB": "Ty tylko zatwierdzasz.",
+    "subtitle": "Opisz kampanię w czacie, a agent dobierze twórców ze sprawdzonymi liczbami, napisze do nich, wynegocjuje stawki, przypilnuje umów, treści i wyników. Ważne decyzje, czyli zgody, umowy i płatności, zostają przy Tobie.",
     "ctaPrimary": "Poproś o dostęp",
     "ctaSecondary": "Zobacz, jak działa",
     "note": "Dostęp na zaproszenie. Masz już konto?",
-    "login": "Zaloguj się"
+    "login": "Zaloguj się",
+    "ctaOpen": "Załóż konto za darmo",
+    "noteOpen": "14 dni za darmo, bez karty. Masz już konto?"
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Wy już pracujecie"
@@ -167,7 +170,7 @@
   },
   "pricing": {
     "eyebrow": "Cennik",
-    "title": "Płacicie za liczbę klientów, nie za miejsca w zespole.",
+    "title": "Płacisz za markę albo liczbę klientów, nie za miejsca w zespole.",
     "monthly": "Miesięcznie",
     "yearly": "Rocznie",
     "yearlyBadge": "2 miesiące gratis",
@@ -221,7 +224,10 @@
         "Panel współpracy dla twórców",
         "Cały zespół bez dopłat"
       ]
-    }
+    },
+    "forBrands": "Dla marek i sklepów",
+    "forAgencies": "Dla agencji",
+    "ctaOpen": "Zacznij za darmo"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -254,7 +260,7 @@
     ]
   },
   "cta": {
-    "title": "Oddajcie agentowi robotę. Zatrzymajcie decyzje.",
+    "title": "Oddaj agentowi robotę. Zatrzymaj decyzje.",
     "subtitle": "Wdrażamy pierwsze agencje ręcznie, razem z Wami. Zostawcie kontakt, a odezwiemy się z zaproszeniem.",
     "email": "E-mail służbowy",
     "emailPlaceholder": "ty@agencja.pl",
@@ -271,7 +277,10 @@
     "success": "Dzięki! Odezwiemy się z zaproszeniem dla Waszej agencji.",
     "errorEmail": "Podaj poprawny adres e-mail.",
     "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
-    "consent": "Użyjemy Twojego adresu tylko do kontaktu w sprawie Nabloki. Wypiszesz się jednym kliknięciem."
+    "consent": "Użyjemy Twojego adresu tylko do kontaktu w sprawie Nabloki. Wypiszesz się jednym kliknięciem.",
+    "subtitleOpen": "Załóż konto i opisz pierwszą kampanię. Agent zacznie od analizy Twojej strony, a pierwszych twórców zobaczysz po kilku minutach.",
+    "signupBrand": "Konto dla marki",
+    "signupAgency": "Konto dla agencji"
   },
   "footer": {
     "tagline": "AI agent influencer marketingu dla agencji.",
@@ -1874,7 +1883,8 @@
           "h": "Kto przetwarza dane",
           "p": [
             "Administratorem danych klientów Nabloki (agencji i ich zespołów) jest [Nazwa spółki], [adres], NIP [numer], kontakt: [e-mail].",
-            "Wobec danych twórców i klientów agencji Nabloki działa jako podmiot przetwarzający na zlecenie agencji, na podstawie umowy powierzenia przetwarzania danych (DPA), którą zawieramy z każdą agencją."
+            "Wobec danych twórców i klientów agencji Nabloki działa jako podmiot przetwarzający na zlecenie agencji, na podstawie umowy powierzenia przetwarzania danych (DPA), którą zawieramy z każdą agencją.",
+            "Przy kontach marek, które piszą do twórców z adresu w domenie wysyłkowej Nabloki, przetwarzamy też odpowiedzi twórców i informacje o niedoręczonych wiadomościach, wyłącznie w celu obsługi współpracy i ochrony reputacji wysyłki. [TODO: do weryfikacji przez prawnika]"
           ]
         },
         {
@@ -1930,7 +1940,7 @@
         {
           "h": "Usługa",
           "p": [
-            "Nabloki to oprogramowanie dla agencji marketingowych, w którym agent AI planuje kampanie influencer marketingu, dobiera twórców, prowadzi korespondencję i negocjacje w ramach ustawionych przez agencję oraz zbiera wyniki."
+            "Nabloki to oprogramowanie dla marek, sklepów i agencji marketingowych, w którym agent AI planuje kampanie influencer marketingu, dobiera twórców, prowadzi korespondencję i negocjacje w ramach ustawionych przez agencję oraz zbiera wyniki."
           ]
         },
         {
@@ -1945,6 +1955,13 @@
           "p": [
             "Usługa jest płatna według planu (liczba klientów agencji), miesięcznie lub rocznie, przez Stripe. Okres próbny trwa 14 dni. Po nieudanej płatności przysługuje 7 dni na jej uregulowanie, po czym konto przechodzi w tryb tylko do odczytu.",
             "Subskrypcję można anulować w dowolnym momencie; obowiązuje do końca opłaconego okresu."
+          ]
+        },
+        {
+          "h": "Konta marek i adres wysyłkowy Nabloki",
+          "p": [
+            "Konto marki służy do prowadzenia kampanii własnej firmy (jeden klient: sama marka). Konto agencji pozwala prowadzić kampanie wielu klientów.",
+            "Jeśli konto nie ma podłączonej własnej skrzynki, agent może pisać do twórców z adresu w domenie wysyłkowej Nabloki. Użytkownik odpowiada za treść i zasadność takich wiadomości. Możemy ograniczyć lub wstrzymać wysyłkę konta, które otrzymuje dużo odbić lub zgłoszeń, a także zawiesić konto naruszające te zasady. [TODO: do weryfikacji przez prawnika]"
           ]
         },
         {
@@ -2081,5 +2098,33 @@
     },
     "footer": "Ten link jest tylko dla Ciebie: nie przekazuj go dalej. Dane przetwarza {agency}.",
     "privacy": "Polityka prywatności"
+  },
+  "audiences": {
+    "eyebrow": "Dla kogo",
+    "title": "Jeden agent, dwa sposoby pracy",
+    "brand": {
+      "eyebrow": "Marka / sklep",
+      "title": "Prowadzisz kampanie własnej firmy",
+      "text": "Bez agencji i bez zespołu od influencerów. Agent robi całą robotę, a Ty zatwierdzasz to, co ważne.",
+      "points": [
+        "Start w trzech krokach: adres sklepu, cel kampanii, uruchomienie",
+        "Twórcy ze sprawdzonymi liczbami z Instagrama, TikToka i YouTube",
+        "Agent pisze z gotowego adresu albo z Twojej skrzynki",
+        "Wszystkie decyzje w jednym miejscu, także na telefonie"
+      ],
+      "cta": "Załóż konto marki"
+    },
+    "agency": {
+      "eyebrow": "Agencja",
+      "title": "Prowadzisz kampanie wielu klientów",
+      "text": "Więcej klientów bez powiększania zespołu. Każdy klient ma swoje kampanie, skrzynkę, sklep i ustawienia.",
+      "points": [
+        "Link do akceptacji dla klienta w barwach agencji",
+        "Tablica współprac, baza twórców i kalendarz wszystkich klientów",
+        "Zatwierdzanie prosto ze Slacka",
+        "Stawki i prognozy z historii agencji do ofert"
+      ],
+      "cta": "Załóż konto agencji"
+    }
   }
 }

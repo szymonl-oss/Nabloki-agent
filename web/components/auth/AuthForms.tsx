@@ -89,7 +89,7 @@ export function RegisterForm() {
   const [busy, setBusy] = useState(false);
   // Open sign-up (brand or agency) when the installation allows it; otherwise invitations only.
   const [open, setOpen] = useState<boolean | null>(null);
-  const [kind, setKind] = useState<"brand" | "agency">("brand");
+  const [kind, setKind] = useState<"brand" | "agency">(params.get("kind") === "agency" ? "agency" : "brand");
   const [hasInvite, setHasInvite] = useState(Boolean(params.get("invite")));
   const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "invalid_url", "url_required", "too_many_attempts"];
 

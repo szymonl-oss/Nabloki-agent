@@ -5,7 +5,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { ChatPreviewDemo } from "./ChatPreviewDemo";
 
-export function Hero() {
+export function Hero({ openSignup = false }: { openSignup?: boolean }) {
   const t = useTranslations("hero");
 
   return (
@@ -36,17 +36,24 @@ export function Hero() {
         </Reveal>
 
         <Reveal delay={0.18} className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-          <a href="#waitlist" className={buttonClass("primary", "h-12 px-6 text-base")}>
-            {t("ctaPrimary")}
-            <ArrowRightIcon />
-          </a>
+          {openSignup ? (
+            <Link href="/register" className={buttonClass("primary", "h-12 px-6 text-base")}>
+              {t("ctaOpen")}
+              <ArrowRightIcon />
+            </Link>
+          ) : (
+            <a href="#waitlist" className={buttonClass("primary", "h-12 px-6 text-base")}>
+              {t("ctaPrimary")}
+              <ArrowRightIcon />
+            </a>
+          )}
           <a href="#how" className={buttonClass("secondary", "h-12 px-6 text-base")}>
             {t("ctaSecondary")}
           </a>
         </Reveal>
         <Reveal delay={0.22}>
           <p className="mt-5 text-sm text-subtle">
-            {t("note")}{" "}
+            {t(openSignup ? "noteOpen" : "note")}{" "}
             <Link href="/login" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
               {t("login")}
             </Link>

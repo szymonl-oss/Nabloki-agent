@@ -13,17 +13,20 @@
     "close": "Close",
     "language": "Language",
     "app": "Try it",
-    "login": "Sign in"
+    "login": "Sign in",
+    "ctaOpen": "Sign up"
   },
   "hero": {
-    "badge": "For marketing agencies",
-    "titleA": "Run influencer marketing for more clients.",
-    "titleB": "Without growing the team.",
-    "subtitle": "Describe a campaign in the chat and watch the plan build itself next to it: concepts, creators from 5 platforms, conversations and results. Your client approves it via a link in your agency's colours. The agent works, you supervise.",
+    "badge": "For brands, shops and agencies",
+    "titleA": "Influencer marketing that runs itself.",
+    "titleB": "You just approve.",
+    "subtitle": "Describe a campaign in the chat and the agent finds creators with verified numbers, writes to them, negotiates fees, and keeps track of contracts, content and results. Important decisions stay with you: agreements, contracts and payments.",
     "ctaPrimary": "Request access",
     "ctaSecondary": "See how it works",
     "note": "Invite-only access. Already have an account?",
-    "login": "Sign in"
+    "login": "Sign in",
+    "ctaOpen": "Create a free account",
+    "noteOpen": "14 days free, no card. Already have an account?"
   },
   "integrations": {
     "label": "Works where you already work"
@@ -167,7 +170,7 @@
   },
   "pricing": {
     "eyebrow": "Pricing",
-    "title": "Pay per client, not per seat.",
+    "title": "You pay for your brand or your number of clients, not for seats.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "yearlyBadge": "2 months free",
@@ -221,7 +224,10 @@
         "Collaboration hub for creators",
         "Your whole team at no extra cost"
       ]
-    }
+    },
+    "forBrands": "For brands and shops",
+    "forAgencies": "For agencies",
+    "ctaOpen": "Start free"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -254,7 +260,7 @@
     ]
   },
   "cta": {
-    "title": "Hand over the work. Keep the decisions.",
+    "title": "Hand the work to the agent. Keep the decisions.",
     "subtitle": "We onboard our first agencies by hand, together with you. Leave your details and we'll send an invitation.",
     "email": "Work email",
     "emailPlaceholder": "you@agency.com",
@@ -271,7 +277,10 @@
     "success": "Thanks! We'll be in touch with an invitation for your agency.",
     "errorEmail": "Please enter a valid email address.",
     "errorGeneric": "Something went wrong. Please try again in a moment.",
-    "consent": "We'll only use your email to contact you about Nabloki. Unsubscribe in one click."
+    "consent": "We'll only use your email to contact you about Nabloki. Unsubscribe in one click.",
+    "subtitleOpen": "Create an account and describe your first campaign. The agent starts by analysing your website, and you'll see the first creators within minutes.",
+    "signupBrand": "Account for a brand",
+    "signupAgency": "Account for an agency"
   },
   "footer": {
     "tagline": "The AI influencer marketing agent for agencies.",
@@ -1874,7 +1883,8 @@
           "h": "Who processes the data",
           "p": [
             "The controller of Nabloki customers' data (agencies and their teams) is [Company name], [address], VAT [number], contact: [email].",
-            "For data about creators and agencies' clients, Nabloki acts as a processor on behalf of the agency, under a data processing agreement (DPA) we sign with every agency."
+            "For data about creators and agencies' clients, Nabloki acts as a processor on behalf of the agency, under a data processing agreement (DPA) we sign with every agency.",
+            "For brand accounts writing to creators from an address on Nabloki's sending domain, we also process creators' replies and undelivered-message notices, solely to handle collaborations and protect sending reputation. [TODO: legal review]"
           ]
         },
         {
@@ -1930,7 +1940,7 @@
         {
           "h": "The service",
           "p": [
-            "Nabloki is software for marketing agencies in which an AI agent plans influencer marketing campaigns, finds creators, runs correspondence and negotiations within the agency's limits, and collects results."
+            "Nabloki is software for brands, shops and marketing agencies in which an AI agent plans influencer marketing campaigns, finds creators, runs correspondence and negotiations within the agency's limits, and collects results."
           ]
         },
         {
@@ -1945,6 +1955,13 @@
           "p": [
             "The service is paid by plan (number of agency clients), monthly or yearly, via Stripe. The trial lasts 14 days. After a failed payment there are 7 days to settle it, after which the account becomes read-only.",
             "Subscriptions can be cancelled at any time and run until the end of the paid period."
+          ]
+        },
+        {
+          "h": "Brand accounts and the Nabloki sending address",
+          "p": [
+            "A brand account is for running your own company's campaigns (one client: the brand itself). An agency account runs campaigns for many clients.",
+            "If an account has no mailbox of its own connected, the agent may write to creators from an address on Nabloki's sending domain. The user is responsible for the content and legitimacy of those messages. We may limit or pause sending for an account with many bounces or complaints, and suspend accounts that break these rules. [TODO: legal review]"
           ]
         },
         {
@@ -2081,5 +2098,33 @@
     },
     "footer": "This link is just for you: please don't forward it. Your data is processed by {agency}.",
     "privacy": "Privacy policy"
+  },
+  "audiences": {
+    "eyebrow": "Who it's for",
+    "title": "One agent, two ways to work",
+    "brand": {
+      "eyebrow": "Brand / shop",
+      "title": "You run your own company's campaigns",
+      "text": "No agency and no influencer team needed. The agent does the work; you approve what matters.",
+      "points": [
+        "Three-step start: shop address, campaign goal, launch",
+        "Creators with verified numbers from Instagram, TikTok and YouTube",
+        "The agent writes from a ready address or your own mailbox",
+        "Every decision in one place, on your phone too"
+      ],
+      "cta": "Create a brand account"
+    },
+    "agency": {
+      "eyebrow": "Agency",
+      "title": "You run campaigns for many clients",
+      "text": "More clients without growing the team. Each client has its own campaigns, mailbox, shop and settings.",
+      "points": [
+        "Approval link for clients in your agency's colours",
+        "Collaborations board, creator database and calendar across clients",
+        "Approvals right in Slack",
+        "Rates and forecasts from your agency's history for proposals"
+      ],
+      "cta": "Create an agency account"
+    }
   }
 }
