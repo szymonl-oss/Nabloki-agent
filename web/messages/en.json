@@ -534,6 +534,7 @@
       "decisions": {
         "title": "Needs your call",
         "empty": "Nothing is waiting for you. The agent is working.",
+        "heldTitle": "Check before sending",
         "approveTitle": "A message is waiting for approval",
         "approve": "Approve and send",
         "edit": "Edit",
@@ -637,6 +638,7 @@
           "approved": "You approved the message to: {detail}",
           "resolved": "Resolved: {detail}",
           "daily_limit": "Daily sending limit reached; the rest goes out tomorrow",
+          "held": "Held the message to {detail}. Check it before it goes out",
           "production_started": "Production started: {detail}",
           "contract_ready": "Agreement ready for approval: {detail}",
           "contract_sent": "Agreement sent: {detail}",
@@ -1713,6 +1715,7 @@
       "sent": "A new link is on its way."
     },
     "inbox": {
+      "heldTitle": "Check before sending",
       "eyebrow": "All campaigns",
       "title": "Your decisions",
       "subtitle": "The agent works on its own; only what needs your approval waits here. Approve messages with one tap, on your phone too.",

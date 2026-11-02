@@ -82,6 +82,13 @@ describe("producer loop (demo)", () => {
     };
     const agreedDeal = async () => (await getRun(run.id))!.outreach!.deals.find((d) => d.production);
 
+    // The agent never agrees on its own: a person confirms the terms it drafted.
+    const toConfirm = async () => (await getRun(run.id))!.outreach!.deals.find((d) => d.escalation?.reason === "agreement");
+    await until(async () => Boolean(await toConfirm()));
+    const confirm = (await toConfirm())!;
+    expect(confirm.status).toBe("needs_you");
+    await applyAction(run.id, { action: "resolve", dealId: confirm.id, decision: "send", agreed: true }, "boss@agency.pl");
+
     // An agreed deal enters production and the contract waits for a person.
     await until(async () => (await agreedDeal())?.production?.task?.kind === "approve_contract");
     let deal = (await agreedDeal())!;

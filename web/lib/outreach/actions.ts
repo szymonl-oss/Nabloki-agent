@@ -54,7 +54,17 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
   }
   const run = await updateRun(runId, (r) => {
     try {
+      const before = new Map((r.outreach?.deals ?? []).flatMap((d) => d.messages.map((m) => [m.id, `${m.status}|${m.body}`] as const)));
       apply(r, a, actor, opts);
+      // Every message a person wrote, edited or approved is theirs: the agent's pre-send check doesn't hold it again.
+      for (const d of r.outreach?.deals ?? []) {
+        for (const m of d.messages) {
+          if (m.direction === "out" && (m.status === "scheduled" || m.status === "awaiting_approval") && before.get(m.id) !== `${m.status}|${m.body}`) {
+            m.approvedBy = actor ?? "person";
+            delete m.heldFor;
+          }
+        }
+      }
       if (actor && r.outreach) {
         const dealId = "dealId" in a ? a.dealId : "messageId" in a ? r.outreach.deals.find((d) => d.messages.some((m) => m.id === a.messageId))?.id : undefined;
         push(r.outreach, { kind: "person_action", dealId, detail: a.action, by: actor });

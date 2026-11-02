@@ -85,7 +85,7 @@ export function slackBlocks(run: Pick<Run, "id" | "locale">, title: string, item
       const value = JSON.stringify({ r: run.id, m: item.approve.messageId });
       blocks.push(
         { type: "divider" },
-        { type: "section", text: mrkdwn(`*${escape(item.text)}*\n>${escape(item.approve.preview).replace(/\n/g, "\n>")}`) },
+        { type: "section", text: mrkdwn(`*${escape(item.text)}*${(item.approve.heldFor ?? []).map((r) => `\n:warning: ${escape(r)}`).join("")}\n>${escape(item.approve.preview).replace(/\n/g, "\n>")}`) },
         {
           type: "actions",
           block_id: `msg:${item.approve.messageId}`,

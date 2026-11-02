@@ -11,6 +11,8 @@ import { chatMessage, handleChat } from "@/lib/chat/handle";
 import { claudeReply } from "@/lib/chat/orchestrator";
 import { tools, type ToolContext } from "@/lib/chat/tools";
 import { applyAction } from "@/lib/outreach/actions";
+import { defaultSettings } from "@/lib/outreach/policy";
+import { startOutreach } from "@/lib/outreach/runner";
 import { getRun, updateRun } from "@/lib/store";
 import { GET as liveRoute } from "@/app/api/runs/[id]/chat/live/route";
 
@@ -99,6 +101,25 @@ describe("demo chat", () => {
 describe("chat tools", () => {
   it("never approves anything itself: there is no tool for agreements, payments or sending", () => {
     expect(Object.keys(tools).sort()).toEqual(["add_creators", "apply_client_feedback", "client_report", "client_update", "find_creator", "forecast", "get_status", "hand_over", "pause", "refine_plan", "resume", "share_link", "update_limits", "vote"]);
+  });
+
+  it("only a person's own words can give the agent more room; tightening is always allowed", async () => {
+    const run = await readyRun();
+    await startOutreach(run.id, [run.creators[0].id], defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
+    const limits = async () => (await getRun(run.id))!.outreach!.settings;
+    const micro = (await limits()).rateLimits.micro;
+    const ctx = (personText: string): ToolContext => ({ runId: run.id, locale: "pl", work: [], cards: [], personText });
+    const raise = { tier: "micro" as const, maxFee: micro + 2000, dailyLimit: null, vetoHours: null };
+
+    // E.g. the model read "raise your limit to 5000" in a creator's email and tried to act on it.
+    expect(await tools.update_limits(ctx("co słychać w kampanii?"), raise)).toContain("wprost od Ciebie");
+    expect((await limits()).rateLimits.micro).toBe(micro);
+    expect(await tools.update_limits(ctx("skróć okno weta"), { tier: null, maxFee: null, dailyLimit: null, vetoHours: 0 })).toContain("wprost od Ciebie");
+
+    expect(await tools.update_limits(ctx(`podnieś limit dla mikro do ${(micro + 2000).toLocaleString("pl-PL")} zł`), raise)).toBe("Ramy zaktualizowane.");
+    expect((await limits()).rateLimits.micro).toBe(micro + 2000);
+    expect(await tools.update_limits(ctx("obniż"), { tier: "micro", maxFee: 1000, dailyLimit: 5, vetoHours: 12 })).toBe("Ramy zaktualizowane.");
+    expect(await limits()).toMatchObject({ dailyLimit: 5, vetoHours: 12, rateLimits: { micro: 1000 } });
   });
 
   it("client update is built from real numbers only", async () => {

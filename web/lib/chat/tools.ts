@@ -26,6 +26,8 @@ export type ToolContext = {
   origin?: string;
   /** Demo only: a short pause after each step so the progress is visible. */
   pace?: () => Promise<void>;
+  /** The person's latest message: giving the agent more room needs their own words for it. */
+  personText?: string;
 };
 
 /** Records a step of the current turn; the chat shows it live. */
@@ -189,6 +191,22 @@ const rawTools = {
     if (input.tier && input.maxFee !== null) s.rateLimits[input.tier] = Math.max(0, input.maxFee);
     if (input.dailyLimit !== null) s.dailyLimit = Math.min(200, Math.max(1, Math.round(input.dailyLimit)));
     if (input.vetoHours !== null) s.vetoHours = Math.min(72, Math.max(0, input.vetoHours));
+    // Tightening is always fine. Loosening (a higher fee or daily limit, a shorter veto window) only
+    // when the person wrote that value themselves, so nothing the agent read elsewhere can widen its own limits.
+    const old = run.outreach.settings;
+    const said = (n: number) => saidNumbers(ctx.personText ?? "").includes(n);
+    const looser = [
+      ...(input.tier && s.rateLimits[input.tier] > old.rateLimits[input.tier] ? [s.rateLimits[input.tier]] : []),
+      ...(s.dailyLimit > old.dailyLimit ? [s.dailyLimit] : []),
+      ...(s.vetoHours < old.vetoHours ? [s.vetoHours] : []),
+    ];
+    if (looser.some((n) => !said(n))) {
+      return t(
+        ctx,
+        "Ta zmiana daje agentowi więcej swobody, więc potrzebuję jej wprost od Ciebie: napisz dokładną wartość (np. „limit dla mikro 4000 zł”) albo zmień ją w Ramach negocjacji.",
+        "This change gives the agent more room, so I need it from you directly: write the exact value (e.g. \"micro limit 4000\") or change it in the negotiation settings.",
+      );
+    }
     await applyAction(ctx.runId, { action: "settings", settings: s });
     return t(ctx, "Ramy zaktualizowane.", "Limits updated.");
   },
@@ -406,3 +424,11 @@ function roundError(ctx: ToolContext, err: unknown) {
 }
 
 export const runIsWorking = (run: Run) => isRunning(run.status);
+
+/** Numbers a person wrote ("4 000", "4000 zł", "4 tys.", "2h"), as plain values. */
+export function saidNumbers(text: string): number[] {
+  return [...text.matchAll(/(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?(\s?(?:tys\.?|k)(?![a-ząćęłńóśźż]))?/gi)].map((m) => {
+    const n = Number(m[1].replace(/[ \u00a0.,]/g, "")) + (m[2] ? Number(`0.${m[2]}`) : 0);
+    return m[3] ? n * 1000 : n;
+  });
+}

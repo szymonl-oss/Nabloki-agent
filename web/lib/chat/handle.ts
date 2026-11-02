@@ -22,7 +22,8 @@ export async function handleChat(runId: string, origin?: string) {
   const run = await getRun(runId);
   if (!run) return;
   const demo = run.demo || isDemoMode();
-  const ctx: ToolContext = { runId, locale: run.locale, work: [], cards: [], origin, pace: demo ? demoPause : undefined };
+  const personText = [...(run.chat ?? [])].reverse().find((m) => m.role === "user")?.text ?? "";
+  const ctx: ToolContext = { runId, locale: run.locale, work: [], cards: [], origin, pace: demo ? demoPause : undefined, personText };
   await recordStep(ctx, run.locale === "pl" ? "Czytam polecenie" : "Reading your instruction");
   let text: string;
   try {

@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
+import { HeldFor } from "@/components/outreach/HeldFor";
 
 type Item = {
   key: string;
@@ -16,7 +17,7 @@ type Item = {
   client: string | null;
   text: string;
   dealId?: string;
-  approve?: { messageId: string; preview: string };
+  approve?: { messageId: string; preview: string; heldFor?: string[] };
   questions?: boolean;
 };
 
@@ -84,6 +85,7 @@ export function InboxRoom() {
             <li key={item.key} className="card flex flex-col gap-3 p-4 sm:p-5">
               <p className="text-xs text-subtle">{where(item)}</p>
               <p className="font-medium">{item.questions ? t("questions") : item.text}</p>
+              {item.approve?.heldFor?.length ? <HeldFor reasons={item.approve.heldFor} title={t("heldTitle")} /> : null}
               {item.approve ? (
                 <p className="max-h-48 overflow-y-auto whitespace-pre-line rounded-xl border border-line bg-bg/60 p-3 text-sm text-muted">{item.approve.preview}</p>
               ) : null}

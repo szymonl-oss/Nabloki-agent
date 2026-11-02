@@ -11,6 +11,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { defaultProductionSettings } from "@/lib/production/policy";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
 import { ProductionSettingsForm, ProductionSummary, ProductionTaskCard } from "./ProductionPanel";
+import { HeldFor } from "./HeldFor";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
 
@@ -93,6 +94,7 @@ function DecisionCard({ deal, act, locale }: { deal: Deal; act: Act; locale: str
         <p className="mt-1 text-sm text-muted">
           {deal.email} · {awaiting.subject}
         </p>
+        {awaiting.heldFor?.length ? <HeldFor reasons={awaiting.heldFor} title={t("heldTitle")} className="mt-3" /> : null}
         <div className="mt-3 rounded-xl border border-line bg-surface p-4">
           {editing ? (
             <MessageEditor
@@ -148,14 +150,15 @@ function DecisionCard({ deal, act, locale }: { deal: Deal; act: Act; locale: str
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {deal.email ? (
-          <>
-            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply })} className={buttonClass("primary", "h-10 px-4 text-sm disabled:opacity-50")}>
+          // When the creator accepted, confirming the deal is the person's main action.
+          <div className={`flex flex-wrap gap-2 ${esc?.reason === "agreement" ? "flex-row-reverse justify-end" : ""}`}>
+            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply })} className={buttonClass(esc?.reason === "agreement" ? "secondary" : "primary", "h-10 px-4 text-sm disabled:opacity-50")}>
               {t("sendReply")}
             </button>
-            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply, agreed: true })} className={buttonClass("secondary", "h-10 px-4 text-sm disabled:opacity-50")}>
+            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply, agreed: true })} className={buttonClass(esc?.reason === "agreement" ? "primary" : "secondary", "h-10 px-4 text-sm disabled:opacity-50")}>
               {t("sendAndAgree")}
             </button>
-          </>
+          </div>
         ) : null}
         <button type="button" onClick={() => act({ action: "resolve", dealId: deal.id, decision: "close" })} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
           {t("close")}

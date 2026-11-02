@@ -1,0 +1,163 @@
+// The last check before an email the agent wrote leaves on its own. It reads the
+// text that would actually be sent (not what the model says about it) and, when
+// something needs a person's eye, holds the message for approval with the reasons.
+// It never decides for the person: whatever a person approves goes out.
+import type { Run } from "../agent/schemas";
+import { siteUrl } from "../site";
+import type { Deal, Message, OutreachSettings } from "./schemas";
+
+export type GuardFlag = {
+  kind: "amount" | "currency" | "commitment" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
+  /** The words that raised it, as they appear in the message. */
+  detail: string;
+};
+
+// ---- Money in free text ----
+
+const CURRENCY: Record<string, string> = { "zł": "PLN", zl: "PLN", pln: "PLN", "€": "EUR", eur: "EUR", euro: "EUR", $: "USD", usd: "USD", "£": "GBP", gbp: "GBP" };
+const NUMBER = String.raw`(\d{1,3}(?:[  .,]\d{3})+|\d+)([.,]\d{1,2})?(\s?(?:tys\.?|k)(?![a-ząćęłńóśźż]))?`;
+const AFTER = new RegExp(String.raw`${NUMBER}\s?(zł|zl|pln|eur|euro|€|usd|\$|gbp|£)(?![a-ząćęłńóśźż])`, "gi");
+const BEFORE = new RegExp(String.raw`(€|\$|£)\s?${NUMBER}`, "gi");
+
+export type Money = { amount: number; currency: string; text: string };
+
+const toNumber = (int: string, dec: string | undefined, thousands: string | undefined) => {
+  const n = Number(int.replace(/[  .,]/g, "")) + (dec ? Number(`0.${dec.slice(1)}`) : 0);
+  return thousands ? n * 1000 : n;
+};
+
+/** Every amount of money written in a text ("2 500 zł", "€300", "5 tys. PLN"). */
+export function moneyIn(text: string): Money[] {
+  const found: Money[] = [];
+  for (const m of text.matchAll(AFTER)) found.push({ amount: toNumber(m[1], m[2], m[3]), currency: CURRENCY[m[4].toLowerCase()], text: m[0].trim() });
+  for (const m of text.matchAll(BEFORE)) found.push({ amount: toNumber(m[2], m[3], m[4]), currency: CURRENCY[m[1].toLowerCase()], text: m[0].trim() });
+  return found;
+}
+
+/** The creator's own words in a reply, without the quoted thread below. */
+export function ownText(text: string) {
+  return text
+    .split("\n")
+    .filter((l) => !l.trim().startsWith(">"))
+    .join("\n")
+    .split(/\n-{2,}\s*\n|\nOn .+ wrote:|\nW dniu .+ napisał/)[0];
+}
+
+// ---- Commitments the brand didn't make ----
+
+const COMMITMENTS: { label: [string, string]; re: RegExp }[] = [
+  { label: ["wyłączność", "exclusivity"], re: /wyłączno|exclusiv/i },
+  { label: ["prawa do treści", "content rights"], re: /prawa? (?:do|majątkow)\w* (?:wykorzyst|treści|materiał|wizerunk)|licencj|usage rights|whitelist|spark ads|dark post/i },
+  { label: ["warunki płatności", "payment terms"], re: /z góry|przedpłat|zaliczk|upfront|in advance|zapłacimy w ciągu|płatność w ciągu|payment within/i },
+  { label: ["stała współpraca", "long-term deal"], re: /na stałe|długoterminow|stał\w* współprac|ambasador|long[- ]term|ongoing partnership|ambassador/i },
+  { label: ["gwarancja", "guarantee"], re: /gwarant|guarantee/i },
+];
+
+// ---- Links and contacts ----
+
+const URL_RE = /\bhttps?:\/\/[^\s<>()"'\]]+|\bwww\.[^\s<>()"'\]]+/gi;
+const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
+const PHONE_RE = /(?:\+\d{2,3}[\s-]?)\d{3}[\s-]?\d{3}[\s-]?\d{3}\b|\b\d{3}[\s-]\d{3}[\s-]\d{3}\b/g;
+const PLACEHOLDER_RE = /\[[^\]\n]{2,40}\](?!\()|\{\{[^}\n]*\}\}|<<[^>\n]*>>|\bTODO\b|\bXXX\b|lorem ipsum/i;
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+};
+const bare = (url: string) => url.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+const underHost = (host: string, allowed: string) => host === allowed || host.endsWith(`.${allowed}`);
+
+export type GuardContext = { run: Pick<Run, "input" | "brand" | "creators" | "locale">; deal: Deal; settings: OutreachSettings; offerNotes?: string };
+
+/** Where the agent may link to: the brand's own site, the app (portal), and pages it actually saw. */
+function allowed(ctx: GuardContext) {
+  const creator = ctx.run.creators.find((c) => c.id === ctx.deal.creatorId);
+  const hosts = new Set<string>();
+  for (const u of [ctx.run.input.url, siteUrl, process.env.SHOPIFY_STORE_DOMAIN ?? ""]) {
+    const h = u && hostOf(u);
+    if (h) hosts.add(h);
+  }
+  const managed = process.env.MANAGED_MAIL_DOMAIN?.toLowerCase();
+  const pages = [...(ctx.run.brand?.socials ?? []).map((s) => s.url), ...(creator?.profiles ?? []).map((p) => p.url), ...(creator?.evidence ?? []).map((e) => e.url), ctx.deal.emailSource ?? ""]
+    .filter(Boolean)
+    .map(bare);
+  return { hosts: [...hosts], pages, managed, creatorEmail: ctx.deal.email?.toLowerCase() ?? null };
+}
+
+/** The part of the message the agent wrote: the person's signature and the fixed footers are theirs. */
+function agentText(body: string, settings: OutreachSettings) {
+  let text = body;
+  const signature = settings.signature.trim() || `${settings.senderName}\n${settings.brandName}`;
+  text = text.replace(signature, "");
+  // Legal footer and portal footer start with an em dash line.
+  const footer = text.search(/\n—\n/);
+  return (footer >= 0 ? text.slice(0, footer) : text).trim();
+}
+
+/** What in this message a person should look at before it's sent. Empty means nothing stood out. */
+export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: GuardContext): GuardFlag[] {
+  const { deal, settings } = ctx;
+  const pl = ctx.run.locale === "pl";
+  const text = agentText(message.body, settings);
+  const flags: GuardFlag[] = [];
+  if (text.length < 5) return [{ kind: "empty", detail: "" }];
+
+  // Money: never more than the limit for the tier (or the fee a person already agreed).
+  const ceiling = Math.max(settings.rateLimits[deal.tier], deal.agreedRate?.currency.toUpperCase() === settings.currency.toUpperCase() ? deal.agreedRate.amount : 0);
+  for (const m of moneyIn(text)) {
+    if (m.currency !== settings.currency.toUpperCase()) flags.push({ kind: "currency", detail: m.text });
+    else if (m.amount > ceiling) flags.push({ kind: "amount", detail: m.text });
+    else if (settings.offer === "gifting" && !deal.agreedRate) flags.push({ kind: "amount", detail: m.text });
+  }
+
+  // Terms the brand didn't put in its offer.
+  const offer = (ctx.offerNotes ?? settings.offerNotes).toLowerCase();
+  for (const c of COMMITMENTS) {
+    const hit = c.re.exec(text);
+    if (hit && !c.re.test(offer)) flags.push({ kind: "commitment", detail: `${c.label[pl ? 0 : 1]}: „${hit[0]}”` });
+  }
+
+  const ok = allowed(ctx);
+  for (const url of text.match(URL_RE) ?? []) {
+    const host = hostOf(url);
+    const fine = host && (ok.hosts.some((h) => underHost(host, h)) || ok.pages.some((p) => bare(url).startsWith(p)));
+    if (!fine) flags.push({ kind: "link", detail: url });
+  }
+  for (const email of text.match(EMAIL_RE) ?? []) {
+    const e = email.toLowerCase();
+    const domain = e.split("@")[1];
+    const fine = e === ok.creatorEmail || ok.hosts.some((h) => underHost(domain, h)) || (ok.managed && underHost(domain, ok.managed));
+    if (!fine) flags.push({ kind: "contact", detail: email });
+  }
+  for (const phone of text.match(PHONE_RE) ?? []) flags.push({ kind: "contact", detail: phone.trim() });
+
+  // Another creator's name in this creator's email.
+  for (const c of ctx.run.creators) {
+    if (c.id === deal.creatorId) continue;
+    const name = c.name.replace(/\(demo\)/i, "").trim();
+    if (name.includes(" ") && name.length >= 6 && text.toLowerCase().includes(name.toLowerCase())) flags.push({ kind: "other_creator", detail: name });
+  }
+
+  const placeholder = PLACEHOLDER_RE.exec(text);
+  if (placeholder) flags.push({ kind: "placeholder", detail: placeholder[0] });
+  return flags;
+}
+
+/** One line per flag, for the decisions list and notifications. */
+export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
+  const pl = locale === "pl";
+  const label: Record<GuardFlag["kind"], [string, string]> = {
+    amount: ["Kwota ponad limit albo w ofercie bez wynagrodzenia", "Amount above the limit or in a gifting-only offer"],
+    currency: ["Kwota w innej walucie niż kampania", "Amount in another currency than the campaign"],
+    commitment: ["Zobowiązanie, którego nie ma w ofercie", "A commitment that isn't in the offer"],
+    link: ["Link spoza strony marki i sprawdzonych profili", "A link outside the brand's site and checked profiles"],
+    contact: ["Obcy adres e-mail albo numer telefonu", "Someone else's email address or phone number"],
+    other_creator: ["Nazwisko innego twórcy", "Another creator's name"],
+    placeholder: ["Niewypełnione miejsce w tekście", "An unfilled placeholder"],
+    empty: ["Pusta wiadomość", "Empty message"],
+  };
+  return flags.map((f) => `${label[f.kind][pl ? 0 : 1]}${f.detail ? `: ${f.detail}` : ""}`);
+}

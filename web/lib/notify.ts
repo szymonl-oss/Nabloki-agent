@@ -11,7 +11,7 @@ export type Attention = {
   text: string;
   dealId?: string;
   /** A message waiting for approval: Slack shows its text with Approve / Don't send buttons. */
-  approve?: { messageId: string; preview: string };
+  approve?: { messageId: string; preview: string; heldFor?: string[] };
 };
 
 /** Everything in a run that currently waits for a person, with a stable key per item. */
@@ -33,7 +33,9 @@ export function attentionItems(run: Run): Attention[] {
     for (const m of d.messages) {
       if (m.status === "awaiting_approval") {
         const preview = m.body.length > 700 ? `${m.body.slice(0, 700)}…` : m.body;
-        items.push({ key: `msg:${m.id}`, dealId: d.id, text: `${d.creatorName}: ${pl ? "wiadomość czeka na akceptację" : "message awaiting approval"}`, approve: { messageId: m.id, preview } });
+        const held = m.heldFor?.length ? m.heldFor : undefined;
+        const what = held ? (pl ? "wiadomość wstrzymana do sprawdzenia" : "message held for a check") : pl ? "wiadomość czeka na akceptację" : "message awaiting approval";
+        items.push({ key: `msg:${m.id}`, dealId: d.id, text: `${d.creatorName}: ${what}`, approve: { messageId: m.id, preview, ...(held ? { heldFor: held } : {}) } });
       }
     }
     const task = d.production?.task;

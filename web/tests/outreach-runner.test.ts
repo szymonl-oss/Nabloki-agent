@@ -55,7 +55,9 @@ describe("negotiator loop (demo)", () => {
     const o = (await getRun(run.id))!.outreach!;
     const statuses = o.deals.map((d) => d.status);
     expect(statuses).not.toContain("finding_contact");
-    expect(statuses).toContain("agreed");
+    // Nothing is agreed without a person: a creator who accepted waits for confirmation.
+    expect(statuses).not.toContain("agreed");
+    expect(o.deals.some((d) => d.escalation?.reason === "agreement" && d.escalation.suggestedReply)).toBe(true);
     expect(statuses).toContain("needs_you");
     expect(statuses).toContain("opted_out");
     expect(statuses).toContain("declined");
@@ -77,7 +79,7 @@ describe("negotiator loop (demo)", () => {
     expect(fups).toHaveLength(2);
     expect(fups.every((m) => m.body.includes("STOP"))).toBe(true);
     // Escalated fee is above the limit and nothing was agreed for it.
-    const esc = o.deals.find((d) => d.status === "needs_you")!;
+    const esc = o.deals.find((d) => d.escalation?.reason === "rate_above_limit")!;
     expect(esc.escalation?.reason).toBe("rate_above_limit");
     expect(esc.agreedRate).toBeNull();
   }, 15000);

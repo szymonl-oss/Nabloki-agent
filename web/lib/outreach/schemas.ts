@@ -75,6 +75,10 @@ export type Message = {
   /** SMTP Message-ID, used to thread replies. */
   messageId: string | null;
   error: string | null;
+  /** Who approved, wrote or edited it (a person's email). Such a message is never held back by the agent's checks. */
+  approvedBy?: string | null;
+  /** Why the pre-send check held it for a person (one line per reason). */
+  heldFor?: string[];
 };
 
 export const REPLY_CLASSES = [
@@ -158,6 +162,7 @@ export type OutreachEvent = {
     | "approved"
     | "resolved"
     | "daily_limit"
+    | "held"
     | "production_started"
     | "contract_ready"
     | "contract_sent"

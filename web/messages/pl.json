@@ -534,6 +534,7 @@
       "decisions": {
         "title": "Do Twojej decyzji",
         "empty": "Nic nie czeka na Ciebie. Agent pracuje.",
+        "heldTitle": "Sprawdź przed wysłaniem",
         "approveTitle": "Wiadomość czeka na akceptację",
         "approve": "Zatwierdź i wyślij",
         "edit": "Edytuj",
@@ -637,6 +638,7 @@
           "approved": "Zatwierdziłeś wiadomość do: {detail}",
           "resolved": "Rozstrzygnięte: {detail}",
           "daily_limit": "Osiągnięty dzienny limit wysyłek, resztę wyślę jutro",
+          "held": "Wstrzymałem wiadomość do: {detail}. Sprawdź ją przed wysłaniem",
           "production_started": "Start produkcji: {detail}",
           "contract_ready": "Umowa gotowa do zatwierdzenia: {detail}",
           "contract_sent": "Wysłano umowę: {detail}",
@@ -1713,6 +1715,7 @@
       "sent": "Wysłano nowy link."
     },
     "inbox": {
+      "heldTitle": "Sprawdź przed wysłaniem",
       "eyebrow": "Wszystkie kampanie",
       "title": "Do decyzji",
       "subtitle": "Agent pracuje sam, a tutaj czeka tylko to, co wymaga Twojej zgody. Wiadomości zatwierdzisz jednym kliknięciem, także z telefonu.",

@@ -89,6 +89,9 @@ describe("after publication (demo)", () => {
       const end = Date.now() + ms;
       while (Date.now() < end) {
         await tick(run.id);
+        // A person confirms the deal the creator accepted, then approves the contract.
+        const toConfirm = (await getRun(run.id))!.outreach!.deals.find((x) => x.escalation?.reason === "agreement");
+        if (toConfirm && !(await getDeal())) await applyAction(run.id, { action: "resolve", dealId: toConfirm.id, decision: "send", agreed: true }, "boss@agency.pl");
         const d = await getDeal();
         if (d?.production?.task?.kind === "approve_contract") await applyAction(run.id, { action: "approve_contract", dealId: d.id });
         if (pred(await getDeal())) return;

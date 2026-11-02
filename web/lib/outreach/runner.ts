@@ -15,6 +15,7 @@ import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
 import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./mailer";
+import { checkOutbound, describeFlags } from "./guard";
 import { managedAllowance, recordManagedSend, replyAddress, suppressedAddresses, takeInbound } from "./managed";
 import {
   composeBody,
@@ -262,6 +263,22 @@ async function sendDue(runId: string) {
 
   for (const { deal, message } of due) {
     if (!deal.email || ["opted_out", "stopped", "declined"].includes(deal.status)) continue;
+    // What the agent wrote on its own is read once more before it leaves; anything that
+    // needs a person's eye waits for them, with the reasons. A person's decision is final.
+    if (!message.approvedBy) {
+      const flags = checkOutbound(message, { run, deal, settings: o.settings });
+      if (flags.length) {
+        await withDeal(runId, deal.id, (d, out) => {
+          const m = d.messages.find((x) => x.id === message.id);
+          if (!m || m.status !== "scheduled") return;
+          m.status = "awaiting_approval";
+          m.sendAt = null;
+          m.heldFor = describeFlags(flags, run.locale);
+          pushEvent(out, { kind: "held", dealId: d.id, detail: d.creatorName });
+        });
+        continue;
+      }
+    }
     if (budget <= 0) {
       await updateRun(runId, (r) => {
         const last = r.outreach!.events.at(-1);
@@ -419,6 +436,7 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
     await withDeal(runId, deal.id, (d, out) => {
       d.lastClassification = analysis.classification;
       if (analysis.proposedRate) d.proposedRate = analysis.proposedRate;
+      if (decision.proposedRate) d.proposedRate = decision.proposedRate;
       d.status = decision.status;
       d.escalation = decision.escalation;
       if (decision.agreedRate) d.agreedRate = decision.agreedRate;

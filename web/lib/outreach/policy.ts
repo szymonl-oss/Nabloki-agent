@@ -1,5 +1,6 @@
 // The rules the agent can't talk its way around: limits, autonomy, opt-outs and
 // the legal footer are enforced here in code, not in the prompt.
+import { moneyIn, ownText } from "./guard";
 import type { BrandProfile } from "../agent/schemas";
 import type { Autonomy, Deal, DealStatus, Message, Outreach, OutreachSettings, ReplyAnalysis, Tier } from "./schemas";
 
@@ -58,12 +59,7 @@ const OPT_OUT = /(^|\b)(stop|unsubscribe|wypisz|wypisać|nie pisz|nie piszcie|re
 
 /** Opt-outs are honoured even if the model misreads them. Only the reply's own text is checked, not the quote. */
 export function isOptOut(text: string) {
-  const ownText = text
-    .split("\n")
-    .filter((l) => !l.trim().startsWith(">"))
-    .join("\n")
-    .split(/\n-{2,}\s*\n|\nOn .+ wrote:|\nW dniu .+ napisał/)[0];
-  return OPT_OUT.test(ownText.trim().slice(0, 400));
+  return OPT_OUT.test(ownText(text).trim().slice(0, 400));
 }
 
 export type ReplyDecision = {
@@ -71,6 +67,8 @@ export type ReplyDecision = {
   sendReply: boolean;
   escalation: Deal["escalation"];
   agreedRate: Deal["agreedRate"];
+  /** A fee read from the creator's words when the model's reading missed or understated it. */
+  proposedRate?: Deal["proposedRate"];
 };
 
 export function decideReply(input: {
@@ -91,6 +89,16 @@ export function decideReply(input: {
     return { status: "contacted", sendReply: false, ...none };
   }
 
+  // Amounts are read from the creator's own words too, so a fee the model missed still reaches a person.
+  const limit = settings.rateLimits[tier];
+  const written = moneyIn(ownText(input.inboundText));
+  const otherCurrency = written.find((m) => m.currency !== settings.currency.toUpperCase());
+  if (otherCurrency && !analysis.proposedRate) return escalate("currency_mismatch", analysis, input.locale);
+  const above = written.filter((m) => m.currency === settings.currency.toUpperCase() && m.amount > limit).sort((a, b) => b.amount - a.amount)[0];
+  if (above && (!analysis.proposedRate || analysis.proposedRate.amount < above.amount)) {
+    return { ...escalate("rate_above_limit", analysis, input.locale, limit, settings.currency), agreedRate: null, proposedRate: { amount: above.amount, currency: above.currency } };
+  }
+
   const rate = analysis.proposedRate;
   if (rate) {
     if (rate.currency.toUpperCase() !== settings.currency.toUpperCase()) {
@@ -101,10 +109,8 @@ export function decideReply(input: {
     }
   }
 
-  if (analysis.classification === "accepted") {
-    if (!analysis.reply) return escalate("agreement", analysis, input.locale);
-    return { status: "agreed", sendReply: true, escalation: null, agreedRate: rate };
-  }
+  // Agreeing on a collaboration is always a person's call: the agent drafts the confirmation, a person sends it.
+  if (analysis.classification === "accepted") return { ...escalate("agreement", analysis, input.locale), proposedRate: rate };
   if (analysis.action === "escalate" || !analysis.reply) return escalate("model_unsure", analysis, input.locale);
   if (analysis.action === "close") return { status: "declined", sendReply: false, ...none };
   return { status: "replied", sendReply: true, ...none };

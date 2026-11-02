@@ -51,9 +51,21 @@ describe("decideReply", () => {
     expect(d.escalation?.reason).toBe("rate_above_limit");
     expect(d.escalation?.suggestedReply).toBe("OK!");
   });
-  it("lets the agent agree within the limit", () => {
-    const d = decide(analysis({ classification: "accepted", proposedRate: { amount: 2500, currency: "pln" } }));
-    expect(d).toMatchObject({ status: "agreed", sendReply: true, agreedRate: { amount: 2500 } });
+  it("never agrees on its own: within the limit it drafts the confirmation for a person", () => {
+    const d = decide(analysis({ classification: "accepted", proposedRate: { amount: 2500, currency: "pln" }, reply: "Super, wysyłamy umowę." }));
+    expect(d).toMatchObject({ status: "needs_you", sendReply: false, agreedRate: null, proposedRate: { amount: 2500 } });
+    expect(d.escalation).toMatchObject({ reason: "agreement", suggestedReply: "Super, wysyłamy umowę." });
+  });
+  it("reads fees from the creator's own words when the model misses them", () => {
+    // The model saw a question and no fee; the email asks 4 500 zł (limit 3000).
+    const d = decide(analysis(), "Hej, chętnie! Moja stawka to 4 500 zł za rolkę.");
+    expect(d).toMatchObject({ status: "needs_you", sendReply: false, proposedRate: { amount: 4500, currency: "PLN" } });
+    expect(d.escalation?.reason).toBe("rate_above_limit");
+    expect(decide(analysis({ proposedRate: { amount: 2000, currency: "PLN" } }), "Biorę 5 tys. zł").escalation?.reason).toBe("rate_above_limit");
+    expect(decide(analysis(), "Za post biorę €900").escalation?.reason).toBe("currency_mismatch");
+    // Fees within the limit and amounts in the quoted thread don't stop the conversation.
+    expect(decide(analysis(), "Moja stawka to 2 500 zł").status).toBe("replied");
+    expect(decide(analysis(), "Ok!\n> Nasz budżet to 9000 zł").status).toBe("replied");
   });
   it("escalates another currency", () => {
     expect(decide(analysis({ proposedRate: { amount: 100, currency: "EUR" } })).escalation?.reason).toBe("currency_mismatch");
