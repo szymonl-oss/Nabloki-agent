@@ -1,6 +1,6 @@
 import type { Emit } from "../agent/engine";
 import type { Run } from "../agent/schemas";
-import { getRun, updateRun } from "../store";
+import { getRun, listRunsByWorkspace, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
 import { benchmarksFor, rateHint, type Benchmarks } from "../benchmarks";
@@ -9,7 +9,8 @@ import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
 import { apiDirectEnabled, socialProfile, type SocialPlatform } from "../agent/apidirect";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
-import { accessForWorkspace } from "../billing";
+import { accessForWorkspace, BRAND_TRIAL } from "../billing";
+import { getWorkspace, workspaceKind } from "../workspace";
 import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
@@ -58,7 +59,16 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   const run = await getRun(runId);
   if (!run) throw new OutreachError("not_found");
   if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
-  if ((await accessForWorkspace(run.workspaceId)).readOnly) throw new OutreachError("read_only");
+  const plan = await accessForWorkspace(run.workspaceId);
+  if (plan.readOnly) throw new OutreachError(plan.reason === "unverified" ? "unverified" : "read_only");
+  // A brand on its trial talks to a limited number of creators (no mass mailing from trial accounts).
+  if (plan.reason === "trial" && run.workspaceId) {
+    const ws = await getWorkspace(run.workspaceId);
+    if (workspaceKind(ws) === "brand") {
+      const inTalks = (await listRunsByWorkspace(run.workspaceId)).reduce((n, r) => n + (r.outreach?.deals.length ?? 0), 0);
+      if (inTalks + creatorIds.length > BRAND_TRIAL.creators) throw new OutreachError("trial_limit");
+    }
+  }
 
   // People who opted out in an earlier campaign of this brand are never contacted again.
   const memory = await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId });

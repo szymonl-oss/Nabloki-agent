@@ -23,7 +23,8 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
   const t = useTranslations("agency.palette");
   const router = useRouter();
   const reduce = useReducedMotion();
-  const { clients } = useAgency();
+  const { clients, workspace } = useAgency();
+  const brand = workspace?.kind === "brand";
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -63,7 +64,7 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
       { id: "creators", group: "go", label: t("creators"), href: "/app/creators" },
       { id: "calendar", group: "go", label: t("calendar"), href: "/app/calendar" },
       { id: "rates", group: "go", label: t("rates"), href: "/app/rates" },
-      { id: "new", group: "go", label: t("newClient"), href: "/app?new=1" },
+      ...(brand ? [] : [{ id: "new", group: "go" as const, label: t("newClient"), href: "/app?new=1" }]),
       { id: "team", group: "go", label: t("team"), href: "/app/team" },
       ...(clients ?? []).map((c) => ({ id: `c-${c.id}`, group: "clients" as const, label: c.name, hint: host(c.url), href: `/app/c/${c.id}` })),
       ...runs.map((r) => ({
@@ -77,7 +78,7 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
     const q = norm(query.trim());
     if (!q) return all.slice(0, 30);
     return all.filter((i) => norm(`${i.label} ${i.hint ?? ""}`).includes(q)).slice(0, 30);
-  }, [clients, runs, query, t]);
+  }, [clients, runs, query, t, brand]);
 
   const close = useCallback(() => {
     onOpenChange(null);

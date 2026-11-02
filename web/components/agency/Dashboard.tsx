@@ -49,7 +49,13 @@ export function Dashboard() {
     if (firstVisit) router.replace("/app/welcome");
   }, [firstVisit, router]);
 
-  if (firstVisit) return null;
+  // A brand's home is its own campaigns page.
+  const brandHome = workspace?.kind === "brand" && clients?.length ? `/app/c/${clients[0].id}` : null;
+  useEffect(() => {
+    if (brandHome && !fromLink) router.replace(brandHome);
+  }, [brandHome, fromLink, router]);
+
+  if (firstVisit || (brandHome && !fromLink)) return null;
 
   const clientName = (id: string | null) => clients?.find((c) => c.id === id)?.name ?? null;
   const decisions = (runs ?? []).filter((r) => r.needsYou > 0);

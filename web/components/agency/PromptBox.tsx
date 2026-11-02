@@ -37,7 +37,7 @@ export function PromptBox({ clientId, clientName, onStarted }: { clientId: strin
       return;
     }
     setBusy(false);
-    setError(t(data.error === "rate_limited" ? "errors.rate_limited" : data.error === "read_only" ? "errors.read_only" : "errors.generic"));
+    setError(t(["rate_limited", "read_only", "unverified", "trial_limit"].includes(data.error ?? "") ? `errors.${data.error}` : "errors.generic"));
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {

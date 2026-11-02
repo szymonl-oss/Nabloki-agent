@@ -7,6 +7,13 @@ export const pricing: Record<Locale, { currency: string; monthly: [number, numbe
   en: { currency: "EUR", monthly: [349, 799, 1890] },
 };
 
+// The Brand plan: one company running its own campaigns.
+// TODO(pricing): placeholder early-access price, net of VAT. Replace with the final number.
+export const brandPricing: Record<Locale, { currency: string; monthly: number }> = {
+  pl: { currency: "PLN", monthly: 490 },
+  en: { currency: "EUR", monthly: 119 },
+};
+
 /** Yearly billing = 10 months paid for 12, shown as a monthly equivalent. */
 export function yearlyMonthly(monthly: number) {
   return Math.round((monthly * 10) / 12);

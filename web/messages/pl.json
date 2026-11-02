@@ -210,7 +210,18 @@
           "Priorytetowe wsparcie i wdrożenie"
         ]
       }
-    ]
+    ],
+    "brandPlan": {
+      "name": "Marka",
+      "description": "Dla firmy lub sklepu, który prowadzi własne kampanie.",
+      "features": [
+        "Twoja marka i jej kampanie",
+        "Strateg, Negocjator, Producent i Wyniki",
+        "Sprawdzone liczby twórców (Instagram, TikTok, YouTube)",
+        "Panel współpracy dla twórców",
+        "Cały zespół bez dopłat"
+      ]
+    }
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -486,7 +497,9 @@
       "errors": {
         "mailbox_not_configured": "Ten klient nie ma podłączonej skrzynki. Podłącz ją na stronie klienta w sekcji „Integracje” (Google, Microsoft albo SMTP).",
         "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie.",
-        "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości."
+        "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości.",
+        "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce.",
+        "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej."
       },
       "typicalAgency": "Typowo u Was: {amount}",
       "typicalMarket": "Rynek: ok. {amount}",
@@ -846,7 +859,7 @@
     },
     "register": {
       "title": "Załóż konto",
-      "subtitle": "Masz zaproszenie do wczesnego dostępu? Świetnie, to zajmie minutę.",
+      "subtitle": "Agent influencer marketingu dla marek, sklepów i agencji. Zajmie to minutę.",
       "name": "Imię",
       "email": "E-mail",
       "password": "Hasło",
@@ -863,8 +876,23 @@
         "invite_other_email": "To zaproszenie jest przypisane do innego adresu e-mail.",
         "invalid_input": "Sprawdź pola formularza.",
         "too_many_attempts": "Za dużo prób. Spróbuj ponownie później.",
-        "generic": "Nie udało się założyć konta."
-      }
+        "generic": "Nie udało się założyć konta.",
+        "invalid_url": "Sprawdź adres strony.",
+        "url_required": "Podaj adres strony lub sklepu."
+      },
+      "kind": "Kim jesteś?",
+      "kinds": {
+        "brand": "Marka / sklep",
+        "brandHint": "Prowadzę kampanie swojej firmy",
+        "agency": "Agencja",
+        "agencyHint": "Prowadzę kampanie klientów"
+      },
+      "companyBrand": "Nazwa marki lub sklepu",
+      "companyAgency": "Nazwa agencji",
+      "url": "Adres strony lub sklepu",
+      "urlHint": "Agent zacznie od analizy tej strony.",
+      "haveInvite": "Mam kod zaproszenia",
+      "noInvite": "Nie mam zaproszenia"
     },
     "forgot": {
       "title": "Reset hasła",
@@ -910,6 +938,23 @@
         "unused": "Nieużyte",
         "anyone": "dowolny adres",
         "empty": "Nie ma jeszcze zaproszeń."
+      },
+      "workspaces": {
+        "title": "Konta",
+        "name": "Nazwa",
+        "owner": "Właściciel",
+        "created": "Założone",
+        "campaigns": "Kampanie",
+        "sent": "Wysłane maile",
+        "actions": "Działania",
+        "kinds": {
+          "brand": "marka",
+          "agency": "agencja"
+        },
+        "unverified": "niepotwierdzone",
+        "suspended": "zawieszone",
+        "suspend": "Zawieś",
+        "unsuspend": "Przywróć"
       }
     },
     "runs": {
@@ -920,6 +965,15 @@
       "agreed": "Dogadani: {count}",
       "creators": "{campaigns} kampanie · {creators} twórców",
       "demo": "demo"
+    },
+    "verify": {
+      "title": "Potwierdzenie adresu",
+      "subtitle": "Jeszcze chwila i agent zacznie pracę.",
+      "busy": "Sprawdzam link…",
+      "ok": "Adres potwierdzony. Agent może zacząć pracę.",
+      "error": "Link jest nieprawidłowy albo wygasł. Zaloguj się i wyślij nowy z paska u góry.",
+      "start": "Przejdź do aplikacji",
+      "back": "Przejdź do aplikacji"
     }
   },
   "agency": {
@@ -940,7 +994,10 @@
       "creators": "Twórcy",
       "calendar": "Kalendarz",
       "billing": "Plan i płatności",
-      "rates": "Stawki"
+      "rates": "Stawki",
+      "brand": "Marka",
+      "campaigns": "Kampanie",
+      "teamBrand": "Zespół i marka"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -994,7 +1051,9 @@
         "empty": "Napisz, jakiej kampanii potrzebujesz.",
         "rate_limited": "Wykorzystano dzienny limit analiz. Spróbuj jutro.",
         "generic": "Nie udało się uruchomić agenta. Spróbuj ponownie.",
-        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować."
+        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować.",
+        "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce.",
+        "trial_limit": "W okresie próbnym marka może prowadzić jedną kampanię. Wybierz plan, żeby dodać kolejne."
       }
     },
     "client": {
@@ -1020,7 +1079,8 @@
       "saveSettings": "Zapisz ramy",
       "saved": "Zapisano",
       "contentApproval": "Klient akceptuje treści przed publikacją",
-      "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie."
+      "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie.",
+      "eyebrowBrand": "Twoja marka"
     },
     "team": {
       "title": "Zespół",
@@ -1539,7 +1599,8 @@
         "canceled": "Subskrypcja anulowana.",
         "readOnly": "Konto jest w trybie tylko do odczytu: agent nie zaczyna nowych kampanii ani nie wysyła wiadomości.",
         "cta": "Wybierz plan",
-        "askOwner": "Poproś właściciela agencji o wybranie planu."
+        "askOwner": "Poproś właściciela agencji o wybranie planu.",
+        "suspended": "To konto zostało zawieszone przez administratora. Dane są dostępne do odczytu, ale nic nie jest wysyłane. Napisz do nas, jeśli to pomyłka."
       },
       "social": {
         "title": "Dane z social media w tym miesiącu",
@@ -1612,6 +1673,12 @@
         "views_market": "orientacyjne zasięgi rynkowe",
         "sales": "zwrot ze sprzedaży z {n} współprac"
       }
+    },
+    "verify": {
+      "banner": "Potwierdź adres e-mail (link jest w Twojej skrzynce). Do tego czasu agent nie uruchomi kampanii ani wysyłki.",
+      "resend": "Wyślij link ponownie",
+      "retry": "Spróbuj ponownie",
+      "sent": "Wysłano nowy link."
     }
   },
   "share": {

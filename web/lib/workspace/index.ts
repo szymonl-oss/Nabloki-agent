@@ -18,7 +18,16 @@ export type Workspace = {
   checklistHiddenAt?: string | null;
   /** Plan, trial and Stripe ids (lib/billing). */
   billing?: Billing;
+  /** A brand runs its own campaigns (one client: itself); an agency runs many clients. Unset = agency. */
+  kind?: WorkspaceKind;
+  /** Signed up on its own: nothing goes out until the owner confirms their email. */
+  unverified?: boolean;
+  /** Stopped by a platform admin (abuse): read-only, nothing goes out. */
+  suspendedAt?: string | null;
 };
+
+export type WorkspaceKind = "brand" | "agency";
+export const workspaceKind = (ws: Pick<Workspace, "kind"> | null | undefined): WorkspaceKind => ws?.kind ?? "agency";
 
 export type Client = {
   id: string;
@@ -38,8 +47,16 @@ const id = () => randomBytes(9).toString("base64url");
 
 export const DEFAULT_COLOR = "#8b5cf6";
 
-export async function createWorkspace(name: string): Promise<Workspace> {
-  const ws: Workspace = { id: id(), name: name.trim().slice(0, 120) || "Agencja", brandColor: DEFAULT_COLOR, logoUrl: null, createdAt: new Date().toISOString() };
+export async function createWorkspace(name: string, opts: { kind?: WorkspaceKind; unverified?: boolean } = {}): Promise<Workspace> {
+  const ws: Workspace = {
+    id: id(),
+    name: name.trim().slice(0, 120) || "Agencja",
+    brandColor: DEFAULT_COLOR,
+    logoUrl: null,
+    createdAt: new Date().toISOString(),
+    ...(opts.kind ? { kind: opts.kind } : {}),
+    ...(opts.unverified ? { unverified: true } : {}),
+  };
   await kvSet("workspaces", ws.id, ws);
   return ws;
 }
@@ -48,7 +65,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;

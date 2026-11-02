@@ -1,10 +1,10 @@
 // Accounts: email + password (scrypt), opaque session tokens stored hashed,
-// invite-only sign-up, password reset by email.
+// sign-up by invitation (or open, with email confirmation), password reset by email.
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { kvDelete, kvGet, kvList, kvSet } from "../kv";
 import { siteUrl } from "../site";
-import { createWorkspace } from "../workspace";
+import { createClient, createWorkspace, type WorkspaceKind } from "../workspace";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 
@@ -23,8 +23,10 @@ export type User = {
   /** The agency this person works in, and their role there. */
   workspaceId?: string;
   workspaceRole?: "owner" | "member";
+  /** Set when the address is confirmed; unset (older or invited accounts) counts as confirmed. */
+  emailVerifiedAt?: string | null;
 };
-export type PublicUser = Pick<User, "id" | "email" | "name" | "role" | "workspaceId" | "workspaceRole">;
+export type PublicUser = Pick<User, "id" | "email" | "name" | "role" | "workspaceId" | "workspaceRole" | "emailVerifiedAt">;
 
 type Session = { userEmail: string; expiresAt: string };
 export type Invite = {
@@ -38,11 +40,13 @@ export type Invite = {
   workspaceId?: string | null;
 };
 type Reset = { userEmail: string; expiresAt: string };
+type Verification = { userEmail: string; expiresAt: string };
+const VERIFY_HOURS = 48;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = (bytes = 32) => randomBytes(bytes).toString("base64url");
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();
-export const toPublic = (u: User): PublicUser => ({ id: u.id, email: u.email, name: u.name, role: u.role, workspaceId: u.workspaceId, workspaceRole: u.workspaceRole });
+export const toPublic = (u: User): PublicUser => ({ id: u.id, email: u.email, name: u.name, role: u.role, workspaceId: u.workspaceId, workspaceRole: u.workspaceRole, emailVerifiedAt: u.emailVerifiedAt });
 
 export const isAdminEmail = (email: string) =>
   (process.env.ADMIN_EMAIL ?? "")
@@ -76,7 +80,24 @@ export const listUsers = () => kvList<User>("users");
 
 export class AuthError extends Error {}
 
-export async function register(input: { email: string; password: string; name: string; invite: string | null }) {
+/** Anyone may sign up (no invitation) when the flag is on and confirmation emails can go out. */
+export async function openSignupEnabled() {
+  if (process.env.NABLOKI_OPEN_SIGNUP !== "1") return false;
+  const { mailerConfigured } = await import("../outreach/mailer");
+  return mailerConfigured();
+}
+
+export async function register(input: {
+  email: string;
+  password: string;
+  name: string;
+  invite: string | null;
+  /** Open sign-up: a brand or shop, or an agency. */
+  kind?: WorkspaceKind;
+  /** The company name, and for a brand its website (which becomes its one client). */
+  company?: string | null;
+  url?: string | null;
+}) {
   const email = normalizeEmail(input.email);
   if (await getUser(email)) throw new AuthError("email_taken");
   const problem = passwordProblem(input.password);
@@ -84,16 +105,30 @@ export async function register(input: { email: string; password: string; name: s
 
   const admin = isAdminEmail(email);
   let invite: Invite | null = null;
+  let open = false;
   if (!admin) {
     invite = input.invite ? await kvGet<Invite>("invites", input.invite.trim()) : null;
-    if (!invite || invite.usedBy) throw new AuthError("invite_invalid");
-    if (invite.email && invite.email !== email) throw new AuthError("invite_other_email");
+    if (input.invite && (!invite || invite.usedBy)) throw new AuthError("invite_invalid");
+    if (!invite) {
+      if (!(await openSignupEnabled())) throw new AuthError("invite_invalid");
+      open = true;
+    }
+    if (invite?.email && invite.email !== email) throw new AuthError("invite_other_email");
   }
 
   const name = input.name.trim().slice(0, 120);
-  // A teammate invite joins that agency; anything else starts a new agency.
+  const kind: WorkspaceKind = input.kind ?? "agency";
+  if (open && kind === "brand" && !input.url) throw new AuthError("url_required");
+  // A teammate invite joins that agency; anything else starts a new one.
   const joining = invite?.workspaceId ?? null;
-  const workspaceId = joining ?? (await createWorkspace(`${name}: agencja`)).id;
+  let workspaceId = joining;
+  if (!workspaceId) {
+    const company = input.company?.trim();
+    const ws = await createWorkspace(company || (kind === "brand" ? name : `${name}: agencja`), { kind, unverified: open });
+    workspaceId = ws.id;
+    // A brand is its own (only) client, so its campaigns have a home from the start.
+    if (kind === "brand" && input.url) await createClient({ workspaceId, name: company || name, url: input.url });
+  }
   const user: User = {
     id: token(9),
     email,
@@ -103,6 +138,8 @@ export async function register(input: { email: string; password: string; name: s
     createdAt: new Date().toISOString(),
     workspaceId,
     workspaceRole: joining ? "member" : "owner",
+    // Open sign-ups confirm their address; invited people and admins are trusted already.
+    ...(open ? { emailVerifiedAt: null } : {}),
   };
   await kvSet("users", email, user);
   if (invite) await kvSet("invites", invite.code, { ...invite, usedBy: email, usedAt: user.createdAt });
@@ -207,6 +244,47 @@ export async function resetPassword(raw: string, password: string) {
   if (!user) throw new AuthError("reset_invalid");
   await kvSet("users", user.email, { ...user, passwordHash: await hashPassword(password) });
   await kvDelete("resets", sha256(raw));
+}
+
+// ---- Email confirmation (open sign-up) ----
+
+export async function createVerification(user: Pick<User, "email">) {
+  const raw = token();
+  await kvSet<Verification>("verifications", sha256(raw), { userEmail: user.email, expiresAt: new Date(Date.now() + VERIFY_HOURS * 3_600_000).toISOString() });
+  return raw;
+}
+
+export const verificationLink = (raw: string, locale: string) => `${siteUrl}/${locale}/verify?token=${raw}`;
+
+/** Confirms the address; the owner's account then works (it was read-only until now). */
+export async function verifyEmail(raw: string) {
+  const v = await kvGet<Verification>("verifications", sha256(raw));
+  if (!v || new Date(v.expiresAt) < new Date()) throw new AuthError("verify_invalid");
+  const user = await getUser(v.userEmail);
+  if (!user) throw new AuthError("verify_invalid");
+  const verified = { ...user, emailVerifiedAt: new Date().toISOString() };
+  await kvSet("users", user.email, verified);
+  await kvDelete("verifications", sha256(raw));
+  if (user.workspaceId && user.workspaceRole === "owner") {
+    const { updateWorkspace } = await import("../workspace");
+    await updateWorkspace(user.workspaceId, { unverified: false });
+  }
+  return verified;
+}
+
+/** Sends the confirmation link (open sign-up). */
+export async function sendVerification(user: Pick<User, "email" | "name">, locale: "pl" | "en") {
+  const { sendMail } = await import("../outreach/mailer");
+  const link = verificationLink(await createVerification(user), locale);
+  const pl = locale === "pl";
+  await sendMail({
+    to: user.email,
+    fromName: "Nabloki",
+    subject: pl ? "Potwierdź adres e-mail w Nabloki" : "Confirm your email for Nabloki",
+    text: pl
+      ? `Cześć ${user.name}!\n\nPotwierdź adres, żeby agent mógł zacząć pracę (link działa ${VERIFY_HOURS} godziny):\n\n${link}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.`
+      : `Hi ${user.name}!\n\nConfirm your address so the agent can start working (the link works for ${VERIFY_HOURS} hours):\n\n${link}\n\nIf you didn't sign up, ignore this email.`,
+  });
 }
 
 // ---- Brute-force protection (per IP + email, in memory) ----

@@ -22,6 +22,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const me = useMe();
   const { workspace, clients, access, role } = useAgency();
+  // A brand is its own only client: no client list, its page is "Campaigns".
+  const brand = workspace?.kind === "brand";
+  const own = brand ? clients?.[0] : undefined;
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -34,14 +37,21 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label={t("label")} className="flex h-full flex-col gap-6 overflow-y-auto p-4">
       <div className="px-3">
-        <p className="eyebrow text-[10px]">{t("agency")}</p>
+        <p className="eyebrow text-[10px]">{t(brand ? "brand" : "agency")}</p>
         <p className="mt-1 truncate font-medium">{workspace?.name ?? "…"}</p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app")} aria-current={pathname === "/app" ? "page" : undefined}>
-          {t("dashboard")}
-        </Link>
+        {own ? (
+          <Link href={`/app/c/${own.id}`} onClick={onNavigate} className={item(`/app/c/${own.id}`, pathname === `/app/c/${own.id}`)} aria-current={pathname === `/app/c/${own.id}` ? "page" : undefined}>
+            <span>{t("campaigns")}</span>
+            {own.needsYou ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral">{own.needsYou}</span> : null}
+          </Link>
+        ) : (
+          <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app")} aria-current={pathname === "/app" ? "page" : undefined}>
+            {t("dashboard")}
+          </Link>
+        )}
         {(["collabs", "creators", "calendar", "rates"] as const).map((k) => {
           const href = `/app/${k}`;
           const active = pathname.startsWith(href);
@@ -53,6 +63,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </div>
 
+      {brand ? null : (
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between px-3">
           <p className="eyebrow text-[10px]">{t("clients")}</p>
@@ -88,10 +99,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </ul>
         )}
       </div>
+      )}
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
         <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")}>
-          {t("team")}
+          {t(brand ? "teamBrand" : "team")}
         </Link>
         {access?.enabled && role === "owner" ? (
           <Link href="/app/billing" onClick={onNavigate} className={item("/app/billing", pathname === "/app/billing")}>
@@ -114,10 +126,41 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** The owner still has to confirm their email (open sign-up): nothing goes out until then. */
+function VerifyBanner() {
+  const t = useTranslations("agency.verify");
+  const locale = useLocale();
+  const [state, setState] = useState<"idle" | "sent" | "error">("idle");
+  async function resend() {
+    const res = await fetch("/api/auth/verify/resend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) }).catch(() => null);
+    setState(res?.ok ? "sent" : "error");
+  }
+  return (
+    <div className="border-b border-violet/40 bg-violet/10 px-4 py-2.5 text-center text-sm text-[#d8ccff] print:hidden" role="status">
+      {t("banner")}{" "}
+      {state === "sent" ? (
+        <span className="font-medium">{t("sent")}</span>
+      ) : (
+        <button type="button" onClick={resend} className="font-medium underline underline-offset-4">
+          {t(state === "error" ? "retry" : "resend")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Trial ending, payment failed or read-only: shown above every page until it's sorted. */
 function BillingBanner() {
   const t = useTranslations("agency.billing.banner");
   const { access, role } = useAgency();
+  if (access?.reason === "unverified") return <VerifyBanner />;
+  if (access?.reason === "suspended") {
+    return (
+      <div className="border-b border-coral/40 bg-coral/10 px-4 py-2.5 text-center text-sm text-coral print:hidden" role="status">
+        {t("suspended")}
+      </div>
+    );
+  }
   if (!access?.enabled || !access.reason || (access.reason === "trial" && (access.daysLeft ?? 99) > 5)) return null;
   const tone = access.readOnly ? "border-coral/40 bg-coral/10 text-coral" : "border-violet/40 bg-violet/10 text-[#d8ccff]";
   return (

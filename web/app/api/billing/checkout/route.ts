@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requireWorkspace } from "@/lib/auth/access";
-import { billingEnabled, billingOf, PLANS } from "@/lib/billing";
+import { AGENCY_PLANS, billingEnabled, billingOf, PLANS } from "@/lib/billing";
+import { workspaceKind } from "@/lib/workspace";
 import { createCheckout, priceFor } from "@/lib/billing/stripe";
 
 const schema = z.object({ plan: z.enum(PLANS), interval: z.enum(["month", "year"]).default("month"), locale: z.enum(["pl", "en"]).default("pl") });
@@ -13,6 +14,9 @@ export async function POST(request: Request) {
   if (!billingEnabled()) return Response.json({ error: "billing_disabled" }, { status: 409 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
+  // A brand buys the Brand plan; an agency one of the agency plans.
+  const allowed: readonly string[] = workspaceKind(ws.workspace) === "brand" ? ["brand"] : AGENCY_PLANS;
+  if (!allowed.includes(parsed.data.plan)) return Response.json({ error: "invalid_input" }, { status: 400 });
   const price = priceFor(parsed.data.plan, parsed.data.interval);
   if (!price) return Response.json({ error: "price_not_configured" }, { status: 409 });
   const billing = await billingOf(ws.workspace);

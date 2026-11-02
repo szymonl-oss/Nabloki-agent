@@ -2,12 +2,12 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
 import { requireClient, requireWorkspace } from "@/lib/auth/access";
-import { accessForWorkspace } from "@/lib/billing";
+import { accessForWorkspace, BRAND_TRIAL } from "@/lib/billing";
 import { isPublicUrl, normalizeInputUrl, rateLimit } from "@/lib/guard";
 import { chatMessage } from "@/lib/chat/handle";
 import { listRunsByWorkspace, updateRun } from "@/lib/store";
 import { runSummary } from "@/lib/summary";
-import { clientForUrl, type Client } from "@/lib/workspace";
+import { clientForUrl, listClients, workspaceKind, type Client } from "@/lib/workspace";
 
 export const maxDuration = 300;
 
@@ -37,9 +37,15 @@ export async function POST(request: Request) {
   const access = clientId ? await requireClient(request, clientId) : await requireWorkspace(request);
   if (access instanceof Response) return access;
   const { user, workspace } = access;
-  const client: Client = "client" in access ? (access.client as Client) : await clientForUrl(workspace.id, url!);
+  // A brand's campaigns all belong to the brand itself (its one client).
+  const own = workspaceKind(workspace) === "brand" && !("client" in access) ? (await listClients(workspace.id))[0] : undefined;
+  const client: Client = "client" in access ? (access.client as Client) : (own ?? (await clientForUrl(workspace.id, url!)));
 
-  if ((await accessForWorkspace(workspace.id)).readOnly) return Response.json({ error: "read_only" }, { status: 402 });
+  const plan = await accessForWorkspace(workspace.id);
+  if (plan.readOnly) return Response.json({ error: plan.reason === "unverified" ? "unverified" : "read_only" }, { status: 402 });
+  if (plan.reason === "trial" && workspaceKind(workspace) === "brand" && (await listRunsByWorkspace(workspace.id)).length >= BRAND_TRIAL.campaigns) {
+    return Response.json({ error: "trial_limit", limit: BRAND_TRIAL.campaigns }, { status: 403 });
+  }
 
   // Daily limit per account (real analyses cost API credits).
   if (!isDemoMode() && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY ?? 20)))) {
@@ -47,7 +53,7 @@ export async function POST(request: Request) {
   }
 
   const fullBrief = [client.brief, brief].filter(Boolean).join("\n\n");
-  const run = await createNewRun({ url: url ?? client.url, brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id });
+  const run = await createNewRun({ url: own ? client.url : (url ?? client.url), brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id });
   if (fromPrompt && brief) {
     const ack =
       locale === "pl"

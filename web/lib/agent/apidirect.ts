@@ -22,7 +22,7 @@ const base = () => (process.env.APIDIRECT_API_BASE ?? "https://apidirect.io").re
 // ---- Allowance per agency and month ----
 
 /** Requests per month included in each plan. */
-export const SOCIAL_LIMITS = { trial: 500, studio: 3_000, agency: 10_000, network: 30_000 } as const;
+export const SOCIAL_LIMITS = { trial: 500, brand: 1_500, studio: 3_000, agency: 10_000, network: 30_000 } as const;
 
 type Usage = { count: number; costUsd: number; notified?: boolean; workspaceId?: string | null; month?: string };
 const month = () => new Date().toISOString().slice(0, 7);

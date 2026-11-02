@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { Access } from "@/lib/billing";
-import { pricing, yearlyMonthly } from "@/lib/pricing";
+import { brandPricing, pricing, yearlyMonthly } from "@/lib/pricing";
+import { useAgency } from "./AgencyContext";
 import { buttonClass } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
@@ -21,6 +22,7 @@ type Data = {
 };
 
 const PLANS = ["studio", "agency", "network"] as const;
+type PlanCopy = { name: string; description: string; features: string[] };
 
 /** Social media data (creator verification, post stats) used this month. */
 function SocialUsage({ social }: { social?: Data["social"] }) {
@@ -55,6 +57,12 @@ export function BillingRoom() {
   const [interval, setInterval_] = useState<"month" | "year">("month");
   const [busy, setBusy] = useState<string | null>(null);
   const plans = tp.raw("plans") as { name: string; description: string; features: string[] }[];
+  // A brand sees the Brand plan; an agency the three agency plans.
+  const { workspace } = useAgency();
+  const offers: { plan: string; monthly: number; copy: PlanCopy }[] =
+    workspace?.kind === "brand"
+      ? [{ plan: "brand", monthly: brandPricing[locale].monthly, copy: tp.raw("brandPlan") as PlanCopy }]
+      : PLANS.map((plan, i) => ({ plan, monthly: pricing[locale].monthly[i], copy: plans[i] }));
 
   useEffect(() => {
     let alive = true;
@@ -103,7 +111,7 @@ export function BillingRoom() {
             <div>
               <p className="text-sm text-muted">{t("current")}</p>
               <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {data.billing!.plan === "trial" ? t("trial") : plans[PLANS.indexOf(data.billing!.plan as (typeof PLANS)[number])]?.name}
+                {data.billing!.plan === "trial" ? t("trial") : offers.find((o) => o.plan === data.billing!.plan)?.copy.name}
                 <span className={`ml-3 rounded-full border px-2.5 py-0.5 align-middle text-xs ${data.access.readOnly ? "border-coral/40 text-coral" : "border-success/40 text-success"}`}>{t(`status.${data.access.reason ?? data.billing!.status}`)}</span>
               </p>
               <p className="mt-1 text-sm text-muted">
@@ -131,23 +139,23 @@ export function BillingRoom() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {PLANS.map((plan, i) => {
+          <div className={`grid grid-cols-1 gap-4 ${offers.length > 1 ? "lg:grid-cols-3" : "max-w-md"}`}>
+            {offers.map(({ plan, monthly, copy }) => {
               const current = data.billing!.plan === plan && data.billing!.status !== "canceled";
               const available = data.prices?.[plan]?.[interval];
-              const price = interval === "month" ? pricing[locale].monthly[i] : yearlyMonthly(pricing[locale].monthly[i]);
+              const price = interval === "month" ? monthly : yearlyMonthly(monthly);
               return (
                 <div key={plan} className={`card flex flex-col gap-4 p-6 ${current ? "!border-violet/60" : ""}`}>
                   <div>
-                    <h2 className="text-xl font-semibold tracking-tight">{plans[i].name}</h2>
-                    <p className="mt-1 text-sm text-muted">{plans[i].description}</p>
+                    <h2 className="text-xl font-semibold tracking-tight">{copy.name}</h2>
+                    <p className="mt-1 text-sm text-muted">{copy.description}</p>
                   </div>
                   <p className="flex items-baseline gap-1.5">
                     <span className="display text-4xl">{format.format(price)}</span>
                     <span className="text-sm text-muted">{tp("perMonth")}</span>
                   </p>
                   <ul className="flex flex-col gap-2 text-sm">
-                    {plans[i].features.map((f) => (
+                    {copy.features.map((f) => (
                       <li key={f} className="flex gap-2">
                         <CheckIcon className="mt-0.5 shrink-0 text-violet" width={14} height={14} />
                         {f}

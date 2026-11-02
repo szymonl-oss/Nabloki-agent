@@ -210,7 +210,18 @@
           "Priority support and onboarding"
         ]
       }
-    ]
+    ],
+    "brandPlan": {
+      "name": "Brand",
+      "description": "For a company or shop running its own campaigns.",
+      "features": [
+        "Your brand and its campaigns",
+        "Strategist, Negotiator, Producer and Results",
+        "Verified creator numbers (Instagram, TikTok, YouTube)",
+        "Collaboration hub for creators",
+        "Your whole team at no extra cost"
+      ]
+    }
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -486,7 +497,9 @@
       "errors": {
         "mailbox_not_configured": "This client has no mailbox connected. Connect one on the client's page under \"Integrations\" (Google, Microsoft or SMTP).",
         "generic": "Couldn't start the Negotiator. Please try again.",
-        "read_only": "The account is read-only, so the agent won't send new messages."
+        "read_only": "The account is read-only, so the agent won't send new messages.",
+        "unverified": "Confirm your email first: the link is in your inbox.",
+        "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more."
       },
       "typicalAgency": "Usually for you: {amount}",
       "typicalMarket": "Market: about {amount}",
@@ -846,7 +859,7 @@
     },
     "register": {
       "title": "Create your account",
-      "subtitle": "Got an early-access invitation? Great, this takes a minute.",
+      "subtitle": "The influencer marketing agent for brands, shops and agencies. It takes a minute.",
       "name": "Name",
       "email": "Email",
       "password": "Password",
@@ -863,8 +876,23 @@
         "invite_other_email": "This invitation is for a different email address.",
         "invalid_input": "Please check the form.",
         "too_many_attempts": "Too many attempts. Try again later.",
-        "generic": "Couldn't create the account."
-      }
+        "generic": "Couldn't create the account.",
+        "invalid_url": "Check the website address.",
+        "url_required": "Enter your website or shop address."
+      },
+      "kind": "Who are you?",
+      "kinds": {
+        "brand": "Brand / shop",
+        "brandHint": "I run my own company's campaigns",
+        "agency": "Agency",
+        "agencyHint": "I run campaigns for clients"
+      },
+      "companyBrand": "Brand or shop name",
+      "companyAgency": "Agency name",
+      "url": "Website or shop address",
+      "urlHint": "The agent starts by analysing this site.",
+      "haveInvite": "I have an invitation code",
+      "noInvite": "I don't have an invitation"
     },
     "forgot": {
       "title": "Reset your password",
@@ -910,6 +938,23 @@
         "unused": "Unused",
         "anyone": "any address",
         "empty": "No invitations yet."
+      },
+      "workspaces": {
+        "title": "Accounts",
+        "name": "Name",
+        "owner": "Owner",
+        "created": "Created",
+        "campaigns": "Campaigns",
+        "sent": "Emails sent",
+        "actions": "Actions",
+        "kinds": {
+          "brand": "brand",
+          "agency": "agency"
+        },
+        "unverified": "unconfirmed",
+        "suspended": "suspended",
+        "suspend": "Suspend",
+        "unsuspend": "Restore"
       }
     },
     "runs": {
@@ -920,6 +965,15 @@
       "agreed": "Agreed: {count}",
       "creators": "{campaigns} campaigns · {creators} creators",
       "demo": "demo"
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "subtitle": "One more moment and the agent can start.",
+      "busy": "Checking the link…",
+      "ok": "Email confirmed. The agent can start working.",
+      "error": "The link is invalid or has expired. Sign in and send a new one from the bar at the top.",
+      "start": "Go to the app",
+      "back": "Go to the app"
     }
   },
   "agency": {
@@ -940,7 +994,10 @@
       "creators": "Creators",
       "calendar": "Calendar",
       "billing": "Plan and billing",
-      "rates": "Rates"
+      "rates": "Rates",
+      "brand": "Brand",
+      "campaigns": "Campaigns",
+      "teamBrand": "Team and brand"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -994,7 +1051,9 @@
         "empty": "Tell the agent what campaign you need.",
         "rate_limited": "Daily analysis limit reached. Try again tomorrow.",
         "generic": "Couldn't start the agent. Please try again.",
-        "read_only": "The account is read-only. Choose a plan to continue."
+        "read_only": "The account is read-only. Choose a plan to continue.",
+        "unverified": "Confirm your email first: the link is in your inbox.",
+        "trial_limit": "On the trial a brand can run one campaign. Choose a plan to add more."
       }
     },
     "client": {
@@ -1020,7 +1079,8 @@
       "saveSettings": "Save limits",
       "saved": "Saved",
       "contentApproval": "The client approves content before it goes live",
-      "contentApprovalHint": "Approved creator drafts go to the client first (on their link). The creator hears back only after the client decides, and the client's notes go through you."
+      "contentApprovalHint": "Approved creator drafts go to the client first (on their link). The creator hears back only after the client decides, and the client's notes go through you.",
+      "eyebrowBrand": "Your brand"
     },
     "team": {
       "title": "Team",
@@ -1539,7 +1599,8 @@
         "canceled": "Subscription canceled.",
         "readOnly": "The account is read-only: the agent doesn't start new campaigns or send messages.",
         "cta": "Choose a plan",
-        "askOwner": "Ask the agency owner to choose a plan."
+        "askOwner": "Ask the agency owner to choose a plan.",
+        "suspended": "This account was suspended by an administrator. Your data is readable, but nothing is sent. Contact us if this is a mistake."
       },
       "social": {
         "title": "Social media data this month",
@@ -1612,6 +1673,12 @@
         "views_market": "rough market reach",
         "sales": "sales return from {n} collaborations"
       }
+    },
+    "verify": {
+      "banner": "Confirm your email (the link is in your inbox). Until then the agent won't start campaigns or send anything.",
+      "resend": "Send the link again",
+      "retry": "Try again",
+      "sent": "A new link is on its way."
     }
   },
   "share": {

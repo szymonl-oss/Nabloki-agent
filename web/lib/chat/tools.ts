@@ -163,7 +163,14 @@ const rawTools = {
     try {
       await startOutreach(ctx.runId, creators.map((c) => c.id), settings);
     } catch (err) {
-      return t(ctx, `Nie udało się uruchomić Negocjatora: ${(err as Error).message}.`, `Couldn't start the Negotiator: ${(err as Error).message}.`);
+      const why: Record<string, [string, string]> = {
+        unverified: ["najpierw potwierdź adres e-mail (link jest w skrzynce)", "confirm your email first (the link is in your inbox)"],
+        read_only: ["konto jest w trybie tylko do odczytu (sprawdź Plan i płatności)", "the account is read-only (see Plan and billing)"],
+        trial_limit: ["w okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami", "on the trial a brand can talk to at most 20 creators"],
+        mailbox_not_configured: ["brak skrzynki do wysyłki (podłącz ją w Integracjach)", "no mailbox to send from (connect one in Integrations)"],
+      };
+      const reason = why[(err as Error).message] ?? [(err as Error).message, (err as Error).message];
+      return t(ctx, `Nie udało się uruchomić Negocjatora: ${reason[0]}.`, `Couldn't start the Negotiator: ${reason[1]}.`);
     }
     return t(
       ctx,

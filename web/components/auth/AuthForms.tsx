@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { authField } from "./AuthShell";
@@ -87,7 +87,24 @@ export function RegisterForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "too_many_attempts"];
+  // Open sign-up (brand or agency) when the installation allows it; otherwise invitations only.
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [kind, setKind] = useState<"brand" | "agency">("brand");
+  const [hasInvite, setHasInvite] = useState(Boolean(params.get("invite")));
+  const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "invalid_url", "url_required", "too_many_attempts"];
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { openSignup: false }))
+      .then((d: { openSignup: boolean }) => alive && setOpen(d.openSignup))
+      .catch(() => alive && setOpen(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const self = open === true && !hasInvite;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -98,7 +115,10 @@ export function RegisterForm() {
     }
     setBusy(true);
     setError(null);
-    const r = await post("/api/auth/register", { name: f.name, email: f.email, password: f.password, invite: f.invite || null });
+    const body = self
+      ? { name: f.name, email: f.email, password: f.password, invite: null, kind, company: f.company || null, url: kind === "brand" ? f.url || null : null, locale }
+      : { name: f.name, email: f.email, password: f.password, invite: f.invite || null, locale };
+    const r = await post("/api/auth/register", body);
     if (r.ok) {
       router.push(`/${locale}/app`);
       router.refresh();
@@ -108,14 +128,41 @@ export function RegisterForm() {
     setError(known.includes(r.error ?? "") ? r.error : "generic");
   }
 
+  if (open === null) return <div className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />;
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <Field label={t("invite")}>
-        <input name="invite" defaultValue={params.get("invite") ?? ""} autoComplete="off" className={`${authField} font-mono`} />
-      </Field>
+      {self ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm text-muted">{t("kind")}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["brand", "agency"] as const).map((k) => (
+              <label key={k} className={`flex cursor-pointer flex-col gap-0.5 rounded-xl border px-3 py-2.5 text-sm transition-colors ${kind === k ? "border-violet bg-violet/10" : "border-line-strong hover:border-white/30"}`}>
+                <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
+                <span className="font-medium">{t(`kinds.${k}`)}</span>
+                <span className="text-xs text-subtle">{t(`kinds.${k}Hint`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <Field label={t("invite")}>
+          <input name="invite" defaultValue={params.get("invite") ?? ""} autoComplete="off" className={`${authField} font-mono`} />
+        </Field>
+      )}
       <Field label={t("name")}>
         <input name="name" autoComplete="name" required className={authField} />
       </Field>
+      {self ? (
+        <Field label={t(kind === "brand" ? "companyBrand" : "companyAgency")}>
+          <input name="company" autoComplete="organization" required className={authField} />
+        </Field>
+      ) : null}
+      {self && kind === "brand" ? (
+        <Field label={t("url")} hint={t("urlHint")}>
+          <input name="url" inputMode="url" autoComplete="url" placeholder="twojsklep.pl" required className={authField} />
+        </Field>
+      ) : null}
       <Field label={t("email")}>
         <input name="email" type="email" autoComplete="email" required className={authField} />
       </Field>
@@ -128,6 +175,11 @@ export function RegisterForm() {
       <button type="submit" disabled={busy} className={buttonClass("primary", "h-12 w-full disabled:opacity-60")}>
         {busy ? t("submitting") : t("submit")}
       </button>
+      {open ? (
+        <button type="button" onClick={() => setHasInvite((v) => !v)} className="text-sm text-subtle underline-offset-4 hover:text-fg hover:underline">
+          {t(hasInvite ? "noInvite" : "haveInvite")}
+        </button>
+      ) : null}
       <p className="border-t border-line pt-4 text-center text-sm text-subtle">
         {t("haveAccount")}{" "}
         <Link href="/login" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
@@ -135,6 +187,36 @@ export function RegisterForm() {
         </Link>
       </p>
     </form>
+  );
+}
+
+/** The link from the confirmation email. */
+export function VerifyEmail() {
+  const t = useTranslations("auth.verify");
+  const params = useSearchParams();
+  const token = params.get("token");
+  const [state, setState] = useState<"busy" | "ok" | "error">(token ? "busy" : "error");
+
+  useEffect(() => {
+    if (!token) return;
+    let alive = true;
+    post("/api/auth/verify", { token }).then((r) => alive && setState(r.ok ? "ok" : "error"));
+    return () => {
+      alive = false;
+    };
+  }, [token]);
+
+  return (
+    <div className="flex flex-col gap-4 text-center">
+      <p role="status" className={state === "ok" ? "text-success" : state === "error" ? "text-coral" : "text-muted"}>
+        {t(state)}
+      </p>
+      {state !== "busy" ? (
+        <Link href="/app" className={buttonClass(state === "ok" ? "primary" : "secondary", "h-12 w-full")}>
+          {t(state === "ok" ? "start" : "back")}
+        </Link>
+      ) : null}
+    </div>
   );
 }
 

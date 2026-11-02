@@ -82,7 +82,8 @@ export function ClientRoom({ clientId }: { clientId: string }) {
   const toast = useToast();
   const ts = useTranslations("app.status");
   const locale = useLocale();
-  const { reload } = useAgency();
+  const { reload, workspace } = useAgency();
+  const brand = workspace?.kind === "brand";
   const [client, setClient] = useState<Client | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [missing, setMissing] = useState(false);
@@ -173,7 +174,7 @@ export function ClientRoom({ clientId }: { clientId: string }) {
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="eyebrow">{t("eyebrow")}</p>
+              <p className="eyebrow">{t(brand ? "eyebrowBrand" : "eyebrow")}</p>
               <h1 className="display mt-3 truncate text-[clamp(34px,5vw,56px)]">{client.name}</h1>
               <a href={client.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-muted hover:text-fg">
                 {host(client.url)} ↗
@@ -226,6 +227,8 @@ export function ClientRoom({ clientId }: { clientId: string }) {
         )}
       </section>
 
+      {/* A brand approves its creators' content itself: no separate client step. */}
+      {brand ? null : (
       <label className="card flex cursor-pointer items-start gap-3 p-5 sm:p-6">
         <input
           type="checkbox"
@@ -248,6 +251,7 @@ export function ClientRoom({ clientId }: { clientId: string }) {
           <span className="mt-1 block text-sm text-muted">{t("contentApprovalHint")}</span>
         </span>
       </label>
+      )}
 
       <ClientSettings key={client.id} client={client} onSaved={(c) => (setClient(c), reload())} />
 

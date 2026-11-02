@@ -3,7 +3,9 @@
 // there are no limits at all.
 import { getWorkspace, updateWorkspace, type Workspace } from "../workspace";
 
-export const PLANS = ["studio", "agency", "network"] as const;
+export const PLANS = ["brand", "studio", "agency", "network"] as const;
+/** Plans offered to each kind of account (a brand is its own single client). */
+export const AGENCY_PLANS = ["studio", "agency", "network"] as const;
 export type Plan = (typeof PLANS)[number];
 export type BillingStatus = "trialing" | "active" | "past_due" | "canceled";
 
@@ -18,7 +20,7 @@ export type Billing = {
   stripeSubscriptionId: string | null;
 };
 
-export const CLIENT_LIMITS: Record<Plan | "trial", number> = { trial: 20, studio: 5, agency: 20, network: Infinity };
+export const CLIENT_LIMITS: Record<Plan | "trial", number> = { trial: 20, brand: 1, studio: 5, agency: 20, network: Infinity };
 const DAY = 24 * 60 * 60 * 1000;
 export const TRIAL_DAYS = 14;
 export const GRACE_DAYS = 7;
@@ -46,7 +48,7 @@ export type Access = {
   readOnly: boolean;
   /** Days left of the trial or of the grace period, for banners. */
   daysLeft: number | null;
-  reason: "trial" | "trial_ended" | "past_due" | "canceled" | null;
+  reason: "trial" | "trial_ended" | "past_due" | "canceled" | "unverified" | "suspended" | null;
 };
 
 export function accessFor(billing: Billing | null, now = Date.now()): Access {
@@ -69,9 +71,18 @@ export function accessFor(billing: Billing | null, now = Date.now()): Access {
 }
 
 export async function accessForWorkspace(workspaceId: string | undefined | null): Promise<Access> {
-  if (!billingEnabled() || !workspaceId) return accessFor(null);
-  const ws = await getWorkspace(workspaceId);
-  return accessFor(ws ? await billingOf(ws) : null);
+  const ws = workspaceId ? await getWorkspace(workspaceId) : null;
+  const access = billingEnabled() && ws ? accessFor(await billingOf(ws)) : accessFor(null);
+  // Account checks apply with or without billing: nothing goes out from a suspended
+  // account, or before a self-registered owner has confirmed their email.
+  if (ws?.suspendedAt) return { ...access, readOnly: true, daysLeft: null, reason: "suspended" };
+  if (ws?.unverified) return { ...access, readOnly: true, daysLeft: null, reason: "unverified" };
+  // A brand is its own single client, whatever the plan.
+  if (ws?.kind === "brand") return { ...access, clientLimit: 1 };
+  return access;
 }
+
+/** Brands on a trial: one campaign and at most this many creators in conversations. */
+export const BRAND_TRIAL = { campaigns: 1, creators: 20 } as const;
 
 export class PlanError extends Error {}
