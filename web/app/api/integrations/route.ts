@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { slackAvailable } from "@/lib/integrations/slack";
+import { mailSlugFor, managedDomain, managedMailEnabled } from "@/lib/outreach/managed";
 import { secretsEnabled, SecretKeyMissing } from "@/lib/crypto";
 import { allowedMailHost, validShopDomain, validSlackWebhook } from "@/lib/integrations/guard";
 import { requireScope } from "@/lib/integrations/access";
@@ -19,6 +20,8 @@ export async function GET(request: Request) {
       connections: all.filter((c) => c.clientId === clientId || c.clientId === null).map(publicConnection),
       oauth: { google: oauthAvailable("google"), microsoft: oauthAvailable("microsoft") },
       slack: slackAvailable(),
+      // The platform's address the agent writes from when no mailbox is connected.
+      managedAddress: managedMailEnabled() ? `${await mailSlugFor(access.workspace)}@${managedDomain()}` : null,
       secrets: secretsEnabled(),
     },
     { headers: { "Cache-Control": "no-store" } },

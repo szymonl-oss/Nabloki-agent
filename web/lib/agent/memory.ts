@@ -2,6 +2,7 @@
 // creators not worth repeating, and people who opted out (never contacted again).
 import { blacklistFor, normalizeProfileUrl } from "../creators";
 import { erasedFor, isErased } from "../privacy";
+import { suppressedAddresses } from "../outreach/managed";
 import { listRunsByWorkspace, listRunsForHost } from "../store";
 
 export type BrandMemory = {
@@ -12,6 +13,8 @@ export type BrandMemory = {
   blacklist: { name: string; urls: string[]; email: string | null }[];
   /** Hashed identifiers of creators whose data was erased on request (GDPR). */
   erased: Set<string>;
+  /** Addresses that bounced or complained (managed mailbox): never mailed again. */
+  suppressed?: Set<string>;
 };
 
 /**
@@ -28,12 +31,12 @@ export async function brandMemory(
   try {
     host = new URL(url).hostname;
   } catch {
-    return { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId), erased: await erasedFor(scope.workspaceId) };
+    return { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId), erased: await erasedFor(scope.workspaceId), suppressed: await suppressedAddresses() };
   }
   const byHost = (await listRunsForHost(host)).filter((r) => !scope.workspaceId || r.workspaceId === scope.workspaceId);
   const byClient = scope.workspaceId && scope.clientId ? await listRunsByWorkspace(scope.workspaceId, scope.clientId) : [];
   const runs = [...new Map([...byHost, ...byClient].map((r) => [r.id, r])).values()].filter((r) => r.id !== excludeRunId);
-  const memory: BrandMemory = { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId), erased: await erasedFor(scope.workspaceId) };
+  const memory: BrandMemory = { ambassadors: [], noRepeat: [], optedOut: [], blacklist: await blacklistFor(scope.workspaceId), erased: await erasedFor(scope.workspaceId), suppressed: await suppressedAddresses() };
   const seen = new Set<string>();
   for (const run of runs) {
     for (const deal of run.outreach?.deals ?? []) {
@@ -60,6 +63,7 @@ export function isOptedOut(memory: BrandMemory, creator: { name: string; profile
   return (
     memory.optedOut.some((o) => o.name.toLowerCase() === name || (mail && o.email === mail)) ||
     memory.blacklist.some((b) => b.name.toLowerCase() === name || (mail && b.email === mail) || urls.some((u) => b.urls.includes(u))) ||
-    isErased(memory.erased, creator, email)
+    isErased(memory.erased, creator, email) ||
+    Boolean(mail && memory.suppressed?.has(mail))
   );
 }

@@ -2,6 +2,7 @@
 // connection, else the agency's default, else the installation's environment variables.
 import type { Run } from "../agent/schemas";
 import { envMailAccount, type MailAccount } from "../outreach/mailer";
+import { managedAccount, managedMailEnabled } from "../outreach/managed";
 import { envShopifyAccount, type ShopifyAccount } from "../production/shopify";
 import { connectionFor, readSecret, updateConnection, type Connection, type NotifySecret, type OAuthSecret, type ShopifySecret, type SmtpSecret } from "./index";
 import { freshToken, oauthMailAccount, type OAuthProvider } from "./oauth";
@@ -23,14 +24,16 @@ export async function accountFromConnection(conn: Connection): Promise<MailAccou
   }
 }
 
+/** The client's own mailbox, else the agency's, else the platform's managed one, else the installation's. */
 export async function mailboxFor(run: Pick<Run, "workspaceId" | "clientId">): Promise<MailAccount | null> {
   const conn = await connectionFor(run.workspaceId, run.clientId, "mailbox");
-  return conn ? accountFromConnection(conn) : envMailAccount();
+  if (conn) return accountFromConnection(conn);
+  return (await managedAccount(run.workspaceId)) ?? envMailAccount();
 }
 
 /** Whether the campaign has a mailbox at all, without refreshing tokens. */
 export async function hasMailbox(run: Pick<Run, "workspaceId" | "clientId">) {
-  return Boolean((await connectionFor(run.workspaceId, run.clientId, "mailbox")) || envMailAccount());
+  return Boolean((await connectionFor(run.workspaceId, run.clientId, "mailbox")) || (managedMailEnabled() && run.workspaceId) || envMailAccount());
 }
 
 export async function shopifyFor(run: Pick<Run, "workspaceId" | "clientId">): Promise<ShopifyAccount | null> {

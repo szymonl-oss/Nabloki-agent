@@ -14,7 +14,8 @@ import { getWorkspace, workspaceKind } from "../workspace";
 import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
-import { fetchInbound, sendMail, type MailAccount } from "./mailer";
+import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./mailer";
+import { managedAllowance, recordManagedSend, replyAddress, suppressedAddresses, takeInbound } from "./managed";
 import {
   composeBody,
   DAY_MS,
@@ -281,6 +282,18 @@ async function sendDue(runId: string) {
       } else {
         const send = mailOverride?.send ?? sendMail;
         account ??= await mailboxFor(run);
+        const managed = account?.managed;
+        if (managed) {
+          // The shared sending domain: warm up slowly and never mail an address that bounced.
+          if ((await managedAllowance(managed.workspaceId)) <= 0) {
+            await updateRun(runId, (r) => {
+              const last = r.outreach!.events.at(-1);
+              if (last?.kind !== "daily_limit") pushEvent(r.outreach!, { kind: "daily_limit" });
+            });
+            return;
+          }
+          if ((await suppressedAddresses()).has(deal.email.toLowerCase())) throw new Error("address_bounced");
+        }
         ({ messageId } = await send({
           to: deal.email,
           fromName: o.settings.senderName,
@@ -288,7 +301,9 @@ async function sendDue(runId: string) {
           text: message.body,
           inReplyTo: lastInbound?.messageId ?? null,
           references: previousIds,
+          replyTo: account ? replyAddress(account, deal.id) : null,
         }, account));
+        if (managed) await recordManagedSend(managed.workspaceId);
       }
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -343,19 +358,20 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
   } else {
     const fetch = mailOverride?.fetch ?? fetchInbound;
     const since = new Date(new Date(o.createdAt).getTime() - DAY_MS);
-    const mails = await mailboxFor(run)
-      .then((account) => fetch(since, open.map((d) => d.email!), account))
+    const seen = new Set(o.deals.flatMap((d) => d.messages.map((m) => m.messageId)).filter((x): x is string => Boolean(x)));
+    // The managed mailbox gets replies by webhook (queued per campaign); others are read over IMAP.
+    const mails: (InboundMail & { dealId?: string | null })[] = await mailboxFor(run)
+      .then((account) => (account?.managed ? takeInbound(runId, seen) : fetch(since, open.map((d) => d.email!), account)))
       .catch((err) => {
         console.error("fetchInbound failed", err);
         return [];
       });
-    const seen = new Set(o.deals.flatMap((d) => d.messages.map((m) => m.messageId)).filter(Boolean));
     for (const mail of mails) {
       if (mail.messageId && seen.has(mail.messageId)) continue;
       if (mail.messageId) seen.add(mail.messageId);
       const ours = (id: string | null) => id && open.find((d) => d.messages.some((m) => m.messageId === id));
       const deal =
-        ours(mail.inReplyTo) || mail.references.map(ours).find(Boolean) || open.find((d) => d.email === mail.from);
+        open.find((d) => d.id === mail.dealId) || ours(mail.inReplyTo) || mail.references.map(ours).find(Boolean) || open.find((d) => d.email === mail.from);
       if (deal) incoming.push({ deal, text: mail.text, subject: mail.subject, messageId: mail.messageId, date: mail.date });
     }
   }

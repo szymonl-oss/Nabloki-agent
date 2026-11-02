@@ -1397,7 +1397,8 @@
         "hint": "Slack app: notifications with \"Approve and send\" and \"Don't send\" buttons. The team decides right in Slack, on mobile too.",
         "connect": "Add to Slack",
         "missing": "The Slack app isn't configured in this installation (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET)."
-      }
+      },
+      "managed": "Without a connected mailbox the agent writes from <b>{address}</b>, and creators' replies come straight into the app. Your own mailbox (Google, Microsoft, SMTP) takes priority."
     },
     "collabs": {
       "eyebrow": "All clients",

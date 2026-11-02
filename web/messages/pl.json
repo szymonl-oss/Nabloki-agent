@@ -1397,7 +1397,8 @@
         "hint": "Aplikacja Slack: powiadomienia z przyciskami „Zatwierdź i wyślij” i „Nie wysyłaj”. Zespół decyduje prosto ze Slacka, także na telefonie.",
         "connect": "Dodaj do Slacka",
         "missing": "Aplikacja Slack nie jest skonfigurowana w tej instalacji (SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET)."
-      }
+      },
+      "managed": "Bez podłączonej skrzynki agent pisze z adresu <b>{address}</b>, a odpowiedzi twórców trafiają prosto do aplikacji. Własna skrzynka (Google, Microsoft, SMTP) ma pierwszeństwo."
     },
     "collabs": {
       "eyebrow": "Wszyscy klienci",

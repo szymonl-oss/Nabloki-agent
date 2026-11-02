@@ -11,6 +11,8 @@ export type OutgoingMail = {
   text: string;
   inReplyTo?: string | null;
   references?: string[];
+  /** Where replies should go (the managed mailbox routes them per conversation). */
+  replyTo?: string | null;
 };
 
 export type InboundMail = {
@@ -32,6 +34,8 @@ export type MailAccount = {
   user: string;
   from: string;
   auth: { pass: string } | { accessToken: string };
+  /** The platform's managed mailbox (lib/outreach/managed): replies come by webhook, not IMAP. */
+  managed?: { slug: string; domain: string; workspaceId: string };
 };
 
 /** The installation-wide mailbox from environment variables (system emails, and the fallback). */
@@ -70,6 +74,7 @@ export async function sendMail(mail: OutgoingMail, account: MailAccount | null =
     text: mail.text,
     inReplyTo: mail.inReplyTo ?? undefined,
     references: mail.references?.length ? mail.references : undefined,
+    replyTo: mail.replyTo ?? undefined,
   });
   return { messageId: info.messageId };
 }

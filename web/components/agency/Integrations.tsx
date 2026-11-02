@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { fieldClass } from "./NewClientForm";
 
-type Data = { connections: PublicConnection[]; oauth: { google: boolean; microsoft: boolean }; slack: boolean; secrets: boolean };
+type Data = { connections: PublicConnection[]; oauth: { google: boolean; microsoft: boolean }; slack: boolean; secrets: boolean; managedAddress: string | null };
 
 const PRESETS = {
   gmail: { smtpHost: "smtp.gmail.com", smtpPort: "465", imapHost: "imap.gmail.com", imapPort: "993" },
@@ -169,6 +169,11 @@ export function Integrations({ clientId }: { clientId: string | null }) {
       {!data.secrets ? <p className="rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm text-coral">{t("noSecretKey")}</p> : null}
 
       <Row kind="mailbox" title={t("mailbox")} hint={t("mailboxHint")} own={own("mailbox")} parent={inherited("mailbox")} onTest={test} onRemove={remove} />
+      {!own("mailbox") && !inherited("mailbox") && data.managedAddress ? (
+        <p className="rounded-2xl border border-success/30 bg-success/5 px-4 py-3 text-sm">
+          {t.rich("managed", { address: data.managedAddress, b: (chunks) => <span className="font-mono">{chunks}</span> })}
+        </p>
+      ) : null}
       {!own("mailbox") && data.secrets ? (
         <div className="flex flex-wrap gap-2">
           {(["google", "microsoft"] as const).map((p) =>
