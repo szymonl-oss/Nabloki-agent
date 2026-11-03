@@ -53,7 +53,7 @@ describe("decision cards", () => {
     expect(first).toMatchObject({ kind: "message", batch: "start", body: expect.stringContaining("Lumi") });
     expect(first.title).toMatch(/^Pierwszy mail: /);
     expect(first.sources.map((s) => s.label)).toEqual(expect.arrayContaining(["Post twórcy, do którego nawiązuje agent", "Skąd mamy adres e-mail", "Oferta z Twoich ustawień"]));
-    expect(first.facts.map((f) => f.label)).toContain("Twój limit (" + first.creator!.tier + ")");
+    expect(first.facts.map((f) => f.label).some((l) => l.startsWith("Twój limit (konta "))).toBe(true);
     const [yes, no] = first.options;
     expect(yes.effects.join(" ")).toContain("To pierwszy kontakt");
     expect(no.effects.join(" ")).toContain("zostanie zatrzymana");

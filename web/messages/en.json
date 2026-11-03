@@ -150,7 +150,7 @@
     ]
   },
   "email": {
-    "eyebrow": "Negotiator",
+    "eyebrow": "Conversations with creators",
     "title": "Once the plan is ready, the agent writes to the creators itself.",
     "subtitle": "Every email references a specific post. Hover over the highlighted line to see where the agent took it from.",
     "to": "To",
@@ -451,11 +451,11 @@
     "newRun": "New brand"
   },
   "outreach": {
-    "title": "Negotiator",
+    "title": "Conversations with creators",
     "eyebrow": "Stages 2–3 · The agent works, you supervise",
     "backToPlan": "Back to the campaign plan",
-    "open": "Negotiator",
-    "handoff": "Hand over to the Negotiator ({count})",
+    "open": "Conversations with creators",
+    "handoff": "Start conversations ({count})",
     "handoffHint": "Give a thumbs up to the creators the agent should contact.",
     "demoNote": "Demo mode: instead of a real mailbox, creators reply automatically and time runs faster (a day takes about 20 seconds).",
     "setup": {
@@ -479,33 +479,33 @@
       "limits": "Maximum fee per post. The agent won't agree to more; it will ask you",
       "currency": "Currency",
       "tiers": {
-        "nano": "Nano",
-        "micro": "Micro",
-        "mid": "Mid",
-        "macro": "Macro"
+        "nano": "Nano (up to 10k)",
+        "micro": "Micro (10k–100k)",
+        "mid": "Mid (100k–500k)",
+        "macro": "Large (500k+)"
       },
       "dailyLimit": "Emails per day",
-      "vetoHours": "Veto window (hours)",
+      "vetoHours": "Time to stop it (hours)",
       "vetoHint": "How long you have to stop a message before it goes out.",
       "followUps": "Follow-ups (days after the first email)",
-      "autonomy": "How much the agent does on its own",
+      "autonomy": "When the agent asks you",
       "autonomyRows": {
         "first": "First email",
         "followUp": "Follow-ups",
         "reply": "Replies in a conversation"
       },
       "levels": {
-        "approve": "Waits for approval",
-        "veto": "Veto window",
-        "auto": "On its own"
+        "approve": "Always ask me",
+        "veto": "Send unless I stop it",
+        "auto": "Send right away"
       },
-      "start": "Start the Negotiator",
+      "start": "Start conversations with creators",
       "starting": "Starting…",
       "save": "Save limits",
       "saved": "Saved",
       "errors": {
         "mailbox_not_configured": "This client has no mailbox connected. Connect one on the client's page under \"Integrations\" (Google, Microsoft or SMTP).",
-        "generic": "Couldn't start the Negotiator. Please try again.",
+        "generic": "Couldn't start the conversations. Please try again.",
         "read_only": "The account is read-only, so the agent won't send new messages.",
         "unverified": "Confirm your email first: the link is in your inbox.",
         "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more."
@@ -514,14 +514,34 @@
       "typicalMarket": "Market: about {amount}",
       "limitsFromData": "Set limits from your agency's data (upper quartile of agreed fees, market where data is thin)",
       "limitsFromMarket": "Set limits from rough market rates",
-      "suggested": "Settings are ready: fee limits from market data and your collaborations, first emails go out after a 2-hour veto window. Click \"Start the Negotiator\" right away or change them below.",
+      "suggested": "Settings are ready: fee limits from market data and your collaborations, and every message waits for your click. Click \"Start conversations with creators\" or change them below.",
       "faq": "Remembered answers",
       "faqHint": "Answers you gave creators when the agent didn't know. The agent uses them for the same questions; its reply still waits for your approval.",
       "faqRemove": "Remove",
       "style": "Brand style",
       "styleHint": "The agent learns from your edits: when you change its text before sending, it notes a short rule here and follows it. You can remove them and add your own.",
       "stylePlaceholder": "e.g. Address creators by first name, no exclamation marks",
-      "styleAdd": "Add"
+      "styleAdd": "Add",
+      "q1": "How much can you pay one creator per post?",
+      "q1Hint": "Above these amounts the agent asks you right away with ready options: {limits}. For smaller accounts no more than the market's typical fee.",
+      "q2": "What do you offer creators?",
+      "q3": "How often do you want to approve?",
+      "advanced": "Advanced: sender, currency, limits per account size, follow-ups, brand style",
+      "presets": {
+        "always": {
+          "label": "Every message before it's sent (recommended)",
+          "hint": "Nothing goes out without your click. Similar items are approved as a pack."
+        },
+        "important": {
+          "label": "First emails and replies",
+          "hint": "Follow-ups go out after the time to stop them; you approve the rest."
+        },
+        "exceptions": {
+          "label": "Only exceptions",
+          "hint": "Messages go out after the time to stop them; we ask about fees, agreements, content and payments."
+        },
+        "custom": "You have custom settings (under Advanced)."
+      }
     },
     "board": {
       "working": "The agent is working",
@@ -531,15 +551,15 @@
       "settings": "Limits",
       "hideSettings": "Hide limits",
       "stats": {
-        "queued": "In veto window",
+        "queued": "Waiting to be sent",
         "sentToday": "Sent today",
         "replies": "Replies",
-        "needsYou": "Needs your call",
+        "needsYou": "To decide",
         "agreed": "Agreed",
         "published": "Published"
       },
       "decisions": {
-        "title": "Needs your call",
+        "title": "To decide",
         "empty": "Nothing is waiting for you. The agent is working.",
         "heldTitle": "Check before sending",
         "approveTitle": "A message is waiting for approval",
@@ -563,13 +583,13 @@
         }
       },
       "veto": {
-        "title": "Veto window",
+        "title": "Waiting to be sent",
         "subtitle": "These messages go out on their own. Stop any you're not happy with.",
         "in": "goes out in {time}",
         "now": "going out now",
         "stop": "Stop",
         "sendNow": "Send now",
-        "empty": "Nothing is waiting in the veto window."
+        "empty": "Nothing is waiting to be sent."
       },
       "deals": {
         "title": "Conversations",
@@ -591,7 +611,7 @@
         "ready": "Message ready",
         "contacted": "Waiting for a reply",
         "replied": "In conversation",
-        "needs_you": "Needs your call",
+        "needs_you": "To decide",
         "agreed": "Agreed",
         "declined": "Declined",
         "opted_out": "Opted out",
@@ -600,7 +620,7 @@
       },
       "messageStatus": {
         "awaiting_approval": "Waiting for approval",
-        "scheduled": "In veto window",
+        "scheduled": "Waiting to be sent",
         "sent": "Sent",
         "cancelled": "Stopped",
         "failed": "Sending failed",
@@ -624,7 +644,7 @@
         "portal": "Creator hub"
       },
       "log": {
-        "title": "Negotiator log",
+        "title": "Agent log",
         "events": {
           "started": "New conversations to run: {detail}",
           "contact_found": "Found a public contact: {detail}",
@@ -838,14 +858,14 @@
     "title": "Results",
     "eyebrow": "Stage 4 · Results analyst",
     "open": "Results",
-    "back": "Back to the Negotiator",
+    "back": "Back to the conversations",
     "totals": {
       "cost": "Cost",
       "views": "Views",
       "orders": "Orders from codes",
       "revenue": "Revenue",
       "cpa": "Cost per order",
-      "roas": "Return (ROAS)"
+      "roas": "Return on spend"
     },
     "table": {
       "creator": "Creator",
@@ -854,9 +874,9 @@
       "views": "Views",
       "orders": "Orders",
       "revenue": "Revenue",
-      "cpm": "CPM",
+      "cpm": "Cost per 1,000 views",
       "cpa": "CPA",
-      "roas": "ROAS",
+      "roas": "Return on spend",
       "label": "Rating"
     },
     "empty": "Results appear after the first posts go live.",
@@ -989,7 +1009,7 @@
       "title": "Your campaigns",
       "empty": "No campaigns yet. Paste a link above to start.",
       "working": "The agent is working",
-      "needsYou": "Needs your call: {count}",
+      "needsYou": "To decide: {count}",
       "agreed": "Agreed: {count}",
       "creators": "{campaigns} campaigns · {creators} creators",
       "demo": "demo"
@@ -1035,7 +1055,7 @@
       "eyebrow": "Agency dashboard",
       "title": "Today",
       "subtitle": "What waits for you, what the agent did and where the campaigns are.",
-      "decisions": "Needs your decision",
+      "decisions": "To decide",
       "noDecisions": "Nothing is waiting. The agent is handling the rest.",
       "needsYou": "{count, plural, one {# item} other {# items}}",
       "questions": "The agent has questions about the plan",
@@ -1118,14 +1138,14 @@
       "needsYou": "{count, plural, one {# decision} other {# decisions}} waiting",
       "agreed": "agreed: {count}",
       "settings": "Default negotiation limits",
-      "settingsSet": "Saved. The negotiator uses them in every campaign for this client.",
-      "settingsDefault": "Rates, limits and autonomy the negotiator starts from for this client.",
+      "settingsSet": "Saved. The agent uses them in every campaign for this client.",
+      "settingsDefault": "Fees, limits and when the agent asks you, used for this client's campaigns.",
       "saveSettings": "Save limits",
       "saved": "Saved",
       "contentApproval": "The client approves content before it goes live",
       "contentApprovalHint": "Approved creator drafts go to the client first (on their link). The creator hears back only after the client decides, and the client's notes go through you.",
       "eyebrowBrand": "Your brand",
-      "settingsDefaultBrand": "Fees, limits and autonomy the negotiator starts from in your campaigns."
+      "settingsDefaultBrand": "Fees, limits and when the agent asks you, used for your campaigns."
     },
     "team": {
       "title": "Team",
@@ -1344,7 +1364,7 @@
         "url": "Website or shop address",
         "urlHint": "The agent analyses the site: products, tone and customers.",
         "color": "Brand colour (creator hub and reports)",
-        "launchHint": "When the plan is ready, like the creators and click \"Hand over to the Negotiator\". Settings are already chosen; you approve every important decision (agreement, contract, payment)."
+        "launchHint": "When the plan is ready, like the creators and click \"Start conversations\". Settings are already chosen; you approve every important decision (agreement, contract, payment)."
       }
     },
     "gettingStarted": {
@@ -1374,18 +1394,18 @@
         },
         "mailbox": {
           "title": "Connect a mailbox",
-          "hint": "The Negotiator writes from the client's address"
+          "hint": "The agent writes to creators from the client's address"
         }
       }
     },
     "integrations": {
       "titleClient": "Client integrations",
       "titleAgency": "Agency integrations",
-      "subtitleClient": "The mailbox the Negotiator writes from for this brand, and its store. Without its own, the client uses the agency's defaults.",
+      "subtitleClient": "The mailbox the agent writes from for this brand, and its store. Without its own, the client uses the agency's defaults.",
       "subtitleAgency": "The default mailbox and store for clients without their own, and where \"needs you\" notifications go.",
       "noSecretKey": "An administrator needs to set NABLOKI_SECRET_KEY in the environment settings so passwords and tokens can be stored securely.",
       "mailbox": "Mailbox",
-      "mailboxHint": "No mailbox: the Negotiator can't email creators.",
+      "mailboxHint": "No mailbox: the agent can't email creators.",
       "shopifyHint": "Optional: discount codes, product orders for creators and sales from codes.",
       "notify": "Notifications",
       "notifyHint": "Slack and/or email when something needs a decision.",
@@ -1460,7 +1480,7 @@
       },
       "managed": "Without a connected mailbox the agent writes from <b>{address}</b>, and creators' replies come straight into the app. Your own mailbox (Google, Microsoft, SMTP) takes priority.",
       "titleBrand": "Brand integrations",
-      "subtitleBrand": "The mailbox the Negotiator writes from on behalf of your brand, and your shop.",
+      "subtitleBrand": "The mailbox the agent writes from on behalf of your brand, and your shop.",
       "mailboxManagedHint": "The agent writes from the Nabloki address: {address}"
     },
     "collabs": {
@@ -1482,7 +1502,7 @@
       "decisions": "Needs you",
       "showClosed": "Show finished",
       "emptyTitle": "No collaborations yet",
-      "empty": "Collaborations show up here once you hand creators over to the Negotiator in any campaign.",
+      "empty": "Collaborations show up here once you start conversations with creators in any campaign.",
       "phases": {
         "contact": "Contact",
         "negotiation": "Negotiation",
@@ -1677,7 +1697,7 @@
     "rates": {
       "eyebrow": "Agency",
       "title": "Rates and results",
-      "subtitle": "What you pay creators and what you get, computed from your own collaborations. Where a tier has fewer than 3 agreed collaborations, we show a rough market rate.",
+      "subtitle": "What you pay creators and what you get, computed from your own collaborations. Where an account size has fewer than 3 agreed collaborations, we show a rough market rate.",
       "currency": "Currency",
       "platform": "Platform",
       "allPlatforms": "All platforms",
@@ -1685,17 +1705,17 @@
       "stats": {
         "collaborations": "Agreed collaborations",
         "withResults": "With results",
-        "roas": "Return on sales (ROAS)"
+        "roas": "Return on spend (code sales)"
       },
-      "empty": "No agreed collaborations in this currency yet. Below are rough market rates; the table fills itself as the negotiator closes deals.",
+      "empty": "No agreed collaborations in this currency yet. Below are rough market rates; the table fills itself as the agent closes deals.",
       "table": {
-        "tier": "Tier",
+        "tier": "Account size",
         "typical": "Typical fee per post",
         "range": "Range (middle half)",
         "asked": "Creators asked",
         "views": "Views / post",
-        "cpm": "CPM",
-        "roas": "ROAS"
+        "cpm": "Cost per 1,000 views",
+        "roas": "Return on spend"
       },
       "source": {
         "agency": "Your data · {n}",

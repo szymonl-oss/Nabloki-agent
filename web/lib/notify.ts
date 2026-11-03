@@ -119,8 +119,8 @@ export async function notify(run: Run, items: Attention[], path = "/app/inbox") 
   const pl = run.locale === "pl";
   const link = `${siteUrl}/${run.locale}${path}`;
   const title = pl
-    ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
-    : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
+    ? `Nabloki, do decyzji: ${items.length} (${run.brand?.name ?? run.input.url})`
+    : `Nabloki, to decide: ${items.length} (${run.brand?.name ?? run.input.url})`;
   // Only our own Slack app can receive button clicks; a plain webhook gets text and a link.
   let blocks: unknown[] | undefined;
   if (targets.slackApp) {

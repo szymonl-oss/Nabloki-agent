@@ -8,6 +8,13 @@ import { AUTONOMY, type OutreachSettings, type Tier } from "@/lib/outreach/schem
 const field =
   "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
 const TIERS: Tier[] = ["nano", "micro", "mid", "macro"];
+const BASE_PLN: Record<Tier, number> = { nano: 600, micro: 3000, mid: 8000, macro: 25000 };
+/** Question 3: how often the person approves, as three plain choices. */
+const PRESETS = {
+  always: { first: "approve", followUp: "approve", reply: "approve" },
+  important: { first: "approve", followUp: "veto", reply: "approve" },
+  exceptions: { first: "veto", followUp: "auto", reply: "veto" },
+} as const satisfies Record<string, OutreachSettings["autonomy"]>;
 
 function Label({ text, hint, children }: { text: string; hint?: string; children: ReactNode }) {
   return (
@@ -38,10 +45,89 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
       alive = false;
     };
   }, [value.currency]);
+  // Question 1: one amount; per account size the agent never goes above it, nor above the market for small accounts.
+  const maxFee = Math.max(...TIERS.map((tier) => value.rateLimits[tier]));
+  const cap = (tier: Tier) => {
+    const market = bench?.benchmarks.currency === value.currency ? bench.benchmarks.tiers.find((x) => x.tier === tier)?.market?.high : undefined;
+    return market ?? Math.round(BASE_PLN[tier] / (value.currency === "PLN" ? 1 : 4.3));
+  };
+  const preset = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find((k) => (["first", "followUp", "reply"] as const).every((r) => PRESETS[k][r] === value.autonomy[r])) ?? null;
   const typical = (tier: Tier) => bench?.benchmarks.currency === value.currency ? bench.benchmarks.tiers.find((x) => x.tier === tier)?.typical : null;
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Three questions are enough to start; everything else is under "Advanced". */}
+      <ol className="flex flex-col gap-6">
+        <li className="flex flex-col gap-2">
+          <p className="font-medium">1. {t("q1")}</p>
+          <div className="relative max-w-xs">
+            <input
+              type="number"
+              min={0}
+              aria-label={t("q1")}
+              className={`${field} h-12 pr-14 text-lg`}
+              value={maxFee}
+              onChange={(e) => {
+                const n = Math.max(0, num(e.target.value));
+                set("rateLimits", Object.fromEntries(TIERS.map((tier) => [tier, Math.min(n, cap(tier))])) as OutreachSettings["rateLimits"]);
+              }}
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-subtle">{value.currency}</span>
+          </div>
+          <p className="text-xs text-subtle">
+            {t("q1Hint", { limits: TIERS.map((tier) => `${t(`tiers.${tier}`)}: ${new Intl.NumberFormat(locale).format(value.rateLimits[tier])}`).join(" · ") })}
+          </p>
+        </li>
+        <li className="flex flex-col gap-2">
+          <p className="font-medium">2. {t("q2")}</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("q2")}>
+            {(["gifting", "paid", "affiliate", "mixed"] as const).map((o) => (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={value.offer === o}
+                onClick={() => set("offer", o)}
+                className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${value.offer === o ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+              >
+                {t(`offers.${o}`)}
+              </button>
+            ))}
+          </div>
+          <textarea className={`${field} py-2.5`} rows={2} maxLength={1500} value={value.offerNotes} placeholder={t("offerNotesPlaceholder")} aria-label={t("offerNotes")} onChange={(e) => set("offerNotes", e.target.value)} />
+        </li>
+        <li className="flex flex-col gap-2">
+          <p className="font-medium">3. {t("q3")}</p>
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("q3")}>
+            {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((k) => {
+              const on = preset === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set("autonomy", PRESETS[k])}
+                  className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-colors ${on ? "border-violet bg-violet/10" : "border-line hover:border-line-strong"}`}
+                >
+                  <span className="text-[15px] font-medium">{t(`presets.${k}.label`)}</span>
+                  <span className="text-sm text-muted">{t(`presets.${k}.hint`)}</span>
+                </button>
+              );
+            })}
+            {preset === null ? <p className="text-xs text-subtle">{t("presets.custom")}</p> : null}
+          </div>
+        </li>
+      </ol>
+
+      <details className="group rounded-2xl border border-line px-4 py-3">
+        <summary className="cursor-pointer list-none text-sm text-muted hover:text-fg">
+          <span className="mr-1 inline-block transition-transform group-open:rotate-90" aria-hidden>
+            ›
+          </span>
+          {t("advanced")}
+        </summary>
+        <div className="mt-5 flex flex-col gap-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <Label text={t("brandName")}>
           <input className={`${field} h-11`} value={value.brandName} onChange={(e) => set("brandName", e.target.value)} />
@@ -54,23 +140,9 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
             <input className={`${field} h-11`} value={value.signature} placeholder={t("signaturePlaceholder")} onChange={(e) => set("signature", e.target.value)} />
           </Label>
         </div>
-        <Label text={t("offer")}>
-          <select className={`${field} h-11 appearance-none`} value={value.offer} onChange={(e) => set("offer", e.target.value as OutreachSettings["offer"])}>
-            {(["gifting", "paid", "affiliate", "mixed"] as const).map((o) => (
-              <option key={o} value={o}>
-                {t(`offers.${o}`)}
-              </option>
-            ))}
-          </select>
-        </Label>
         <Label text={t("currency")}>
           <input className={`${field} h-11 uppercase`} maxLength={3} value={value.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} />
         </Label>
-        <div className="sm:col-span-2">
-          <Label text={t("offerNotes")}>
-            <textarea className={`${field} py-2.5`} rows={3} maxLength={1500} value={value.offerNotes} placeholder={t("offerNotesPlaceholder")} onChange={(e) => set("offerNotes", e.target.value)} />
-          </Label>
-        </div>
       </div>
 
       <fieldset>
@@ -182,6 +254,8 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
           </ul>
         </fieldset>
       ) : null}
+        </div>
+      </details>
     </div>
   );
 }

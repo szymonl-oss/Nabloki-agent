@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { mainOption, withEdit, type Decision, type DecisionOption } from "@/lib/decisions";
+import { mainOption, tierLabel, withEdit, type Decision, type DecisionOption } from "@/lib/decisions";
 import { useUndo } from "./Undo";
 import type { OutreachAction } from "@/lib/outreach/actions";
 
@@ -237,7 +237,7 @@ export function DecisionView({
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           {item.creator ? (
             <p className="text-sm text-muted">
-              {[item.creator.email, item.creator.tier, item.creator.followers ? t("followers", { n: item.creator.followers.toLocaleString(pl ? "pl-PL" : "en-GB") }) : null].filter(Boolean).join(" · ")}
+              {[item.creator.email, `${pl ? "konto" : "account"} ${tierLabel(item.creator.tier, pl)}`, item.creator.followers ? t("followers", { n: item.creator.followers.toLocaleString(pl ? "pl-PL" : "en-GB") }) : null].filter(Boolean).join(" · ")}
             </p>
           ) : null}
 

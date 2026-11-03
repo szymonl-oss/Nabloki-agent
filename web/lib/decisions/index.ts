@@ -66,6 +66,17 @@ export type DecisionOptions = {
   clientApproval?: boolean;
 };
 
+/** Account size in plain words instead of "tier". */
+export function tierLabel(tier: Tier, pl: boolean) {
+  const labels: Record<Tier, [string, string]> = {
+    nano: ["nano, do 10 tys.", "nano, up to 10k"],
+    micro: ["mikro, 10–100 tys.", "micro, 10k–100k"],
+    mid: ["średnie, 100–500 tys.", "mid, 100k–500k"],
+    macro: ["duże, ponad 500 tys.", "large, 500k+"],
+  };
+  return labels[tier][pl ? 0 : 1];
+}
+
 const ROUTINE: Message["kind"][] = ["followup", "reminder", "stats_request", "invoice_request", "details_request"];
 
 const money = (amount: number, currency: string, locale: string) => {
@@ -108,7 +119,7 @@ function feeFacts(run: Run, deal: Deal, o: DecisionOptions) {
   const rate = deal.agreedRate ?? deal.proposedRate;
   const limit = s.rateLimits[deal.tier];
   if (rate) facts.push({ label: deal.agreedRate ? (pl ? "Uzgodniona stawka" : "Agreed fee") : pl ? "Stawka twórcy" : "Creator's fee", value: money(rate.amount, rate.currency, o.locale), warn: rate.amount > limit || rate.currency.toUpperCase() !== s.currency.toUpperCase() });
-  facts.push({ label: pl ? `Twój limit (${deal.tier})` : `Your limit (${deal.tier})`, value: money(limit, s.currency, o.locale) });
+  facts.push({ label: pl ? `Twój limit (konta ${tierLabel(deal.tier, pl)})` : `Your limit (${tierLabel(deal.tier, pl)} accounts)`, value: money(limit, s.currency, o.locale) });
   const t = typical(o.benchmarks, deal.tier, pl);
   if (t) facts.push({ label: t.note, value: t.value });
   return facts;
@@ -231,7 +242,7 @@ function escalationSummary(d: Deal, reason: string, s: OutreachSettings, inbound
 /** One sentence for a message waiting to be sent. */
 function messageSummary(d: Deal, m: Message, followers: number | null, inbound: string | null, verdict: string | null, held: boolean, pl: boolean) {
   const prefix = held ? (pl ? "Kontrola zatrzymała tę wiadomość. " : "The check held this message. ") : "";
-  const who = `${d.creatorName}${followers ? ` (${d.tier}, ${followers.toLocaleString(pl ? "pl-PL" : "en-GB")} ${pl ? "obserwujących" : "followers"})` : ""}`;
+  const who = `${d.creatorName}${followers ? ` (${followers.toLocaleString(pl ? "pl-PL" : "en-GB")} ${pl ? "obserwujących" : "followers"})` : ""}`;
   const kinds: Partial<Record<Message["kind"], [string, string]>> = {
     first: [`Pierwszy mail do ${who}.`, `First email to ${who}.`],
     followup: [`Follow-up do ${d.creatorName}: nie odpisał(a) na poprzedni mail.`, `Follow-up to ${d.creatorName}: no reply to the last email.`],
@@ -776,16 +787,16 @@ function replacementDecisions(run: Run, o: DecisionOptions): Decision[] {
       kind: "replacement",
       title: pl ? `Zamiast ${old.creatorName}: ${next.name}` : `Instead of ${old.creatorName}: ${next.name}`,
       summary: pl
-        ? `${old.creatorName} ${why[old.status]?.[0] ?? ""}. Na to miejsce proponuję ${next.name} (${next.tier}, dopasowanie ${next.fitScore}/100).`
-        : `${old.creatorName} ${why[old.status]?.[1] ?? ""}. In their place I suggest ${next.name} (${next.tier}, fit ${next.fitScore}/100).`,
+        ? `${old.creatorName} ${why[old.status]?.[0] ?? ""}. Na to miejsce proponuję ${next.name} (konto ${tierLabel(next.tier, pl)}, dopasowanie ${next.fitScore}/100).`
+        : `${old.creatorName} ${why[old.status]?.[1] ?? ""}. In their place I suggest ${next.name} (${tierLabel(next.tier, pl)} account, fit ${next.fitScore}/100).`,
       creator: { name: next.name, email: null, tier: next.tier, followers },
       body: null,
       bodyLabel: null,
       highlights: [],
-      facts: [{ label: pl ? "Tier" : "Tier", value: next.tier + (next.tier === old.tier ? (pl ? " (jak poprzednio)" : " (same as before)") : "") }, ...profile.facts],
+      facts: [{ label: pl ? "Wielkość konta" : "Account size", value: tierLabel(next.tier, pl) + (next.tier === old.tier ? (pl ? " (jak poprzednio)" : " (same as before)") : "") }, ...profile.facts],
       sources: [{ label: pl ? "Dlaczego szukamy zastępstwa" : "Why a replacement", text: `${old.creatorName} ${why[old.status]?.[pl ? 0 : 1] ?? old.status}.` }, ...profile.sources, ...evidenceSources(next, { emailSource: null } as Deal, pl)],
       flags: [],
-      recommendation: { text: pl ? `Najlepiej dopasowana osoba z planu w tym samym tierze (dopasowanie ${next.fitScore}/100).` : `The best fit left in the plan for the same tier (fit ${next.fitScore}/100).`, option: "approve" },
+      recommendation: { text: pl ? `Najlepiej dopasowana osoba z planu o podobnej wielkości konta (dopasowanie ${next.fitScore}/100).` : `The best fit left in the plan with a similar account size (fit ${next.fitScore}/100).`, option: "approve" },
       options: [
         {
           id: "approve",

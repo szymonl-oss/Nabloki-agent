@@ -150,7 +150,7 @@
     ]
   },
   "email": {
-    "eyebrow": "Negocjator",
+    "eyebrow": "Rozmowy z twórcami",
     "title": "Kiedy plan jest gotowy, agent sam pisze do twórców.",
     "subtitle": "Każdy mail nawiązuje do konkretnego posta. Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
     "to": "Do",
@@ -451,11 +451,11 @@
     "newRun": "Nowa marka"
   },
   "outreach": {
-    "title": "Negocjator",
+    "title": "Rozmowy z twórcami",
     "eyebrow": "Etapy 2–3 · Agent pracuje, Ty czuwasz",
     "backToPlan": "Wróć do planu kampanii",
-    "open": "Negocjator",
-    "handoff": "Przekaż do Negocjatora ({count})",
+    "open": "Rozmowy z twórcami",
+    "handoff": "Przekaż do rozmów ({count})",
     "handoffHint": "Oznacz 👍 twórców, do których agent ma napisać.",
     "demoNote": "Tryb demo: zamiast prawdziwej skrzynki twórcy odpowiadają automatycznie, a czas jest przyspieszony (doba to ok. 20 sekund).",
     "setup": {
@@ -479,33 +479,33 @@
       "limits": "Maksymalna stawka za post. Agent nie zgodzi się na więcej, tylko zapyta Ciebie",
       "currency": "Waluta",
       "tiers": {
-        "nano": "Nano",
-        "micro": "Mikro",
-        "mid": "Średni",
-        "macro": "Makro"
+        "nano": "Nano (do 10 tys.)",
+        "micro": "Mikro (10–100 tys.)",
+        "mid": "Średnie (100–500 tys.)",
+        "macro": "Duże (ponad 500 tys.)"
       },
       "dailyLimit": "Limit maili dziennie",
-      "vetoHours": "Okno weta (godziny)",
+      "vetoHours": "Czas na zatrzymanie (godziny)",
       "vetoHint": "Tyle masz czasu, żeby zatrzymać wiadomość, zanim wyjdzie.",
       "followUps": "Follow-upy (dni po pierwszym mailu)",
-      "autonomy": "Ile agent może zrobić sam",
+      "autonomy": "Kiedy agent pyta Cię o zdanie",
       "autonomyRows": {
         "first": "Pierwszy mail",
         "followUp": "Follow-upy",
         "reply": "Odpowiedzi w rozmowie"
       },
       "levels": {
-        "approve": "Czeka na akceptację",
-        "veto": "Okno weta",
-        "auto": "Sam"
+        "approve": "Zawsze pytaj mnie",
+        "veto": "Wyślij, chyba że zatrzymam",
+        "auto": "Wysyłaj od razu"
       },
-      "start": "Uruchom Negocjatora",
+      "start": "Zacznij rozmowy z twórcami",
       "starting": "Uruchamiam…",
       "save": "Zapisz ramy",
       "saved": "Zapisano",
       "errors": {
         "mailbox_not_configured": "Ten klient nie ma podłączonej skrzynki. Podłącz ją na stronie klienta w sekcji „Integracje” (Google, Microsoft albo SMTP).",
-        "generic": "Nie udało się uruchomić Negocjatora. Spróbuj ponownie.",
+        "generic": "Nie udało się zacząć rozmów. Spróbuj ponownie.",
         "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości.",
         "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce.",
         "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej."
@@ -514,14 +514,34 @@
       "typicalMarket": "Rynek: ok. {amount}",
       "limitsFromData": "Ustaw limity z danych agencji (górny kwartyl uzgodnionych stawek, rynek tam, gdzie danych jest mało)",
       "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych",
-      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, pierwsze maile wychodzą po 2-godzinnym oknie weta. Możesz od razu kliknąć „Uruchom Negocjatora” albo zmienić je niżej.",
+      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, a każda wiadomość poczeka na Twoje kliknięcie. Możesz od razu kliknąć „Zacznij rozmowy z twórcami” albo zmienić je niżej.",
       "faq": "Zapamiętane odpowiedzi",
       "faqHint": "Odpowiedzi, których udzieliłeś twórcom, gdy agent nie znał odpowiedzi. Agent używa ich przy takich samych pytaniach; jego odpowiedź nadal czeka na Twoją akceptację.",
       "faqRemove": "Usuń",
       "style": "Styl marki",
       "styleHint": "Agent uczy się z Twoich poprawek: gdy zmienisz jego tekst przed wysłaniem, zapisze tu krótką wskazówkę i będzie jej przestrzegał. Możesz je usuwać i dopisywać własne.",
       "stylePlaceholder": "np. Zwracamy się do twórców po imieniu, bez wykrzykników",
-      "styleAdd": "Dodaj"
+      "styleAdd": "Dodaj",
+      "q1": "Ile możesz zapłacić jednemu twórcy za publikację?",
+      "q1Hint": "Powyżej tych kwot agent od razu pyta Ciebie i daje gotowe warianty: {limits}. Dla mniejszych kont nie więcej niż typowo na rynku.",
+      "q2": "Co oferujesz twórcom?",
+      "q3": "Jak często chcesz zatwierdzać?",
+      "advanced": "Zaawansowane: nadawca, waluta, limity dla każdej wielkości konta, follow-upy, styl marki",
+      "presets": {
+        "always": {
+          "label": "Każdą wiadomość przed wysłaniem (zalecane)",
+          "hint": "Nic nie wyjdzie bez Twojego kliknięcia. Podobne sprawy zatwierdzasz pakietem."
+        },
+        "important": {
+          "label": "Pierwsze maile i odpowiedzi",
+          "hint": "Follow-upy wyjdą same po czasie na zatrzymanie; resztę zatwierdzasz."
+        },
+        "exceptions": {
+          "label": "Tylko wyjątki",
+          "hint": "Wiadomości wychodzą po czasie na zatrzymanie; pytamy przy stawkach, umowach, treściach i płatnościach."
+        },
+        "custom": "Masz własne ustawienia (w Zaawansowanych)."
+      }
     },
     "board": {
       "working": "Agent pracuje",
@@ -531,15 +551,15 @@
       "settings": "Ramy",
       "hideSettings": "Ukryj ramy",
       "stats": {
-        "queued": "W oknie weta",
+        "queued": "Czeka na wysłanie",
         "sentToday": "Wysłane dziś",
         "replies": "Odpowiedzi",
-        "needsYou": "Do Twojej decyzji",
+        "needsYou": "Do decyzji",
         "agreed": "Dogadani",
         "published": "Opublikowane"
       },
       "decisions": {
-        "title": "Do Twojej decyzji",
+        "title": "Do decyzji",
         "empty": "Nic nie czeka na Ciebie. Agent pracuje.",
         "heldTitle": "Sprawdź przed wysłaniem",
         "approveTitle": "Wiadomość czeka na akceptację",
@@ -563,13 +583,13 @@
         }
       },
       "veto": {
-        "title": "Okno weta",
+        "title": "Czeka na wysłanie",
         "subtitle": "Te wiadomości wyjdą same. Zatrzymaj, jeśli coś Ci nie pasuje.",
         "in": "wyjdzie za {time}",
         "now": "wychodzi teraz",
         "stop": "Zatrzymaj",
         "sendNow": "Wyślij teraz",
-        "empty": "Nic nie czeka w oknie weta."
+        "empty": "Nic nie czeka na wysłanie."
       },
       "deals": {
         "title": "Rozmowy",
@@ -591,7 +611,7 @@
         "ready": "Wiadomość gotowa",
         "contacted": "Czeka na odpowiedź",
         "replied": "W rozmowie",
-        "needs_you": "Do Twojej decyzji",
+        "needs_you": "Do decyzji",
         "agreed": "Dogadane",
         "declined": "Odmowa",
         "opted_out": "Wypisany",
@@ -600,7 +620,7 @@
       },
       "messageStatus": {
         "awaiting_approval": "Czeka na akceptację",
-        "scheduled": "W oknie weta",
+        "scheduled": "Czeka na wysłanie",
         "sent": "Wysłana",
         "cancelled": "Wstrzymana",
         "failed": "Błąd wysyłki",
@@ -624,7 +644,7 @@
         "portal": "Panel twórcy"
       },
       "log": {
-        "title": "Dziennik Negocjatora",
+        "title": "Dziennik agenta",
         "events": {
           "started": "Nowe rozmowy do poprowadzenia: {detail}",
           "contact_found": "Znalazłem publiczny kontakt: {detail}",
@@ -838,14 +858,14 @@
     "title": "Wyniki",
     "eyebrow": "Etap 4 · Analityk wyników",
     "open": "Wyniki",
-    "back": "Wróć do Negocjatora",
+    "back": "Wróć do rozmów",
     "totals": {
       "cost": "Koszt",
       "views": "Wyświetlenia",
       "orders": "Zamówienia z kodów",
       "revenue": "Przychód",
       "cpa": "Koszt zamówienia",
-      "roas": "Zwrot (ROAS)"
+      "roas": "Zwrot z wydatków"
     },
     "table": {
       "creator": "Twórca",
@@ -854,9 +874,9 @@
       "views": "Wyświetlenia",
       "orders": "Zamówienia",
       "revenue": "Przychód",
-      "cpm": "CPM",
+      "cpm": "Koszt 1000 wyświetleń",
       "cpa": "CPA",
-      "roas": "ROAS",
+      "roas": "Zwrot z wydatków",
       "label": "Ocena"
     },
     "empty": "Wyniki pojawią się po pierwszych publikacjach.",
@@ -989,7 +1009,7 @@
       "title": "Twoje kampanie",
       "empty": "Nie masz jeszcze kampanii. Wklej link powyżej, żeby zacząć.",
       "working": "Agent pracuje",
-      "needsYou": "Do Twojej decyzji: {count}",
+      "needsYou": "Do decyzji: {count}",
       "agreed": "Dogadani: {count}",
       "creators": "{campaigns} kampanie · {creators} twórców",
       "demo": "demo"
@@ -1035,7 +1055,7 @@
       "eyebrow": "Pulpit agencji",
       "title": "Dziś",
       "subtitle": "Co czeka na Ciebie, co agent zrobił i gdzie są kampanie.",
-      "decisions": "Do Twojej decyzji",
+      "decisions": "Do decyzji",
       "noDecisions": "Nic nie czeka. Agent zajmuje się resztą.",
       "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}}",
       "questions": "Agent ma pytania do planu",
@@ -1118,14 +1138,14 @@
       "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}} do decyzji",
       "agreed": "dogadani: {count}",
       "settings": "Domyślne ramy negocjacji",
-      "settingsSet": "Zapisane. Negocjator użyje ich w każdej kampanii tego klienta.",
-      "settingsDefault": "Stawki, limity i autonomia, z których negocjator startuje dla tego klienta.",
+      "settingsSet": "Zapisane. Agent użyje ich w każdej kampanii tego klienta.",
+      "settingsDefault": "Stawki, limity i to, kiedy agent pyta o zdanie, z których startują kampanie tego klienta.",
       "saveSettings": "Zapisz ramy",
       "saved": "Zapisano",
       "contentApproval": "Klient akceptuje treści przed publikacją",
       "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie.",
       "eyebrowBrand": "Twoja marka",
-      "settingsDefaultBrand": "Stawki, limity i autonomia, z których negocjator startuje w Twoich kampaniach."
+      "settingsDefaultBrand": "Stawki, limity i to, kiedy agent pyta o zdanie, z których startują Twoje kampanie."
     },
     "team": {
       "title": "Zespół",
@@ -1344,7 +1364,7 @@
         "url": "Adres strony lub sklepu",
         "urlHint": "Agent przeanalizuje stronę: produkty, ton marki i klientów.",
         "color": "Kolor marki (strona dla twórców i raporty)",
-        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do Negocjatora”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty."
+        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do rozmów”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty."
       }
     },
     "gettingStarted": {
@@ -1374,18 +1394,18 @@
         },
         "mailbox": {
           "title": "Podłącz skrzynkę",
-          "hint": "Negocjator pisze z adresu klienta"
+          "hint": "Agent pisze do twórców z adresu klienta"
         }
       }
     },
     "integrations": {
       "titleClient": "Integracje klienta",
       "titleAgency": "Integracje agencji",
-      "subtitleClient": "Skrzynka, z której Negocjator pisze w imieniu tej marki, i jej sklep. Bez własnych ustawień klient korzysta z domyślnych agencji.",
-      "subtitleAgency": "Domyślna skrzynka i sklep dla klientów bez własnych oraz gdzie wysyłać powiadomienia „Do Twojej decyzji”.",
+      "subtitleClient": "Skrzynka, z której agent pisze w imieniu tej marki, i jej sklep. Bez własnych ustawień klient korzysta z domyślnych agencji.",
+      "subtitleAgency": "Domyślna skrzynka i sklep dla klientów bez własnych oraz gdzie wysyłać powiadomienia „Do decyzji”.",
       "noSecretKey": "Administrator musi ustawić NABLOKI_SECRET_KEY w ustawieniach środowiska, żeby bezpiecznie zapisywać hasła i tokeny.",
       "mailbox": "Skrzynka e-mail",
-      "mailboxHint": "Brak skrzynki: Negocjator nie wyśle maili do twórców.",
+      "mailboxHint": "Brak skrzynki: agent nie wyśle maili do twórców.",
       "shopifyHint": "Opcjonalnie: kody rabatowe, zamówienia produktów dla twórców i sprzedaż z kodów.",
       "notify": "Powiadomienia",
       "notifyHint": "Slack i/lub e-mail, gdy coś czeka na decyzję.",
@@ -1460,7 +1480,7 @@
       },
       "managed": "Bez podłączonej skrzynki agent pisze z adresu <b>{address}</b>, a odpowiedzi twórców trafiają prosto do aplikacji. Własna skrzynka (Google, Microsoft, SMTP) ma pierwszeństwo.",
       "titleBrand": "Integracje marki",
-      "subtitleBrand": "Skrzynka, z której Negocjator pisze w imieniu marki, i Twój sklep.",
+      "subtitleBrand": "Skrzynka, z której agent pisze w imieniu marki, i Twój sklep.",
       "mailboxManagedHint": "Agent pisze z adresu Nabloki: {address}"
     },
     "collabs": {
@@ -1482,7 +1502,7 @@
       "decisions": "Do decyzji",
       "showClosed": "Pokaż zakończone",
       "emptyTitle": "Jeszcze nie ma współprac",
-      "empty": "Współprace pojawią się tutaj, gdy przekażesz twórców Negocjatorowi w dowolnej kampanii.",
+      "empty": "Współprace pojawią się tutaj, gdy przekażesz twórców do rozmów w dowolnej kampanii.",
       "phases": {
         "contact": "Kontakt",
         "negotiation": "Negocjacje",
@@ -1677,7 +1697,7 @@
     "rates": {
       "eyebrow": "Agencja",
       "title": "Stawki i wyniki",
-      "subtitle": "Ile płacicie twórcom i co z tego macie, policzone z Waszych współprac. Tam, gdzie macie mniej niż 3 uzgodnione współprace w danym tierze, pokazujemy orientacyjną stawkę rynkową.",
+      "subtitle": "Ile płacicie twórcom i co z tego macie, policzone z Waszych współprac. Tam, gdzie macie mniej niż 3 uzgodnione współprace dla danej wielkości konta, pokazujemy orientacyjną stawkę rynkową.",
       "currency": "Waluta",
       "platform": "Platforma",
       "allPlatforms": "Wszystkie platformy",
@@ -1685,23 +1705,23 @@
       "stats": {
         "collaborations": "Uzgodnione współprace",
         "withResults": "Z wynikami",
-        "roas": "Zwrot ze sprzedaży (ROAS)"
+        "roas": "Zwrot z wydatków (sprzedaż z kodów)"
       },
-      "empty": "Nie macie jeszcze uzgodnionych współprac w tej walucie. Poniżej orientacyjne stawki rynkowe; tabela wypełni się sama, gdy Negocjator zacznie domykać rozmowy.",
+      "empty": "Nie macie jeszcze uzgodnionych współprac w tej walucie. Poniżej orientacyjne stawki rynkowe; tabela wypełni się sama, gdy agent zacznie domykać rozmowy.",
       "table": {
-        "tier": "Tier",
+        "tier": "Wielkość konta",
         "typical": "Typowa stawka za post",
         "range": "Zakres (środkowa połowa)",
         "asked": "Oczekiwania twórców",
         "views": "Wyświetlenia / post",
-        "cpm": "CPM",
-        "roas": "ROAS"
+        "cpm": "Koszt 1000 wyświetleń",
+        "roas": "Zwrot z wydatków"
       },
       "source": {
         "agency": "Wasze dane · {n}",
         "market": "Szacunek rynkowy"
       },
-      "note": "Stawki rynkowe są orientacyjne (polski rynek, za post) i służą tylko jako punkt wyjścia. ROAS liczymy ze sprzedaży z kodów rabatowych (Shopify), wyświetlenia z danych platform lub od twórców."
+      "note": "Stawki rynkowe są orientacyjne (polski rynek, za post) i służą tylko jako punkt wyjścia. Zwrot z wydatków liczymy ze sprzedaży z kodów rabatowych (Shopify), wyświetlenia z danych platform lub od twórców."
     },
     "offer": {
       "title": "Budżet i prognoza dla klienta",
@@ -1723,7 +1743,7 @@
         "market": "rynek"
       },
       "basis": "Źródła: {sources}. Zasięg to przedział (±40%), nie obietnica.",
-      "marketTiers": "Dla tierów {tiers} użyliśmy szacunków rynkowych.",
+      "marketTiers": "Dla kont {tiers} użyliśmy szacunków rynkowych.",
       "showToClient": "Pokaż budżet i prognozę klientowi w linku",
       "save": "Zapisz",
       "saved": "Zapisano",

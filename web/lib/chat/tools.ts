@@ -172,12 +172,12 @@ const rawTools = {
         mailbox_not_configured: ["brak skrzynki do wysyłki (podłącz ją w Integracjach)", "no mailbox to send from (connect one in Integrations)"],
       };
       const reason = why[(err as Error).message] ?? [(err as Error).message, (err as Error).message];
-      return t(ctx, `Nie udało się uruchomić Negocjatora: ${reason[0]}.`, `Couldn't start the Negotiator: ${reason[1]}.`);
+      return t(ctx, `Nie udało się zacząć rozmów: ${reason[0]}.`, `Couldn't start the conversations: ${reason[1]}.`);
     }
     return t(
       ctx,
-      `Przekazano Negocjatorowi: ${creators.map((c) => c.name).join(", ")}. Pierwsze maile wychodzą według ram (okno weta lub akceptacja).`,
-      `Handed over to the Negotiator: ${creators.map((c) => c.name).join(", ")}. First emails follow your limits (veto window or approval).`,
+      `Przekazano do rozmów: ${creators.map((c) => c.name).join(", ")}. Pierwsze maile poczekają na Twoją akceptację w „Do decyzji” (albo wyjdą zgodnie z Twoimi ustawieniami).`,
+      `Conversations started with: ${creators.map((c) => c.name).join(", ")}. First emails wait for your approval in "To decide" (or follow your settings).`,
     );
   },
 
@@ -186,7 +186,7 @@ const rawTools = {
     input: { tier: "nano" | "micro" | "mid" | "macro" | null; maxFee: number | null; dailyLimit: number | null; vetoHours: number | null },
   ) {
     const run = (await getRun(ctx.runId))!;
-    if (!run.outreach) return t(ctx, "Negocjator jeszcze nie działa w tej kampanii.", "The Negotiator isn't running in this campaign yet.");
+    if (!run.outreach) return t(ctx, "Rozmowy z twórcami jeszcze nie ruszyły w tej kampanii.", "Conversations with creators haven't started in this campaign yet.");
     const s = structuredClone(run.outreach.settings);
     if (input.tier && input.maxFee !== null) s.rateLimits[input.tier] = Math.max(0, input.maxFee);
     if (input.dailyLimit !== null) s.dailyLimit = Math.min(200, Math.max(1, Math.round(input.dailyLimit)));
@@ -216,7 +216,7 @@ const rawTools = {
       await applyAction(ctx.runId, { action: "pause" });
       return t(ctx, "Wstrzymano całą wysyłkę.", "All sending paused.");
     } catch (err) {
-      return err instanceof ActionError ? t(ctx, "Negocjator nie działa w tej kampanii.", "The Negotiator isn't running here.") : String(err);
+      return err instanceof ActionError ? t(ctx, "Rozmowy z twórcami nie ruszyły w tej kampanii.", "Conversations haven't started here.") : String(err);
     }
   },
 
@@ -225,7 +225,7 @@ const rawTools = {
       await applyAction(ctx.runId, { action: "resume" });
       return t(ctx, "Wznowiono pracę.", "Resumed.");
     } catch (err) {
-      return err instanceof ActionError ? t(ctx, "Negocjator nie działa w tej kampanii.", "The Negotiator isn't running here.") : String(err);
+      return err instanceof ActionError ? t(ctx, "Rozmowy z twórcami nie ruszyły w tej kampanii.", "Conversations haven't started here.") : String(err);
     }
   },
 
@@ -386,7 +386,7 @@ const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl
         : ["Dobieram nowych twórców", "Finding new creators"],
   add_creators: (i) => [`Szukam twórców (${i.count})`, `Finding creators (${i.count})`],
   vote: (i) => [`Oznaczam: ${i.name}`, `Marking: ${i.name}`],
-  hand_over: () => ["Przekazuję twórców Negocjatorowi", "Handing creators to the Negotiator"],
+  hand_over: () => ["Przekazuję twórców do rozmów", "Starting conversations with creators"],
   update_limits: () => ["Zmieniam ramy negocjacji", "Updating negotiation limits"],
   pause: () => ["Wstrzymuję wysyłkę", "Pausing sending"],
   resume: () => ["Wznawiam wysyłkę", "Resuming sending"],
