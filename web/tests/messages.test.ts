@@ -16,6 +16,27 @@ describe("interface texts", () => {
     }
   });
 
+  it("the other languages translate what outsiders see in full, and never break a placeholder", () => {
+    // Creators (hub), clients (share page, report) and visitors (landing page) get their language in full;
+    // the rest of the app falls back to English until it's translated.
+    const FULL = ["meta", "nav", "hero", "integrations", "vs", "how", "features", "email", "pricing", "faq", "cta", "footer", "portal", "share", "report"];
+    const en = load("en");
+    const enKeys = new Set(keys(en));
+    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join(",");
+    const get = (o: unknown, key: string) => key.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown>)?.[k], o);
+    for (const lang of ["de", "es", "fr", "it", "pt", "nl"]) {
+      const msgs = load(lang);
+      const own = keys(msgs);
+      expect(own.filter((k) => !enKeys.has(k)), `${lang} has keys English doesn't`).toEqual([]);
+      for (const ns of FULL) expect(keys(en[ns], `${ns}.`).filter((k) => !own.includes(k)), `${lang} misses in ${ns}`).toEqual([]);
+      for (const k of own) {
+        const a = get(en, k);
+        const b = get(msgs, k);
+        if (typeof a === "string") expect(placeholders(String(b)), `${lang}: ${k}`).toBe(placeholders(a));
+      }
+    }
+  });
+
   it("every agent log event has a label", () => {
     const src = readFileSync(path.join(__dirname, "..", "lib", "outreach", "schemas.ts"), "utf8");
     const block = src.slice(src.indexOf("export type OutreachEvent = {"), src.indexOf("dealId?: string;", src.indexOf("export type OutreachEvent = {")));

@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
 import { requireClient, requireWorkspace } from "@/lib/auth/access";
 import { accessForWorkspace, BRAND_TRIAL } from "@/lib/billing";
@@ -15,7 +16,7 @@ const schema = z.object({
   clientId: z.string().max(64).optional(),
   url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url").optional(),
   brief: z.string().trim().max(4000).default(""),
-  locale: z.enum(["pl", "en"]).default("pl"),
+  locale: contentLocale(),
   /** The brief came from the chat prompt: start the conversation with it. */
   fromPrompt: z.boolean().default(false),
 });

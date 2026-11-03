@@ -303,6 +303,12 @@ export function DecisionView({
                   <Marked text={item.body} marks={item.highlights} />
                 </pre>
               )}
+              {item.translation && !editing ? (
+                <div className="mt-2 rounded-xl border border-violet/30 bg-violet/[0.06] p-3 text-sm">
+                  <p className="text-xs text-subtle">{item.translation.note}</p>
+                  {item.translation.text ? <p className="mt-1 whitespace-pre-wrap break-words leading-relaxed">{item.translation.text}</p> : null}
+                </div>
+              ) : null}
               {editable && editable.edit && !editing ? (
                 <button
                   type="button"

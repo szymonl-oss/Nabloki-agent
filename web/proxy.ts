@@ -9,7 +9,7 @@ const SESSION_COOKIE = "nabloki_session";
 export default function proxy(request: NextRequest) {
   // Fast path: no session cookie on an app page → sign-in page. The API checks the session itself.
   const { pathname, search } = request.nextUrl;
-  const app = /^\/(pl|en)\/app(\/|$)/.exec(pathname);
+  const app = /^\/(pl|en|de|es|fr|it|pt|nl)\/app(\/|$)/.exec(pathname);
   if (app && !request.cookies.get(SESSION_COOKIE)) {
     const url = new URL(`/${app[1]}/login`, request.url);
     url.searchParams.set("next", pathname + search);

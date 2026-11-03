@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { requireWorkspace } from "@/lib/auth/access";
 import { AGENCY_PLANS, billingEnabled, billingOf, PLANS } from "@/lib/billing";
 import { workspaceKind } from "@/lib/workspace";
 import { createCheckout, priceFor } from "@/lib/billing/stripe";
 
-const schema = z.object({ plan: z.enum(PLANS), interval: z.enum(["month", "year"]).default("month"), locale: z.enum(["pl", "en"]).default("pl") });
+const schema = z.object({ plan: z.enum(PLANS), interval: z.enum(["month", "year"]).default("month"), locale: contentLocale() });
 
 /** Starts Stripe Checkout for a plan (owners only). */
 export async function POST(request: Request) {

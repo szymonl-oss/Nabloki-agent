@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { currentUser, sendVerification } from "@/lib/auth";
 import { rateLimit } from "@/lib/guard";
 
-const schema = z.object({ locale: z.enum(["pl", "en"]).default("pl") });
+const schema = z.object({ locale: contentLocale() });
 
 /** Sends the confirmation link again (a few times an hour). */
 export async function POST(request: Request) {

@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "title": "Nabloki: de AI-agent voor influencermarketing voor bureaus",
+    "description": "Bedien meer klanten zonder je team te laten groeien. Beschrijf een campagne in de chat en de agent maakt het plan, vindt creators, onderhandelt en haalt de goedkeuring van je klant op."
+  },
+  "nav": {
+    "how": "Zo werkt het",
+    "features": "Functies",
+    "pricing": "Prijzen",
+    "faq": "FAQ",
+    "cta": "Toegang aanvragen",
+    "menu": "Menu",
+    "close": "Sluiten",
+    "language": "Taal",
+    "app": "Proberen",
+    "login": "Inloggen",
+    "ctaOpen": "Aanmelden"
+  },
+  "hero": {
+    "badge": "Voor merken, webshops en bureaus",
+    "titleA": "Influencermarketing die vanzelf loopt.",
+    "titleB": "Jij keurt alleen goed.",
+    "subtitle": "Beschrijf een campagne in de chat en de agent vindt creators met gecontroleerde cijfers, schrijft ze aan, onderhandelt over tarieven en houdt contracten, content en resultaten bij. Belangrijke beslissingen blijven bij jou: afspraken, contracten en betalingen.",
+    "ctaPrimary": "Toegang aanvragen",
+    "ctaSecondary": "Bekijk hoe het werkt",
+    "note": "Toegang alleen op uitnodiging. Heb je al een account?",
+    "login": "Inloggen",
+    "ctaOpen": "Gratis account maken",
+    "noteOpen": "14 dagen gratis, geen creditcard. Heb je al een account?"
+  },
+  "integrations": {
+    "label": "Werkt waar je al werkt"
+  },
+  "vs": {
+    "eyebrow": "Je bureau nu vs met Nabloki",
+    "title": "Minder handwerk per klant. Meer klanten per persoon.",
+    "dashboardLabel": "Een typisch bureauproces",
+    "agentLabel": "Met Nabloki",
+    "rows": [
+      {
+        "dashboard": "Een strategie voor een nieuwe klant kost een week",
+        "agent": "Een campagneplan uit een prompt in een paar minuten, verfijnd in de chat"
+      },
+      {
+        "dashboard": "Een junior scrollt door honderden profielen",
+        "agent": "Creators gekozen per campagne, met de reden en de bron van elk cijfer"
+      },
+      {
+        "dashboard": "Een presentatie voor de klant, feedback per e-mail, nog een versie",
+        "agent": "Een link in jouw kleuren: de klant klikt 👍/👎, de agent past het plan aan"
+      },
+      {
+        "dashboard": "Benaderen en opvolgen in een spreadsheet",
+        "agent": "De agent schrijft, antwoordt en onderhandelt binnen de grenzen die jij stelt"
+      },
+      {
+        "dashboard": "Een rapport aan het eind van de maand in elkaar gezet",
+        "agent": "Resultaten, kortingscodes en ROAS meteen bijgehouden"
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "Zo werkt het",
+    "title": "Van prompt tot rapport. Jij houdt toezicht, de agent werkt.",
+    "subtitle": "Elke klant heeft een eigen briefing, grenzen en campagnes. De agent stopt alleen waar een mens moet beslissen.",
+    "steps": [
+      {
+        "tag": "01 · Prompt",
+        "title": "Beschrijf de campagne in je eigen woorden",
+        "body": "„Black Friday, € 10.000, TikTok + IG, micro-creators.” De agent kent de vaste briefing en de geschiedenis van de klant, dus je hoeft niets te herhalen.",
+        "mock": [
+          "Klant: Lumi Skin",
+          "Budget: € 10.000",
+          "Platforms: TikTok, Instagram"
+        ]
+      },
+      {
+        "tag": "02 · Live plan",
+        "title": "Het plan groeit naast de chat",
+        "body": "Merkanalyse, meerdere concepten en creators van 5 platforms. Verfijn met instructies („gedurfder”, „zoek 5 micro-creators”) of met een duim.",
+        "mock": [
+          "Concepten: 3",
+          "Creators in het plan: 24",
+          "Ronde 2 klaar"
+        ]
+      },
+      {
+        "tag": "03 · Goedkeuring van de klant",
+        "title": "Je klant keurt goed via een link",
+        "body": "Een pagina met het logo en de kleuren van je bureau, zonder account. De klant geeft 👍/👎 en reageert; de agent verwerkt het in de volgende ronde. Prijzen alleen als je wilt.",
+        "mock": [
+          "Klant: 👍 5 · 👎 1",
+          "Reacties: 2",
+          "Verwerkt in ronde 3"
+        ]
+      },
+      {
+        "tag": "04 · Uitvoering",
+        "title": "Onderhandeling, productie en resultaten",
+        "body": "De agent benadert creators, onderhandelt binnen je grenzen, maakt contracten en briefings, controleert content en volgt resultaten. Contracten, betalingen en alles buiten de grenzen gaan naar een mens.",
+        "mock": [
+          "Gesprekken: 18 · afgesproken: 7",
+          "Wacht op jou: 2",
+          "ROAS: 3,4×"
+        ]
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "Functies",
+    "title": "Gemaakt voor bureaus met veel klanten tegelijk.",
+    "items": [
+      {
+        "title": "Jij bepaalt hoeveel de agent zelf doet",
+        "body": "Stel per klant tariefbandbreedtes, daglimieten en zelfstandigheid in: elk bericht wacht op goedkeuring, gaat na een vetotermijn de deur uit of wordt zelf verstuurd.",
+        "levels": [
+          "Goedkeuring",
+          "Vetotermijn",
+          "Automatisch"
+        ]
+      },
+      {
+        "title": "Een chat in plaats van formulieren",
+        "body": "Typ wat er moet veranderen en de preview ernaast past zich meteen aan. De knoppen blijven; de chat is gewoon sneller."
+      },
+      {
+        "title": "Geld gaat altijd via een mens",
+        "body": "De agent keurt nooit contracten, betalingen of tarieven boven je grenzen goed. Hij toont ze in de chat als kaarten om op te klikken."
+      },
+      {
+        "title": "Een goedkeuringslink in jouw kleuren",
+        "body": "Je klant ziet het plan met het logo en de kleur van je bureau, niet de onze. Interne notities, e-mails en afgewezen ideeën blijven bij jou."
+      },
+      {
+        "title": "Klanten, team en geheugen",
+        "body": "Elke klant heeft een vaste briefing, onderhandelingsgrenzen en een campagnegeschiedenis. De agent onthoudt wat elke klant goed vond, en het hele team ziet hetzelfde werk."
+      },
+      {
+        "title": "Van prompt tot rapport",
+        "body": "Eén plek voor het hele proces, voor elke klant. Het dashboard toont alleen wat op jouw beslissing wacht."
+      }
+    ],
+    "digestLabel": "Wie het werk doet",
+    "digestSample": [
+      "Strateeg: merkanalyse, campagneconcepten en creators van 5 platforms.",
+      "Chatdirigent: maakt van je instructies wijzigingen in het plan.",
+      "Onderhandelaar: benaderen, opvolgen en onderhandelen binnen je bandbreedtes.",
+      "Producent: contract, product, kortingscode, briefing en contentcontrole.",
+      "Analist: resultaten na 1, 7 en 30 dagen, verkoop via codes en ROAS."
+    ]
+  },
+  "email": {
+    "eyebrow": "Gesprekken met creators",
+    "title": "Zodra het plan klaar is, schrijft de agent de creators zelf aan.",
+    "subtitle": "Elke e-mail verwijst naar een concrete post. Ga met je muis over de gemarkeerde regel om te zien waar de agent die vandaan heeft.",
+    "to": "Aan",
+    "toValue": "ola@example-creator.com",
+    "subject": "Onderwerp",
+    "subjectValue": "Je ochtendroutine-reel van 14 oktober",
+    "greeting": "Hoi Ola,",
+    "before": "ik zag je reel waarin ",
+    "highlight": "je de ingrediënten van zonnebrand uitlegt en zegt dat niemand het goed doet voor gevoelige, snel rode huid",
+    "after": ". Precies daarvoor hebben we onze crème gemaakt en we sturen je er graag een, zonder verplichtingen. Bevalt hij je, dan praten we over samenwerken op jouw voorwaarden.",
+    "signature": "Kate, Example Brand",
+    "sourceLabel": "Waar dit vandaan komt",
+    "sourcePost": "Reel · 14 oktober",
+    "sourceText": "„Ik heb 9 SPF-crèmes getest op snel rode huid. Spoiler: geen enkele is perfect…”",
+    "sourceStats": "48K weergaven · 6,1% ER",
+    "example": "Voorbeeldgegevens, gemaakt voor deze demo"
+  },
+  "pricing": {
+    "eyebrow": "Prijzen",
+    "title": "Je betaalt voor je merk of je aantal klanten, niet per gebruiker.",
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "yearlyBadge": "2 maanden gratis",
+    "perMonth": "/ mnd",
+    "billedYearly": "jaarlijks gefactureerd",
+    "popular": "Meest gekozen",
+    "cta": "Toegang aanvragen",
+    "note": "Early-accessprijzen, excl. btw. Je hele bureauteam zonder meerkosten.",
+    "plans": [
+      {
+        "name": "Studio",
+        "description": "Voor een boutiquebureau of een team binnen een full-servicebureau.",
+        "features": [
+          "Tot 5 klanten",
+          "Chat + live preview",
+          "Strateeg, Onderhandelaar, Producent en Resultaten",
+          "Goedkeuringslink voor klanten",
+          "Onbeperkt teamleden"
+        ]
+      },
+      {
+        "name": "Agency",
+        "description": "Voor bureaus die influencermarketing doen voor veel merken.",
+        "features": [
+          "Tot 20 klanten",
+          "Alles uit Studio",
+          "Je logo en kleuren op de klantpagina",
+          "Standaard onderhandelingsgrenzen per klant",
+          "Meldingen via Slack en e-mail"
+        ]
+      },
+      {
+        "name": "Network",
+        "description": "Voor netwerken en bureaugroepen.",
+        "features": [
+          "Onbeperkt klanten",
+          "Alles uit Agency",
+          "Eigen domein voor klantlinks (binnenkort)",
+          "Gecontroleerde leverancier van creatordata (binnenkort)",
+          "Voorrang bij support en onboarding"
+        ]
+      }
+    ],
+    "brandPlan": {
+      "name": "Brand",
+      "description": "Voor een bedrijf of webshop met eigen campagnes.",
+      "features": [
+        "Je merk en zijn campagnes",
+        "Strateeg, Onderhandelaar, Producent en Resultaten",
+        "Gecontroleerde creatorcijfers (Instagram, TikTok, YouTube)",
+        "Samenwerkingsportaal voor creators",
+        "Je hele team zonder meerkosten"
+      ]
+    },
+    "forBrands": "Voor merken en webshops",
+    "forAgencies": "Voor bureaus",
+    "ctaOpen": "Gratis beginnen"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Vragen die bureaus ons stellen",
+    "items": [
+      {
+        "q": "Heeft mijn klant een account nodig?",
+        "a": "Nee. Je stuurt een link naar het plan in de kleuren van je bureau. De klant beoordeelt campagnes en creators met een duim en laat reacties achter. Je kunt de link altijd uitzetten, en prijzen verschijnen alleen als jij dat wilt."
+      },
+      {
+        "q": "Wat ziet de klant wel en niet?",
+        "a": "De klant ziet het merk, de campagnes, de voorgestelde creators en (optioneel) budgetten en resultaten. Niet je notities, stemmen, afgewezen ideeën, de e-mails van creators of gesprekken."
+      },
+      {
+        "q": "Keurt de agent zelf contracten of betalingen goed?",
+        "a": "Nee. Contracten, betalingen, tarieven boven je grenzen en alles buiten de afspraken wacht altijd op een mens. De agent toont ze in de chat als kaarten met een knop."
+      },
+      {
+        "q": "Hoeveel mensen van mijn bureau kunnen Nabloki gebruiken?",
+        "a": "Zoveel als je wilt. De eigenaar nodigt het team uit en iedereen ziet dezelfde klanten en campagnes. Je betaalt per klant, niet per gebruiker."
+      },
+      {
+        "q": "Waar komen creators en cijfers vandaan?",
+        "a": "De agent zoekt op het web naar creators op YouTube, TikTok, Instagram, Facebook en X. YouTube-kanalen worden bevestigd via de officiële API; andere cijfers zijn gemarkeerd als schattingen om te controleren. Hij toont alleen profielen die hij echt heeft gevonden."
+      },
+      {
+        "q": "Wat is het verschil met Modash of HypeAuditor?",
+        "a": "Dat zijn databases met een dashboard: je krijgt een lijst om door te nemen. Nabloki doet het werk, van plan en creatorselectie via goedkeuring van de klant en onderhandeling tot de resultaten. De beslissingen houd jij."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Geef het werk aan de agent. Houd de beslissingen.",
+    "subtitle": "Onze eerste bureaus begeleiden we persoonlijk. Laat je gegevens achter en we sturen je een uitnodiging.",
+    "email": "Zakelijk e-mailadres",
+    "emailPlaceholder": "jij@bureau.nl",
+    "brand": "Bureau",
+    "brandPlaceholder": "bijv. Wave Studio",
+    "role": "Wie ben je?",
+    "roles": {
+      "brand": "D2C-merk",
+      "agency": "Bureau",
+      "other": "Anders"
+    },
+    "submit": "Toegang aanvragen",
+    "submitting": "Opslaan…",
+    "success": "Bedankt! We nemen contact op met een uitnodiging voor je bureau.",
+    "errorEmail": "Vul een geldig e-mailadres in.",
+    "errorGeneric": "Er ging iets mis. Probeer het zo nog eens.",
+    "consent": "We gebruiken je e-mail alleen om contact op te nemen over Nabloki. Afmelden met één klik.",
+    "subtitleOpen": "Maak een account en beschrijf je eerste campagne. De agent begint met een analyse van je website en je ziet de eerste creators binnen een paar minuten.",
+    "signupBrand": "Account voor een merk",
+    "signupAgency": "Account voor een bureau"
+  },
+  "footer": {
+    "tagline": "De AI-agent voor influencermarketing voor bureaus.",
+    "rights": "Alle rechten voorbehouden.",
+    "privacy": "Privacy",
+    "contact": "Contact",
+    "terms": "Voorwaarden"
+  },
+  "portal": {
+    "title": "Samenwerkingsportaal",
+    "eyebrow": "Samenwerkingsportaal",
+    "hello": "Hoi {name}!",
+    "intro": "Alles over je samenwerking met {brand} ({campaign}) op één plek: adres, contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken.",
+    "closed": "Deze samenwerking is afgerond. Wil je nog iets toevoegen, stuur ons dan hieronder een bericht.",
+    "notFound": "Deze link werkt niet",
+    "notFoundHint": "Misschien is hij vervangen. Vraag het team om de actuele link naar je portaal.",
+    "formats": "Formaat: {formats}",
+    "facts": {
+      "fee": "Vergoeding",
+      "gifting": "Producten (gifting)",
+      "code": "Je kortingscode",
+      "draftDue": "Concept uiterlijk",
+      "publishDue": "Posten uiterlijk"
+    },
+    "state": {
+      "done": "Klaar",
+      "you": "Jouw beurt",
+      "us": "Bij ons",
+      "later": "Later"
+    },
+    "details": {
+      "title": "Verzendadres",
+      "hint": "Laat ons weten waar we de producten naartoe sturen en, als je wilt, wanneer je het liefst post.",
+      "address": "Adres (volledige naam, straat, postcode, plaats, telefoon voor de koerier)",
+      "addressPlaceholder": "Anna de Vries\nVoorbeeldstraat 1\n1011 AB Amsterdam\n+31 6 00000000",
+      "date": "Gewenste postdatum (optioneel)",
+      "save": "Adres opslaan",
+      "update": "Adres bijwerken",
+      "locked": "Het pakket is al onderweg, dus het adres kan hier niet meer worden gewijzigd. Stuur ons een bericht als er iets veranderd is."
+    },
+    "contract": {
+      "title": "Contract",
+      "text": "Contracttekst",
+      "agree": "Ik heb het contract gelezen en ga akkoord met de voorwaarden.",
+      "accept": "Contract accepteren",
+      "accepted": "Contract geaccepteerd. Tekst tonen",
+      "preparing": "We maken het contract klaar. Het verschijnt hier en in je mailbox.",
+      "afterDetails": "We maken het contract zodra je je adres hebt ingevuld.",
+      "afterVisit": "We maken het contract zodra je een bezoektijd hebt gekozen."
+    },
+    "brief": {
+      "title": "Briefing",
+      "later": "De briefing verschijnt zodra het contract is geaccepteerd.",
+      "link": "Je link",
+      "linkHint": "Zet hem in je bio, beschrijving of story: zo zien we wie via jou komt.",
+      "access": "Je toegang"
+    },
+    "draft": {
+      "title": "Concept ter goedkeuring",
+      "label": "Plak de tekst of een link naar je concept (Google Drive, WeTransfer, een privélink naar de video)",
+      "newVersion": "Nieuwe versie van het concept",
+      "placeholder": "https://… of de caption en het script",
+      "send": "Concept versturen",
+      "feedback": "Onze feedback",
+      "history": "Verstuurde versies ({count})",
+      "status": {
+        "not_yet": "Je stuurt het concept na de briefing.",
+        "waiting": "",
+        "submitted": "Bedankt! We bekijken het concept en laten snel van ons horen.",
+        "client": "Het concept ligt bij het merk ter goedkeuring. We laten het je weten zodra ze reageren.",
+        "changes": "",
+        "approved": "Concept goedgekeurd. Je kunt posten zoals gepland."
+      }
+    },
+    "publish": {
+      "title": "Publicatie",
+      "hint": "Zodra het online staat, plak je de link naar de post of video. Deadline: {date}.",
+      "url": "Link naar de post",
+      "send": "Link versturen",
+      "later": "Je voegt de link toe nadat het concept is goedgekeurd."
+    },
+    "stats": {
+      "title": "Statistieken",
+      "hint": "Vul de cijfers uit je inzichten in (bijv. na 7 dagen). Je kunt ze vaker toevoegen.",
+      "views": "Weergaven",
+      "likes": "Likes",
+      "comments": "Reacties",
+      "send": "Statistieken versturen"
+    },
+    "invoice": {
+      "title": "Factuur",
+      "hint": "Upload je factuur van {amount}. We betalen binnen 14 dagen.",
+      "file": "Bestand (PDF, PNG of JPG, tot 4 MB)",
+      "tooBig": "Het bestand is te groot (max. 4 MB).",
+      "note": "Notitie (optioneel)",
+      "notePlaceholder": "bijv. factuurnummer of „per e-mail verstuurd”",
+      "send": "Factuur versturen",
+      "status": {
+        "later": "Je factureert nadat de post online staat.",
+        "received": "We hebben je factuur {file} ontvangen. Betaling binnen 14 dagen.",
+        "paid": "Betaald. Bedankt!",
+        "not_needed": "Geen factuur nodig."
+      }
+    },
+    "messages": {
+      "title": "Bericht aan het team",
+      "label": "Vraag of informatie",
+      "placeholder": "Laat weten wat je nodig hebt",
+      "send": "Versturen",
+      "history": "Hele gesprek ({count})",
+      "you": "Jij"
+    },
+    "errors": {
+      "generic": "Versturen lukte niet. Probeer het nog eens.",
+      "not_now": "Deze stap is nu niet beschikbaar. Vernieuw de pagina.",
+      "address_locked": "Het adres kan niet meer worden gewijzigd.",
+      "no_contract": "Er wacht geen contract op acceptatie.",
+      "closed": "Deze samenwerking is afgerond.",
+      "not_started": "Het portaal opent zodra de samenwerking is afgesproken.",
+      "file_too_large": "Het bestand is te groot (max. 4 MB).",
+      "invalid_input": "Controleer wat je hebt ingevuld.",
+      "rate_limited": "Te veel pogingen. Probeer het zo opnieuw.",
+      "slot_taken": "Die tijd is al bezet. Kies een andere.",
+      "booking_locked": "De tijd staat al in het contract. Stuur ons een bericht als hij moet veranderen."
+    },
+    "footer": "Deze link is alleen voor jou: stuur hem niet door. Je gegevens worden verwerkt door {agency}.",
+    "privacy": "Privacybeleid",
+    "visit": {
+      "title": "Bezoektijd",
+      "hint": "Kies een tijd die jou uitkomt. Daarna maken we het contract.",
+      "where": "Waar: {where}",
+      "pick": "Beschikbare tijden",
+      "save": "Deze tijd boeken",
+      "change": "Tijd wijzigen",
+      "none": "Er zijn geen vrije tijden meer. Stuur ons een bericht, dan stellen we nieuwe voor.",
+      "locked": "Deze tijd staat in het contract. Stuur ons een bericht als hij moet veranderen."
+    },
+    "introVisit": "Alles over je samenwerking met {brand} ({campaign}) op één plek: bezoektijd, contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken.",
+    "introOther": "Alles over je samenwerking met {brand} ({campaign}) op één plek: contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken."
+  },
+  "share": {
+    "title": "Campagnevoorstel",
+    "eyebrow": "Voorstel voor influencermarketing",
+    "preparedFor": "Gemaakt voor {brand}",
+    "intro": "Beoordeel de campagnes en creators: 👍 of 👎, en laat een reactie achter als je wilt. {agency} ziet je feedback meteen en verwerkt die in de volgende versie van het plan.",
+    "working": "Het bureau werkt het plan nog bij. Deze pagina ververst vanzelf.",
+    "campaigns": "Campagnes",
+    "creators": "Voorgestelde creators",
+    "noCreators": "De creators voor deze campagne worden nog gekozen.",
+    "insight": "Insight",
+    "mechanic": "Mechaniek",
+    "formats": "Formaten",
+    "timeline": "Planning",
+    "kpis": "KPI's",
+    "budget": "Budget (S / M / L)",
+    "rate": "Geschatte vergoeding per post",
+    "yes": "Ja",
+    "no": "Nee",
+    "comment": "Reactie toevoegen",
+    "commentPlaceholder": "Wat vind je goed, en wat moet anders?",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "error": "Opslaan lukte niet. Probeer het nog eens.",
+    "results": "Resultaten",
+    "totals": {
+      "published": "Geplaatste posts",
+      "views": "Weergaven",
+      "orders": "Bestellingen",
+      "revenue": "Omzet"
+    },
+    "table": {
+      "creator": "Creator",
+      "campaign": "Campagne"
+    },
+    "footer": "Pagina gemaakt door {agency}. De link werkt tot {date}.",
+    "notFound": "Deze link werkt niet meer",
+    "notFoundHint": "Hij is verlopen of het bureau heeft hem uitgezet. Vraag om een nieuwe link.",
+    "pdf": "PDF downloaden",
+    "content": {
+      "title": "Content ter goedkeuring",
+      "subtitle": "Concepten van creators die het bureau al heeft gecontroleerd. De creator hoort het na jouw beslissing.",
+      "approve": "Goedkeuren",
+      "changes": "Wijzigingen vragen",
+      "sendChanges": "Opmerkingen naar het bureau sturen",
+      "commentLabel": "Wat moet er anders?",
+      "commentPlaceholder": "Bijv. het product in de eerste 3 seconden tonen, geen „de beste”-claims…",
+      "approved": "goedgekeurd",
+      "error": "Opslaan lukte niet. Probeer het nog eens.",
+      "changesRequested": "wijzigingen gevraagd"
+    },
+    "offer": {
+      "title": "Budget en prognose",
+      "budget": "Voorgesteld budget",
+      "creators": "Creators",
+      "views": "Geschatte weergaven",
+      "cpm": "Kosten per 1.000 weergaven",
+      "revenue": "Geschatte verkoop via codes",
+      "basis": "Schatting van het bureau. Bronnen: {sources}. Dit zijn bandbreedtes, geen gegarandeerde resultaten.",
+      "sources": {
+        "cost_estimate": "geschatte vergoedingen van creators",
+        "cost_agency": "vergoedingen uit eerdere samenwerkingen",
+        "cost_market": "globale marktprijzen",
+        "views_profile": "gemiddelde weergaven uit de profielen van creators",
+        "views_agency": "resultaten van eerdere samenwerkingen",
+        "views_market": "globaal marktbereik",
+        "sales": "verkoop uit {n} eerdere samenwerkingen"
+      }
+    }
+  },
+  "report": {
+    "kicker": "Campagneplan voor influencermarketing",
+    "preparedBy": "Gemaakt door {agency}",
+    "stats": {
+      "campaigns": "Campagnes",
+      "creators": "Creators",
+      "published": "Geplaatste posts"
+    },
+    "brand": "Merk",
+    "audience": "Doelgroep",
+    "campaigns": "Campagnes en creators",
+    "budget": "Budget (S / M / L)",
+    "table": {
+      "creator": "Creator",
+      "reach": "Bereik",
+      "why": "Waarom ze passen",
+      "rate": "Vergoeding per post",
+      "campaign": "Campagne"
+    },
+    "feedback": "Feedback van de klant",
+    "results": "Resultaten",
+    "totals": {
+      "published": "Geplaatste posts",
+      "views": "Weergaven",
+      "orders": "Bestellingen",
+      "revenue": "Omzet"
+    },
+    "footer": "{agency} · rapport van {date} · creatorcijfers buiten YouTube zijn schattingen",
+    "withPrices": "Budgetten en vergoedingen tonen",
+    "download": "PDF downloaden",
+    "hint": "Kies in het afdrukvenster „Opslaan als PDF”.",
+    "missing": "Het rapport is niet beschikbaar.",
+    "backToCampaign": "Terug naar de campagne",
+    "backToPlan": "Terug naar het plan"
+  }
+}

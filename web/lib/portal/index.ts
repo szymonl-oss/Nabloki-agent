@@ -55,7 +55,9 @@ export async function rotatePortal(run: Pick<Run, "id" | "workspaceId">, dealId:
 
 export const portalToken = async (r: PortalRecord) => `${r.dealId}.${await mac(r)}`;
 
-const portalLocale = (deal: Pick<Deal, "language">) => (deal.language === "pl" ? "pl" : "en");
+// The creator's hub in their own language when the interface has it, else English.
+const PORTAL_LOCALES = ["pl", "en", "de", "es", "fr", "it", "pt", "nl"];
+const portalLocale = (deal: Pick<Deal, "language">) => (PORTAL_LOCALES.includes(deal.language?.toLowerCase()) ? deal.language.toLowerCase() : "en");
 
 export async function portalUrl(run: Pick<Run, "id" | "workspaceId">, deal: Pick<Deal, "id" | "language">, origin = siteUrl) {
   return `${origin.replace(/\/$/, "")}/${portalLocale(deal)}/portal/${await portalToken(await ensurePortal(run, deal.id))}`;

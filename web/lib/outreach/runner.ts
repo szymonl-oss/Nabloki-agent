@@ -22,6 +22,7 @@ import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./ma
 import { checkOutbound, describeFlags } from "./guard";
 import { proposeReplacements } from "./replacements";
 import { notifyUrgent } from "../decisions/digest";
+import { translatePending } from "../translate";
 import { learnFromEdits } from "./style";
 import { managedAllowance, recordManagedSend, replyAddress, suppressedAddresses, takeInbound } from "./managed";
 import {
@@ -158,6 +159,8 @@ export async function tick(runId: string) {
       await productionStep(runId);
       await resultsStep(runId);
       await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
+      // Messages in a language the person doesn't read get a translation next to the original.
+      await translatePending(runId);
 
       await notifyUrgent((await getRun(runId))!, scale.day);
       await updateRun(runId, (r) => {

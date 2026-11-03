@@ -12,6 +12,7 @@ import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
 import { formatAccount, invoiceFlags } from "../invoices/check";
 import { campaignRules } from "../rules";
+import { foreign, translationOf } from "../translated";
 import { usualChoice, type Habits } from "./usual";
 
 export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "replacement" | "more_creators" | "next_steps" | "settings_proposal" | "client_feedback" | "questions";
@@ -50,6 +51,8 @@ export type Decision = {
   flags: string[];
   recommendation: { text: string; option: string | null } | null;
   options: DecisionOption[];
+  /** The text being approved in the person's language, when the creator writes in another (null: still coming). */
+  translation?: { text: string | null; note: string } | null;
   /** Opens the full context (deal card, plan…). */
   href: string;
   since: string;
@@ -857,6 +860,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
   if (next) out.push(next);
   out.push(...settingsProposals(run, o));
   applyHabits(out, o.habits, pl);
+  withTranslations(run, out, pl);
   return sort(out);
 }
 
@@ -1148,6 +1152,28 @@ function info(run: Run, key: string, kind: DecisionKind, title: string, href: st
 const RANK: Record<DecisionKind, number> = { agreement: 0, escalation: 1, content: 2, contract: 3, shipping: 4, task: 5, message: 6, replacement: 7, more_creators: 8, invoice: 9, next_steps: 10, settings_proposal: 11, questions: 12, client_feedback: 13 };
 
 /** "You usually choose…": after 4 of the last 5 same choices, that option is the recommended one. */
+/**
+ * A creator writing in a language the person doesn't read: the card shows a translation of
+ * the text being approved and of the creator's last message. The original is what's sent.
+ */
+function withTranslations(run: Run, list: Decision[], pl: boolean) {
+  for (const item of list) {
+    const d = item.dealId ? run.outreach?.deals.find((x) => x.id === item.dealId) : null;
+    if (!d || !foreign(d, run.locale)) continue;
+    const lang = d.language.toUpperCase();
+    if (item.body) {
+      const m = d.messages.find((x) => x.body === item.body);
+      const text = m ? translationOf(m) : null;
+      item.translation = text
+        ? { text, note: pl ? `Tłumaczenie z ${lang}, tylko do czytania: twórca dostanie oryginał powyżej.` : `Translation from ${lang}, for reading only: the creator gets the original above.` }
+        : { text: null, note: pl ? `Tekst jest w języku ${lang}. Tłumaczenie pojawi się za chwilę.` : `The text is in ${lang}. A translation will appear shortly.` };
+    }
+    const inbound = [...d.messages].reverse().find((x) => x.direction === "in");
+    const said = inbound ? translationOf(inbound) : null;
+    if (said) item.sources = [...item.sources, { label: pl ? `Ostatnia wiadomość twórcy, przetłumaczona z ${lang}` : `The creator's last message, translated from ${lang}`, text: quote(said) }];
+  }
+}
+
 function applyHabits(list: Decision[], habits: Habits | undefined, pl: boolean) {
   if (!habits) return;
   for (const d of list) {

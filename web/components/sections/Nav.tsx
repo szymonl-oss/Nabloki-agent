@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
@@ -11,30 +11,31 @@ import { Logo } from "@/components/ui/Logo";
 
 const sections = ["how", "features", "pricing", "faq"] as const;
 
+const NAMES: Record<string, string> = { pl: "Polski", en: "English", de: "Deutsch", es: "Español", fr: "Français", it: "Italiano", pt: "Português", nl: "Nederlands" };
+
 function LangLinks({ pathname }: { pathname: string }) {
   const t = useTranslations("nav");
   const current = useLocale();
-
+  const router = useRouter();
+  // Eight languages: a small menu instead of a row of buttons, so it fits on a phone.
   return (
-    <div
-      role="group"
-      aria-label={t("language")}
-      className="flex rounded-full border border-line p-0.5 font-mono text-xs"
-    >
-      {routing.locales.map((locale) => (
-        <Link
-          key={locale}
-          href={pathname}
-          locale={locale}
-          aria-current={locale === current ? "true" : undefined}
-          className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
-            locale === current ? "bg-white/10 text-fg" : "text-subtle hover:text-fg"
-          }`}
-        >
-          {locale}
-        </Link>
-      ))}
-    </div>
+    <label className="relative inline-flex items-center rounded-full border border-line font-mono text-xs">
+      <span className="sr-only">{t("language")}</span>
+      <select
+        value={current}
+        onChange={(e) => router.replace(pathname, { locale: e.target.value })}
+        className="appearance-none rounded-full bg-transparent py-1 pr-6 pl-2.5 uppercase text-fg outline-none focus-visible:ring-2 focus-visible:ring-violet"
+      >
+        {routing.locales.map((locale) => (
+          <option key={locale} value={locale} className="bg-bg normal-case text-fg">
+            {locale.toUpperCase()} · {NAMES[locale] ?? locale}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden className="pointer-events-none absolute right-2 text-subtle">
+        ▾
+      </span>
+    </label>
   );
 }
 

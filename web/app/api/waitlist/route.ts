@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { saveSignup } from "@/lib/waitlist";
 
 const schema = z.object({
   email: z.email().max(254).transform((e) => e.toLowerCase()),
   brand: z.string().trim().max(120).default(""),
   role: z.enum(["brand", "agency", "other"]).default("brand"),
-  locale: z.enum(["pl", "en"]).default("pl"),
+  locale: contentLocale(),
   website: z.string().optional(),
 });
 

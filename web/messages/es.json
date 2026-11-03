@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "title": "Nabloki: el agente de IA de marketing de influencers para agencias",
+    "description": "Atiende a más clientes sin ampliar el equipo. Describe una campaña en el chat y el agente prepara el plan, encuentra creadores, negocia y consigue la aprobación de tu cliente."
+  },
+  "nav": {
+    "how": "Cómo funciona",
+    "features": "Funciones",
+    "pricing": "Precios",
+    "faq": "Preguntas",
+    "cta": "Solicitar acceso",
+    "menu": "Menú",
+    "close": "Cerrar",
+    "language": "Idioma",
+    "app": "Probar",
+    "login": "Iniciar sesión",
+    "ctaOpen": "Registrarse"
+  },
+  "hero": {
+    "badge": "Para marcas, tiendas y agencias",
+    "titleA": "Marketing de influencers que funciona solo.",
+    "titleB": "Tú solo apruebas.",
+    "subtitle": "Describe una campaña en el chat y el agente encuentra creadores con cifras verificadas, les escribe, negocia tarifas y controla contratos, contenidos y resultados. Las decisiones importantes siguen siendo tuyas: acuerdos, contratos y pagos.",
+    "ctaPrimary": "Solicitar acceso",
+    "ctaSecondary": "Ver cómo funciona",
+    "note": "Acceso solo por invitación. ¿Ya tienes cuenta?",
+    "login": "Iniciar sesión",
+    "ctaOpen": "Crear una cuenta gratis",
+    "noteOpen": "14 días gratis, sin tarjeta. ¿Ya tienes cuenta?"
+  },
+  "integrations": {
+    "label": "Funciona donde ya trabajas"
+  },
+  "vs": {
+    "eyebrow": "Tu agencia hoy vs. con Nabloki",
+    "title": "Menos trabajo manual por cliente. Más clientes por persona.",
+    "dashboardLabel": "Un proceso típico de agencia",
+    "agentLabel": "Con Nabloki",
+    "rows": [
+      {
+        "dashboard": "La estrategia para un cliente nuevo tarda una semana",
+        "agent": "Un plan de campaña a partir de un prompt en minutos, afinado en el chat"
+      },
+      {
+        "dashboard": "Un junior revisa cientos de perfiles",
+        "agent": "Creadores elegidos para cada campaña, con el motivo y la fuente de cada cifra"
+      },
+      {
+        "dashboard": "Una presentación para el cliente, comentarios por email, otra versión",
+        "agent": "Un enlace con tus colores: el cliente pulsa 👍/👎 y el agente actualiza el plan"
+      },
+      {
+        "dashboard": "Contactos y seguimientos en una hoja de cálculo",
+        "agent": "El agente escribe, responde y negocia dentro de los límites que fijas"
+      },
+      {
+        "dashboard": "Un informe montado a fin de mes",
+        "agent": "Resultados, códigos de descuento y ROAS seguidos al momento"
+      }
+    ]
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "Del prompt al informe. Tú supervisas, el agente trabaja.",
+    "subtitle": "Cada cliente tiene su propio brief, límites y campañas. El agente solo se detiene donde debe decidir una persona.",
+    "steps": [
+      {
+        "tag": "01 · Prompt",
+        "title": "Describe la campaña con tus palabras",
+        "body": "«Black Friday, 10.000 €, TikTok + IG, microcreadores.» El agente conoce el brief fijo y el historial del cliente, así que no repites nada.",
+        "mock": [
+          "Cliente: Lumi Skin",
+          "Presupuesto: 10.000 €",
+          "Plataformas: TikTok, Instagram"
+        ]
+      },
+      {
+        "tag": "02 · Plan en vivo",
+        "title": "El plan se construye junto al chat",
+        "body": "Análisis de marca, varios conceptos y creadores de 5 plataformas. Ajusta con instrucciones («más atrevido», «busca 5 microcreadores») o con un pulgar.",
+        "mock": [
+          "Conceptos: 3",
+          "Creadores en el plan: 24",
+          "Ronda 2 lista"
+        ]
+      },
+      {
+        "tag": "03 · Aprobación del cliente",
+        "title": "Tu cliente aprueba con un enlace",
+        "body": "Una página con el logo y los colores de tu agencia, sin cuenta. El cliente da 👍/👎 y comenta; el agente lo incorpora en la siguiente ronda. Precios solo si quieres.",
+        "mock": [
+          "Cliente: 👍 5 · 👎 1",
+          "Comentarios: 2",
+          "Aplicado en la ronda 3"
+        ]
+      },
+      {
+        "tag": "04 · Ejecución",
+        "title": "Negociación, producción y resultados",
+        "body": "El agente contacta a los creadores, negocia dentro de tus límites, prepara contratos y briefs, revisa el contenido y sigue los resultados. Contratos, pagos y todo lo que sale de los límites pasa por una persona.",
+        "mock": [
+          "Conversaciones: 18 · acordadas: 7",
+          "Esperan por ti: 2",
+          "ROAS: 3,4×"
+        ]
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "Funciones",
+    "title": "Hecho para agencias con muchos clientes a la vez.",
+    "items": [
+      {
+        "title": "Tú decides cuánto hace el agente solo",
+        "body": "Por cliente, fija rangos de tarifas, límites diarios y autonomía: cada mensaje espera aprobación, sale tras un plazo de veto o se envía solo.",
+        "levels": [
+          "Aprobación",
+          "Plazo de veto",
+          "Piloto automático"
+        ]
+      },
+      {
+        "title": "Un chat en lugar de formularios",
+        "body": "Escribe qué cambiar y la vista previa de al lado se actualiza al instante. Los botones siguen ahí; el chat es solo la forma más rápida."
+      },
+      {
+        "title": "El dinero siempre pasa por una persona",
+        "body": "El agente nunca aprueba contratos, pagos ni tarifas por encima de tus límites. Te los muestra en el chat como tarjetas para pulsar."
+      },
+      {
+        "title": "Un enlace de aprobación con tus colores",
+        "body": "Tu cliente ve el plan con el logo y el color de tu agencia, no los nuestros. Notas internas, emails e ideas descartadas se quedan contigo."
+      },
+      {
+        "title": "Clientes, equipo y memoria",
+        "body": "Cada cliente tiene un brief fijo, límites de negociación e historial de campañas. El agente recuerda qué le gustó a cada cliente, y todo el equipo ve el mismo trabajo."
+      },
+      {
+        "title": "Del prompt al informe",
+        "body": "Un solo lugar para todo el proceso, para cada cliente. El panel muestra solo lo que espera tu decisión."
+      }
+    ],
+    "digestLabel": "Quién hace el trabajo",
+    "digestSample": [
+      "Estratega: análisis de marca, conceptos de campaña y creadores de 5 plataformas.",
+      "Director del chat: convierte tus instrucciones en cambios del plan.",
+      "Negociador: contactos, seguimientos y negociación dentro de tus rangos.",
+      "Productor: contrato, producto, código de descuento, brief y revisión del contenido.",
+      "Analista: resultados a los 1, 7 y 30 días, ventas con códigos y ROAS."
+    ]
+  },
+  "email": {
+    "eyebrow": "Conversaciones con creadores",
+    "title": "Con el plan listo, el agente escribe él mismo a los creadores.",
+    "subtitle": "Cada email hace referencia a una publicación concreta. Pasa el cursor por la línea marcada para ver de dónde la sacó el agente.",
+    "to": "Para",
+    "toValue": "ola@example-creator.com",
+    "subject": "Asunto",
+    "subjectValue": "Tu reel de rutina de mañana del 14 de octubre",
+    "greeting": "Hola, Ola:",
+    "before": "Vi tu reel en el que ",
+    "highlight": "analizas los ingredientes del protector solar y dices que nadie acierta con la piel sensible y con rojeces",
+    "after": ". Creamos nuestra crema justo pensando en eso y nos encantaría enviarte una, sin compromiso. Si te gusta, hablemos de colaborar en tus condiciones.",
+    "signature": "Kate, Example Brand",
+    "sourceLabel": "De dónde sale",
+    "sourcePost": "Reel · 14 de octubre",
+    "sourceText": "«Probé 9 cremas SPF en piel con rojeces. Spoiler: ninguna es perfecta…»",
+    "sourceStats": "48 mil visualizaciones · 6,1 % ER",
+    "example": "Datos de ejemplo, generados para esta demo"
+  },
+  "pricing": {
+    "eyebrow": "Precios",
+    "title": "Pagas por tu marca o por tu número de clientes, no por usuario.",
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "yearlyBadge": "2 meses gratis",
+    "perMonth": "/ mes",
+    "billedYearly": "facturación anual",
+    "popular": "El más elegido",
+    "cta": "Solicitar acceso",
+    "note": "Precios de acceso anticipado, sin IVA. Todo el equipo de tu agencia sin coste extra.",
+    "plans": [
+      {
+        "name": "Studio",
+        "description": "Para una agencia boutique o un equipo dentro de una agencia integral.",
+        "features": [
+          "Hasta 5 clientes",
+          "Chat + vista previa en vivo",
+          "Estratega, Negociador, Productor y Resultados",
+          "Enlace de aprobación para clientes",
+          "Miembros del equipo ilimitados"
+        ]
+      },
+      {
+        "name": "Agency",
+        "description": "Para agencias que hacen marketing de influencers para muchas marcas.",
+        "features": [
+          "Hasta 20 clientes",
+          "Todo lo de Studio",
+          "Tu logo y tus colores en la página del cliente",
+          "Límites de negociación por cliente",
+          "Avisos por Slack y email"
+        ]
+      },
+      {
+        "name": "Network",
+        "description": "Para redes y grupos de agencias.",
+        "features": [
+          "Clientes ilimitados",
+          "Todo lo de Agency",
+          "Dominio propio para los enlaces (pronto)",
+          "Proveedor verificado de datos de creadores (pronto)",
+          "Soporte prioritario y onboarding"
+        ]
+      }
+    ],
+    "brandPlan": {
+      "name": "Brand",
+      "description": "Para una empresa o tienda con sus propias campañas.",
+      "features": [
+        "Tu marca y sus campañas",
+        "Estratega, Negociador, Productor y Resultados",
+        "Cifras verificadas de creadores (Instagram, TikTok, YouTube)",
+        "Portal de colaboración para creadores",
+        "Todo tu equipo sin coste extra"
+      ]
+    },
+    "forBrands": "Para marcas y tiendas",
+    "forAgencies": "Para agencias",
+    "ctaOpen": "Empezar gratis"
+  },
+  "faq": {
+    "eyebrow": "Preguntas",
+    "title": "Lo que nos preguntan las agencias",
+    "items": [
+      {
+        "q": "¿Mi cliente necesita una cuenta?",
+        "a": "No. Le envías un enlace al plan con los colores de tu agencia. Valora campañas y creadores con un pulgar y deja comentarios. Puedes desactivar el enlace cuando quieras, y los precios solo aparecen si tú lo decides."
+      },
+      {
+        "q": "¿Qué ve el cliente y qué no?",
+        "a": "Ve la marca, las campañas, los creadores propuestos y (opcionalmente) presupuestos y resultados. No ve tus notas, votos, ideas descartadas, los emails de los creadores ni las conversaciones."
+      },
+      {
+        "q": "¿El agente aprueba contratos o pagos por su cuenta?",
+        "a": "No. Los contratos, los pagos, las tarifas por encima de tus límites y todo lo que sale de lo acordado siempre espera a una persona. El agente te lo muestra en el chat como tarjetas con un botón."
+      },
+      {
+        "q": "¿Cuántas personas de mi agencia pueden usar Nabloki?",
+        "a": "Las que quieras. El propietario invita al equipo y todos ven los mismos clientes y campañas. Pagas por cliente, no por usuario."
+      },
+      {
+        "q": "¿De dónde salen los creadores y las cifras?",
+        "a": "El agente busca creadores en la web en YouTube, TikTok, Instagram, Facebook y X. Los canales de YouTube se confirman con la API oficial; las demás cifras se marcan como estimaciones por verificar. Solo muestra perfiles que encontró de verdad."
+      },
+      {
+        "q": "¿En qué se diferencia de Modash o HypeAuditor?",
+        "a": "Son bases de datos con un panel: recibes una lista que revisar. Nabloki hace el trabajo, desde el plan y la selección de creadores hasta la aprobación del cliente, la negociación y los resultados. Las decisiones siguen siendo tuyas."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Deja el trabajo al agente. Quédate con las decisiones.",
+    "subtitle": "Acompañamos a nuestras primeras agencias en persona. Déjanos tus datos y te enviaremos una invitación.",
+    "email": "Email de trabajo",
+    "emailPlaceholder": "tu@agencia.com",
+    "brand": "Agencia",
+    "brandPlaceholder": "p. ej. Wave Studio",
+    "role": "¿Quién eres?",
+    "roles": {
+      "brand": "Marca D2C",
+      "agency": "Agencia",
+      "other": "Otro"
+    },
+    "submit": "Solicitar acceso",
+    "submitting": "Guardando…",
+    "success": "¡Gracias! Te escribiremos con una invitación para tu agencia.",
+    "errorEmail": "Introduce un email válido.",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "consent": "Solo usaremos tu email para contactarte sobre Nabloki. Date de baja con un clic.",
+    "subtitleOpen": "Crea una cuenta y describe tu primera campaña. El agente empieza analizando tu web y verás los primeros creadores en minutos.",
+    "signupBrand": "Cuenta para una marca",
+    "signupAgency": "Cuenta para una agencia"
+  },
+  "footer": {
+    "tagline": "El agente de IA de marketing de influencers para agencias.",
+    "rights": "Todos los derechos reservados.",
+    "privacy": "Privacidad",
+    "contact": "Contacto",
+    "terms": "Condiciones"
+  },
+  "portal": {
+    "title": "Portal de colaboración",
+    "eyebrow": "Portal de colaboración",
+    "hello": "¡Hola, {name}!",
+    "intro": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: dirección, contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails.",
+    "closed": "Esta colaboración ha terminado. Si quieres añadir algo, escríbenos abajo.",
+    "notFound": "Este enlace no funciona",
+    "notFoundHint": "Puede que lo hayan sustituido. Pide al equipo el enlace actual a tu portal.",
+    "formats": "Formato: {formats}",
+    "facts": {
+      "fee": "Tarifa",
+      "gifting": "Productos (regalo)",
+      "code": "Tu código de descuento",
+      "draftDue": "Borrador hasta",
+      "publishDue": "Publicar hasta"
+    },
+    "state": {
+      "done": "Hecho",
+      "you": "Te toca",
+      "us": "Lo tenemos nosotros",
+      "later": "Más tarde"
+    },
+    "details": {
+      "title": "Dirección de envío",
+      "hint": "Dinos a dónde enviar los productos y, si quieres, la fecha en que prefieres publicar.",
+      "address": "Dirección (nombre completo, calle, código postal, ciudad, teléfono para el mensajero)",
+      "addressPlaceholder": "Ana García\nCalle Mayor 1\n28013 Madrid\n+34 600 000 000",
+      "date": "Fecha preferida de publicación (opcional)",
+      "save": "Guardar dirección",
+      "update": "Actualizar dirección",
+      "locked": "El paquete ya está en camino, así que la dirección no se puede cambiar aquí. Escríbenos si algo ha cambiado."
+    },
+    "contract": {
+      "title": "Contrato",
+      "text": "Texto del contrato",
+      "agree": "He leído el contrato y acepto sus condiciones.",
+      "accept": "Aceptar contrato",
+      "accepted": "Contrato aceptado. Ver texto",
+      "preparing": "Estamos preparando el contrato. Aparecerá aquí y en tu correo.",
+      "afterDetails": "Prepararemos el contrato cuando añadas tu dirección.",
+      "afterVisit": "Prepararemos el contrato cuando elijas una hora de visita."
+    },
+    "brief": {
+      "title": "Brief",
+      "later": "El brief aparece cuando se acepta el contrato.",
+      "link": "Tu enlace",
+      "linkHint": "Ponlo en tu bio, descripción o story: así vemos quién llega a través de ti.",
+      "access": "Tu acceso"
+    },
+    "draft": {
+      "title": "Borrador para revisar",
+      "label": "Pega el texto o un enlace a tu borrador (Google Drive, WeTransfer, un enlace privado al vídeo)",
+      "newVersion": "Nueva versión del borrador",
+      "placeholder": "https://… o el texto y el guion",
+      "send": "Enviar borrador",
+      "feedback": "Nuestros comentarios",
+      "history": "Versiones enviadas ({count})",
+      "status": {
+        "not_yet": "Enviarás el borrador cuando recibas el brief.",
+        "waiting": "",
+        "submitted": "¡Gracias! Estamos revisando el borrador y te responderemos pronto.",
+        "client": "El borrador está con la marca para su aprobación. Te avisaremos en cuanto responda.",
+        "changes": "",
+        "approved": "Borrador aprobado. Puedes publicar según lo previsto."
+      }
+    },
+    "publish": {
+      "title": "Publicación",
+      "hint": "Cuando esté publicada, pega el enlace a la publicación o al vídeo. Plazo: {date}.",
+      "url": "Enlace a la publicación",
+      "send": "Enviar enlace",
+      "later": "Añadirás el enlace cuando se apruebe el borrador."
+    },
+    "stats": {
+      "title": "Estadísticas",
+      "hint": "Añade los números de tus estadísticas (p. ej. a los 7 días). Puedes añadirlos varias veces.",
+      "views": "Visualizaciones",
+      "likes": "Me gusta",
+      "comments": "Comentarios",
+      "send": "Enviar estadísticas"
+    },
+    "invoice": {
+      "title": "Factura",
+      "hint": "Sube tu factura por {amount}. Pagamos en un plazo de 14 días.",
+      "file": "Archivo (PDF, PNG o JPG, hasta 4 MB)",
+      "tooBig": "El archivo es demasiado grande (máx. 4 MB).",
+      "note": "Nota (opcional)",
+      "notePlaceholder": "p. ej. número de factura o «enviada por email»",
+      "send": "Enviar factura",
+      "status": {
+        "later": "Facturarás cuando la publicación esté en línea.",
+        "received": "Hemos recibido tu factura {file}. Pago en 14 días.",
+        "paid": "Pagada. ¡Gracias!",
+        "not_needed": "No hace falta factura."
+      }
+    },
+    "messages": {
+      "title": "Mensaje al equipo",
+      "label": "Pregunta o información",
+      "placeholder": "Cuéntanos qué necesitas",
+      "send": "Enviar",
+      "history": "Toda la conversación ({count})",
+      "you": "Tú"
+    },
+    "errors": {
+      "generic": "No se pudo enviar. Inténtalo de nuevo.",
+      "not_now": "Este paso no está disponible ahora. Recarga la página.",
+      "address_locked": "La dirección ya no se puede cambiar.",
+      "no_contract": "No hay ningún contrato pendiente de aceptar.",
+      "closed": "Esta colaboración ha terminado.",
+      "not_started": "El portal se abre cuando la colaboración está acordada.",
+      "file_too_large": "El archivo es demasiado grande (máx. 4 MB).",
+      "invalid_input": "Revisa lo que has escrito.",
+      "rate_limited": "Demasiados intentos. Inténtalo en un momento.",
+      "slot_taken": "Esa hora ya está ocupada. Elige otra.",
+      "booking_locked": "La hora ya figura en el contrato. Escríbenos si hay que cambiarla."
+    },
+    "footer": "Este enlace es solo para ti: no lo reenvíes. Tus datos los trata {agency}.",
+    "privacy": "Política de privacidad",
+    "visit": {
+      "title": "Hora de la visita",
+      "hint": "Elige una hora que te venga bien. Después prepararemos el contrato.",
+      "where": "Dónde: {where}",
+      "pick": "Horas disponibles",
+      "save": "Reservar esta hora",
+      "change": "Cambiar la hora",
+      "none": "No quedan horas libres. Escríbenos y te propondremos otras.",
+      "locked": "Esta hora está en el contrato. Escríbenos si hay que cambiarla."
+    },
+    "introVisit": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: hora de la visita, contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails.",
+    "introOther": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails."
+  },
+  "share": {
+    "title": "Propuesta de campaña",
+    "eyebrow": "Propuesta de marketing de influencers",
+    "preparedFor": "Preparada para {brand}",
+    "intro": "Valora las campañas y los creadores: 👍 o 👎, y añade un comentario si quieres. {agency} ve tus comentarios al momento y los incorpora en la siguiente versión del plan.",
+    "working": "La agencia sigue afinando el plan. Esta página se actualiza sola.",
+    "campaigns": "Campañas",
+    "creators": "Creadores propuestos",
+    "noCreators": "Todavía se están eligiendo los creadores de esta campaña.",
+    "insight": "Insight",
+    "mechanic": "Mecánica",
+    "formats": "Formatos",
+    "timeline": "Calendario",
+    "kpis": "KPI",
+    "budget": "Presupuesto (S / M / L)",
+    "rate": "Tarifa estimada por publicación",
+    "yes": "Sí",
+    "no": "No",
+    "comment": "Añadir un comentario",
+    "commentPlaceholder": "¿Qué te gusta y qué cambiarías?",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "results": "Resultados",
+    "totals": {
+      "published": "Publicaciones",
+      "views": "Visualizaciones",
+      "orders": "Pedidos",
+      "revenue": "Ingresos"
+    },
+    "table": {
+      "creator": "Creador",
+      "campaign": "Campaña"
+    },
+    "footer": "Página preparada por {agency}. El enlace funciona hasta el {date}.",
+    "notFound": "Este enlace ya no funciona",
+    "notFoundHint": "Ha caducado o la agencia lo ha desactivado. Pide un enlace nuevo.",
+    "pdf": "Descargar PDF",
+    "content": {
+      "title": "Contenido para aprobar",
+      "subtitle": "Borradores de creadores que la agencia ya ha revisado. El creador recibe respuesta tras tu decisión.",
+      "approve": "Aprobar",
+      "changes": "Pedir cambios",
+      "sendChanges": "Enviar notas a la agencia",
+      "commentLabel": "¿Qué hay que cambiar?",
+      "commentPlaceholder": "P. ej. mostrar el producto en los primeros 3 segundos, sin afirmaciones de «el mejor»…",
+      "approved": "aprobado",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "changesRequested": "cambios solicitados"
+    },
+    "offer": {
+      "title": "Presupuesto y previsión",
+      "budget": "Presupuesto propuesto",
+      "creators": "Creadores",
+      "views": "Visualizaciones estimadas",
+      "cpm": "Coste por 1.000 visualizaciones",
+      "revenue": "Ventas estimadas con códigos",
+      "basis": "Estimación de la agencia. Fuentes: {sources}. Son rangos, no resultados garantizados.",
+      "sources": {
+        "cost_estimate": "estimaciones de tarifas de creadores",
+        "cost_agency": "tarifas de colaboraciones anteriores",
+        "cost_market": "precios de mercado aproximados",
+        "views_profile": "visualizaciones medias de los perfiles de los creadores",
+        "views_agency": "resultados de colaboraciones anteriores",
+        "views_market": "alcance de mercado aproximado",
+        "sales": "ventas de {n} colaboraciones anteriores"
+      }
+    }
+  },
+  "report": {
+    "kicker": "Plan de campaña de marketing de influencers",
+    "preparedBy": "Preparado por {agency}",
+    "stats": {
+      "campaigns": "Campañas",
+      "creators": "Creadores",
+      "published": "Publicaciones"
+    },
+    "brand": "Marca",
+    "audience": "Público objetivo",
+    "campaigns": "Campañas y creadores",
+    "budget": "Presupuesto (S / M / L)",
+    "table": {
+      "creator": "Creador",
+      "reach": "Alcance",
+      "why": "Por qué encaja",
+      "rate": "Tarifa por publicación",
+      "campaign": "Campaña"
+    },
+    "feedback": "Comentarios del cliente",
+    "results": "Resultados",
+    "totals": {
+      "published": "Publicaciones",
+      "views": "Visualizaciones",
+      "orders": "Pedidos",
+      "revenue": "Ingresos"
+    },
+    "footer": "{agency} · informe del {date} · las cifras de creadores fuera de YouTube son estimaciones",
+    "withPrices": "Mostrar presupuestos y tarifas",
+    "download": "Descargar PDF",
+    "hint": "En el cuadro de impresión, elige «Guardar como PDF».",
+    "missing": "El informe no está disponible.",
+    "backToCampaign": "Volver a la campaña",
+    "backToPlan": "Volver al plan"
+  }
+}

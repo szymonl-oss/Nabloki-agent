@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { AuthError, createSession, register, sendVerification, sessionCookie, toPublic, tooManyAttempts } from "@/lib/auth";
 import { clientIp, isPublicUrl, normalizeInputUrl, rateLimit } from "@/lib/guard";
 import { reportError } from "@/lib/monitoring";
@@ -18,7 +19,7 @@ const schema = z.object({
     .default(null)
     .transform((v) => (v ? normalizeInputUrl(v) : null))
     .refine((v) => v === null || isPublicUrl(v), "invalid_url"),
-  locale: z.enum(["pl", "en"]).default("pl"),
+  locale: contentLocale(),
 });
 
 export async function POST(request: Request) {

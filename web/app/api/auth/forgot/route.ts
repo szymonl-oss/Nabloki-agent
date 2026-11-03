@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { contentLocale } from "@/lib/locale";
 import { createReset, tooManyAttempts } from "@/lib/auth";
 import { clientIp } from "@/lib/guard";
 import { mailerConfigured, sendMail } from "@/lib/outreach/mailer";
 import { siteUrl } from "@/lib/site";
 
-const schema = z.object({ email: z.string().max(254), locale: z.enum(["pl", "en"]).default("pl") });
+const schema = z.object({ email: z.string().max(254), locale: contentLocale() });
 
 /** Always answers the same way, so it can't be used to check which emails have accounts. */
 export async function POST(request: Request) {

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       title: t("title"),
       description: t("description"),
       siteName: "Nabloki",
-      locale: locale === "pl" ? "pl_PL" : "en_US",
+      locale: ({ pl: "pl_PL", de: "de_DE", es: "es_ES", fr: "fr_FR", it: "it_IT", pt: "pt_PT", nl: "nl_NL" } as Record<string, string>)[locale] ?? "en_US",
       type: "website",
     },
     twitter: { card: "summary_large_image" },

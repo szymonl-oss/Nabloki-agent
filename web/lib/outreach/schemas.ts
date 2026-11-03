@@ -118,6 +118,8 @@ export type Message = {
   heldFor?: string[];
   /** A person changed the agent's text before it went out. */
   edited?: boolean;
+  /** For the person: the text in their language when the creator writes in another (lib/translate). */
+  translation?: { to: string; of: string; text: string } | null;
 };
 
 export const REPLY_CLASSES = [
