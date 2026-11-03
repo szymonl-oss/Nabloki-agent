@@ -4,7 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import type { RunSummary } from "@/lib/summary";
+import type { today } from "@/lib/today";
+import { buttonClass } from "@/components/ui/Button";
+
+type Today = ReturnType<typeof today>;
 import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 import { GettingStarted } from "./GettingStarted";
@@ -17,7 +20,7 @@ export function Dashboard() {
   const locale = useLocale();
   const params = useSearchParams();
   const { workspace, clients, onboarding, role } = useAgency();
-  const [runs, setRuns] = useState<RunSummary[] | null>(null);
+  const [day, setDay] = useState<Today | null>(null);
   const router = useRouter();
   const fromLink = params.get("url");
   const [manual, setManual] = useState(false);
@@ -31,17 +34,17 @@ export function Dashboard() {
   useEffect(() => {
     let alive = true;
     const load = () =>
-      fetch("/api/runs", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : { runs: [] }))
-        .then((d: { runs: RunSummary[] }) => alive && setRuns(d.runs))
-        .catch(() => alive && setRuns((r) => r ?? []));
+      fetch(`/api/today?locale=${locale}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: Today | null) => alive && d && setDay(d))
+        .catch(() => {});
     load();
     const id = setInterval(load, 15000);
     return () => {
       alive = false;
       clearInterval(id);
     };
-  }, []);
+  }, [locale]);
 
   // A brand-new agency owner starts with the welcome steps.
   const brand = workspace?.kind === "brand";
@@ -50,18 +53,10 @@ export function Dashboard() {
     if (firstVisit) router.replace("/app/welcome");
   }, [firstVisit, router]);
 
-  // A brand's home is its own campaigns page.
-  const brandHome = brand && !firstVisit && clients?.length ? `/app/c/${clients[0].id}` : null;
-  useEffect(() => {
-    if (brandHome && !fromLink) router.replace(brandHome);
-  }, [brandHome, fromLink, router]);
+  if (firstVisit) return null;
 
-  if (firstVisit || (brandHome && !fromLink)) return null;
-
-  const clientName = (id: string | null) => clients?.find((c) => c.id === id)?.name ?? null;
-  const decisions = (runs ?? []).filter((r) => r.needsYou > 0);
-  const working = (runs ?? []).filter((r) => r.working);
   const empty = clients !== null && clients.length === 0;
+  const own = brand ? clients?.[0] : undefined;
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 pt-10 pb-20 sm:px-8">
@@ -76,57 +71,100 @@ export function Dashboard() {
       {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
 
       {!empty ? (
-        <section aria-labelledby="decisions-title" className="flex flex-col gap-3">
-          <h2 id="decisions-title" className="text-lg font-semibold tracking-tight">
-            {t("decisions")}
-            {decisions.length ? <span className="ml-2 rounded-full bg-coral/15 px-2 py-0.5 text-sm text-coral">{decisions.reduce((a, r) => a + r.needsYou, 0)}</span> : null}
+        <section aria-labelledby="waiting-title" className="card flex flex-col gap-4 p-5 sm:p-6">
+          <h2 id="waiting-title" className="eyebrow text-[11px]">
+            {t("waitingTitle")}
           </h2>
-          {runs === null ? (
-            <div className="h-20 animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />
-          ) : decisions.length === 0 ? (
-            <p className="card flex items-center gap-3 px-5 py-4 text-sm text-muted">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success/15 text-success" aria-hidden>
-                <CheckIcon width={14} height={14} />
+          {day === null ? (
+            <div className="h-16 animate-pulse rounded-xl bg-white/[0.03]" />
+          ) : day.waiting.count === 0 ? (
+            <p className="flex items-center gap-3 text-muted">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-success/15 text-success" aria-hidden>
+                <CheckIcon width={15} height={15} />
               </span>
-              {t("noDecisions")}
+              {t("nothingWaits")}
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {decisions.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/app/${r.id}${r.deals ? "?tab=deals" : ""}`} className="card flex flex-col gap-2 px-5 py-4 transition-colors hover:border-line-strong">
-                    <p className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="font-medium">{clientName(r.clientId) ?? r.brand ?? host(r.url)}</span>
-                      <span className="text-subtle">· {r.brand ?? host(r.url)}</span>
-                      <span className="ml-auto rounded-full border border-coral/40 bg-coral/10 px-2 py-0.5 text-xs text-coral">{t("needsYou", { count: r.needsYou })}</span>
-                    </p>
-                    <ul className="flex flex-col gap-1 text-sm text-muted">
-                      {(r.attention.length ? r.attention : [t("questions")]).slice(0, 3).map((a) => (
-                        <li key={a} className="truncate">
-                          → {a}
-                        </li>
-                      ))}
-                    </ul>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xl font-semibold tracking-tight">
+                  {t("waiting", { n: day.waiting.count })} <span className="text-base font-normal text-subtle">· {t("minutes", { n: day.waiting.minutes })}</span>
+                </p>
+                <Link href="/app/inbox?start=1" className={buttonClass("primary", "h-12 px-7")}>
+                  {t("start")}
+                </Link>
+              </div>
+              <ul className="flex flex-col gap-1.5 text-sm text-muted">
+                {day.waiting.top.map((d) => (
+                  <li key={d.key} className="truncate">
+                    {d.urgent ? <span className="mr-1.5 text-coral">●</span> : <span className="mr-1.5 text-subtle">○</span>}
+                    {d.summary}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/app/inbox" className="self-start text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+                {t("seeList")}
+              </Link>
+            </>
           )}
         </section>
       ) : null}
 
-      {working.length ? (
-        <section aria-labelledby="working-title" className="flex flex-col gap-3">
-          <h2 id="working-title" className="text-lg font-semibold tracking-tight">
-            {t("working")}
+      {!empty && day ? (
+        <section aria-labelledby="agent-title" className="flex flex-col gap-3">
+          <h2 id="agent-title" className="text-lg font-semibold tracking-tight">
+            {t("agentTitle")}
           </h2>
-          <ul className="flex flex-wrap gap-2">
-            {working.map((r) => (
-              <li key={r.id}>
-                <Link href={`/app/${r.id}`} className="flex items-center gap-2 rounded-full border border-success/30 bg-success/5 px-3 py-1.5 text-sm text-fg hover:bg-success/10">
-                  <span className="size-1.5 animate-pulse rounded-full bg-success" />
-                  {clientName(r.clientId) ?? host(r.url)}
-                  <span className="text-subtle">· {t("round", { round: r.round })}</span>
+          {day.agentDid.length ? (
+            <ul className="flex flex-col gap-1.5 text-muted">
+              {day.agentDid.map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-success" aria-hidden />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-subtle">{t("agentQuiet")}</p>
+          )}
+        </section>
+      ) : null}
+
+      {own && day && !day.campaigns.length ? (
+        <Link href={`/app/c/${own.id}`} className="card flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:border-line-strong">
+          <span className="font-medium">{t("firstCampaign")}</span>
+          <PlusIcon width={18} height={18} />
+        </Link>
+      ) : null}
+
+      {!empty && day?.campaigns.length ? (
+        <section aria-labelledby="campaigns-title" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="campaigns-title" className="text-lg font-semibold tracking-tight">
+              {t("campaignsTitle")}
+            </h2>
+            {own ? (
+              <Link href={`/app/c/${own.id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+                <PlusIcon width={15} height={15} />
+                {t("newCampaign")}
+              </Link>
+            ) : null}
+          </div>
+          <ul className="flex flex-col gap-2">
+            {day.campaigns.map((c) => (
+              <li key={c.id}>
+                <Link href={`/app/${c.id}${c.step > 1 ? "?tab=deals" : ""}`} className="card flex flex-col gap-2 px-5 py-4 transition-colors hover:border-line-strong">
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                    <span className="font-medium">{c.name}</span>
+                    {c.client && !brand ? <span className="text-subtle">· {c.client}</span> : null}
+                    <span className="ml-auto text-xs text-subtle">{t("step", { n: c.step })}</span>
+                  </p>
+                  <div className="flex gap-1" aria-hidden>
+                    {[1, 2, 3, 4].map((n) => (
+                      <span key={n} className={`h-1 flex-1 rounded-full ${n <= c.step ? "bg-violet" : "bg-white/[0.08]"}`} />
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted">{c.sentence}</p>
                 </Link>
               </li>
             ))}
@@ -134,7 +172,7 @@ export function Dashboard() {
         </section>
       ) : null}
 
-      {clients?.length ? (
+      {clients?.length && !brand ? (
         <section aria-labelledby="clients-title" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 id="clients-title" className="text-lg font-semibold tracking-tight">

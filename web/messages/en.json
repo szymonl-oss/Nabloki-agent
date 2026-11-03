@@ -1008,7 +1008,7 @@
     "nav": {
       "label": "Agency navigation",
       "agency": "Agency",
-      "dashboard": "Dashboard",
+      "dashboard": "Today",
       "clients": "Clients",
       "newClient": "New client",
       "noClients": "No clients yet.",
@@ -1026,12 +1026,15 @@
       "brand": "Brand",
       "campaigns": "Campaigns",
       "teamBrand": "Team and brand",
-      "inbox": "Decisions"
+      "inbox": "Decisions",
+      "settings": "Settings",
+      "more": "More",
+      "inboxList": "Decision list"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
-      "title": "Agency dashboard",
-      "subtitle": "The agent works for all your clients at once. Here you only see what needs your decision.",
+      "title": "Today",
+      "subtitle": "What waits for you, what the agent did and where the campaigns are.",
       "decisions": "Needs your decision",
       "noDecisions": "Nothing is waiting. The agent is handling the rest.",
       "needsYou": "{count, plural, one {# item} other {# items}}",
@@ -1041,7 +1044,19 @@
       "clients": "Clients",
       "addClient": "Add client",
       "campaigns": "{count, plural, =0 {no campaigns} one {# campaign} other {# campaigns}}",
-      "agentWorking": "agent working"
+      "agentWorking": "agent working",
+      "waitingTitle": "Waiting for you",
+      "nothingWaits": "Nothing waits. The agent is working; you're free.",
+      "waiting": "{n, plural, one {# item} other {# items}}",
+      "minutes": "about {n} min",
+      "start": "Start",
+      "seeList": "See everything as a list",
+      "agentTitle": "What the agent did since yesterday",
+      "agentQuiet": "No new activity in the last day.",
+      "campaignsTitle": "Campaigns",
+      "newCampaign": "New campaign",
+      "step": "Step {n} of 4",
+      "firstCampaign": "Plan your first campaign: one sentence of your goal is enough"
     },
     "newClient": {
       "title": "New client",

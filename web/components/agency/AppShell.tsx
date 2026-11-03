@@ -15,6 +15,8 @@ import { CommandPalette } from "./CommandPalette";
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
 const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|inbox$|welcome$|creators(\/|$))[^/]+/.test(path);
 
+const MORE = ["inbox", "collabs", "calendar", "rates"] as const;
+
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("agency.nav");
   const ta = useTranslations("auth.account");
@@ -42,30 +44,42 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <p className="mt-1 truncate font-medium">{workspace?.name ?? "…"}</p>
       </div>
 
+      {/* Four places: Today (with what waits), Campaigns, Creators, Settings; the rest under "More". */}
       <div className="flex flex-col gap-1">
+        <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app" || pathname === "/app/inbox")} aria-current={pathname === "/app" ? "page" : undefined}>
+          <span>{t("dashboard")}</span>
+          {decisions ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral" title={t("needsYou")}>{decisions}</span> : null}
+        </Link>
         {own ? (
           <Link href={`/app/c/${own.id}`} onClick={onNavigate} className={item(`/app/c/${own.id}`, pathname === `/app/c/${own.id}`)} aria-current={pathname === `/app/c/${own.id}` ? "page" : undefined}>
-            <span>{t("campaigns")}</span>
-            {own.needsYou ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral">{own.needsYou}</span> : null}
+            {t("campaigns")}
           </Link>
-        ) : (
-          <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app")} aria-current={pathname === "/app" ? "page" : undefined}>
-            {t("dashboard")}
-          </Link>
-        )}
-        <Link href="/app/inbox" onClick={onNavigate} className={item("/app/inbox", pathname === "/app/inbox")} aria-current={pathname === "/app/inbox" ? "page" : undefined}>
-          <span>{t("inbox")}</span>
-          {decisions ? <span className="rounded-full bg-coral/15 px-1.5 text-[11px] font-medium text-coral">{decisions}</span> : null}
+        ) : null}
+        <Link href="/app/creators" onClick={onNavigate} className={item("/app/creators", pathname.startsWith("/app/creators"))} aria-current={pathname.startsWith("/app/creators") ? "page" : undefined}>
+          {t("creators")}
         </Link>
-        {(["collabs", "creators", "calendar", "rates"] as const).map((k) => {
-          const href = `/app/${k}`;
-          const active = pathname.startsWith(href);
-          return (
-            <Link key={k} href={href} onClick={onNavigate} className={item(href, active)} aria-current={active ? "page" : undefined}>
-              {t(k)}
-            </Link>
-          );
-        })}
+        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")} aria-current={pathname === "/app/team" ? "page" : undefined}>
+          {t("settings")}
+        </Link>
+        <details className="group" open={MORE.some((k) => pathname.startsWith(`/app/${k}`)) || undefined}>
+          <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2 text-sm text-muted hover:bg-white/[0.04] hover:text-fg">
+            {t("more")}
+            <span className="text-xs transition-transform group-open:rotate-90" aria-hidden>
+              ›
+            </span>
+          </summary>
+          <div className="mt-1 flex flex-col gap-1 pl-2">
+            {MORE.map((k) => {
+              const href = `/app/${k}`;
+              const active = pathname.startsWith(href);
+              return (
+                <Link key={k} href={href} onClick={onNavigate} className={item(href, active)} aria-current={active ? "page" : undefined}>
+                  {t(k === "inbox" ? "inboxList" : k)}
+                </Link>
+              );
+            })}
+          </div>
+        </details>
       </div>
 
       {brand ? null : (
@@ -107,9 +121,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       )}
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
-        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")}>
-          {t(brand ? "teamBrand" : "team")}
-        </Link>
         {access?.enabled && role === "owner" ? (
           <Link href="/app/billing" onClick={onNavigate} className={item("/app/billing", pathname === "/app/billing")}>
             {t("billing")}

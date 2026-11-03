@@ -1008,7 +1008,7 @@
     "nav": {
       "label": "Nawigacja agencji",
       "agency": "Agencja",
-      "dashboard": "Pulpit",
+      "dashboard": "Dziś",
       "clients": "Klienci",
       "newClient": "Nowy klient",
       "noClients": "Nie masz jeszcze klientów.",
@@ -1026,12 +1026,15 @@
       "brand": "Marka",
       "campaigns": "Kampanie",
       "teamBrand": "Zespół i marka",
-      "inbox": "Do decyzji"
+      "inbox": "Do decyzji",
+      "settings": "Ustawienia",
+      "more": "Więcej",
+      "inboxList": "Lista decyzji"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
-      "title": "Pulpit agencji",
-      "subtitle": "Agent pracuje dla wszystkich Twoich klientów naraz. Tu widzisz tylko to, co wymaga Twojej decyzji.",
+      "title": "Dziś",
+      "subtitle": "Co czeka na Ciebie, co agent zrobił i gdzie są kampanie.",
       "decisions": "Do Twojej decyzji",
       "noDecisions": "Nic nie czeka. Agent zajmuje się resztą.",
       "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}}",
@@ -1041,7 +1044,19 @@
       "clients": "Klienci",
       "addClient": "Dodaj klienta",
       "campaigns": "{count, plural, =0 {brak kampanii} one {# kampania} few {# kampanie} other {# kampanii}}",
-      "agentWorking": "agent pracuje"
+      "agentWorking": "agent pracuje",
+      "waitingTitle": "Czeka na Ciebie",
+      "nothingWaits": "Nic nie czeka. Agent pracuje, a Ty masz wolne.",
+      "waiting": "{n, plural, one {# sprawa} few {# sprawy} other {# spraw}}",
+      "minutes": "ok. {n} min",
+      "start": "Zacznij",
+      "seeList": "Zobacz wszystkie jako listę",
+      "agentTitle": "Co agent zrobił od wczoraj",
+      "agentQuiet": "W ostatniej dobie bez nowych działań.",
+      "campaignsTitle": "Kampanie",
+      "newCampaign": "Nowa kampania",
+      "step": "Etap {n} z 4",
+      "firstCampaign": "Zaplanuj pierwszą kampanię: wystarczy jedno zdanie celu"
     },
     "newClient": {
       "title": "Nowy klient",
