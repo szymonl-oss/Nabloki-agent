@@ -2177,9 +2177,9 @@
       "approved": "Approved: {done}",
       "partly": "Approved {done}, skipped {skipped} (they changed meanwhile and are still on the list)",
       "start": {
-        "title": "Starting conversations: first emails to new creators",
+        "title": "Starting conversations: first emails and new creators",
         "what": "Each email is written to a specific person and refers to their post. Expand to see the full card: sources, numbers and what happens.",
-        "effects": "Each checked email goes to its creator as the first contact. Later messages in these conversations follow your settings."
+        "effects": "Checked first emails go to their creators and checked replacements join the conversations (the agent prepares their first email). Later messages follow your settings."
       },
       "routine": {
         "title": "Routine messages",

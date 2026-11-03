@@ -2177,9 +2177,9 @@
       "approved": "Zatwierdzono: {done}",
       "partly": "Zatwierdzono {done}, pominięto {skipped} (zmieniły się w międzyczasie, są na liście)",
       "start": {
-        "title": "Start rozmów: pierwsze maile do nowych twórców",
+        "title": "Start rozmów: pierwsze maile i nowi twórcy",
         "what": "Każdy mail jest napisany do konkretnej osoby i nawiązuje do jej posta. Rozwiń, żeby zobaczyć pełną kartę: źródła, liczby i co się stanie.",
-        "effects": "Każdy zaznaczony mail wyjdzie do swojego twórcy jako pierwszy kontakt. Kolejne wiadomości w tych rozmowach będą traktowane zgodnie z Twoimi ustawieniami."
+        "effects": "Zaznaczone pierwsze maile wyjdą do swoich twórców, a zaznaczeni zastępcy dołączą do rozmów (ich pierwszy mail przygotuje agent). Dalsze wiadomości w tych rozmowach będą traktowane zgodnie z Twoimi ustawieniami."
       },
       "routine": {
         "title": "Wiadomości rutynowe",

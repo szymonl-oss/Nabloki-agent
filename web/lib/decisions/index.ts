@@ -81,8 +81,8 @@ const quote = (text: string, max = 500) => {
 
 function autonomyText(a: Autonomy, s: OutreachSettings, pl: boolean) {
   if (a === "approve") return pl ? "poczeka na Twoją akceptację" : "will wait for your approval";
-  if (a === "veto") return pl ? `wyjdzie sam po ${s.vetoHours} godz., chyba że go zatrzymasz` : `will go out after ${s.vetoHours} h unless you stop it`;
-  return pl ? "wyjdzie sam od razu" : "will go out right away";
+  if (a === "veto") return pl ? `wyjdzie automatycznie po ${s.vetoHours} godz., chyba że zatrzymasz wysyłkę` : `will go out after ${s.vetoHours} h unless you stop it`;
+  return pl ? "wyjdzie automatycznie od razu" : "will go out right away";
 }
 
 function typical(b: Benchmarks | null | undefined, tier: Tier, pl: boolean) {
@@ -227,7 +227,7 @@ function messageEffects(run: Run, deal: Deal, m: Message, pl: boolean): { yes: s
       break;
     }
     case "reply":
-      yes.push(pl ? `Odpowiedź trafi do wątku z twórcą; agent przeczyta jego kolejną wiadomość, a jego odpowiedź ${autonomyText(s.autonomy.reply, s, pl)}.` : `The reply goes into the thread; the agent reads the creator's next message and its answer ${autonomyText(s.autonomy.reply, s, pl)}.`);
+      yes.push(pl ? `Odpowiedź trafi do wątku z twórcą; agent przeczyta jego kolejną wiadomość, a następna odpowiedź agenta ${autonomyText(s.autonomy.reply, s, pl)}.` : `The reply goes into the thread; the agent reads the creator's next message and its answer ${autonomyText(s.autonomy.reply, s, pl)}.`);
       no = [pl ? "Odpowiedź nie wyjdzie, a rozmowa wróci do Ciebie z mailem twórcy do decyzji." : "The reply won't go out and the conversation comes back to you to decide."];
       break;
     case "feedback": {
@@ -442,7 +442,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
                   tone: agreement ? ("secondary" as const) : ("primary" as const),
                   actions: [{ action: "resolve", dealId: d.id, decision: "send", body: reply } as OutreachAction],
                   edit: { field: "body" as const, initial: reply, required: true },
-                  effects: [...sendEffects, pl ? "Współpraca nie będzie oznaczona jako dogadana; agent poprowadzi dalej rozmowę, a jego odpowiedzi " + autonomyText(s.autonomy.reply, s, true) + "." : "The collaboration isn't marked as agreed; the agent continues the conversation and its replies " + autonomyText(s.autonomy.reply, s, false) + "."],
+                  effects: [...sendEffects, pl ? "Współpraca nie będzie oznaczona jako dogadana; agent poprowadzi dalej rozmowę, a każda jego kolejna odpowiedź " + autonomyText(s.autonomy.reply, s, true) + "." : "The collaboration isn't marked as agreed; the agent continues the conversation and each of its next replies " + autonomyText(s.autonomy.reply, s, false) + "."],
                 },
               ]
             : []),
