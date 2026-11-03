@@ -2134,5 +2134,23 @@
       ],
       "cta": "Create an agency account"
     }
+  },
+  "decisions": {
+    "urgent": "urgent",
+    "followers": "{n} followers",
+    "flags": "Check before deciding",
+    "recommends": "The agent recommends:",
+    "what": "What you approve",
+    "edit": "Edit the text",
+    "editLabel": "Your version of the text",
+    "remarks": "Remarks on your version (the decision is yours):",
+    "noRemarks": "The check has no remarks on your version.",
+    "sources": "Where the agent got it",
+    "effects": "What happens",
+    "withYourText": "(with your version of the text)",
+    "open": "Open the collaboration",
+    "emptyText": "The text can't be empty.",
+    "error": "That didn't work. Refresh and try again.",
+    "done": "Done: {label}"
   }
 }

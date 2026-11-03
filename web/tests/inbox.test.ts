@@ -43,7 +43,8 @@ describe("decisions inbox", () => {
     const { runId, cookie } = await agencyWithApprovals();
     const { items } = await (await inboxRoute(new Request("http://localhost/api/inbox", { headers: { cookie } }))).json();
     expect(items.length).toBe(2);
-    expect(items[0]).toMatchObject({ runId, brand: "Lumi Skin", approve: { messageId: expect.any(String), preview: expect.stringContaining("Lumi") } });
+    expect(items[0]).toMatchObject({ runId, brand: "Lumi Skin", kind: "message", body: expect.stringContaining("Lumi") });
+    expect(items[0].options.map((o: { id: string }) => o.id)).toEqual(["approve", "cancel"]);
 
     // Another agency sees none of it.
     const other = await register({ email: "o@x.pl", password: pw, name: "O", invite: (await createInvite("boss@agency.pl", null)).code });

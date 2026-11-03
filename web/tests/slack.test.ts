@@ -137,16 +137,19 @@ describe("Slack app", () => {
     const blocks = hook.body.blocks as { type: string; block_id?: string; elements?: { action_id: string; value?: string; url?: string }[] }[];
     const actions = blocks.filter((b) => b.type === "actions");
     expect(actions).toHaveLength(2);
-    const approve = actions[0].elements!.find((e) => e.action_id === "nabloki_approve")!;
-    const { m: messageId } = JSON.parse(approve.value!);
+    // Each card says what each button does, before anyone clicks.
+    expect(JSON.stringify(blocks)).toContain("Co się stanie");
+    expect(JSON.stringify(blocks)).toContain("To pierwszy kontakt");
+    const approve = actions[0].elements!.find((e) => e.action_id === "nabloki_decide_approve")!;
+    const messageId = (JSON.parse(approve.value!).k as string).replace("msg:", "");
     expect(actions[0].elements!.find((e) => e.action_id === "nabloki_open")!.url).toContain(`/pl/app/${run.id}?tab=deals&deal=`);
 
-    const payload = (user: string, action = "nabloki_approve", team = "T1", block = actions[0]) => ({
+    const payload = (user: string, action = "nabloki_decide_approve", team = "T1", block = actions[0]) => ({
       type: "block_actions",
       team: { id: team },
       user: { id: user },
       response_url: `${base}/respond`,
-      actions: [{ action_id: action, value: block.elements![0].value, block_id: block.block_id }],
+      actions: [{ action_id: action, value: block.elements!.find((e) => e.action_id === action)!.value, block_id: block.block_id }],
       message: { text: "Nabloki", blocks },
     });
 
@@ -154,7 +157,7 @@ describe("Slack app", () => {
     expect((await click(payload("U_KASIA"), { "x-slack-request-timestamp": "1", "x-slack-signature": "v0=00", "Content-Type": "application/x-www-form-urlencoded" })).status).toBe(401);
     // A person outside the agency, or another Slack workspace, can't approve.
     expect((await click(payload("U_STRANGER"))).status).toBe(200);
-    expect((await click(payload("U_KASIA", "nabloki_approve", "T2"))).status).toBe(200);
+    expect((await click(payload("U_KASIA", "nabloki_decide_approve", "T2"))).status).toBe(200);
     let message = (await getRun(run.id))!.outreach!.deals.flatMap((d) => d.messages).find((m) => m.id === messageId)!;
     expect(message.status).toBe("awaiting_approval");
     expect(posts.filter((p) => p.path === "/respond").every((p) => p.body.response_type === "ephemeral")).toBe(true);
@@ -169,7 +172,7 @@ describe("Slack app", () => {
     expect(after.outreach!.events.at(-1)).toMatchObject({ kind: "person_action", by: "kasia@agency.pl", detail: "approve" });
     const update = posts.find((p) => p.path === "/respond")!.body as { replace_original: boolean; blocks: { type: string; block_id?: string; elements?: { text: string }[] }[] };
     expect(update.replace_original).toBe(true);
-    const done = update.blocks.find((b) => b.block_id === `done:${messageId}`)!;
+    const done = update.blocks.find((b) => b.block_id === `done:msg:${messageId}`)!;
     expect(done.elements![0].text).toContain("Kasia");
     expect(update.blocks.filter((b) => b.type === "actions")).toHaveLength(1);
 
@@ -179,8 +182,8 @@ describe("Slack app", () => {
     expect(JSON.stringify(posts[0].body)).toContain("już obsłużona");
 
     // "Don't send" on the other one cancels it.
-    const second = JSON.parse(actions[1].elements![0].value!).m;
-    await click(payload("U_KASIA", "nabloki_cancel", "T1", actions[1]));
+    const second = (JSON.parse(actions[1].elements![0].value!).k as string).replace("msg:", "");
+    await click(payload("U_KASIA", "nabloki_decide_cancel", "T1", actions[1]));
     expect((await getRun(run.id))!.outreach!.deals.flatMap((d) => d.messages).find((m) => m.id === second)!.status).toBe("cancelled");
   });
 

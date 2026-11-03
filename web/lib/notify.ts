@@ -5,6 +5,7 @@ import { mailerConfigured, sendMail } from "./outreach/mailer";
 import { freshClientFeedback, type Run } from "./agent/schemas";
 import { siteUrl } from "./site";
 import { slackBlocks } from "./integrations/slack";
+import { decisionsFor, type Decision } from "./decisions";
 
 export type Attention = {
   key: string;
@@ -12,6 +13,8 @@ export type Attention = {
   dealId?: string;
   /** A message waiting for approval: Slack shows its text with Approve / Don't send buttons. */
   approve?: { messageId: string; preview: string; heldFor?: string[] };
+  /** The full decision (what happens after each choice), for Slack buttons. */
+  decision?: Decision;
 };
 
 /** Everything in a run that currently waits for a person, with a stable key per item. */
@@ -119,7 +122,11 @@ export async function notify(run: Run, items: Attention[], path = "/app/inbox") 
     ? `Nabloki: ${items.length} ${items.length === 1 ? "sprawa czeka" : "spraw czeka"} na Twoją decyzję (${run.brand?.name ?? run.input.url})`
     : `Nabloki: ${items.length} item${items.length === 1 ? "" : "s"} need${items.length === 1 ? "s" : ""} your call (${run.brand?.name ?? run.input.url})`;
   // Only our own Slack app can receive button clicks; a plain webhook gets text and a link.
-  const blocks = targets.slackApp ? slackBlocks(run, title, items, (p) => `${siteUrl}/${run.locale}${p}`) : undefined;
+  let blocks: unknown[] | undefined;
+  if (targets.slackApp) {
+    const decisions = new Map(decisionsFor(run, { locale: run.locale }).map((d) => [d.key, d]));
+    blocks = slackBlocks(run, title, items.map((i) => ({ ...i, decision: decisions.get(i.key) })), (p) => `${siteUrl}/${run.locale}${p}`);
+  }
   return send(targets, title, `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`, blocks);
 }
 

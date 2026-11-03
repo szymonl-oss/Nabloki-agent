@@ -1,20 +1,29 @@
 import { requireWorkspace } from "@/lib/auth/access";
-import { attentionItems } from "@/lib/notify";
+import { computeBenchmarks, samplesOf } from "@/lib/benchmarks";
+import { decisionsFor } from "@/lib/decisions";
+import { clientApprovalRequired } from "@/lib/production/clientReview";
 import { listRunsByWorkspace } from "@/lib/store";
 import { listClients } from "@/lib/workspace";
 
-/** Everything waiting for a person across the agency's campaigns, newest campaign first. */
+/** Every decision waiting for a person across the account's campaigns, most urgent first. */
 export async function GET(request: Request) {
   const ws = await requireWorkspace(request);
   if (ws instanceof Response) return ws;
   const [runs, clients] = await Promise.all([listRunsByWorkspace(ws.workspace.id), listClients(ws.workspace.id)]);
-  const items = runs.flatMap((run) => {
+  const samples = samplesOf(runs);
+  const benchmarks = new Map<string, ReturnType<typeof computeBenchmarks>>();
+  const items = [];
+  for (const run of runs) {
+    const currency = run.outreach?.settings.currency ?? "PLN";
+    if (!benchmarks.has(currency)) benchmarks.set(currency, computeBenchmarks(samples, currency, null));
+    const decisions = decisionsFor(run, { locale: run.locale, benchmarks: benchmarks.get(currency), clientApproval: await clientApprovalRequired(run) });
+    if (!decisions.length) continue;
     const campaign = run.campaigns.find((c) => !c.archived)?.name ?? null;
     const client = clients.find((c) => c.id === run.clientId)?.name ?? null;
-    const list = attentionItems(run).map((item) => ({ ...item, key: `${run.id}:${item.key}`, runId: run.id, brand: run.brand?.name ?? run.input.url, campaign, client }));
-    // The agent asked questions about the plan: also the person's call.
-    if (run.status === "questions") list.unshift({ key: `${run.id}:questions`, text: "", runId: run.id, brand: run.brand?.name ?? run.input.url, campaign, client, questions: true } as (typeof list)[number] & { questions: true });
-    return list;
-  });
+    const brand = run.brand?.name ?? run.input.url;
+    for (const d of decisions) items.push({ ...d, key: `${run.id}:${d.key}`, brand, campaign, client });
+  }
+  // Across campaigns too: what blocks a creator first, then the oldest.
+  items.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.since.localeCompare(b.since));
   return Response.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }

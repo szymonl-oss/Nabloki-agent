@@ -2,38 +2,21 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { buttonClass } from "@/components/ui/Button";
+import { DecisionView, type DecisionItem } from "@/components/decisions/DecisionView";
 import { CheckIcon } from "@/components/ui/icons";
-import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
-import { HeldFor } from "@/components/outreach/HeldFor";
-
-type Item = {
-  key: string;
-  runId: string;
-  brand: string;
-  campaign: string | null;
-  client: string | null;
-  text: string;
-  dealId?: string;
-  approve?: { messageId: string; preview: string; heldFor?: string[] };
-  questions?: boolean;
-};
 
 const REFRESH_MS = 20000;
 
-/** One queue of decisions across every campaign, built to be cleared from a phone. */
+/** Every decision across the account's campaigns, each fully explained, built to be cleared from a phone. */
 export function InboxRoom() {
   const t = useTranslations("agency.inbox");
-  const toast = useToast();
   const { workspace, reload } = useAgency();
-  const [items, setItems] = useState<Item[] | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [items, setItems] = useState<DecisionItem[] | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/inbox", { cache: "no-store" }).catch(() => null);
-    if (res?.ok) setItems(((await res.json()) as { items: Item[] }).items);
+    if (res?.ok) setItems(((await res.json()) as { items: DecisionItem[] }).items);
   }, []);
 
   useEffect(() => {
@@ -47,22 +30,11 @@ export function InboxRoom() {
     };
   }, [load]);
 
-  async function act(item: Item, action: "approve" | "cancel") {
-    setBusy(item.key);
-    const res = await fetch(`/api/runs/${item.runId}/outreach/actions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, messageId: item.approve!.messageId }),
-    }).catch(() => null);
-    setBusy(null);
-    if (!res?.ok) return toast(t("error"), "error");
-    toast(t(action === "approve" ? "approved" : "cancelled"));
-    setItems((list) => list?.filter((x) => x.key !== item.key) ?? null);
+  const done = async (key: string) => {
+    setItems((list) => list?.filter((x) => x.key !== key) ?? null);
     await Promise.all([load(), reload()]);
-  }
-
-  const open = (item: Item) => (item.questions ? `/app/${item.runId}` : item.dealId ? `/app/${item.runId}?tab=deals&deal=${item.dealId}` : `/app/${item.runId}?tab=client`);
-  const where = (item: Item) => [workspace?.kind === "brand" ? null : item.client, item.campaign ?? item.brand].filter(Boolean).join(" · ");
+  };
+  const brand = workspace?.kind === "brand";
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-10 pb-20 sm:px-8">
@@ -82,28 +54,8 @@ export function InboxRoom() {
       ) : (
         <ul className="flex flex-col gap-3" aria-label={t("title")}>
           {items.map((item) => (
-            <li key={item.key} className="card flex flex-col gap-3 p-4 sm:p-5">
-              <p className="text-xs text-subtle">{where(item)}</p>
-              <p className="font-medium">{item.questions ? t("questions") : item.text}</p>
-              {item.approve?.heldFor?.length ? <HeldFor reasons={item.approve.heldFor} title={t("heldTitle")} /> : null}
-              {item.approve ? (
-                <p className="max-h-48 overflow-y-auto whitespace-pre-line rounded-xl border border-line bg-bg/60 p-3 text-sm text-muted">{item.approve.preview}</p>
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                {item.approve ? (
-                  <>
-                    <button type="button" disabled={busy !== null} onClick={() => act(item, "approve")} className={buttonClass("primary", "h-11 px-5 text-sm disabled:opacity-60")}>
-                      {t("approve")}
-                    </button>
-                    <button type="button" disabled={busy !== null} onClick={() => act(item, "cancel")} className={buttonClass("secondary", "h-11 px-4 text-sm disabled:opacity-60")}>
-                      {t("cancel")}
-                    </button>
-                  </>
-                ) : null}
-                <Link href={open(item)} className={buttonClass("secondary", `h-11 px-4 text-sm ${item.approve ? "border-transparent text-muted" : ""}`)}>
-                  {t(item.approve ? "edit" : "open")}
-                </Link>
-              </div>
+            <li key={item.key}>
+              <DecisionView item={brand ? { ...item, client: null } : item} onDone={() => done(item.key)} />
             </li>
           ))}
         </ul>

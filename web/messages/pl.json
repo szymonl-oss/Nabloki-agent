@@ -2134,5 +2134,23 @@
       ],
       "cta": "Załóż konto agencji"
     }
+  },
+  "decisions": {
+    "urgent": "pilne",
+    "followers": "{n} obserwujących",
+    "flags": "Sprawdź przed decyzją",
+    "recommends": "Agent poleca:",
+    "what": "Co zatwierdzasz",
+    "edit": "Popraw tekst",
+    "editLabel": "Twoja wersja tekstu",
+    "remarks": "Uwagi do Twojej wersji (decyzja należy do Ciebie):",
+    "noRemarks": "Kontrola nie ma uwag do Twojej wersji.",
+    "sources": "Skąd agent to wie",
+    "effects": "Co się stanie",
+    "withYourText": "(z Twoją wersją tekstu)",
+    "open": "Otwórz współpracę",
+    "emptyText": "Tekst nie może być pusty.",
+    "error": "Nie udało się. Odśwież i spróbuj ponownie.",
+    "done": "Zrobione: {label}"
   }
 }

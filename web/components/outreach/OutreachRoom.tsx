@@ -37,6 +37,11 @@ export function OutreachRoom({ ctl, clientSettings }: { ctl: RunControl; clientS
     [runId, restartPolling],
   );
 
-  if (run.outreach) return <OutreachBoard run={run} act={act} />;
+  const refresh = useCallback(async () => {
+    const res = await fetch(`/api/runs/${runId}`, { cache: "no-store" }).catch(() => null);
+    if (res?.ok) restartPolling((await res.json()) as Run);
+  }, [runId, restartPolling]);
+
+  if (run.outreach) return <OutreachBoard run={run} act={act} refresh={refresh} />;
   return <OutreachSetup run={run} defaults={clientSettings} onStarted={restartPolling} />;
 }

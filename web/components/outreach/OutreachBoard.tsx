@@ -10,8 +10,9 @@ import { useAgency } from "@/components/agency/AgencyContext";
 import { buttonClass } from "@/components/ui/Button";
 import { defaultProductionSettings } from "@/lib/production/policy";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
-import { ProductionSettingsForm, ProductionSummary, ProductionTaskCard } from "./ProductionPanel";
-import { HeldFor } from "./HeldFor";
+import { ProductionSettingsForm, ProductionSummary } from "./ProductionPanel";
+import { DecisionView } from "@/components/decisions/DecisionView";
+import { decisionsFor } from "@/lib/decisions";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
 
@@ -46,126 +47,8 @@ function formatLeft(ms: number) {
   return h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
 }
 
-function MessageEditor({ message, onSave, onCancel }: { message: Message; onSave: (subject: string, body: string) => void; onCancel: () => void }) {
-  const t = useTranslations("outreach.board.decisions");
-  const [subject, setSubject] = useState(message.subject);
-  const [body, setBody] = useState(message.body);
-  return (
-    <div className="flex flex-col gap-2">
-      {message.kind !== "dm" ? (
-        <input value={subject} onChange={(e) => setSubject(e.target.value)} className="h-10 rounded-xl border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet" />
-      ) : null}
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={8} className="rounded-xl border border-line-strong bg-bg/70 px-3 py-2 text-sm text-fg outline-none focus:border-violet" />
-      <div className="flex gap-2">
-        <button type="button" onClick={() => onSave(subject, body)} className={buttonClass("primary", "h-9 px-4 text-sm")}>
-          {t("save")}
-        </button>
-        <button type="button" onClick={onCancel} className={buttonClass("secondary", "h-9 px-4 text-sm")}>
-          ✕
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function MessageBody({ message }: { message: Message }) {
   return <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-fg/90">{message.body}</pre>;
-}
-
-function DecisionCard({ deal, act, locale }: { deal: Deal; act: Act; locale: string }) {
-  const t = useTranslations("outreach.board.decisions");
-  const awaiting = deal.messages.find((m) => m.status === "awaiting_approval");
-  const [editing, setEditing] = useState(false);
-  const [reply, setReply] = useState(deal.escalation?.suggestedReply ?? "");
-  const lastIn = [...deal.messages].reverse().find((m) => m.direction === "in");
-  const money = (r: { amount: number; currency: string }) => {
-    try {
-      return new Intl.NumberFormat(locale, { style: "currency", currency: r.currency, maximumFractionDigits: 0 }).format(r.amount);
-    } catch {
-      return `${r.amount} ${r.currency}`;
-    }
-  };
-
-  if (awaiting && deal.status !== "needs_you") {
-    return (
-      <article className="rounded-2xl border border-line-strong bg-bg/50 p-5">
-        <p className="eyebrow text-[10px]">{t("approveTitle")}</p>
-        <h3 className="mt-1 text-lg font-semibold tracking-tight">{deal.creatorName}</h3>
-        <p className="mt-1 text-sm text-muted">
-          {deal.email} · {awaiting.subject}
-        </p>
-        {awaiting.heldFor?.length ? <HeldFor reasons={awaiting.heldFor} title={t("heldTitle")} className="mt-3" /> : null}
-        <div className="mt-3 rounded-xl border border-line bg-surface p-4">
-          {editing ? (
-            <MessageEditor
-              message={awaiting}
-              onCancel={() => setEditing(false)}
-              onSave={async (subject, body) => {
-                await act({ action: "edit", messageId: awaiting.id, subject, body });
-                setEditing(false);
-              }}
-            />
-          ) : (
-            <MessageBody message={awaiting} />
-          )}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => act({ action: "approve", messageId: awaiting.id })} className={buttonClass("primary", "h-10 px-4 text-sm")}>
-            {t("approve")}
-          </button>
-          <button type="button" onClick={() => setEditing(true)} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
-            {t("edit")}
-          </button>
-          <button type="button" onClick={() => act({ action: "cancel", messageId: awaiting.id })} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
-            {t("cancel")}
-          </button>
-        </div>
-      </article>
-    );
-  }
-
-  const esc = deal.escalation;
-  return (
-    <article className="rounded-2xl border border-coral/30 bg-coral/[0.06] p-5">
-      <p className="eyebrow text-[10px] !text-coral">{esc ? t(`reasons.${esc.reason}`) : ""}</p>
-      <h3 className="mt-1 text-lg font-semibold tracking-tight">{deal.creatorName}</h3>
-      {deal.proposedRate ? <p className="mt-1 font-mono text-sm text-fg">{money(deal.proposedRate)}</p> : null}
-      {lastIn ? (
-        <div className="mt-3">
-          <p className="eyebrow text-[10px]">{t("creatorSaid")}</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{lastIn.body.slice(0, 600)}</p>
-        </div>
-      ) : null}
-      {esc?.recommendation ? (
-        <div className="mt-3 rounded-xl border border-line bg-surface p-3">
-          <p className="eyebrow text-[10px]">{t("recommendation")}</p>
-          <p className="mt-1 text-[15px]">{esc.recommendation}</p>
-        </div>
-      ) : null}
-      {deal.email ? (
-        <label className="mt-3 flex flex-col gap-1.5">
-          <span className="eyebrow text-[10px]">{t("suggested")}</span>
-          <textarea value={reply} onChange={(e) => setReply(e.target.value)} rows={5} className="rounded-xl border border-line-strong bg-bg/70 px-3 py-2 text-sm text-fg outline-none focus:border-violet" />
-        </label>
-      ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {deal.email ? (
-          // When the creator accepted, confirming the deal is the person's main action.
-          <div className={`flex flex-wrap gap-2 ${esc?.reason === "agreement" ? "flex-row-reverse justify-end" : ""}`}>
-            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply })} className={buttonClass(esc?.reason === "agreement" ? "secondary" : "primary", "h-10 px-4 text-sm disabled:opacity-50")}>
-              {t("sendReply")}
-            </button>
-            <button type="button" disabled={!reply.trim()} onClick={() => act({ action: "resolve", dealId: deal.id, decision: "send", body: reply, agreed: true })} className={buttonClass(esc?.reason === "agreement" ? "primary" : "secondary", "h-10 px-4 text-sm disabled:opacity-50")}>
-              {t("sendAndAgree")}
-            </button>
-          </div>
-        ) : null}
-        <button type="button" onClick={() => act({ action: "resolve", dealId: deal.id, decision: "close" })} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
-          {t("close")}
-        </button>
-      </div>
-    </article>
-  );
 }
 
 /** Who looks after the deal, internal notes and what people did: never sent to the creator. */
@@ -342,7 +225,7 @@ function DealRow({ runId, deal, act, locale, events, focus }: { runId: string; d
   );
 }
 
-export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
+export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refresh: () => Promise<void> }) {
   const t = useTranslations("outreach");
   const focusDeal = useSearchParams().get("deal");
   const tr = useTranslations("results");
@@ -353,8 +236,8 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
   const [draftSettings, setDraftSettings] = useState<OutreachSettings>(o.settings);
   const [saved, setSaved] = useState(false);
 
-  const decisions = o.deals.filter((d) => d.status === "needs_you" || d.messages.some((m) => m.status === "awaiting_approval"));
-  const productionTasks = o.deals.filter((d) => d.production?.task);
+  // The same fully explained decisions as on the "Decisions" page, for this campaign's collaborations.
+  const decisions = useMemo(() => decisionsFor(run, { locale: locale === "pl" ? "pl" : "en" }).filter((d) => d.dealId), [run, locale]);
   const vetoQueue = useMemo(
     () =>
       o.deals
@@ -366,7 +249,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
     queued: vetoQueue.length,
     sentToday: o.sentLog.filter((x) => now - new Date(x).getTime() < 86_400_000).length,
     replies: o.deals.filter((d) => d.messages.some((m) => m.direction === "in")).length,
-    needsYou: decisions.length + productionTasks.length,
+    needsYou: decisions.length,
     agreed: o.deals.filter((d) => d.status === "agreed").length,
     published: o.deals.filter((d) => d.production?.stage === "published").length,
   };
@@ -455,10 +338,7 @@ export function OutreachBoard({ run, act }: { run: Run; act: Act }) {
         {stats.needsYou ? (
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
             {decisions.map((d) => (
-              <DecisionCard key={`${d.id}-${d.messages.length}-${d.status}`} deal={d} act={act} locale={locale} />
-            ))}
-            {productionTasks.map((d) => (
-              <ProductionTaskCard key={`p-${d.id}-${d.production!.task!.kind}-${d.production!.reviews.length}`} deal={d} act={act} />
+              <DecisionView key={d.key} item={d} onDone={refresh} compact />
             ))}
           </div>
         ) : (

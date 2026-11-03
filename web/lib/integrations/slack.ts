@@ -8,6 +8,8 @@ import { getUser } from "../auth";
 import { ActionError, applyAction } from "../outreach/actions";
 import { getRun } from "../store";
 import type { Attention } from "../notify";
+import { decisionsFor, type Decision } from "../decisions";
+import { clientApprovalRequired } from "../production/clientReview";
 import type { SlackApp } from "./index";
 import { notifyTargets } from "./accounts";
 
@@ -73,7 +75,47 @@ const plain = (text: string) => ({ type: "plain_text", text: text.slice(0, 75), 
 // Slack's mrkdwn treats these as control characters.
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** One section per item; messages waiting for approval get Approve / Stop / Open buttons. */
+/** Decisions that can be taken from Slack: what they do is short enough to read there. */
+const SLACK_KINDS: Decision["kind"][] = ["message", "agreement", "content"];
+
+/** A decision as Slack blocks: the text, the agent's recommendation and what each button does. */
+function decisionBlocks(run: Pick<Run, "id" | "locale">, d: Decision, open: Block): Block[] {
+  const pl = run.locale === "pl";
+  const preview = d.body ? (d.body.length > 600 ? `${d.body.slice(0, 600)}…` : d.body) : "";
+  const lines = [
+    `*${escape(d.title)}*`,
+    ...d.flags.map((f) => `:warning: ${escape(f)}`),
+    ...(d.recommendation ? [`_${pl ? "Agent poleca" : "The agent recommends"}:_ ${escape(d.recommendation.text)}`] : []),
+    ...d.facts.slice(0, 4).map((f) => `${f.warn ? ":warning: " : ""}${escape(f.label)}: *${escape(f.value)}*`),
+    ...(preview ? [`>${escape(preview).replace(/\n/g, "\n>")}`] : []),
+    `*${pl ? "Co się stanie" : "What happens"}:*`,
+    ...d.options.map((o) => `• *${escape(o.label)}*: ${escape(o.effects.join(" "))}`),
+  ];
+  const recommended = d.recommendation?.option ?? d.options.find((o) => o.tone === "primary")?.id;
+  return [
+    { type: "divider" },
+    { type: "section", text: mrkdwn(lines.join("\n").slice(0, 2900)) },
+    {
+      type: "actions",
+      block_id: `dec:${d.key}`.slice(0, 255),
+      elements: [
+        ...d.options.slice(0, 3).map((o) => ({
+          type: "button",
+          ...(o.id === recommended ? { style: "primary" } : o.tone === "danger" ? { style: "danger" } : {}),
+          text: plain(o.label),
+          action_id: `nabloki_decide_${o.id}`,
+          value: JSON.stringify({ r: run.id, k: d.key, o: o.id }),
+          ...(o.tone === "danger"
+            ? { confirm: { title: plain(o.label), text: mrkdwn(escape(o.effects.join(" ")).slice(0, 300)), confirm: plain(o.label), deny: plain(pl ? "Wróć" : "Back") } }
+            : {}),
+        })),
+        open,
+      ],
+    },
+  ];
+}
+
+/** One section per item; decisions get their full explanation and buttons, the rest a link. */
 export function slackBlocks(run: Pick<Run, "id" | "locale">, title: string, items: Attention[], appUrl: (path: string) => string): Block[] {
   const pl = run.locale === "pl";
   const blocks: Block[] = [{ type: "section", text: mrkdwn(`*${escape(title)}*`) }];
@@ -81,7 +123,9 @@ export function slackBlocks(run: Pick<Run, "id" | "locale">, title: string, item
   const shown = items.slice(0, 12);
   for (const item of shown) {
     const open = { type: "button", text: plain(pl ? "Otwórz" : "Open"), url: appUrl(item.dealId ? `/app/${run.id}?tab=deals&deal=${item.dealId}` : `/app/${run.id}`), action_id: "nabloki_open" };
-    if (item.approve) {
+    if (item.decision && SLACK_KINDS.includes(item.decision.kind) && item.decision.options.length) {
+      blocks.push(...decisionBlocks(run, item.decision, open));
+    } else if (item.approve) {
       const value = JSON.stringify({ r: run.id, m: item.approve.messageId });
       blocks.push(
         { type: "divider" },
@@ -133,11 +177,12 @@ async function respond(url: string | undefined, body: Record<string, unknown>) {
 }
 
 /** Handles a button click. Returns what happened (also posted back to Slack). */
-export async function handleSlackInteraction(payload: SlackInteraction): Promise<{ result: "approved" | "cancelled" | "ignored" | "refused" | "stale"; by?: string }> {
+export async function handleSlackInteraction(payload: SlackInteraction): Promise<{ result: "approved" | "cancelled" | "decided" | "ignored" | "refused" | "stale"; by?: string }> {
   const action = payload.actions?.[0];
-  if (payload.type !== "block_actions" || !action || (action.action_id !== "nabloki_approve" && action.action_id !== "nabloki_cancel")) return { result: "ignored" };
+  const decide = Boolean(action?.action_id.startsWith("nabloki_decide_"));
+  if (payload.type !== "block_actions" || !action || (!decide && action.action_id !== "nabloki_approve" && action.action_id !== "nabloki_cancel")) return { result: "ignored" };
 
-  let ref: { r?: string; m?: string } = {};
+  let ref: { r?: string; m?: string; k?: string; o?: string } = {};
   try {
     ref = JSON.parse(action.value ?? "{}");
   } catch {
@@ -149,7 +194,7 @@ export async function handleSlackInteraction(payload: SlackInteraction): Promise
     await respond(payload.response_url, { response_type: "ephemeral", replace_original: false, text });
     return { result: "refused" as const };
   };
-  if (!run || !ref.m) return refuse(pl ? "Nie znalazłem tej kampanii." : "Campaign not found.");
+  if (!run || !(ref.m || (decide && ref.k && ref.o))) return refuse(pl ? "Nie znalazłem tej kampanii." : "Campaign not found.");
 
   // The click must come from the Slack workspace this agency connected…
   const app = (await notifyTargets(run).catch(() => null))?.slackApp;
@@ -164,6 +209,28 @@ export async function handleSlackInteraction(payload: SlackInteraction): Promise
     return refuse(pl ? `Nie widzę Cię w zespole agencji w Nabloki${email ? ` (${email})` : ""}. Poproś właściciela o zaproszenie na ten adres.` : `You're not on the agency's team in Nabloki${email ? ` (${email})` : ""}. Ask the owner to invite this address.`);
   }
 
+  const who = member.name || member.email;
+  const time = new Date().toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+
+  // A decision card: it only works while that exact decision still waits (its key changes with every new step).
+  if (decide) {
+    const decision = decisionsFor(run, { locale: run.locale, clientApproval: await clientApprovalRequired(run) }).find((d) => d.key === ref.k);
+    const option = decision && SLACK_KINDS.includes(decision.kind) ? decision.options.find((o) => o.id === ref.o) : undefined;
+    let outcome: "decided" | "stale" = option ? "decided" : "stale";
+    if (option) {
+      try {
+        for (const a of option.actions) await applyAction(run.id, a, member.email, { clientApproval: a.action === "approve_content" ? await clientApprovalRequired(run) : undefined });
+      } catch (err) {
+        if (!(err instanceof ActionError)) throw err;
+        outcome = "stale";
+      }
+    }
+    const note = outcome === "decided" ? `✅ ${option!.label}: ${who} · ${time}` : pl ? "Ta sprawa została już obsłużona w aplikacji." : "This was already handled in the app.";
+    const blocks = (payload.message?.blocks ?? []).map((b) => (b.block_id === `dec:${ref.k}`.slice(0, 255) ? { type: "context", block_id: `done:${ref.k}`.slice(0, 255), elements: [mrkdwn(escape(note))] } : b));
+    await respond(payload.response_url, { replace_original: true, text: payload.message?.text ?? note, blocks });
+    return { result: outcome, by: member.email };
+  }
+
   const approve = action.action_id === "nabloki_approve";
   let outcome: "approved" | "cancelled" | "stale" = approve ? "approved" : "cancelled";
   // An old button only works on a message still waiting for this decision.
@@ -172,7 +239,7 @@ export async function handleSlackInteraction(payload: SlackInteraction): Promise
     outcome = "stale";
   } else {
     try {
-      await applyAction(run.id, { action: approve ? "approve" : "cancel", messageId: ref.m }, member.email);
+      await applyAction(run.id, { action: approve ? "approve" : "cancel", messageId: ref.m! }, member.email);
     } catch (err) {
       if (!(err instanceof ActionError)) throw err;
       outcome = "stale";
@@ -180,8 +247,6 @@ export async function handleSlackInteraction(payload: SlackInteraction): Promise
   }
 
   // Replace the buttons with who decided, so the channel sees it's handled.
-  const who = member.name || member.email;
-  const time = new Date().toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
   const note =
     outcome === "approved"
       ? pl ? `✅ Zatwierdził(a) ${who} · ${time}. Wiadomość wyjdzie w ciągu minuty.` : `✅ Approved by ${who} · ${time}. It goes out within a minute.`

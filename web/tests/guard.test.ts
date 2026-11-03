@@ -51,7 +51,7 @@ describe("pre-send check", () => {
   it("holds amounts above the limit, other currencies and money in a gifting-only offer", () => {
     expect(check("Możemy zapłacić 4 000 zł za rolkę.")).toEqual(["amount"]);
     expect(check("Proponujemy 500 EUR.")).toEqual(["currency"]);
-    expect(check("Wyślemy produkty o wartości 300 zł.", { settings: { ...settings, offer: "gifting" } })).toEqual(["amount"]);
+    expect(check("Wyślemy produkty o wartości 300 zł.", { settings: { ...settings, offer: "gifting" } })).toEqual(["gift_amount"]);
     // The fee a person agreed to may be repeated (brief, invoice request).
     expect(check("Faktura na 3 500 zł.", { deal: { ...deal, agreedRate: { amount: 3500, currency: "PLN" } } })).toEqual([]);
   });
@@ -106,7 +106,7 @@ describe("pre-send check in the negotiator loop", () => {
     let d = (await getRun(run.id))!.outreach!.deals[0];
     expect(d.messages[0].status).toBe("awaiting_approval");
     expect(d.messages[0].heldFor!.join(" ")).toMatch(/limit.*50 000 zł/);
-    expect(d.messages[0].heldFor!.join(" ")).toContain("wyłączność");
+    expect(d.messages[0].heldFor!.join(" ")).toContain("„wyłączność”");
     // It shows up in the decisions list with the reasons.
     const item = attentionItems((await getRun(run.id))!).find((i) => i.approve?.messageId === d.messages[0].id)!;
     expect(item.approve!.heldFor!.length).toBe(2);

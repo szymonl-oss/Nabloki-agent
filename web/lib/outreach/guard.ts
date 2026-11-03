@@ -7,7 +7,7 @@ import { siteUrl } from "../site";
 import type { Deal, Message, OutreachSettings } from "./schemas";
 
 export type GuardFlag = {
-  kind: "amount" | "currency" | "commitment" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
+  kind: "amount" | "gift_amount" | "currency" | "commitment" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
   /** The words that raised it, as they appear in the message. */
   detail: string;
 };
@@ -92,9 +92,10 @@ function agentText(body: string, settings: OutreachSettings) {
   let text = body;
   const signature = settings.signature.trim() || `${settings.senderName}\n${settings.brandName}`;
   text = text.replace(signature, "");
-  // Legal footer and portal footer start with an em dash line.
-  const footer = text.search(/\n—\n/);
-  return (footer >= 0 ? text.slice(0, footer) : text).trim();
+  // The legal footer (after an em dash line) is fixed text; anything written after it is still read.
+  const [head, ...rest] = text.split(/\n—\n/);
+  const tail = rest.map((part) => part.split(/\n{2,}/).filter((para, i) => !(i === 0 && /^(Piszę, bo|I'm writing because)/.test(para.trim()))).join("\n\n"));
+  return [head, ...tail].join("\n").trim();
 }
 
 /** What in this message a person should look at before it's sent. Empty means nothing stood out. */
@@ -109,14 +110,15 @@ export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: Guar
   const ceiling = Math.max(settings.rateLimits[deal.tier], deal.agreedRate?.currency.toUpperCase() === settings.currency.toUpperCase() ? deal.agreedRate.amount : 0);
   for (const m of moneyIn(text)) {
     if (m.currency !== settings.currency.toUpperCase()) flags.push({ kind: "currency", detail: m.text });
-    else if (m.amount > ceiling) flags.push({ kind: "amount", detail: m.text });
-    else if (settings.offer === "gifting" && !deal.agreedRate) flags.push({ kind: "amount", detail: m.text });
+    else if (m.amount > ceiling) flags.push({ kind: "amount", detail: `${m.text} (${pl ? "limit" : "limit"} ${ceiling.toLocaleString(pl ? "pl-PL" : "en-GB")} ${settings.currency})` });
+    else if (settings.offer === "gifting" && !deal.agreedRate) flags.push({ kind: "gift_amount", detail: m.text });
   }
 
   // Terms the brand didn't put in its offer.
   const offer = (ctx.offerNotes ?? settings.offerNotes).toLowerCase();
   for (const c of COMMITMENTS) {
-    const hit = c.re.exec(text);
+    // The whole word, as written ("wyłączność", not the stem the rule looks for).
+    const hit = new RegExp(String.raw`[\p{L}-]*(?:${c.re.source})[\p{L}-]*`, "iu").exec(text);
     if (hit && !c.re.test(offer)) flags.push({ kind: "commitment", detail: `${c.label[pl ? 0 : 1]}: „${hit[0]}”` });
   }
 
@@ -150,7 +152,8 @@ export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: Guar
 export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
   const pl = locale === "pl";
   const label: Record<GuardFlag["kind"], [string, string]> = {
-    amount: ["Kwota ponad limit albo w ofercie bez wynagrodzenia", "Amount above the limit or in a gifting-only offer"],
+    amount: ["Kwota ponad Twój limit", "Amount above your limit"],
+    gift_amount: ["Kwota w ofercie bez wynagrodzenia (barter)", "Amount in a gifting-only offer"],
     currency: ["Kwota w innej walucie niż kampania", "Amount in another currency than the campaign"],
     commitment: ["Zobowiązanie, którego nie ma w ofercie", "A commitment that isn't in the offer"],
     link: ["Link spoza strony marki i sprawdzonych profili", "A link outside the brand's site and checked profiles"],
@@ -160,4 +163,22 @@ export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
     empty: ["Pusta wiadomość", "Empty message"],
   };
   return flags.map((f) => `${label[f.kind][pl ? 0 : 1]}${f.detail ? `: ${f.detail}` : ""}`);
+}
+
+// ---- What a person should see at a glance ----
+
+const MONTHS = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia|january|february|march|april|may|june|july|august|september|october|november|december";
+const DATE_RE = new RegExp(String.raw`\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?(?![\d,])|\b\d{1,2} (?:${MONTHS})(?: \d{4})?`, "gi");
+
+/** Amounts, dates and commitments in a text, as they're written: the parts to highlight before approving. */
+export function highlightsIn(text: string): string[] {
+  const found = new Set<string>();
+  for (const m of moneyIn(text)) found.add(m.text);
+  for (const m of text.match(DATE_RE) ?? []) found.add(m.trim());
+  for (const c of COMMITMENTS) {
+    const re = new RegExp(String.raw`[\p{L}-]*(?:${c.re.source})[\p{L}-]*`, "giu");
+    for (const m of text.match(re) ?? []) found.add(m);
+  }
+  // Longest first, so "2 500 zł" wins over a shorter overlap when marking the text.
+  return [...found].filter((s) => s.length > 1).sort((a, b) => b.length - a.length);
 }
