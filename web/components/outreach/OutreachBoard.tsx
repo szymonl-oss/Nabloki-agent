@@ -11,7 +11,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { defaultProductionSettings } from "@/lib/production/policy";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
 import { ProductionSettingsForm, ProductionSummary } from "./ProductionPanel";
-import { DecisionView } from "@/components/decisions/DecisionView";
+import { DecisionList } from "@/components/decisions/DecisionList";
 import { decisionsFor } from "@/lib/decisions";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
@@ -84,6 +84,7 @@ function DealTeam({ deal, events, act, locale }: { deal: Deal; events: OutreachE
               {history.map((e, i) => (
                 <li key={i}>
                   {new Date(e.at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })} · {name(e.by!)}: {t(`actions.${e.detail}`)}
+                  {e.batch ? ` ${t("inPack", { pack: t(`packs.${e.batch}`) })}` : ""}
                 </li>
               ))}
             </ul>
@@ -336,10 +337,8 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
           {t("board.decisions.title")} {stats.needsYou ? <span className="text-coral">· {stats.needsYou}</span> : null}
         </h2>
         {stats.needsYou ? (
-          <div className="mt-4 grid gap-3 lg:grid-cols-2">
-            {decisions.map((d) => (
-              <DecisionView key={d.key} item={d} onDone={refresh} compact />
-            ))}
+          <div className="mt-4">
+            <DecisionList items={decisions} onDone={refresh} compact />
           </div>
         ) : (
           <p className="mt-2 text-sm text-muted">{t("board.decisions.empty")}</p>

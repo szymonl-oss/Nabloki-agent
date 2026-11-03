@@ -44,7 +44,7 @@ function findMessage(o: Outreach, messageId: string): { deal: Deal; message: Mes
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
 
 /** Applies a person's action. `actor` (their email) goes into the deal's history. */
-export async function applyAction(runId: string, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean; portalFooter?: string | null } = {}): Promise<Run> {
+export async function applyAction(runId: string, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean; portalFooter?: string | null; batch?: string } = {}): Promise<Run> {
   let failure: string | null = null;
   // The agreement email carries the creator's portal link (computed before the locked update).
   if (a.action === "approve_contract" && opts.portalFooter === undefined) {
@@ -67,7 +67,7 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
       }
       if (actor && r.outreach) {
         const dealId = "dealId" in a ? a.dealId : "messageId" in a ? r.outreach.deals.find((d) => d.messages.some((m) => m.id === a.messageId))?.id : undefined;
-        push(r.outreach, { kind: "person_action", dealId, detail: a.action, by: actor });
+        push(r.outreach, { kind: "person_action", dealId, detail: a.action, by: actor, ...(opts.batch ? { batch: opts.batch } : {}) });
       }
     } catch (err) {
       failure = err instanceof ActionError ? err.message : "unexpected";

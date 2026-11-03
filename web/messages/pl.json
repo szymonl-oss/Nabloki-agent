@@ -691,6 +691,12 @@
           "mark_paid": "oznaczył(a) jako opłacone",
           "assign": "zmienił(a) opiekuna",
           "note": "dodał(a) notatkę"
+        },
+        "inPack": "(w pakiecie: {pack})",
+        "packs": {
+          "start": "Start rozmów",
+          "routine": "Wiadomości rutynowe",
+          "contracts": "Umowy"
         }
       }
     },
@@ -1718,7 +1724,7 @@
       "heldTitle": "Sprawdź przed wysłaniem",
       "eyebrow": "Wszystkie kampanie",
       "title": "Do decyzji",
-      "subtitle": "Agent pracuje sam, a tutaj czeka tylko to, co wymaga Twojej zgody. Wiadomości zatwierdzisz jednym kliknięciem, także z telefonu.",
+      "subtitle": "Agent pracuje sam, a tutaj czeka wszystko, co wymaga Twojej zgody. Każda sprawa mówi, co dokładnie zatwierdzasz i co się stanie; podobne zatwierdzisz pakietem.",
       "empty": "Nic nie czeka na Twoją decyzję. Agent pracuje dalej.",
       "questions": "Agent ma pytania do planu kampanii",
       "approve": "Zatwierdź i wyślij",
@@ -2151,6 +2157,31 @@
     "open": "Otwórz współpracę",
     "emptyText": "Tekst nie może być pusty.",
     "error": "Nie udało się. Odśwież i spróbuj ponownie.",
-    "done": "Zrobione: {label}"
+    "done": "Zrobione: {label}",
+    "packs": {
+      "eyebrow": "Pakiet · {n} pozycji",
+      "show": "Pokaż całą kartę",
+      "hide": "Zwiń",
+      "effects": "Co się stanie:",
+      "unchecked": "Odznaczone zostaną na liście do osobnej decyzji.",
+      "approve": "Zatwierdź zaznaczone ({n})",
+      "approved": "Zatwierdzono: {done}",
+      "partly": "Zatwierdzono {done}, pominięto {skipped} (zmieniły się w międzyczasie, są na liście)",
+      "start": {
+        "title": "Start rozmów: pierwsze maile do nowych twórców",
+        "what": "Każdy mail jest napisany do konkretnej osoby i nawiązuje do jej posta. Rozwiń, żeby zobaczyć pełną kartę: źródła, liczby i co się stanie.",
+        "effects": "Każdy zaznaczony mail wyjdzie do swojego twórcy jako pierwszy kontakt. Kolejne wiadomości w tych rozmowach będą traktowane zgodnie z Twoimi ustawieniami."
+      },
+      "routine": {
+        "title": "Wiadomości rutynowe",
+        "what": "Follow-upy, przypomnienia o terminach i prośby o adres, statystyki albo fakturę. Treść jest z szablonów i danych współpracy.",
+        "effects": "Każda zaznaczona wiadomość wyjdzie do swojego twórcy."
+      },
+      "contracts": {
+        "title": "Umowy bez zmian warunków",
+        "what": "Umowy wypełnione z Twojego szablonu: kontrola nie znalazła zmian w treści, pustych pól ani innej kwoty niż uzgodniona.",
+        "effects": "Każda zaznaczona umowa wyjdzie do swojego twórcy z linkiem do panelu; twórca akceptuje ją odpowiedzią „AKCEPTUJĘ” albo w panelu."
+      }
+    }
   }
 }

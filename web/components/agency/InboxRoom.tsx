@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { DecisionView, type DecisionItem } from "@/components/decisions/DecisionView";
+import { DecisionList } from "@/components/decisions/DecisionList";
+import type { DecisionItem } from "@/components/decisions/DecisionView";
 import { CheckIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 
@@ -30,8 +31,7 @@ export function InboxRoom() {
     };
   }, [load]);
 
-  const done = async (key: string) => {
-    setItems((list) => list?.filter((x) => x.key !== key) ?? null);
+  const refresh = async () => {
     await Promise.all([load(), reload()]);
   };
   const brand = workspace?.kind === "brand";
@@ -52,13 +52,7 @@ export function InboxRoom() {
           {t("empty")}
         </p>
       ) : (
-        <ul className="flex flex-col gap-3" aria-label={t("title")}>
-          {items.map((item) => (
-            <li key={item.key}>
-              <DecisionView item={brand ? { ...item, client: null } : item} onDone={() => done(item.key)} />
-            </li>
-          ))}
-        </ul>
+        <DecisionList items={brand ? items.map((i) => ({ ...i, client: null })) : items} onDone={refresh} />
       )}
     </div>
   );

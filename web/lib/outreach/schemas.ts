@@ -188,6 +188,8 @@ export type OutreachEvent = {
   detail?: string;
   /** Who did it, for actions taken by a person (approvals, assignments…). */
   by?: string;
+  /** Approved together with similar items in one pack (after reviewing the list). */
+  batch?: string;
 };
 
 export type Outreach = {

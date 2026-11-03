@@ -6,6 +6,7 @@ import { POST as checkRoute } from "@/app/api/runs/[id]/outreach/check/route";
 import { createNewRun, fillGaps } from "@/lib/agent/pipeline";
 import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { contractDeviations, decisionsFor, withEdit, type Decision } from "@/lib/decisions";
+import { approveBatch } from "@/lib/decisions/batch";
 import { applyAction } from "@/lib/outreach/actions";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
@@ -114,5 +115,41 @@ describe("decision cards", () => {
   it("finds changed template text", () => {
     expect(contractDeviations("Strony: {{brand}} oraz {{creator}}.\nTwórca udziela prawa na 6 miesięcy.", "Strony: Lumi oraz Ola.\nTwórca udziela prawa na 6 miesięcy.")).toEqual([]);
     expect(contractDeviations("Twórca udziela prawa na 6 miesięcy.", "Twórca udziela prawa bezterminowo.")).toEqual(["Twórca udziela prawa na 6 miesięcy."]);
+  });
+});
+
+describe("packs", () => {
+  it("new campaigns ask before every message", () => {
+    expect(defaultSettings({ brand: { name: "Lumi" } as never, currency: "PLN", locale: "pl" }).autonomy).toEqual({ first: "approve", followUp: "approve", reply: "approve" });
+  });
+
+  it("approve only the checked items, each recorded with the person and the pack", async () => {
+    const { runId } = await campaign("approve", 3);
+    const firsts = (await decisions(runId)).filter((d) => d.batch === "start");
+    expect(firsts).toHaveLength(3);
+    const [a, b, unchecked] = firsts;
+    const result = await approveBatch(runId, "start", [a.key, b.key], "boss@agency.pl");
+    expect(result).toEqual({ done: [a.key, b.key], skipped: [] });
+
+    const run = (await getRun(runId))!;
+    const status = (d: Decision) => run.outreach!.deals.find((x) => x.id === d.dealId)!.messages[0].status;
+    expect([a, b].map(status)).toEqual(["scheduled", "scheduled"]);
+    expect(status(unchecked)).toBe("awaiting_approval");
+    expect(run.outreach!.events.filter((e) => e.kind === "person_action" && e.batch === "start" && e.by === "boss@agency.pl")).toHaveLength(2);
+  });
+
+  it("never takes what must be decided one by one, or what changed meanwhile", async () => {
+    const { runId } = await campaign("approve", 2);
+    const [a, b] = await decisions(runId);
+    // The check held one message: it leaves the pack.
+    await updateRun(runId, (r) => {
+      r.outreach!.deals.find((d) => d.id === b.dealId)!.messages[0].heldFor = ["Kwota ponad Twój limit: 9 000 zł"];
+    });
+    const fresh = await decisions(runId);
+    expect(fresh.find((d) => d.key === b.key)!.batch).toBeNull();
+    // A forged request with a held message, an unknown key and a key from another pack.
+    const result = await approveBatch(runId, "start", [b.key, "msg:nope", a.key], "boss@agency.pl");
+    expect(result).toEqual({ done: [a.key], skipped: [b.key, "msg:nope"] });
+    expect(await approveBatch(runId, "contracts", [a.key], "boss@agency.pl")).toEqual({ done: [], skipped: [a.key] });
   });
 });

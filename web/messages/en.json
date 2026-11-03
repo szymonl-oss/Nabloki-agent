@@ -691,6 +691,12 @@
           "mark_paid": "marked as paid",
           "assign": "changed the owner",
           "note": "added a note"
+        },
+        "inPack": "(in a pack: {pack})",
+        "packs": {
+          "start": "Starting conversations",
+          "routine": "Routine messages",
+          "contracts": "Agreements"
         }
       }
     },
@@ -1718,7 +1724,7 @@
       "heldTitle": "Check before sending",
       "eyebrow": "All campaigns",
       "title": "Your decisions",
-      "subtitle": "The agent works on its own; only what needs your approval waits here. Approve messages with one tap, on your phone too.",
+      "subtitle": "The agent works on its own; everything that needs your consent waits here. Each item says exactly what you approve and what happens next; similar ones can be approved as a pack.",
       "empty": "Nothing needs your decision. The agent keeps working.",
       "questions": "The agent has questions about the campaign plan",
       "approve": "Approve and send",
@@ -2151,6 +2157,31 @@
     "open": "Open the collaboration",
     "emptyText": "The text can't be empty.",
     "error": "That didn't work. Refresh and try again.",
-    "done": "Done: {label}"
+    "done": "Done: {label}",
+    "packs": {
+      "eyebrow": "Pack · {n} items",
+      "show": "Show the full card",
+      "hide": "Collapse",
+      "effects": "What happens:",
+      "unchecked": "Unchecked items stay on the list for a separate decision.",
+      "approve": "Approve selected ({n})",
+      "approved": "Approved: {done}",
+      "partly": "Approved {done}, skipped {skipped} (they changed meanwhile and are still on the list)",
+      "start": {
+        "title": "Starting conversations: first emails to new creators",
+        "what": "Each email is written to a specific person and refers to their post. Expand to see the full card: sources, numbers and what happens.",
+        "effects": "Each checked email goes to its creator as the first contact. Later messages in these conversations follow your settings."
+      },
+      "routine": {
+        "title": "Routine messages",
+        "what": "Follow-ups, deadline reminders and requests for the address, stats or an invoice. Text from templates and the collaboration data.",
+        "effects": "Each checked message goes to its creator."
+      },
+      "contracts": {
+        "title": "Agreements with unchanged terms",
+        "what": "Agreements filled from your template: the check found no changed text, no empty fields and no amount other than the agreed one.",
+        "effects": "Each checked agreement goes to its creator with a link to their hub; they accept by replying \"I ACCEPT\" or in the hub."
+      }
+    }
   }
 }

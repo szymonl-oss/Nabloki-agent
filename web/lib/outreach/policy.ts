@@ -30,7 +30,8 @@ export function defaultSettings(input: { brand: BrandProfile; currency: string; 
     dailyLimit: 25,
     vetoHours: 2,
     followUpDays: [3, 7],
-    autonomy: { first: "veto", followUp: "auto", reply: "veto" },
+    // Nothing goes out without a person: every message waits for a click (packs keep that quick).
+    autonomy: { first: "approve", followUp: "approve", reply: "approve" },
   };
 }
 

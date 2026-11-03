@@ -208,7 +208,8 @@ export async function productionStep(runId: string) {
             d.language === "pl"
               ? `Hej! Przypominam, że szkic do akceptacji czekamy do ${fmtDate(new Date(pp.draftDueAt!), locale)}. Gdyby coś było niejasne w briefie, pisz śmiało.`
               : `Hi! A friendly reminder that we're expecting your draft by ${fmtDate(new Date(pp.draftDueAt!), locale)}. If anything in the brief is unclear, just ask.`;
-          d.messages.push(newMessage({ direction: "out", kind: "reminder", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: "scheduled", sendAt: now().toISOString() }));
+          const g = gate(out.settings.autonomy.followUp, out.settings, now(), scale.hour);
+          d.messages.push(newMessage({ direction: "out", kind: "reminder", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: g.status, sendAt: g.sendAt }));
           pushEvent(out, { kind: "reminder", dealId: d.id, detail: d.creatorName });
         });
       } else if (t > due + 2 * scale.day && !p.task) {

@@ -40,12 +40,12 @@ export function waitingFor(since: string, now: number, pl: boolean) {
 }
 
 /** Runs the chosen option's actions in order, as the signed-in person. */
-export async function runActions(runId: string, actions: OutreachAction[], batch?: string) {
+export async function runActions(runId: string, actions: OutreachAction[]) {
   for (const a of actions) {
     const res = await fetch(`/api/runs/${runId}/outreach/actions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(batch ? { ...a, batch } : a),
+      body: JSON.stringify(a),
     }).catch(() => null);
     if (!res?.ok) return false;
   }
