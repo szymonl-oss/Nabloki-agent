@@ -517,7 +517,11 @@
       "suggested": "Settings are ready: fee limits from market data and your collaborations, first emails go out after a 2-hour veto window. Click \"Start the Negotiator\" right away or change them below.",
       "faq": "Remembered answers",
       "faqHint": "Answers you gave creators when the agent didn't know. The agent uses them for the same questions; its reply still waits for your approval.",
-      "faqRemove": "Remove"
+      "faqRemove": "Remove",
+      "style": "Brand style",
+      "styleHint": "The agent learns from your edits: when you change its text before sending, it notes a short rule here and follows it. You can remove them and add your own.",
+      "stylePlaceholder": "e.g. Address creators by first name, no exclamation marks",
+      "styleAdd": "Add"
     },
     "board": {
       "working": "The agent is working",
@@ -701,7 +705,9 @@
           "routine": "Routine messages",
           "contracts": "Agreements"
         }
-      }
+      },
+      "unedited": "Approved without edits: {pct}%",
+      "uneditedHint": "The higher, the better the agent knows your style."
     },
     "production": {
       "title": "Production",

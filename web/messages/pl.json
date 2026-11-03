@@ -517,7 +517,11 @@
       "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, pierwsze maile wychodzą po 2-godzinnym oknie weta. Możesz od razu kliknąć „Uruchom Negocjatora” albo zmienić je niżej.",
       "faq": "Zapamiętane odpowiedzi",
       "faqHint": "Odpowiedzi, których udzieliłeś twórcom, gdy agent nie znał odpowiedzi. Agent używa ich przy takich samych pytaniach; jego odpowiedź nadal czeka na Twoją akceptację.",
-      "faqRemove": "Usuń"
+      "faqRemove": "Usuń",
+      "style": "Styl marki",
+      "styleHint": "Agent uczy się z Twoich poprawek: gdy zmienisz jego tekst przed wysłaniem, zapisze tu krótką wskazówkę i będzie jej przestrzegał. Możesz je usuwać i dopisywać własne.",
+      "stylePlaceholder": "np. Zwracamy się do twórców po imieniu, bez wykrzykników",
+      "styleAdd": "Dodaj"
     },
     "board": {
       "working": "Agent pracuje",
@@ -701,7 +705,9 @@
           "routine": "Wiadomości rutynowe",
           "contracts": "Umowy"
         }
-      }
+      },
+      "unedited": "Zatwierdzone bez poprawek: {pct}%",
+      "uneditedHint": "Im wyższy, tym lepiej agent zna Twój styl."
     },
     "production": {
       "title": "Produkcja",

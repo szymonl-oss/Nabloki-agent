@@ -13,7 +13,7 @@ export type OutreachAction =
   | { action: "cancel"; messageId: string }
   | { action: "send_now"; messageId: string }
   | { action: "edit"; messageId: string; subject: string; body: string }
-  | { action: "resolve"; dealId: string; decision: "send" | "close"; body?: string; agreed?: boolean; remember?: boolean }
+  | { action: "resolve"; dealId: string; decision: "send" | "close"; body?: string; agreed?: boolean; remember?: boolean; draft?: string }
   | { action: "stop_deal"; dealId: string }
   | { action: "pause" }
   | { action: "resume" }
@@ -45,6 +45,11 @@ function findMessage(o: Outreach, messageId: string): { deal: Deal; message: Mes
     if (message) return { deal, message };
   }
   throw new ActionError("message_not_found");
+}
+
+/** Keeps the agent's text and the person's version, so the agent can learn the house style. */
+function recordEdit(o: Outreach, kind: Message["kind"], before: string, after: string, at: string) {
+  o.edits = [...(o.edits ?? []), { at, kind, before: before.slice(0, 3000), after: after.slice(0, 3000), learned: false }].slice(-30);
 }
 
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
@@ -130,6 +135,10 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
     case "edit": {
       const { message } = findMessage(o, a.messageId);
       if (!pending(message) && message.status !== "manual") throw new ActionError("not_pending");
+      if (message.direction === "out" && message.body.trim() !== a.body.trim()) {
+        recordEdit(o, message.kind, message.body, a.body, nowIso);
+        message.edited = true;
+      }
       message.subject = a.subject;
       message.body = a.body;
       return;
@@ -178,8 +187,13 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
       if (!deal.email) throw new ActionError("no_email");
       const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in" && m.messageId);
       const lastSubject = lastInbound?.subject ?? deal.messages.find((m) => m.kind === "first")?.subject ?? "";
+      // The text the agent proposed (its reply, or one of the ready variants) against what the person sends.
+      const drafted = (a.draft ?? deal.escalation?.suggestedReply)?.trim();
+      const edited = Boolean(drafted && a.body !== undefined && a.body.trim() !== drafted);
+      if (edited) recordEdit(o, "reply", drafted!, text, nowIso);
       // The person wrote or approved this reply, so it goes out right away.
       deal.messages.push({
+        ...(edited ? { edited: true } : {}),
         id: randomUUID().replace(/-/g, "").slice(0, 12),
         direction: "out",
         kind: "reply",

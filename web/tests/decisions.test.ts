@@ -301,3 +301,35 @@ describe("what next", () => {
     expect((await decisions(runId)).some((d) => d.kind === "next_steps")).toBe(false);
   });
 });
+
+describe("learning from edits", () => {
+  it("an edit becomes a style note the agent follows; unedited variants teach nothing", async () => {
+    const { demoStyleNote, styleContext } = await import("@/lib/outreach/engine");
+    expect(demoStyleNote("Hej Ola! 🎉 Mamy dla Ciebie świetną propozycję współpracy na jesień.", "Hej Ola! Mamy dla Ciebie świetną propozycję współpracy na jesień.", "pl")).toBe("Bez emoji");
+    expect(demoStyleNote("Hej Ola, mamy propozycję.", "Dzień dobry Pani Olu, mamy propozycję.", "pl")).toBe("Powitanie: „Dzień dobry”");
+    expect(demoStyleNote("Ten sam tekst.", "Ten sam tekst!", "pl")).toBeNull();
+
+    const { runId } = await campaign("approve", 1);
+    const [first] = await decisions(runId);
+    const edited = first.body!.replace(/^Cześć/, "Dzień dobry");
+    for (const a of withEdit(first.options[0], edited)) await applyAction(runId, a, "boss@agency.pl");
+    let run = (await getRun(runId))!;
+    expect(run.outreach!.edits).toHaveLength(1);
+    expect(run.outreach!.deals[0].messages[0].edited).toBe(true);
+    await tick(runId);
+    run = (await getRun(runId))!;
+    expect(run.outreach!.settings.styleNotes).toEqual(["Powitanie: „Dzień dobry”"]);
+    expect(run.outreach!.edits![0].learned).toBe(true);
+    expect(styleContext(run.outreach!.settings)).toContain("Powitanie");
+  });
+
+  it("choosing a ready variant as is isn't an edit", async () => {
+    const { runId } = await campaign("auto", 6);
+    const list = await until(runId, (d) => d.some((x) => x.title.includes("Stawka powyżej limitu")));
+    const esc = list.find((x) => x.title.includes("Stawka powyżej limitu"))!;
+    for (const a of esc.options.find((o) => o.id === "counter")!.actions) await applyAction(runId, a, "boss@agency.pl");
+    const run = (await getRun(runId))!;
+    expect(run.outreach!.edits ?? []).toEqual([]);
+    expect(run.outreach!.deals.find((d) => d.id === esc.dealId)!.messages.at(-1)!.edited).toBeUndefined();
+  }, 20000);
+});

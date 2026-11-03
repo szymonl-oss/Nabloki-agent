@@ -161,6 +161,8 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
         </div>
       </fieldset>
 
+      <StyleNotes value={value.styleNotes ?? []} onChange={(notes) => set("styleNotes", notes)} />
+
       {value.faq?.length ? (
         <fieldset>
           <legend className="mb-1 text-sm text-muted">{t("faq")}</legend>
@@ -181,5 +183,54 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
         </fieldset>
       ) : null}
     </div>
+  );
+}
+
+/** House style the agent learned from edits (and anything the person adds): what it follows when writing. */
+function StyleNotes({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const t = useTranslations("outreach.setup");
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const note = draft.trim();
+    if (!note || value.includes(note) || value.length >= 20) return;
+    onChange([...value, note]);
+    setDraft("");
+  };
+  return (
+    <fieldset>
+      <legend className="mb-1 text-sm text-muted">{t("style")}</legend>
+      <p className="mb-3 text-xs text-subtle">{t("styleHint")}</p>
+      {value.length ? (
+        <ul className="mb-3 flex flex-wrap gap-2">
+          {value.map((n) => (
+            <li key={n} className="flex items-center gap-2 rounded-full border border-line bg-white/[0.03] py-1 pr-2 pl-3 text-sm">
+              {n}
+              <button type="button" aria-label={`${t("faqRemove")}: ${n}`} onClick={() => onChange(value.filter((x) => x !== n))} className="text-subtle hover:text-coral">
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          maxLength={200}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder={t("stylePlaceholder")}
+          aria-label={t("style")}
+          className={`${field} h-10 min-w-0 flex-1 text-sm`}
+        />
+        <button type="button" onClick={add} className="h-10 shrink-0 rounded-xl border border-line-strong px-3 text-sm">
+          {t("styleAdd")}
+        </button>
+      </div>
+    </fieldset>
   );
 }

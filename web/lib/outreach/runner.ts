@@ -17,6 +17,7 @@ import { hasMailbox, mailboxFor } from "../integrations/accounts";
 import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./mailer";
 import { checkOutbound, describeFlags } from "./guard";
 import { proposeReplacements } from "./replacements";
+import { learnFromEdits } from "./style";
 import { managedAllowance, recordManagedSend, replyAddress, suppressedAddresses, takeInbound } from "./managed";
 import {
   composeBody,
@@ -137,6 +138,7 @@ export async function tick(runId: string) {
       await readReplies(runId, engine, scale);
       await followUps(runId, engine, scale);
       await proposeReplacements(runId);
+      await learnFromEdits(runId, engine);
       await productionStep(runId);
       await resultsStep(runId);
       await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick

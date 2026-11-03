@@ -34,6 +34,8 @@ export const outreachSettingsSchema = z.object({
   production: productionSettingsSchema.optional(),
   /** Answers a person gave once to a question the agent couldn't answer: used for the same question later. */
   faq: z.array(z.object({ q: z.string().trim().max(300), a: z.string().trim().max(1500) })).max(30).optional(),
+  /** House style learned from a person's edits ("shorter", "no emojis"…), editable; used when the agent writes. */
+  styleNotes: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
 });
 export type OutreachSettings = z.infer<typeof outreachSettingsSchema>;
 
@@ -81,6 +83,8 @@ export type Message = {
   approvedBy?: string | null;
   /** Why the pre-send check held it for a person (one line per reason). */
   heldFor?: string[];
+  /** A person changed the agent's text before it went out. */
+  edited?: boolean;
 };
 
 export const REPLY_CLASSES = [
@@ -212,6 +216,8 @@ export type Outreach = {
   moreRequests?: { campaignId: string; status: "requested" | "dismissed"; at: string; by?: string }[];
   /** How many rated collaborations the person saw in the "what next" summary. */
   nextStepsSeen?: number;
+  /** A person's edits of the agent's texts, before and after: the agent learns house style from them. */
+  edits?: { at: string; kind: MessageKind; before: string; after: string; learned: boolean }[];
 };
 
 export type Replacement = {

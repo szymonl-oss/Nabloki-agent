@@ -254,6 +254,9 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
     agreed: o.deals.filter((d) => d.status === "agreed").length,
     published: o.deals.filter((d) => d.production?.stage === "published").length,
   };
+  // How often a person sends the agent's text without changing it: should rise as the agent learns the style.
+  const approved = o.deals.flatMap((d) => d.messages.filter((m) => m.direction === "out" && m.status === "sent" && m.approvedBy));
+  const unedited = approved.length ? Math.round((approved.filter((m) => !m.edited).length / approved.length) * 100) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -331,6 +334,11 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
           </div>
         ))}
       </dl>
+      {unedited !== null ? (
+        <p className="-mt-3 text-sm text-muted">
+          {t("board.unedited", { pct: unedited })} <span className="text-subtle">{t("board.uneditedHint")}</span>
+        </p>
+      ) : null}
 
       <section aria-labelledby="decisions-title" className="card p-5 sm:p-6">
         <h2 id="decisions-title" className="text-lg font-semibold tracking-tight">

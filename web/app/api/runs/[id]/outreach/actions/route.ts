@@ -21,6 +21,7 @@ const schema = z.discriminatedUnion("action", [
     body: z.string().max(10000).optional(),
     agreed: z.boolean().optional(),
     remember: z.boolean().optional(),
+    draft: z.string().max(10000).optional(),
   }),
   z.object({ action: z.literal("stop_deal"), dealId: id }),
   z.object({ action: z.literal("pause") }),

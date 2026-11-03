@@ -166,7 +166,7 @@ function negotiationVariants(run: Run, d: Deal, rate: { amount: number; currency
     id: "counter",
     label: pl ? `Kontroferta ${fx(limit)}` : `Counter-offer ${fx(limit)}`,
     tone: "secondary",
-    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: counter }],
+    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: counter, draft: counter }],
     edit: { field: "body", initial: counter, required: true },
     effects: pl
       ? [`Wyślemy do ${to} kontrofertę ${fx(limit)} (twórca chciał ${fx(rate.amount)}).${typicalNote}`, "Jeśli twórca się zgodzi, potwierdzenie współpracy poczeka na Twoją akceptację."]
@@ -181,7 +181,7 @@ function negotiationVariants(run: Run, d: Deal, rate: { amount: number; currency
       id: "mix",
       label: pl ? `${fx(fee)} + 10% z kodu` : `${fx(fee)} + 10% commission`,
       tone: "secondary",
-      actions: [{ action: "resolve", dealId: d.id, decision: "send", body: mix }],
+      actions: [{ action: "resolve", dealId: d.id, decision: "send", body: mix, draft: mix }],
       edit: { field: "body", initial: mix, required: true },
       effects: pl
         ? [`Wyślemy propozycję ${fx(fee)} za publikację i 10% od sprzedaży z kodu (koszt stały niższy o ${fx(rate.amount - fee)} niż chce twórca).`, "Prowizja liczy się tylko od sprzedaży z kodu twórcy."]
@@ -195,7 +195,7 @@ function negotiationVariants(run: Run, d: Deal, rate: { amount: number; currency
     id: "accept",
     label: pl ? `Przyjmij ${fx(rate.amount)}` : `Accept ${fx(rate.amount)}`,
     tone: "secondary",
-    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: accept, agreed: true }],
+    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: accept, agreed: true, draft: accept }],
     edit: { field: "body", initial: accept, required: true },
     effects: pl
       ? [`Zgodzisz się na ${fx(rate.amount)}: o ${fx(rate.amount - limit)} ponad Twój limit ${fx(limit)}.${typicalNote}`, "Współpraca zostanie oznaczona jako dogadana; umowa poczeka na Twoją akceptację."]
@@ -895,7 +895,8 @@ export function withEdit(option: DecisionOption, text: string | null): OutreachA
     const first = option.actions[0] as Extract<OutreachAction, { messageId: string }>;
     return [{ action: "edit", messageId: first.messageId, subject: option.edit.subject ?? "", body: text } as OutreachAction, ...option.actions];
   }
-  return option.actions.map((a, i) => (i === 0 ? ({ ...a, [field]: text } as OutreachAction) : a));
+  // The agent's text travels along, so the person's changes can teach the agent the house style.
+  return option.actions.map((a, i) => (i === 0 ? ({ ...a, [field]: text, ...(a.action === "resolve" ? { draft: option.edit!.initial } : {}) } as OutreachAction) : a));
 }
 
 // Re-exported for the template preview in the decision card.
