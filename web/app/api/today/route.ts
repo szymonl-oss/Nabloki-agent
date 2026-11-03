@@ -1,4 +1,5 @@
 import { requireWorkspace } from "@/lib/auth/access";
+import { isDemoMode } from "@/lib/agent/pipeline";
 import { listRunsByWorkspace } from "@/lib/store";
 import { today } from "@/lib/today";
 import { listClients } from "@/lib/workspace";
@@ -9,5 +10,6 @@ export async function GET(request: Request) {
   if (ws instanceof Response) return ws;
   const [runs, clients] = await Promise.all([listRunsByWorkspace(ws.workspace.id), listClients(ws.workspace.id)]);
   const locale = new URL(request.url).searchParams.get("locale") === "en" ? "en" : "pl";
-  return Response.json(today(runs, new Map(clients.map((c) => [c.id, c.name])), locale), { headers: { "Cache-Control": "no-store" } });
+  const ownPage = ws.workspace.kind === "brand" && clients[0] ? `/app/c/${clients[0].id}` : null;
+  return Response.json(today(runs, new Map(clients.map((c) => [c.id, c.name])), locale, Date.now(), { demo: isDemoMode(), ownPage }), { headers: { "Cache-Control": "no-store" } });
 }

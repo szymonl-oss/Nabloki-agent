@@ -69,12 +69,30 @@ export function campaignProgress(run: Run, locale: "pl" | "en") {
   return { step: 2, sentence: pl ? `Rozmowy: ${inTalks} twórców w rozmowach, ${agreed} dogadanych.` : `Conversations: ${inTalks} creators in talks, ${agreed} agreed.` };
 }
 
-export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl" | "en", now = Date.now()) {
+/**
+ * The guided demo: five steps that show the whole product in a few minutes. Each step is
+ * done when the campaign data says so, and links to where it happens.
+ */
+export function demoGuide(runs: Run[], ownPage: string | null) {
+  const run = runs.find((r) => r.demo) ?? runs[0] ?? null;
+  const deals = runs.flatMap((r) => r.outreach?.deals ?? []);
+  const steps = [
+    { id: "plan", done: runs.some((r) => r.campaigns.length > 0), href: ownPage ?? "/app?new=1" },
+    { id: "handover", done: runs.some((r) => r.outreach), href: run ? `/app/${run.id}` : (ownPage ?? "/app") },
+    { id: "approve", done: deals.some((d) => d.messages.some((m) => m.direction === "out" && m.status === "sent")), href: "/app/inbox?start=1" },
+    { id: "reply", done: deals.some((d) => d.messages.some((m) => m.direction === "in")), href: run ? `/app/${run.id}?tab=deals` : "/app" },
+    { id: "agree", done: deals.some((d) => d.status === "agreed"), href: "/app/inbox?start=1" },
+  ];
+  return { steps, next: steps.find((s) => !s.done)?.id ?? null };
+}
+
+export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl" | "en", now = Date.now(), opts: { demo?: boolean; ownPage?: string | null } = {}) {
   const decisions = runs.flatMap((r) => decisionsFor(r, { locale }));
   decisions.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.since.localeCompare(b.since));
   return {
     waiting: { count: decisions.length, minutes: decisions.length ? estimateMinutes(decisions) : 0, top: decisions.slice(0, 3).map((d) => ({ summary: d.summary, key: d.key, urgent: d.urgent })) },
     agentDid: agentDidLines(runs, locale, now),
+    guide: opts.demo || runs.some((r) => r.demo) ? demoGuide(runs, opts.ownPage ?? null) : null,
     campaigns: runs.map((r) => ({
       id: r.id,
       name: r.campaigns.find((c) => !c.archived)?.name ?? r.brand?.name ?? r.input.url,

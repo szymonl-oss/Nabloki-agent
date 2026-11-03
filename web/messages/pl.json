@@ -460,7 +460,7 @@
     "demoNote": "Tryb demo: zamiast prawdziwej skrzynki twórcy odpowiadają automatycznie, a czas jest przyspieszony (doba to ok. 20 sekund).",
     "setup": {
       "title": "Ustal ramy, a agent zajmie się resztą",
-      "subtitle": "Agent znajdzie publiczny kontakt do wybranych twórców, napisze do nich, zrobi follow-upy i będzie negocjował w Twoich widełkach. Zatrzyma się tylko wtedy, gdy coś wychodzi poza ramy.",
+      "subtitle": "Agent znajdzie publiczny kontakt do wybranych twórców, napisze do nich i będzie negocjował w Twoich widełkach. Każdą wiadomość zobaczysz przed wysłaniem, chyba że w pytaniu 3 wybierzesz inaczej.",
       "creators": "Twórcy, do których napisze agent",
       "noLiked": "Najpierw oznacz 👍 twórców w planie kampanii.",
       "brandName": "Marka",
@@ -1782,6 +1782,40 @@
       "waiting": "{n, plural, one {# sprawa czeka} few {# sprawy czekają} other {# spraw czeka}} na Ciebie",
       "minutes": "ok. {n} min",
       "start": "Zacznij"
+    },
+    "demoGuide": {
+      "eyebrow": "Demo · {done} z {total}",
+      "title": "Zobacz Nabloki w 5 krokach",
+      "doneTitle": "Tak działa Nabloki",
+      "hide": "Ukryj",
+      "doneText": "Agent prowadzi teraz rozmowy, umowy i treści, a Ty decydujesz na ekranie „Dziś”. W prawdziwym koncie dzieje się to samo, tylko z prawdziwymi twórcami.",
+      "steps": {
+        "plan": {
+          "title": "Zaplanuj kampanię",
+          "how": "Wpisz jednym zdaniem, czego chcesz. Agent przeanalizuje markę i zaproponuje koncepcje oraz twórców.",
+          "cta": "Zaplanuj kampanię"
+        },
+        "handover": {
+          "title": "Wybierz twórców i zacznij rozmowy",
+          "how": "W planie oznacz 👍 twórców, którzy pasują, i kliknij „Przekaż do rozmów”.",
+          "cta": "Otwórz plan"
+        },
+        "approve": {
+          "title": "Zatwierdź pierwsze maile",
+          "how": "Kliknij „Zacznij” i zatwierdź pakiet pierwszych maili jednym kliknięciem.",
+          "cta": "Zacznij"
+        },
+        "reply": {
+          "title": "Zobacz, co odpisali twórcy",
+          "how": "Twórcy w demo odpowiadają po kilkunastu sekundach. Agent czyta odpowiedzi i negocjuje.",
+          "cta": "Zobacz rozmowy"
+        },
+        "agree": {
+          "title": "Potwierdź pierwszą współpracę",
+          "how": "Gdy twórca przyjmie warunki, potwierdzenie czeka na Ciebie w „Do decyzji”.",
+          "cta": "Zacznij"
+        }
+      }
     }
   },
   "share": {

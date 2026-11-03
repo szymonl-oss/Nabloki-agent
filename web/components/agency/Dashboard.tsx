@@ -10,6 +10,7 @@ import { buttonClass } from "@/components/ui/Button";
 type Today = ReturnType<typeof today>;
 import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
+import { DemoGuide } from "./DemoGuide";
 import { GettingStarted } from "./GettingStarted";
 import { NewClientForm } from "./NewClientForm";
 
@@ -66,7 +67,7 @@ export function Dashboard() {
         <p className="mt-3 max-w-2xl text-pretty text-muted">{t("subtitle")}</p>
       </header>
 
-      <GettingStarted />
+      {day?.guide ? <DemoGuide guide={day.guide} /> : null}
 
       {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
 
@@ -171,6 +172,8 @@ export function Dashboard() {
           </ul>
         </section>
       ) : null}
+
+      <GettingStarted />
 
       {clients?.length && !brand ? (
         <section aria-labelledby="clients-title" className="flex flex-col gap-3">

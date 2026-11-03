@@ -460,7 +460,7 @@
     "demoNote": "Demo mode: instead of a real mailbox, creators reply automatically and time runs faster (a day takes about 20 seconds).",
     "setup": {
       "title": "Set the limits and the agent handles the rest",
-      "subtitle": "The agent finds a public contact for the chosen creators, writes to them, follows up and negotiates within your limits. It only stops when something falls outside them.",
+      "subtitle": "The agent finds public contacts for the chosen creators, writes to them and negotiates within your limits. You see every message before it goes out, unless you choose otherwise in question 3.",
       "creators": "Creators the agent will contact",
       "noLiked": "Give a thumbs up to creators in the campaign plan first.",
       "brandName": "Brand",
@@ -1782,6 +1782,40 @@
       "waiting": "{n, plural, one {# item waits} other {# items wait}} for you",
       "minutes": "about {n} min",
       "start": "Start"
+    },
+    "demoGuide": {
+      "eyebrow": "Demo · {done} of {total}",
+      "title": "See Nabloki in 5 steps",
+      "doneTitle": "That's how Nabloki works",
+      "hide": "Hide",
+      "doneText": "The agent now runs the conversations, agreements and content, and you decide on the “Today” screen. A real account works the same, with real creators.",
+      "steps": {
+        "plan": {
+          "title": "Plan a campaign",
+          "how": "Write in one sentence what you want. The agent analyses the brand and proposes concepts and creators.",
+          "cta": "Plan a campaign"
+        },
+        "handover": {
+          "title": "Pick creators and start conversations",
+          "how": "In the plan, give 👍 to creators who fit and click “Start conversations”.",
+          "cta": "Open the plan"
+        },
+        "approve": {
+          "title": "Approve the first emails",
+          "how": "Click “Start” and approve the pack of first emails with one click.",
+          "cta": "Start"
+        },
+        "reply": {
+          "title": "See what creators replied",
+          "how": "Demo creators reply within seconds. The agent reads the replies and negotiates.",
+          "cta": "See the conversations"
+        },
+        "agree": {
+          "title": "Confirm the first collaboration",
+          "how": "When a creator accepts, the confirmation waits for you in “To decide”.",
+          "cta": "Start"
+        }
+      }
     }
   },
   "share": {

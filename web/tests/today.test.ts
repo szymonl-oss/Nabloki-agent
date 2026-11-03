@@ -8,7 +8,7 @@ import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
 import { getRun, updateRun } from "@/lib/store";
-import { agentDidLines, campaignProgress } from "@/lib/today";
+import { agentDidLines, campaignProgress, demoGuide } from "@/lib/today";
 
 beforeEach(async () => {
   process.env.NABLOKI_DATA_DIR = await mkdtemp(path.join(tmpdir(), "nabloki-today-"));
@@ -41,5 +41,9 @@ describe("Today", () => {
     const day = await (await todayRoute(new Request("http://localhost/api/today?locale=pl", { headers: { cookie } }))).json();
     expect(day.waiting).toMatchObject({ count: 2, minutes: expect.any(Number), top: [expect.objectContaining({ summary: expect.stringMatching(/^Pierwszy mail do /) }), expect.anything()] });
     expect(day.campaigns[0]).toMatchObject({ step: 2 });
+
+    // The guided demo knows where the person is: planned and handed over, next approve the first emails.
+    expect(day.guide.next).toBe("approve");
+    expect(demoGuide([(await getRun(run.id))!], null).steps.map((s) => s.done)).toEqual([true, true, false, false, false]);
   });
 });
