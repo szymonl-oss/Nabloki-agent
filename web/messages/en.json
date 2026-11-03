@@ -544,7 +544,21 @@
       },
       "senderAddress": "Sender's postal address",
       "senderAddressHint": "Required in emails to creators in the US (CAN-SPAM) and Canada (CASL). Added to the footer only where it's required.",
-      "senderAddressPlaceholder": "e.g. Lumi Skin, 123 Main St, New York, NY 10001, USA"
+      "senderAddressPlaceholder": "e.g. Lumi Skin, 123 Main St, New York, NY 10001, USA",
+      "facts": "Campaign facts",
+      "factsHint": "The agent answers creators only from these facts and remembered answers. Anything missing, it asks you instead of guessing.",
+      "factsFields": {
+        "gets": "What the creator gets",
+        "when": "Dates",
+        "how": "How it works / how to redeem",
+        "where": "Where (address, link)"
+      },
+      "factsPlaceholders": {
+        "gets": "e.g. a set of 3 creams + $400 per reel",
+        "when": "e.g. posting between Nov 10 and 20",
+        "how": "e.g. 15% discount code valid 30 days",
+        "where": "e.g. shop.com/campaign"
+      }
     },
     "board": {
       "working": "The agent is working",
@@ -1195,6 +1209,14 @@
         "confirm": "Type the agency name to confirm",
         "delete": "Delete agency forever",
         "error": "Couldn't delete. Check the name."
+      },
+      "habits": {
+        "title": "Your habits",
+        "hint": "When you choose the same in 4 of 5 similar decisions, that option becomes the recommended button and the card says “You usually choose…”. The decision stays yours; reset a habit any time.",
+        "usual": "usually: {label} ({n} of {of})",
+        "noUsual": "too few decisions ({n} of 5), no habit yet",
+        "reset": "Reset",
+        "empty": "Nothing yet. Habits appear after a few decisions."
       }
     },
     "workspace": {

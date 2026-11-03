@@ -74,6 +74,55 @@ function Branding() {
 }
 
 /** Deleting the agency: typed confirmation, then everything is removed and you're signed out. */
+type HabitView = { label: string; choices: { option: string; label: string }[] };
+
+/** What the person usually chooses: it becomes the recommended button. Each habit can be reset. */
+function HabitsSection() {
+  const t = useTranslations("agency.team.habits");
+  const [data, setData] = useState<{ habits: Record<string, HabitView>; usual: Record<string, { label: string; n: number; of: number } | null> } | null>(null);
+  const load = () =>
+    fetch("/api/habits", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setData(d))
+      .catch(() => {});
+  useEffect(() => {
+    load();
+  }, []);
+  const reset = async (key: string | null) => {
+    await fetch(`/api/habits${key ? `?key=${encodeURIComponent(key)}` : ""}`, { method: "DELETE" }).catch(() => null);
+    load();
+  };
+  const entries = Object.entries(data?.habits ?? {});
+  return (
+    <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="habits-title">
+      <h2 id="habits-title" className="text-lg font-semibold tracking-tight">
+        {t("title")}
+      </h2>
+      <p className="text-sm text-muted">{t("hint")}</p>
+      {entries.length ? (
+        <ul className="flex flex-col gap-2">
+          {entries.map(([key, h]) => {
+            const usual = data?.usual[key];
+            return (
+              <li key={key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm">
+                <span>
+                  <span className="font-medium">{h.label}</span>
+                  <span className="text-muted"> · {usual ? t("usual", { label: usual.label, n: usual.n, of: usual.of }) : t("noUsual", { n: h.choices.length })}</span>
+                </span>
+                <button type="button" onClick={() => reset(key)} className="text-xs text-coral underline-offset-4 hover:underline">
+                  {t("reset")}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-sm text-subtle">{t("empty")}</p>
+      )}
+    </section>
+  );
+}
+
 function DangerZone() {
   const t = useTranslations("agency.team.danger");
   const locale = useLocale();
@@ -161,6 +210,8 @@ export function TeamRoom() {
       {workspace ? <Branding key={workspace.id} /> : null}
 
       <Integrations clientId={null} />
+
+      <HabitsSection />
 
       {role === "owner" ? <DangerZone /> : null}
 

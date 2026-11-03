@@ -10,8 +10,9 @@ import { MAX_FOLLOW_UPS } from "../outreach/policy";
 import type { Autonomy, Deal, Message, OutreachSettings, Tier } from "../outreach/schemas";
 import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
+import { usualChoice, type Habits } from "./usual";
 
-export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "replacement" | "more_creators" | "next_steps" | "client_feedback" | "questions";
+export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "replacement" | "more_creators" | "next_steps" | "settings_proposal" | "client_feedback" | "questions";
 
 /** One way to decide, with exactly what it does. `actions` run in order; `edit` lets the person change the text first. */
 export type DecisionOption = {
@@ -52,6 +53,9 @@ export type Decision = {
   since: string;
   /** Blocks a creator or has a deadline: shown first and notified right away. */
   urgent: boolean;
+  /** Kind of decision for the person's habits (e.g. "escalation:rate_above_limit") and its plain name. */
+  habit?: string;
+  habitLabel?: string;
   /** The person's answer can be remembered for the same question later (questions the agent couldn't answer). */
   canRemember?: boolean;
   /** Similar decisions that can be reviewed and approved together; null = always one by one. */
@@ -64,6 +68,8 @@ export type DecisionOptions = {
   benchmarks?: Benchmarks | null;
   /** The agency's client approves drafts before the creator hears back. */
   clientApproval?: boolean;
+  /** What the person usually chooses per kind of decision (lib/decisions/habits). */
+  habits?: Habits;
 };
 
 /** Account size in plain words instead of "tier". */
@@ -526,6 +532,8 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         since: inbound?.sentAt ?? inbound?.createdAt ?? base.since,
         urgent: true,
         canRemember: esc.reason === "model_unsure" || esc.reason === "unusual_terms",
+        habit: agreement ? "agreement" : `escalation:${esc.reason}`,
+        habitLabel: reasons[esc.reason]?.[pl ? 0 : 1] ?? esc.reason,
         batch: null,
       });
     }
@@ -576,6 +584,8 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         ],
         since: m.createdAt,
         urgent: m.kind === "reply" || m.kind === "feedback" || m.kind === "brief",
+        habit: `message:${m.kind}${held ? ":held" : ""}`,
+        habitLabel: `${title[pl ? 0 : 1]}${held ? (pl ? " (zatrzymana przez kontrolę)" : " (held by the check)") : ""}`,
         batch: held ? null : m.kind === "first" ? "start" : ROUTINE.includes(m.kind) ? "routine" : null,
       });
     }
@@ -760,6 +770,8 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
   out.push(...replacementDecisions(run, o));
   const next = nextSteps(run, o);
   if (next) out.push(next);
+  out.push(...settingsProposals(run, o));
+  applyHabits(out, o.habits, pl);
   return sort(out);
 }
 
@@ -924,6 +936,104 @@ function nextSteps(run: Run, o: DecisionOptions): Decision | null {
   };
 }
 
+/**
+ * When the person keeps deciding the same way, propose changing the setting once instead:
+ * raise a fee limit they keep exceeding, or a minimum fit below which they keep saying no.
+ * Applying always takes a click; the card says what stops coming back.
+ */
+function settingsProposals(run: Run, o: DecisionOptions): Decision[] {
+  const pl = o.locale === "pl";
+  const out2 = run.outreach!;
+  const s = out2.settings;
+  const dismissed = new Set(out2.dismissedProposals ?? []);
+  const result: Decision[] = [];
+  const base = (key: string, title: string, summary: string, facts: Decision["facts"], next: OutreachSettings, effects: string[], fewer: string): Decision => ({
+    key,
+    runId: run.id,
+    dealId: null,
+    kind: "settings_proposal",
+    title,
+    summary,
+    creator: null,
+    body: null,
+    bodyLabel: null,
+    highlights: [],
+    facts,
+    sources: [{ label: pl ? "Skąd ta propozycja" : "Why this suggestion", text: fewer }],
+    flags: [],
+    recommendation: null,
+    options: [
+      { id: "approve", label: pl ? "Zmień ustawienie" : "Change the setting", tone: "primary", actions: [{ action: "settings", settings: next }], effects },
+      {
+        id: "dismiss",
+        label: pl ? "Zostaw jak jest" : "Keep it as it is",
+        tone: "secondary",
+        actions: [{ action: "dismiss_proposal", key }],
+        effects: pl ? ["Nic się nie zmieni, a ta propozycja nie wróci."] : ["Nothing changes and this suggestion won't come back."],
+      },
+    ],
+    href: `/app/${run.id}?tab=deals`,
+    since: run.updatedAt,
+    urgent: false,
+    batch: null,
+  });
+
+  // Fee limits the person keeps going above, per account size.
+  for (const tier of ["nano", "micro", "mid", "macro"] as Tier[]) {
+    const above = out2.deals
+      .filter((d) => d.tier === tier && d.agreedRate && d.agreedRate.currency.toUpperCase() === s.currency.toUpperCase() && d.agreedRate.amount > s.rateLimits[tier])
+      .map((d) => d.agreedRate!.amount)
+      .sort((a, b) => a - b);
+    if (above.length < 3) continue;
+    const median = above[Math.floor(above.length / 2)];
+    const next = Math.ceil(median / 50) * 50;
+    const key = `prop:limit:${tier}:${next}`;
+    if (dismissed.has(key)) continue;
+    const loc = o.locale;
+    result.push(
+      base(
+        key,
+        pl ? `Podnieść limit dla kont ${tierLabel(tier, true)}?` : `Raise the limit for ${tierLabel(tier, false)} accounts?`,
+        pl
+          ? `Już ${above.length} razy zgodziłeś(-aś) się na stawkę ponad limit ${money(s.rateLimits[tier], s.currency, loc)}. Podnieść go do ${money(next, s.currency, loc)}?`
+          : `You've agreed to a fee above the ${money(s.rateLimits[tier], s.currency, loc)} limit ${above.length} times. Raise it to ${money(next, s.currency, loc)}?`,
+        [
+          { label: pl ? "Limit teraz" : "Limit now", value: money(s.rateLimits[tier], s.currency, loc) },
+          { label: pl ? "Proponowany limit (mediana Twoich zgód)" : "Proposed limit (median of what you agreed)", value: money(next, s.currency, loc) },
+          { label: pl ? "Zgody ponad limit" : "Agreements above the limit", value: above.map((a) => money(a, s.currency, loc)).join(", ") },
+        ],
+        { ...s, rateLimits: { ...s.rateLimits, [tier]: next } },
+        pl
+          ? [`Stawki do ${money(next, s.currency, loc)} agent poprowadzi w rozmowie sam, zamiast pytać Cię za każdym razem.`, "Potwierdzenie współpracy, umowa i płatność nadal czekają na Ciebie."]
+          : [`The agent handles fees up to ${money(next, s.currency, loc)} in the conversation instead of asking you each time.`, "Confirming the collaboration, the agreement and payment still wait for you."],
+        pl ? "Twoje decyzje w rozmowach z twórcami o tej wielkości konta." : "Your decisions in conversations with creators of this account size.",
+      ),
+    );
+  }
+
+  // First emails the person keeps stopping for creators with a low fit.
+  const stopped = out2.deals.filter((d) => d.status === "stopped" && d.messages[0]?.kind === "first" && d.messages[0].status === "cancelled");
+  const fits = stopped.map((d) => run.creators.find((c) => c.id === d.creatorId)?.fitScore ?? 100).filter((f) => f < 70);
+  if (fits.length >= 3 && (s.minFit ?? 0) < Math.max(...fits) + 1) {
+    const min = Math.min(90, Math.ceil((Math.max(...fits) + 1) / 5) * 5);
+    const key = `prop:minfit:${min}`;
+    if (!dismissed.has(key)) {
+      result.push(
+        base(
+          key,
+          pl ? "Pomijać twórców o niskim dopasowaniu?" : "Skip creators with a low fit?",
+          pl ? `Zatrzymałeś(-aś) już ${fits.length} pierwsze maile do twórców z dopasowaniem poniżej ${min}/100. Nie proponować ich w ogóle?` : `You've stopped ${fits.length} first emails to creators with a fit below ${min}/100. Stop proposing them at all?`,
+          [{ label: pl ? "Minimalne dopasowanie" : "Minimum fit", value: `${min}/100` }],
+          { ...s, minFit: min },
+          pl ? [`Agent nie zaproponuje zastępców ani nowych rozmów z twórcami poniżej ${min}/100.`, "Zawsze możesz to zmienić w ustawieniach."] : [`The agent won't propose replacements or new conversations with creators below ${min}/100.`, "You can change it any time in the settings."],
+          pl ? "Pierwsze maile, które zatrzymałeś(-aś) w tej kampanii." : "First emails you stopped in this campaign.",
+        ),
+      );
+    }
+  }
+  return result;
+}
+
 const ENDED_STATUSES: Deal["status"][] = ["declined", "opted_out", "no_response"];
 
 function info(run: Run, key: string, kind: DecisionKind, title: string, href: string, since: string): Decision {
@@ -950,7 +1060,19 @@ function info(run: Run, key: string, kind: DecisionKind, title: string, href: st
   };
 }
 
-const RANK: Record<DecisionKind, number> = { agreement: 0, escalation: 1, content: 2, contract: 3, shipping: 4, task: 5, message: 6, replacement: 7, more_creators: 8, invoice: 9, next_steps: 10, questions: 11, client_feedback: 12 };
+const RANK: Record<DecisionKind, number> = { agreement: 0, escalation: 1, content: 2, contract: 3, shipping: 4, task: 5, message: 6, replacement: 7, more_creators: 8, invoice: 9, next_steps: 10, settings_proposal: 11, questions: 12, client_feedback: 13 };
+
+/** "You usually choose…": after 4 of the last 5 same choices, that option is the recommended one. */
+function applyHabits(list: Decision[], habits: Habits | undefined, pl: boolean) {
+  if (!habits) return;
+  for (const d of list) {
+    const usual = d.habit ? usualChoice(habits[d.habit]) : null;
+    if (!usual || !d.options.some((o) => o.id === usual.option)) continue;
+    const label = d.options.find((o) => o.id === usual.option)!.label;
+    const note = pl ? `Zwykle wybierasz: ${label} (${usual.n} z ${usual.of}).` : `You usually choose: ${label} (${usual.n} of ${usual.of}).`;
+    d.recommendation = { text: d.recommendation && d.recommendation.option !== usual.option ? `${note} ${pl ? "Agent poleca inaczej:" : "The agent suggests otherwise:"} ${d.recommendation.text}` : note, option: usual.option };
+  }
+}
 
 function sort(list: Decision[]) {
   // Variants carry their own text: mark their amounts and commitments too.
@@ -974,6 +1096,7 @@ const SECONDS: Record<DecisionKind, number> = {
   replacement: 20,
   more_creators: 15,
   next_steps: 45,
+  settings_proposal: 30,
   client_feedback: 60,
   questions: 120,
 };

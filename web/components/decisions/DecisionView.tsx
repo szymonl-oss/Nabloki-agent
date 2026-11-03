@@ -55,6 +55,16 @@ export async function runActions(runId: string, actions: OutreachAction[]): Prom
   return { ok: true, undo };
 }
 
+/** Remembers which option the person chose for this kind of decision (their habits, shown in the settings). */
+export function recordHabit(item: DecisionItem, option: DecisionOption) {
+  if (!item.habit) return;
+  void fetch("/api/habits", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key: item.habit, label: item.habitLabel ?? item.title, option: option.id, optionLabel: option.label }),
+  }).catch(() => null);
+}
+
 /** The first sentence of what an option does: shown under its button. */
 const firstSentence = (effects: string[]) =>
   effects
@@ -132,6 +142,7 @@ export function DecisionView({
     const { ok, undo } = await runActions(item.runId, actions);
     setBusy(null);
     if (!ok) return toast(t("error"), "error");
+    recordHabit(item, option);
     if (undo) offerUndo({ runId: item.runId, token: undo, label: t("done", { label: option.label }), onUndone: onDone });
     else toast(t("done", { label: option.label }));
     onDone();

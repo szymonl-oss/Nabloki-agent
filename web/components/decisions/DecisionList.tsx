@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { estimateMinutes, type DecisionOption } from "@/lib/decisions";
 import type { OutreachAction } from "@/lib/outreach/actions";
-import { DecisionView, Marked, runActions, type DecisionItem } from "./DecisionView";
+import { DecisionView, Marked, recordHabit, runActions, type DecisionItem } from "./DecisionView";
 import { UndoProvider, useUndo } from "./Undo";
 
 type Batch = NonNullable<DecisionItem["batch"]>;
@@ -201,6 +201,7 @@ function QueueInner({ items, onDone, startKey, onExit }: { items: DecisionItem[]
       setDone((n) => n - 1);
       return toast(t("failed", { label: option.label }), "error");
     }
+    recordHabit(item, option);
     if (undo) offerUndo({ runId: item.runId, token: undo, label: `${option.label}: ${item.creator?.name ?? ""}`.replace(/: $/, ""), onUndone: onDone });
     onDone();
   }

@@ -14,8 +14,9 @@ export function pickReplacement(run: Run, deal: Deal, memory: Pick<BrandMemory, 
   const o = run.outreach!;
   const taken = new Set([...o.deals.map((d) => d.creatorId), ...(o.replacements ?? []).map((r) => r.creatorId).filter(Boolean)]);
   const noRepeat = new Set((memory?.noRepeat ?? []).map((n) => n.toLowerCase()));
+  const minFit = o.settings.minFit ?? 0;
   const candidates = run.creators.filter(
-    (c) => !c.archived && c.vote !== "down" && !taken.has(c.id) && !noRepeat.has(c.name.toLowerCase()) && !(memory && isOptedOut(memory as BrandMemory, c)),
+    (c) => !c.archived && c.vote !== "down" && c.fitScore >= minFit && !taken.has(c.id) && !noRepeat.has(c.name.toLowerCase()) && !(memory && isOptedOut(memory as BrandMemory, c)),
   );
   const rank = (c: Creator) => (c.tier === deal.tier ? 1000 : 0) + (c.campaignId === deal.campaignId ? 500 : 0) + (c.vote === "up" ? 200 : 0) + c.fitScore;
   return candidates.sort((a, b) => rank(b) - rank(a))[0] ?? null;

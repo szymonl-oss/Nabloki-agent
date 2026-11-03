@@ -544,7 +544,21 @@
       },
       "senderAddress": "Adres pocztowy nadawcy",
       "senderAddressHint": "Wymagany w mailach do twórców z USA (CAN-SPAM) i Kanady (CASL). Dopisujemy go do stopki tylko tam, gdzie jest wymagany.",
-      "senderAddressPlaceholder": "np. Lumi Skin, 123 Main St, New York, NY 10001, USA"
+      "senderAddressPlaceholder": "np. Lumi Skin, 123 Main St, New York, NY 10001, USA",
+      "facts": "Fakty kampanii",
+      "factsHint": "Agent odpowiada twórcom tylko z tych faktów i zapamiętanych odpowiedzi. Czego tu nie ma, o to zapyta Ciebie, zamiast zgadywać.",
+      "factsFields": {
+        "gets": "Co dostaje twórca",
+        "when": "Terminy",
+        "how": "Jak to działa / jak skorzystać",
+        "where": "Gdzie (adres, link)"
+      },
+      "factsPlaceholders": {
+        "gets": "np. zestaw 3 kremów + 1 500 zł za rolkę",
+        "when": "np. publikacja między 10 a 20 listopada",
+        "how": "np. kod rabatowy 15% ważny 30 dni",
+        "where": "np. sklep.pl/kampania"
+      }
     },
     "board": {
       "working": "Agent pracuje",
@@ -1195,6 +1209,14 @@
         "confirm": "Wpisz nazwę agencji, aby potwierdzić",
         "delete": "Usuń agencję na zawsze",
         "error": "Nie udało się. Sprawdź nazwę."
+      },
+      "habits": {
+        "title": "Twoje nawyki",
+        "hint": "Gdy w 4 z 5 podobnych spraw wybierasz to samo, ta opcja staje się polecanym przyciskiem, a karta mówi „Zwykle wybierasz…”. Decyzja nadal jest Twoja; nawyk możesz w każdej chwili wyzerować.",
+        "usual": "zwykle: {label} ({n} z {of})",
+        "noUsual": "za mało decyzji ({n} z 5), brak nawyku",
+        "reset": "Wyzeruj",
+        "empty": "Jeszcze nic. Nawyki pojawią się po kilku decyzjach."
       }
     },
     "workspace": {

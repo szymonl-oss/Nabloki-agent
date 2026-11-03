@@ -34,7 +34,8 @@ export type OutreachAction =
   | { action: "reject_replacement"; forDealId: string }
   | { action: "find_more"; campaignId: string }
   | { action: "dismiss_more"; campaignId: string }
-  | { action: "ack_next_steps"; seen: number };
+  | { action: "ack_next_steps"; seen: number }
+  | { action: "dismiss_proposal"; key: string };
 
 export class ActionError extends Error {}
 
@@ -380,6 +381,10 @@ ${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled"
       o.moreRequests.push({ campaignId: a.campaignId, status: a.action === "find_more" ? "requested" : "dismissed", at: nowIso, by: actor });
       return;
     }
+
+    case "dismiss_proposal":
+      o.dismissedProposals = [...new Set([...(o.dismissedProposals ?? []), a.key])].slice(-100);
+      return;
 
     case "ack_next_steps":
       o.nextStepsSeen = a.seen;

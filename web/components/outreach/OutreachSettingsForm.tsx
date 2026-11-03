@@ -238,6 +238,24 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend className="mb-1 text-sm text-muted">{t("facts")}</legend>
+        <p className="mb-3 text-xs text-subtle">{t("factsHint")}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["gets", "when", "how", "where"] as const).map((k) => (
+            <Label key={k} text={t(`factsFields.${k}`)}>
+              <input
+                className={`${field} h-11`}
+                maxLength={k === "gets" || k === "how" ? 500 : 300}
+                value={value.facts?.[k] ?? ""}
+                placeholder={t(`factsPlaceholders.${k}`)}
+                onChange={(e) => set("facts", { ...value.facts, [k]: e.target.value })}
+              />
+            </Label>
+          ))}
+        </div>
+      </fieldset>
+
       <StyleNotes value={value.styleNotes ?? []} onChange={(notes) => set("styleNotes", notes)} />
 
       {value.faq?.length ? (

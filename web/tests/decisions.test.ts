@@ -433,3 +433,58 @@ describe("simple and quick", () => {
     }
   });
 });
+
+describe("fewer decisions at the source", () => {
+  it("4 of 5 same choices make that option the recommended one, saying so; a reset removes it", async () => {
+    const { usualChoice } = await import("@/lib/decisions/usual");
+    const { recordChoice, habitsFor, resetHabit } = await import("@/lib/decisions/habits");
+    const { boss, runId } = await campaign("approve", 1);
+    const ws = boss.workspaceId!;
+    for (const o of ["cancel", "cancel", "approve", "cancel"]) await recordChoice(ws, "message:first", "Pierwszy mail", o, o === "cancel" ? "Nie wysyłaj" : "Zatwierdź i wyślij");
+    expect(usualChoice((await habitsFor(ws))["message:first"])).toBeNull(); // 3 of 4
+    await recordChoice(ws, "message:first", "Pierwszy mail", "cancel", "Nie wysyłaj");
+    expect(usualChoice((await habitsFor(ws))["message:first"])).toMatchObject({ option: "cancel", n: 4, of: 5 });
+
+    const [first] = decisionsFor((await getRun(runId))!, { locale: "pl", habits: await habitsFor(ws) });
+    expect(first.recommendation).toMatchObject({ option: "cancel", text: expect.stringContaining("Zwykle wybierasz: Nie wysyłaj (4 z 5)") });
+    await resetHabit(ws, "message:first");
+    expect((await decisions(runId))[0].recommendation?.option ?? "approve").toBe("approve");
+  });
+
+  it("proposes raising a limit the person keeps exceeding; applying takes a click, dismissing keeps it away", async () => {
+    const { runId } = await campaign("approve", 4);
+    const limit = (await getRun(runId))!.outreach!.settings.rateLimits;
+    await updateRun(runId, (r) => {
+      const deals = r.outreach!.deals.slice(0, 3);
+      deals.forEach((d, i) => Object.assign(d, { tier: "micro", status: "agreed", agreedRate: { amount: limit.micro + 500 + i * 100, currency: "PLN" } }));
+    });
+    const prop = (await decisions(runId)).find((d) => d.kind === "settings_proposal")!;
+    expect(prop.summary).toContain("3 razy");
+    expect((await getRun(runId))!.outreach!.settings.rateLimits.micro).toBe(limit.micro);
+    for (const a of prop.options[0].actions) await applyAction(runId, a, "boss@agency.pl");
+    expect((await getRun(runId))!.outreach!.settings.rateLimits.micro).toBe(Math.ceil((limit.micro + 600) / 50) * 50);
+    expect((await decisions(runId)).some((d) => d.kind === "settings_proposal")).toBe(false);
+
+    // A raised limit that's still exceeded can come back, until it's dismissed.
+    await updateRun(runId, (r) => r.outreach!.deals.slice(0, 3).forEach((d) => (d.agreedRate!.amount += 2000)));
+    const again = (await decisions(runId)).find((d) => d.kind === "settings_proposal")!;
+    for (const a of again.options[1].actions) await applyAction(runId, a, "boss@agency.pl");
+    expect((await decisions(runId)).some((d) => d.key === again.key)).toBe(false);
+  });
+
+  it("campaign facts go to the agent; a minimum fit keeps low-fit creators out of replacements", async () => {
+    const { faqContext } = await import("@/lib/outreach/engine");
+    const { pickReplacement } = await import("@/lib/outreach/replacements");
+    const s = { ...defaultSettings({ brand: { name: "Lumi" } as never, currency: "PLN", locale: "pl" }), facts: { when: "publikacja 10–20 listopada", where: "lumi.pl/kampania" } };
+    expect(faqContext(s)).toContain("Dates and deadlines: publikacja 10–20 listopada");
+    expect(faqContext(s)).toContain("escalate instead of guessing");
+
+    const { runId } = await campaign("approve", 1);
+    const run = (await getRun(runId))!;
+    const deal = run.outreach!.deals[0];
+    run.outreach!.settings.minFit = 101;
+    expect(pickReplacement(run, deal, null)).toBeNull();
+    run.outreach!.settings.minFit = 0;
+    expect(pickReplacement(run, deal, null)).not.toBeNull();
+  });
+});

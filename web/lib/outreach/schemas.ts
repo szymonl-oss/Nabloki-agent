@@ -36,6 +36,12 @@ export const outreachSettingsSchema = z.object({
   production: productionSettingsSchema.optional(),
   /** Answers a person gave once to a question the agent couldn't answer: used for the same question later. */
   faq: z.array(z.object({ q: z.string().trim().max(300), a: z.string().trim().max(1500) })).max(30).optional(),
+  /** Minimum fit score (0-100): the agent doesn't propose creators below it (set by a settings proposal or by hand). */
+  minFit: z.number().int().min(0).max(100).optional(),
+  /** Campaign facts the agent answers creators from: what they get, when, how, where. */
+  facts: z
+    .object({ gets: z.string().trim().max(500).optional(), when: z.string().trim().max(300).optional(), how: z.string().trim().max(500).optional(), where: z.string().trim().max(300).optional() })
+    .optional(),
   /** House style learned from a person's edits ("shorter", "no emojis"…), editable; used when the agent writes. */
   styleNotes: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
 });
@@ -220,6 +226,8 @@ export type Outreach = {
   replacements?: Replacement[];
   /** Campaigns whose plan ran out of creators: the person asked for more or said not now. */
   moreRequests?: { campaignId: string; status: "requested" | "dismissed"; at: string; by?: string }[];
+  /** Settings proposals the person turned down: they don't come back. */
+  dismissedProposals?: string[];
   /** How many rated collaborations the person saw in the "what next" summary. */
   nextStepsSeen?: number;
   /** A person's edits of the agent's texts, before and after: the agent learns house style from them. */

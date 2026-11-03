@@ -63,9 +63,19 @@ export function styleContext(settings: OutreachSettings) {
 
 /** Answers the brand gave before: the agent uses them for the same questions instead of guessing. */
 export function faqContext(settings: OutreachSettings) {
+  const f = settings.facts ?? {};
+  const facts = [
+    f.gets ? `What the creator gets: ${f.gets}` : "",
+    f.when ? `Dates and deadlines: ${f.when}` : "",
+    f.how ? `How it works / how to redeem: ${f.how}` : "",
+    f.where ? `Where (address, link): ${f.where}` : "",
+  ].filter(Boolean);
   const faq = settings.faq ?? [];
-  if (!faq.length) return "";
-  return `\n\nAnswers the brand already gave (use them when a creator asks the same; don't invent anything beyond them):\n${faq.map((f) => `- Q: ${f.q}\n  A: ${f.a}`).join("\n")}`;
+  const blocks = [
+    facts.length ? `Campaign facts set by the brand (answer only from these; if a fact is missing, escalate instead of guessing):\n${facts.map((x) => `- ${x}`).join("\n")}` : "",
+    faq.length ? `Answers the brand already gave (use them when a creator asks the same; don't invent anything beyond them):\n${faq.map((q) => `- Q: ${q.q}\n  A: ${q.a}`).join("\n")}` : "",
+  ].filter(Boolean);
+  return blocks.length ? `\n\n${blocks.join("\n\n")}` : "";
 }
 
 /** The remembered answer to a question like this one, if any (shared words, not the model). */
