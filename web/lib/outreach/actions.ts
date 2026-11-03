@@ -13,7 +13,7 @@ export type OutreachAction =
   | { action: "cancel"; messageId: string }
   | { action: "send_now"; messageId: string }
   | { action: "edit"; messageId: string; subject: string; body: string }
-  | { action: "resolve"; dealId: string; decision: "send" | "close"; body?: string; agreed?: boolean }
+  | { action: "resolve"; dealId: string; decision: "send" | "close"; body?: string; agreed?: boolean; remember?: boolean }
   | { action: "stop_deal"; dealId: string }
   | { action: "pause" }
   | { action: "resume" }
@@ -27,7 +27,13 @@ export type OutreachAction =
   | { action: "mark_paid"; dealId: string }
   // team (stage C+): who looks after the deal, internal notes
   | { action: "assign"; dealId: string; assignee: string | null }
-  | { action: "note"; dealId: string; text: string };
+  | { action: "note"; dealId: string; text: string }
+  // the agent's proposals the person decides on
+  | { action: "accept_replacement"; forDealId: string }
+  | { action: "reject_replacement"; forDealId: string }
+  | { action: "find_more"; campaignId: string }
+  | { action: "dismiss_more"; campaignId: string }
+  | { action: "ack_next_steps"; seen: number };
 
 export class ActionError extends Error {}
 
@@ -74,6 +80,22 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
     }
   });
   if (failure) throw new ActionError(failure);
+  // An accepted replacement joins the conversations like any creator handed over by a person.
+  if (a.action === "accept_replacement") {
+    const rep = run.outreach?.replacements?.find((x) => x.forDealId === a.forDealId);
+    if (rep?.creatorId) {
+      const { startOutreach } = await import("./runner");
+      try {
+        return await startOutreach(runId, [rep.creatorId], run.outreach!.settings);
+      } catch (err) {
+        await updateRun(runId, (r) => {
+          const x = r.outreach?.replacements?.find((y) => y.forDealId === a.forDealId);
+          if (x) x.status = "proposed";
+        });
+        throw new ActionError(err instanceof Error ? err.message : "unexpected");
+      }
+    }
+  }
   return run;
 }
 
@@ -147,6 +169,12 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
       }
       const text = (a.body ?? deal.escalation?.suggestedReply ?? "").trim();
       if (!text) throw new ActionError("empty_reply");
+      // "Remember this answer": the next creator asking the same gets it from the agent (still approved by a person).
+      if (a.remember) {
+        const asked = [...deal.messages].reverse().find((m) => m.direction === "in")?.body ?? "";
+        const q = (deal.escalation?.summary || asked).replace(/\s+/g, " ").trim().slice(0, 300);
+        if (q) o.settings.faq = [{ q, a: text.slice(0, 1500) }, ...(o.settings.faq ?? []).filter((f) => f.q !== q)].slice(0, 30);
+      }
       if (!deal.email) throw new ActionError("no_email");
       const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in" && m.messageId);
       const lastSubject = lastInbound?.subject ?? deal.messages.find((m) => m.kind === "first")?.subject ?? "";
@@ -263,6 +291,27 @@ ${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled"
       deal.production.task = null;
       return;
     }
+
+    case "accept_replacement":
+    case "reject_replacement": {
+      const rep = o.replacements?.find((x) => x.forDealId === a.forDealId && x.status === "proposed");
+      if (!rep) throw new ActionError("not_pending");
+      rep.status = a.action === "accept_replacement" ? "accepted" : "rejected";
+      rep.at = nowIso;
+      return;
+    }
+
+    case "find_more":
+    case "dismiss_more": {
+      o.moreRequests ??= [];
+      if (o.moreRequests.some((m) => m.campaignId === a.campaignId)) throw new ActionError("not_pending");
+      o.moreRequests.push({ campaignId: a.campaignId, status: a.action === "find_more" ? "requested" : "dismissed", at: nowIso, by: actor });
+      return;
+    }
+
+    case "ack_next_steps":
+      o.nextStepsSeen = a.seen;
+      return;
 
     case "stop_deal": {
       const deal = o.deals.find((d) => d.id === a.dealId);

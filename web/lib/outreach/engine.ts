@@ -47,7 +47,26 @@ Campaign "${ctx.campaign.name}": ${ctx.campaign.insight} Mechanic: ${ctx.campaig
 Creator: ${ctx.creator.name} (${ctx.creator.tier}, ${ctx.creator.niche}).
 Why they fit: ${ctx.creator.whyFit}
 Evidence posts:
-${ctx.creator.evidence.map((e) => `- ${e.description} (${e.url})`).join("\n") || "- none"}`;
+${ctx.creator.evidence.map((e) => `- ${e.description} (${e.url})`).join("\n") || "- none"}${faqContext(ctx.settings)}`;
+}
+
+/** Answers the brand gave before: the agent uses them for the same questions instead of guessing. */
+export function faqContext(settings: OutreachSettings) {
+  const faq = settings.faq ?? [];
+  if (!faq.length) return "";
+  return `\n\nAnswers the brand already gave (use them when a creator asks the same; don't invent anything beyond them):\n${faq.map((f) => `- Q: ${f.q}\n  A: ${f.a}`).join("\n")}`;
+}
+
+/** The remembered answer to a question like this one, if any (shared words, not the model). */
+export function rememberedAnswer(settings: OutreachSettings, question: string) {
+  const words = (t: string) => new Set(t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3));
+  const asked = words(question);
+  let best: { a: string; score: number } | null = null;
+  for (const f of settings.faq ?? []) {
+    const score = [...words(f.q)].filter((w) => asked.has(w)).length;
+    if (score >= 2 && (!best || score > best.score)) best = { a: f.a, score };
+  }
+  return best?.a ?? null;
 }
 
 function thread(deal: Deal) {
@@ -202,6 +221,14 @@ export const demoOutreachEngine: OutreachEngine = {
           ? demoT(l, `Zaproponuj ${limit} ${currency} + 10% z kodu afiliacyjnego. Twórca ma świetne dopasowanie, warto negocjować.`, `Offer ${limit} ${currency} + 10% affiliate commission. Strong fit, worth negotiating.`)
           : null,
       };
+    }
+    const remembered = rememberedAnswer(ctx.settings, ctx.inbound);
+    if (remembered) {
+      return { classification: "question", summary: demoT(l, "Pyta o coś, na co marka już odpowiadała.", "Asks something the brand answered before."), proposedRate: null, action: "reply", reply: remembered, escalationReason: null, recommendation: null };
+    }
+    // A question the demo agent can't answer from what it knows: it asks a person instead of guessing.
+    if (/\?/.test(ctx.inbound) && /(wysyłk|zagranic|abroad|weekend|faktur|vat|invoice)/i.test(ctx.inbound)) {
+      return { classification: "question", summary: ctx.inbound.slice(0, 200), proposedRate: null, action: "escalate", reply: null, escalationReason: demoT(l, "Nie mam tej informacji w ustawieniach kampanii.", "This isn't in the campaign settings."), recommendation: demoT(l, "Odpowiedz twórcy i zaznacz „Zapamiętaj”, a następnym razem odpowiem sam.", "Reply to the creator and tick \"Remember\"; next time I'll answer myself.") };
     }
     return {
       classification: "question",

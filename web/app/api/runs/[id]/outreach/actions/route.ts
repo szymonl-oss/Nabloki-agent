@@ -5,6 +5,7 @@ import { requireRun } from "@/lib/auth/access";
 import { ActionError, applyAction } from "@/lib/outreach/actions";
 import { clientApprovalRequired } from "@/lib/production/clientReview";
 import { tick } from "@/lib/outreach/runner";
+import { prepareRound } from "@/lib/agent/pipeline";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
 
 const id = z.string().min(1).max(64);
@@ -19,6 +20,7 @@ const schema = z.discriminatedUnion("action", [
     decision: z.enum(["send", "close"]),
     body: z.string().max(10000).optional(),
     agreed: z.boolean().optional(),
+    remember: z.boolean().optional(),
   }),
   z.object({ action: z.literal("stop_deal"), dealId: id }),
   z.object({ action: z.literal("pause") }),
@@ -32,6 +34,11 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("mark_paid"), dealId: id }),
   z.object({ action: z.literal("assign"), dealId: id, assignee: z.email().max(254).nullable() }),
   z.object({ action: z.literal("note"), dealId: id, text: z.string().trim().min(1).max(2000) }),
+  z.object({ action: z.literal("accept_replacement"), forDealId: id }),
+  z.object({ action: z.literal("reject_replacement"), forDealId: id }),
+  z.object({ action: z.literal("find_more"), campaignId: id }),
+  z.object({ action: z.literal("dismiss_more"), campaignId: id }),
+  z.object({ action: z.literal("ack_next_steps"), seen: z.number().int().min(0).max(10000) }),
 ]);
 
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/outreach/actions">) {
@@ -57,6 +64,18 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
     const run = await applyAction(runId, parsed.data, access.user.email, { clientApproval });
     // Approvals and "send now" should go out without waiting for the next timer.
     after(() => tick(runId));
+    // "Find more creators": a new round for that campaign, like the chat's add_creators.
+    if (parsed.data.action === "find_more") {
+      const campaignId = parsed.data.campaignId;
+      after(async () => {
+        try {
+          const work = await prepareRound(runId, { mode: "add_creators", campaignId, count: 5, criteria: "" });
+          await work();
+        } catch (err) {
+          console.error("find_more round failed", err);
+        }
+      });
+    }
     return Response.json(run);
   } catch (err) {
     if (err instanceof ActionError) return Response.json({ error: err.message }, { status: 409 });

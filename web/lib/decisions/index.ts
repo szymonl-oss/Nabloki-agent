@@ -9,8 +9,9 @@ import { highlightsIn, ownText } from "../outreach/guard";
 import { MAX_FOLLOW_UPS } from "../outreach/policy";
 import type { Autonomy, Deal, Message, OutreachSettings, Tier } from "../outreach/schemas";
 import { checkContent, fillTemplate } from "../production/policy";
+import { buildReport } from "../results/policy";
 
-export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "client_feedback" | "questions";
+export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "replacement" | "more_creators" | "next_steps" | "client_feedback" | "questions";
 
 /** One way to decide, with exactly what it does. `actions` run in order; `edit` lets the person change the text first. */
 export type DecisionOption = {
@@ -49,6 +50,8 @@ export type Decision = {
   since: string;
   /** Blocks a creator or has a deadline: shown first and notified right away. */
   urgent: boolean;
+  /** The person's answer can be remembered for the same question later (questions the agent couldn't answer). */
+  canRemember?: boolean;
   /** Similar decisions that can be reviewed and approved together; null = always one by one. */
   batch: "start" | "routine" | "contracts" | null;
 };
@@ -118,6 +121,86 @@ function evidenceSources(c: Creator | null, deal: Deal, pl: boolean) {
   const out: Decision["sources"] = [];
   for (const e of c?.evidence.slice(0, 3) ?? []) out.push({ label: pl ? "Post twórcy, do którego nawiązuje agent" : "Creator's post the agent refers to", text: e.description, url: e.url });
   if (deal.emailSource) out.push({ label: pl ? "Skąd mamy adres e-mail" : "Where the email address comes from", text: deal.emailSource, url: /^https?:\/\//.test(deal.emailSource) ? deal.emailSource : undefined });
+  return out;
+}
+
+/** What the agent knows about a creator before the first contact: checked numbers, fit and risks. */
+export function dossier(c: Creator | null, pl: boolean): { facts: Decision["facts"]; sources: Decision["sources"] } {
+  if (!c) return { facts: [], sources: [] };
+  const loc = pl ? "pl-PL" : "en-GB";
+  const verified = c.profiles.filter((p) => p.verified);
+  const best = (verified.length ? verified : c.profiles).reduce<(typeof c.profiles)[number] | null>((a, p) => (!a || (p.followers ?? 0) > (a.followers ?? 0) ? p : a), null);
+  const facts: Decision["facts"] = [{ label: pl ? "Dopasowanie (ocena agenta)" : "Fit (agent's score)", value: `${c.fitScore}/100` }];
+  if (best?.avgViews) facts.push({ label: pl ? `Średnie wyświetlenia (${best.platform})` : `Average views (${best.platform})`, value: best.avgViews.toLocaleString(loc) });
+  if (best?.engagementRate != null) facts.push({ label: pl ? "Zaangażowanie" : "Engagement", value: `${(best.engagementRate * 100).toFixed(1)}%`, warn: best.engagementRate < 0.005 });
+  if (best?.lastPostAt) facts.push({ label: pl ? "Ostatni post" : "Last post", value: new Date(best.lastPostAt).toLocaleDateString(loc) });
+  if (c.estimatedRate) facts.push({ label: pl ? "Szacowana stawka (agent)" : "Estimated fee (agent)", value: `${c.estimatedRate.min}–${c.estimatedRate.max} ${c.estimatedRate.currency}` });
+  facts.push({
+    label: pl ? "Skąd liczby" : "Where the numbers come from",
+    value: { social_api: pl ? "sprawdzone w danych platformy" : "checked in the platform's data", youtube_api: pl ? "sprawdzone w YouTube API" : "checked in the YouTube API", estimate: pl ? "szacunek agenta (niesprawdzone)" : "agent's estimate (unchecked)", demo: pl ? "dane przykładowe (demo)" : "sample data (demo)" }[c.metricsSource],
+    warn: c.metricsSource === "estimate",
+  });
+  if (c.risks.length) facts.push({ label: pl ? "Ryzyka" : "Risks", value: c.risks.join(" · "), warn: true });
+  return { facts, sources: [{ label: pl ? "Dlaczego pasuje (ocena agenta)" : "Why they fit (agent's view)", text: c.whyFit }] };
+}
+
+/**
+ * Ready answers to a fee above the limit, computed by code from the limit and the creator's fee:
+ * a counter-offer at the limit, a lower fee plus commission (when the offer allows it), or accepting.
+ */
+function negotiationVariants(run: Run, d: Deal, rate: { amount: number; currency: string }, o: DecisionOptions): DecisionOption[] {
+  const s = run.outreach!.settings;
+  const pl = o.locale === "pl";
+  const en = d.language !== "pl";
+  const limit = s.rateLimits[d.tier];
+  const m = (n: number) => money(n, s.currency, en ? "en" : "pl");
+  const fx = (n: number) => money(n, s.currency, o.locale);
+  const to = d.email ?? d.creatorName;
+  const t = typical(o.benchmarks, d.tier, pl);
+  const typicalNote = t ? (pl ? ` Typowo: ${t.value}.` : ` Typical: ${t.value}.`) : "";
+  const out: DecisionOption[] = [];
+  const counter = en
+    ? `Thank you for the details! Our budget for this collaboration is ${m(limit)} per post. Would that work for you? If so, we'll send the agreement and the brief.`
+    : `Dziękujemy za szczegóły! Nasz budżet na tę współpracę to ${m(limit)} za publikację. Czy taka kwota Ci odpowiada? Jeśli tak, prześlemy umowę i brief.`;
+  out.push({
+    id: "counter",
+    label: pl ? `Kontroferta ${fx(limit)}` : `Counter-offer ${fx(limit)}`,
+    tone: "secondary",
+    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: counter }],
+    edit: { field: "body", initial: counter, required: true },
+    effects: pl
+      ? [`Wyślemy do ${to} kontrofertę ${fx(limit)} (twórca chciał ${fx(rate.amount)}).${typicalNote}`, "Jeśli twórca się zgodzi, potwierdzenie współpracy poczeka na Twoją akceptację."]
+      : [`We send ${to} a counter-offer of ${fx(limit)} (the creator asked ${fx(rate.amount)}).${typicalNote}`, "If they agree, confirming the collaboration waits for your approval."],
+  });
+  if (s.offer === "mixed" || s.offer === "affiliate") {
+    const fee = Math.max(50, Math.round((limit * 0.8) / 50) * 50);
+    const mix = en
+      ? `Thank you! We'd like to propose ${m(fee)} per post plus 10% of the sales made with your discount code. Would that work for you?`
+      : `Dziękujemy! Proponujemy ${m(fee)} za publikację oraz 10% od sprzedaży z Twoim kodem rabatowym. Czy taki układ Ci odpowiada?`;
+    out.push({
+      id: "mix",
+      label: pl ? `${fx(fee)} + 10% z kodu` : `${fx(fee)} + 10% commission`,
+      tone: "secondary",
+      actions: [{ action: "resolve", dealId: d.id, decision: "send", body: mix }],
+      edit: { field: "body", initial: mix, required: true },
+      effects: pl
+        ? [`Wyślemy propozycję ${fx(fee)} za publikację i 10% od sprzedaży z kodu (koszt stały niższy o ${fx(rate.amount - fee)} niż chce twórca).`, "Prowizja liczy się tylko od sprzedaży z kodu twórcy."]
+        : [`We propose ${fx(fee)} per post plus 10% of code sales (fixed cost ${fx(rate.amount - fee)} below the ask).`, "Commission is paid only on sales with the creator's code."],
+    });
+  }
+  const accept = en
+    ? `Great, ${m(rate.amount)} per post works for us. We'll send the agreement and the brief within two days.`
+    : `Super, ${m(rate.amount)} za publikację nam pasuje. W ciągu dwóch dni prześlemy umowę i brief.`;
+  out.push({
+    id: "accept",
+    label: pl ? `Przyjmij ${fx(rate.amount)}` : `Accept ${fx(rate.amount)}`,
+    tone: "secondary",
+    actions: [{ action: "resolve", dealId: d.id, decision: "send", body: accept, agreed: true }],
+    edit: { field: "body", initial: accept, required: true },
+    effects: pl
+      ? [`Zgodzisz się na ${fx(rate.amount)}: o ${fx(rate.amount - limit)} ponad Twój limit ${fx(limit)}.${typicalNote}`, "Współpraca zostanie oznaczona jako dogadana; umowa poczeka na Twoją akceptację."]
+      : [`You agree to ${fx(rate.amount)}: ${fx(rate.amount - limit)} above your limit of ${fx(limit)}.${typicalNote}`, "The collaboration is marked as agreed; the agreement waits for your approval."],
+  });
   return out;
 }
 
@@ -375,6 +458,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
                 },
               ]
             : []),
+          ...(d.email && esc.reason === "rate_above_limit" && rate ? negotiationVariants(run, d, rate, o) : []),
           {
             id: "close",
             label: pl ? "Zakończ rozmowę" : "Close the conversation",
@@ -385,6 +469,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         ],
         since: inbound?.sentAt ?? inbound?.createdAt ?? base.since,
         urgent: true,
+        canRemember: esc.reason === "model_unsure" || esc.reason === "unusual_terms",
         batch: null,
       });
     }
@@ -392,8 +477,9 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
     // Messages the agent wrote that wait for a click.
     for (const m of d.messages.filter((x) => x.direction === "out" && x.status === "awaiting_approval")) {
       const fx = messageEffects(run, d, m, pl);
-      const sources: Decision["sources"] = m.kind === "first" ? evidenceSources(creator, d, pl) : [];
-      const facts: Decision["facts"] = m.kind === "first" || m.kind === "reply" ? feeFacts(run, d, o) : [];
+      const profile = m.kind === "first" ? dossier(creator, pl) : { facts: [], sources: [] };
+      const sources: Decision["sources"] = m.kind === "first" ? [...profile.sources, ...evidenceSources(creator, d, pl)] : [];
+      const facts: Decision["facts"] = m.kind === "first" || m.kind === "reply" ? [...profile.facts, ...feeFacts(run, d, o)] : [];
       if (inbound && m.kind !== "first") sources.unshift({ label: pl ? "Ostatnia wiadomość twórcy" : "The creator's last message", text: quote(inbound.body) });
       const review = d.production?.reviews.at(-1);
       if (m.kind === "feedback" && review) {
@@ -603,8 +689,169 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
       batch: null,
     });
   }
+  out.push(...replacementDecisions(run, o));
+  const next = nextSteps(run, o);
+  if (next) out.push(next);
   return sort(out);
 }
+
+/** The agent's proposals to keep the campaign full: a replacement per ended conversation, or a new search. */
+function replacementDecisions(run: Run, o: DecisionOptions): Decision[] {
+  const pl = o.locale === "pl";
+  const out2 = run.outreach!;
+  const s = out2.settings;
+  const result: Decision[] = [];
+  const why: Partial<Record<Deal["status"], [string, string]>> = {
+    declined: ["odmówił(a) współpracy", "declined"],
+    opted_out: ["poprosił(a) o brak kontaktu", "asked not to be contacted"],
+    no_response: ["nie odpowiedział(a) mimo follow-upów", "never replied despite follow-ups"],
+  };
+  for (const rep of out2.replacements ?? []) {
+    const old = out2.deals.find((d) => d.id === rep.forDealId);
+    const next = rep.creatorId ? run.creators.find((c) => c.id === rep.creatorId) : null;
+    if (rep.status !== "proposed" || !old || !next) continue;
+    const profile = dossier(next, pl);
+    const followers = Math.max(0, ...next.profiles.map((p) => p.followers ?? 0)) || null;
+    result.push({
+      key: `rep:${old.id}:${next.id}`,
+      runId: run.id,
+      dealId: null,
+      kind: "replacement",
+      title: pl ? `Zamiast ${old.creatorName}: ${next.name}` : `Instead of ${old.creatorName}: ${next.name}`,
+      creator: { name: next.name, email: null, tier: next.tier, followers },
+      body: null,
+      bodyLabel: null,
+      highlights: [],
+      facts: [{ label: pl ? "Tier" : "Tier", value: next.tier + (next.tier === old.tier ? (pl ? " (jak poprzednio)" : " (same as before)") : "") }, ...profile.facts],
+      sources: [{ label: pl ? "Dlaczego szukamy zastępstwa" : "Why a replacement", text: `${old.creatorName} ${why[old.status]?.[pl ? 0 : 1] ?? old.status}.` }, ...profile.sources, ...evidenceSources(next, { emailSource: null } as Deal, pl)],
+      flags: [],
+      recommendation: { text: pl ? `Najlepiej dopasowana osoba z planu w tym samym tierze (dopasowanie ${next.fitScore}/100).` : `The best fit left in the plan for the same tier (fit ${next.fitScore}/100).`, option: "approve" },
+      options: [
+        {
+          id: "approve",
+          label: pl ? "Dodaj do rozmów" : "Add to conversations",
+          tone: "primary",
+          actions: [{ action: "accept_replacement", forDealId: old.id }],
+          effects: pl
+            ? [`Agent poszuka publicznego kontaktu do ${next.name} i napisze pierwszy mail, który ${autonomyText(s.autonomy.first, s, true)}.`]
+            : [`The agent looks for ${next.name}'s public contact and writes a first email that ${autonomyText(s.autonomy.first, s, false)}.`],
+        },
+        {
+          id: "reject",
+          label: pl ? "Nie, dziękuję" : "No, thanks",
+          tone: "secondary",
+          actions: [{ action: "reject_replacement", forDealId: old.id }],
+          effects: pl ? [`${next.name} nie zostanie dodany(a), a agent nie zaproponuje tej osoby ponownie w tej kampanii.`] : [`${next.name} isn't added and won't be proposed again in this campaign.`],
+        },
+      ],
+      href: `/app/${run.id}`,
+      since: rep.at,
+      urgent: false,
+      batch: "start",
+    });
+  }
+  // Nobody suitable left in a campaign's plan: offer a new search (once per campaign).
+  const empty = new Set((out2.replacements ?? []).filter((r) => r.status === "none").map((r) => out2.deals.find((d) => d.id === r.forDealId)?.campaignId).filter(Boolean) as string[]);
+  for (const campaignId of empty) {
+    if ((out2.moreRequests ?? []).some((m) => m.campaignId === campaignId)) continue;
+    const campaign = run.campaigns.find((c) => c.id === campaignId);
+    const ended = out2.deals.filter((d) => d.campaignId === campaignId && ENDED_STATUSES.includes(d.status)).length;
+    result.push({
+      key: `more:${campaignId}`,
+      runId: run.id,
+      dealId: null,
+      kind: "more_creators",
+      title: pl ? `Plan kampanii „${campaign?.name ?? ""}” się wyczerpał` : `The "${campaign?.name ?? ""}" plan ran out of creators`,
+      creator: null,
+      body: null,
+      bodyLabel: null,
+      highlights: [],
+      facts: [{ label: pl ? "Zakończone rozmowy bez współpracy" : "Conversations ended without a deal", value: String(ended) }],
+      sources: [],
+      flags: [],
+      recommendation: null,
+      options: [
+        {
+          id: "approve",
+          label: pl ? "Poszukaj 5 nowych twórców" : "Find 5 new creators",
+          tone: "primary",
+          actions: [{ action: "find_more", campaignId }],
+          effects: pl
+            ? ["Agent dobierze 5 nowych twórców do tej kampanii i sprawdzi ich liczby. Pojawią się w planie, a propozycje zastępstw trafią tutaj do Twojej decyzji."]
+            : ["The agent finds 5 new creators for this campaign and checks their numbers. They appear in the plan; replacement proposals come here for your decision."],
+        },
+        {
+          id: "dismiss",
+          label: pl ? "Nie teraz" : "Not now",
+          tone: "secondary",
+          actions: [{ action: "dismiss_more", campaignId }],
+          effects: pl ? ["Agent nie będzie szukał nowych twórców do tej kampanii."] : ["The agent won't look for new creators for this campaign."],
+        },
+      ],
+      href: `/app/${run.id}`,
+      since: run.updatedAt,
+      urgent: false,
+      batch: null,
+    });
+  }
+  return result;
+}
+
+/** After results come in: one summary of who performed and what the agent suggests next, from the report's numbers. */
+function nextSteps(run: Run, o: DecisionOptions): Decision | null {
+  const pl = o.locale === "pl";
+  const out2 = run.outreach!;
+  const published = out2.deals.filter((d) => d.production?.publishedUrl);
+  const rated = published.filter((d) => d.production?.results?.rating);
+  if (!rated.length || rated.length < published.length || (out2.nextStepsSeen ?? 0) >= rated.length) return null;
+  const report = buildReport(run);
+  const cur = report.currency;
+  const byLabel = (l: string) => rated.filter((d) => d.production!.results!.rating!.label === l).map((d) => d.creatorName);
+  const withCpm = report.creators.filter((c) => c.cpm !== null).sort((a, b) => a.cpm! - b.cpm!);
+  const facts: Decision["facts"] = [
+    { label: pl ? "Wydane" : "Spent", value: money(report.totals.cost, cur, o.locale) },
+    ...(report.totals.revenue ? [{ label: pl ? "Sprzedaż z kodów" : "Code sales", value: money(report.totals.revenue, cur, o.locale) }] : []),
+    ...(withCpm.length ? [{ label: pl ? "Najtańsze 1000 wyświetleń" : "Cheapest 1,000 views", value: `${withCpm[0].creatorName}: ${money(withCpm[0].cpm!, cur, o.locale)}` }] : []),
+    ...(withCpm.length > 1 ? [{ label: pl ? "Najdroższe 1000 wyświetleń" : "Priciest 1,000 views", value: `${withCpm.at(-1)!.creatorName}: ${money(withCpm.at(-1)!.cpm!, cur, o.locale)}`, warn: true }] : []),
+  ];
+  const amb = byLabel("ambassador");
+  const no = byLabel("no_repeat");
+  const tips = [
+    ...(amb.length ? [pl ? `Zaproś do stałej współpracy: ${amb.join(", ")} (propozycje czekają na liście do Twojej akceptacji).` : `Invite to a long-term collaboration: ${amb.join(", ")} (offers wait on the list for your approval).`] : []),
+    ...(no.length ? [pl ? `Nie wracać do: ${no.join(", ")}. Agent nie zaproponuje ich w kolejnych kampaniach tej marki.` : `Don't return to: ${no.join(", ")}. The agent won't propose them for this brand again.`] : []),
+    ...(withCpm.length > 1 ? [pl ? `W kolejnej kampanii postaw na twórców podobnych do ${withCpm[0].creatorName}: najniższy koszt dotarcia.` : `Next time, favour creators like ${withCpm[0].creatorName}: the lowest cost of reach.`] : []),
+  ];
+  return {
+    key: `next:${rated.length}`,
+    runId: run.id,
+    dealId: null,
+    kind: "next_steps",
+    title: pl ? "Wyniki są gotowe: co dalej" : "Results are in: what next",
+    creator: null,
+    body: tips.join("\n") || null,
+    bodyLabel: pl ? "Propozycje agenta (z liczb w raporcie)" : "The agent's suggestions (from the report's numbers)",
+    highlights: [],
+    facts,
+    sources: [{ label: pl ? "Skąd liczby" : "Where the numbers come from", text: pl ? "Raport kampanii: liczby z platform, kodów rabatowych i od twórców, liczone w kodzie." : "The campaign report: numbers from platforms, discount codes and creators, computed in code." }],
+    flags: [],
+    recommendation: null,
+    options: [
+      {
+        id: "approve",
+        label: pl ? "Przeczytane" : "Got it",
+        tone: "primary",
+        actions: [{ action: "ack_next_steps", seen: rated.length }],
+        effects: pl ? ["Podsumowanie zniknie z listy. Nic nie zostanie wysłane; propozycje stałej współpracy dalej czekają na Twoją decyzję osobno."] : ["The summary leaves the list. Nothing is sent; long-term offers still wait for your decision separately."],
+      },
+    ],
+    href: `/app/${run.id}?tab=results`,
+    since: run.updatedAt,
+    urgent: false,
+    batch: null,
+  };
+}
+
+const ENDED_STATUSES: Deal["status"][] = ["declined", "opted_out", "no_response"];
 
 function info(run: Run, key: string, kind: DecisionKind, title: string, href: string, since: string): Decision {
   return {
@@ -629,9 +876,14 @@ function info(run: Run, key: string, kind: DecisionKind, title: string, href: st
   };
 }
 
-const RANK: Record<DecisionKind, number> = { agreement: 0, escalation: 1, content: 2, contract: 3, shipping: 4, task: 5, message: 6, invoice: 7, questions: 8, client_feedback: 9 };
+const RANK: Record<DecisionKind, number> = { agreement: 0, escalation: 1, content: 2, contract: 3, shipping: 4, task: 5, message: 6, replacement: 7, more_creators: 8, invoice: 9, next_steps: 10, questions: 11, client_feedback: 12 };
 
 function sort(list: Decision[]) {
+  // Variants carry their own text: mark their amounts and commitments too.
+  for (const d of list) {
+    const extra = d.options.flatMap((o) => (o.edit && o.edit.initial !== d.body ? highlightsIn(o.edit.initial) : []));
+    if (extra.length) d.highlights = [...new Set([...d.highlights, ...extra])].sort((a, b) => b.length - a.length);
+  }
   return list.sort((a, b) => Number(b.urgent) - Number(a.urgent) || RANK[a.kind] - RANK[b.kind] || a.since.localeCompare(b.since));
 }
 

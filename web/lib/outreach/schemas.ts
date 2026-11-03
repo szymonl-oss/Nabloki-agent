@@ -32,6 +32,8 @@ export const outreachSettingsSchema = z.object({
   }),
   /** Stage 3 (producer). Filled with defaults when the first deal is agreed. */
   production: productionSettingsSchema.optional(),
+  /** Answers a person gave once to a question the agent couldn't answer: used for the same question later. */
+  faq: z.array(z.object({ q: z.string().trim().max(300), a: z.string().trim().max(1500) })).max(30).optional(),
 });
 export type OutreachSettings = z.infer<typeof outreachSettingsSchema>;
 
@@ -204,6 +206,21 @@ export type Outreach = {
   report?: { text: string; at: string } | null;
   /** Attention items the person was already notified about. */
   notifiedKeys?: string[];
+  /** Who the agent proposed in place of a creator who declined, opted out or never replied. */
+  replacements?: Replacement[];
+  /** Campaigns whose plan ran out of creators: the person asked for more or said not now. */
+  moreRequests?: { campaignId: string; status: "requested" | "dismissed"; at: string; by?: string }[];
+  /** How many rated collaborations the person saw in the "what next" summary. */
+  nextStepsSeen?: number;
+};
+
+export type Replacement = {
+  /** The conversation that ended. */
+  forDealId: string;
+  /** null: nobody suitable is left in the plan. */
+  creatorId: string | null;
+  status: "proposed" | "accepted" | "rejected" | "none";
+  at: string;
 };
 
 // ---- What the model returns ----

@@ -160,6 +160,26 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
           ))}
         </div>
       </fieldset>
+
+      {value.faq?.length ? (
+        <fieldset>
+          <legend className="mb-1 text-sm text-muted">{t("faq")}</legend>
+          <p className="mb-3 text-xs text-subtle">{t("faqHint")}</p>
+          <ul className="flex flex-col gap-2">
+            {value.faq.map((f, i) => (
+              <li key={`${f.q}-${i}`} className="flex items-start gap-3 rounded-xl border border-line bg-white/[0.02] px-3 py-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="text-subtle">{f.q}</p>
+                  <p className="mt-0.5 whitespace-pre-line">{f.a}</p>
+                </div>
+                <button type="button" onClick={() => set("faq", value.faq!.filter((_, j) => j !== i))} className="shrink-0 text-xs text-coral underline-offset-4 hover:underline">
+                  {t("faqRemove")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ) : null}
     </div>
   );
 }

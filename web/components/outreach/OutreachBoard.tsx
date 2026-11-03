@@ -238,7 +238,7 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
   const [saved, setSaved] = useState(false);
 
   // The same fully explained decisions as on the "Decisions" page, for this campaign's collaborations.
-  const decisions = useMemo(() => decisionsFor(run, { locale: locale === "pl" ? "pl" : "en" }).filter((d) => d.dealId), [run, locale]);
+  const decisions = useMemo(() => decisionsFor(run, { locale: locale === "pl" ? "pl" : "en" }).filter((d) => d.dealId || d.kind === "replacement" || d.kind === "more_creators"), [run, locale]);
   const vetoQueue = useMemo(
     () =>
       o.deals

@@ -53,7 +53,23 @@ export type LookupResult =
   | { status: "unknown" };
 export type Lookup = (platform: Platform, url: string) => Promise<LookupResult>;
 
-type LookupOptions = { workspaceId?: string | null; market?: string | null; locale?: "pl" | "en" };
+type LookupOptions = { workspaceId?: string | null; market?: string | null; locale?: "pl" | "en"; competitors?: string[] };
+
+/** Recent posts that name one of the brand's competitors: worth knowing before inviting the creator. */
+export function competitorPosts(posts: { caption: string; mentions: string[]; date: string | null }[], competitors: string[], where: string, pl: boolean) {
+  const names = competitors.map((c) => c.trim()).filter((c) => c.length >= 3);
+  const out: string[] = [];
+  for (const name of names) {
+    const n = name.toLowerCase();
+    // Handles drop spaces and punctuation: "CeraVe Polska" is @cerave_polska.
+    const squash = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const post = posts.find((p) => p.caption.toLowerCase().includes(n) || p.mentions.some((m) => squash(m).includes(squash(name))));
+    if (!post) continue;
+    const when = post.date && !Number.isNaN(Date.parse(post.date)) ? ` (${new Date(post.date).toLocaleDateString(pl ? "pl-PL" : "en-GB")})` : "";
+    out.push(pl ? `${where}: niedawny post z marką konkurencji ${name}${when}` : `${where}: recent post with competitor ${name}${when}`);
+  }
+  return out;
+}
 
 /** Official YouTube API when its key is set, API Direct for Instagram, TikTok (and YouTube without that key). */
 export function defaultLookup(opts: LookupOptions = {}, lookupYouTube: (url: string) => Promise<YouTubeChannel | null> = channelFromUrl): Lookup {
@@ -96,7 +112,7 @@ export function defaultLookup(opts: LookupOptions = {}, lookupYouTube: (url: str
           country: profile.country,
           checkedAt: new Date().toISOString(),
         },
-        flags: redFlags(m, profile, { market: opts.market, locale: opts.locale }),
+        flags: [...redFlags(m, profile, { market: opts.market, locale: opts.locale }), ...competitorPosts(posts, opts.competitors ?? [], platform, opts.locale !== "en")],
       };
     } catch {
       return { status: "unknown" };

@@ -514,7 +514,10 @@
       "typicalMarket": "Rynek: ok. {amount}",
       "limitsFromData": "Ustaw limity z danych agencji (górny kwartyl uzgodnionych stawek, rynek tam, gdzie danych jest mało)",
       "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych",
-      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, pierwsze maile wychodzą po 2-godzinnym oknie weta. Możesz od razu kliknąć „Uruchom Negocjatora” albo zmienić je niżej."
+      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, pierwsze maile wychodzą po 2-godzinnym oknie weta. Możesz od razu kliknąć „Uruchom Negocjatora” albo zmienić je niżej.",
+      "faq": "Zapamiętane odpowiedzi",
+      "faqHint": "Odpowiedzi, których udzieliłeś twórcom, gdy agent nie znał odpowiedzi. Agent używa ich przy takich samych pytaniach; jego odpowiedź nadal czeka na Twoją akceptację.",
+      "faqRemove": "Usuń"
     },
     "board": {
       "working": "Agent pracuje",
@@ -2182,6 +2185,9 @@
         "what": "Umowy wypełnione z Twojego szablonu: kontrola nie znalazła zmian w treści, pustych pól ani innej kwoty niż uzgodniona.",
         "effects": "Każda zaznaczona umowa wyjdzie do swojego twórcy z linkiem do panelu; twórca akceptuje ją odpowiedzią „AKCEPTUJĘ” albo w panelu."
       }
-    }
+    },
+    "editingFor": "Poprawiasz tekst opcji: {label}",
+    "editThis": "Popraw ten tekst",
+    "remember": "Zapamiętaj tę odpowiedź na takie same pytania w tej kampanii"
   }
 }

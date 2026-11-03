@@ -61,17 +61,21 @@ export function DecisionView({ item, onDone, compact = false }: { item: Decision
   const t = useTranslations("decisions");
   const toast = useToast();
   const pl = useLocale() === "pl";
-  const editable = item.options.find((o) => o.edit);
-  const [editing, setEditing] = useState(false);
+  // The text being edited belongs to one option; options that share the same text use the edit too.
+  const editable = item.options.find((o) => o.edit && o.edit.initial === item.body) ?? item.options.find((o) => o.edit);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingOption = item.options.find((o) => o.id === editingId) ?? null;
+  const editing = editingOption !== null;
   const [text, setText] = useState<string | null>(null);
   const [remarks, setRemarks] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [remember, setRemember] = useState(false);
   const [now] = useState(() => Date.now());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The person's version goes through the same check as the agent's, a moment after they stop typing.
   useEffect(() => {
-    if (text === null || !item.dealId || editable?.edit?.field === "text") return;
+    if (text === null || !item.dealId || editingOption?.edit?.field === "text") return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       const res = await fetch(`/api/runs/${item.runId}/outreach/check`, {
@@ -84,13 +88,15 @@ export function DecisionView({ item, onDone, compact = false }: { item: Decision
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [text, item.dealId, item.runId, editable?.edit?.field]);
+  }, [text, item.dealId, item.runId, editingOption?.edit?.field]);
 
   async function choose(option: DecisionOption) {
-    const value = editing ? text : null;
+    const sameText = editingOption?.edit && option.edit && option.edit.initial === editingOption.edit.initial;
+    const value = sameText ? text : null;
     if (option.edit?.required && value !== null && !value.trim()) return toast(t("emptyText"), "error");
     setBusy(option.id);
-    const ok = await runActions(item.runId, withEdit(option, value));
+    const actions = withEdit(option, value).map((a) => (remember && a.action === "resolve" && a.decision === "send" ? { ...a, remember: true } : a));
+    const ok = await runActions(item.runId, actions);
     setBusy(null);
     if (!ok) return toast(t("error"), "error");
     toast(t("done", { label: option.label }));
@@ -150,10 +156,11 @@ export function DecisionView({ item, onDone, compact = false }: { item: Decision
           {item.bodyLabel ? <p className="mt-1 text-xs text-subtle">{item.bodyLabel}</p> : null}
           {editing ? (
             <>
+              {editingOption && editingOption.edit?.initial !== item.body ? <p className="mt-2 text-xs text-subtle">{t("editingFor", { label: editingOption.label })}</p> : null}
               <textarea
                 value={text ?? ""}
                 onChange={(e) => setText(e.target.value)}
-                rows={editable?.edit?.field === "text" ? 14 : 8}
+                rows={editingOption?.edit?.field === "text" ? 14 : 8}
                 aria-label={t("editLabel")}
                 className="mt-2 w-full rounded-xl border border-line-strong bg-bg/70 px-3 py-2 text-sm leading-relaxed text-fg outline-none focus:border-violet"
               />
@@ -181,7 +188,7 @@ export function DecisionView({ item, onDone, compact = false }: { item: Decision
             <button
               type="button"
               onClick={() => {
-                setEditing(true);
+                setEditingId(editable.id);
                 setText(editable.edit!.initial);
               }}
               className="mt-2 text-sm text-violet underline-offset-4 hover:underline"
@@ -221,11 +228,36 @@ export function DecisionView({ item, onDone, compact = false }: { item: Decision
             {item.options.map((o) => (
               <li key={o.id}>
                 <span className="font-medium">{o.label}:</span> <span className="text-muted">{o.effects.join(" ")}</span>
-                {editing && o.edit ? <span className="text-subtle"> {t("withYourText")}</span> : null}
+                {editing && o.edit && o.edit.initial === editingOption!.edit?.initial ? <span className="text-subtle"> {t("withYourText")}</span> : null}
+                {/* A variant with its own text: shown in full, and editable on its own. */}
+                {o.edit && item.body !== null && o.edit.initial !== item.body ? (
+                  <span className="mt-1 block">
+                    <span className="block whitespace-pre-line rounded-lg border border-line bg-bg/60 px-2.5 py-1.5 text-[13px] text-fg/85">
+                      <Marked text={o.edit.initial} marks={item.highlights.filter((h) => o.edit!.initial.includes(h))} />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(o.id);
+                        setText(o.edit!.initial);
+                      }}
+                      className="mt-1 text-[13px] text-violet underline-offset-4 hover:underline"
+                    >
+                      {t("editThis")}
+                    </button>
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {item.canRemember ? (
+        <label className="flex items-start gap-2 text-sm text-muted">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="mt-0.5 h-4 w-4 accent-violet" />
+          {t("remember")}
+        </label>
       ) : null}
 
       <div className="flex flex-wrap gap-2">

@@ -514,7 +514,10 @@
       "typicalMarket": "Market: about {amount}",
       "limitsFromData": "Set limits from your agency's data (upper quartile of agreed fees, market where data is thin)",
       "limitsFromMarket": "Set limits from rough market rates",
-      "suggested": "Settings are ready: fee limits from market data and your collaborations, first emails go out after a 2-hour veto window. Click \"Start the Negotiator\" right away or change them below."
+      "suggested": "Settings are ready: fee limits from market data and your collaborations, first emails go out after a 2-hour veto window. Click \"Start the Negotiator\" right away or change them below.",
+      "faq": "Remembered answers",
+      "faqHint": "Answers you gave creators when the agent didn't know. The agent uses them for the same questions; its reply still waits for your approval.",
+      "faqRemove": "Remove"
     },
     "board": {
       "working": "The agent is working",
@@ -2182,6 +2185,9 @@
         "what": "Agreements filled from your template: the check found no changed text, no empty fields and no amount other than the agreed one.",
         "effects": "Each checked agreement goes to its creator with a link to their hub; they accept by replying \"I ACCEPT\" or in the hub."
       }
-    }
+    },
+    "editingFor": "Editing the text of: {label}",
+    "editThis": "Edit this text",
+    "remember": "Remember this answer for the same questions in this campaign"
   }
 }

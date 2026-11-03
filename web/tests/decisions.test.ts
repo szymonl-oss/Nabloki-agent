@@ -153,3 +153,151 @@ describe("packs", () => {
     expect(await approveBatch(runId, "contracts", [a.key], "boss@agency.pl")).toEqual({ done: [], skipped: [a.key] });
   });
 });
+
+describe("work done before a decision", () => {
+  it("a first email comes with the creator's dossier; competitor posts are spotted when checking profiles", async () => {
+    const { runId } = await campaign("approve", 1);
+    const [first] = await decisions(runId);
+    const labels = first.facts.map((f) => f.label);
+    expect(labels).toEqual(expect.arrayContaining(["Dopasowanie (ocena agenta)", "Skąd liczby"]));
+    expect(first.sources[0].label).toBe("Dlaczego pasuje (ocena agenta)");
+
+    const { competitorPosts } = await import("@/lib/agent/verify");
+    const posts = [{ caption: "Testuję nowy krem od Bielenda #reklama", mentions: [], date: "2026-10-12T10:00:00Z" }, { caption: "Rutyna", mentions: ["@cerave_polska"], date: null }];
+    expect(competitorPosts(posts, ["Bielenda", "CeraVe Polska", "X"], "instagram", true)).toEqual(["instagram: niedawny post z marką konkurencji Bielenda (12.10.2026)", "instagram: niedawny post z marką konkurencji CeraVe Polska"]);
+  });
+
+  it("a fee above the limit comes with ready answers computed from the numbers", async () => {
+    const { runId } = await campaign("auto", 6);
+    const list = await until(runId, (d) => d.some((x) => x.kind === "escalation" && x.title.includes("Stawka powyżej limitu")));
+    const esc = list.find((x) => x.title.includes("Stawka powyżej limitu"))!;
+    const run = (await getRun(runId))!;
+    const deal = run.outreach!.deals.find((d) => d.id === esc.dealId)!;
+    const limit = run.outreach!.settings.rateLimits[deal.tier];
+    expect(esc.options.map((o) => o.id)).toEqual(["send", "send_agree", "counter", "mix", "accept", "close"]);
+    const counter = esc.options.find((o) => o.id === "counter")!;
+    expect(counter.edit!.initial).toContain(limit.toLocaleString("pl-PL").replace(/\s/g, " ").slice(0, 1));
+    expect(counter.effects[0]).toMatch(/kontrofertę/);
+    const accept = esc.options.find((o) => o.id === "accept")!;
+    expect(accept.effects[0]).toContain("ponad Twój limit");
+    // Choosing a variant sends exactly its text.
+    for (const a of counter.actions) await applyAction(runId, a, "boss@agency.pl");
+    const after = (await getRun(runId))!.outreach!.deals.find((d) => d.id === esc.dealId)!;
+    expect(after.messages.at(-1)!.body).toContain("Nasz budżet na tę współpracę");
+    expect(after.status).toBe("replied");
+  }, 20000);
+
+  it("prepares a replacement when a conversation ends; never someone opted out; a refusal isn't repeated", async () => {
+    const { runId } = await campaign("approve", 2);
+    const run = (await getRun(runId))!;
+    const [d1, d2] = run.outreach!.deals;
+    const free = run.creators.filter((c) => !run.outreach!.deals.some((d) => d.creatorId === c.id));
+    // The best candidate opted out in another campaign of this brand: it must be skipped.
+    const best = free.filter((c) => c.tier === d1.tier).sort((a, b) => b.fitScore - a.fitScore)[0];
+    await updateRun(runId, (r) => {
+      r.outreach!.deals.find((d) => d.id === d1.id)!.status = "declined";
+    });
+    const other = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl", workspaceId: run.workspaceId });
+    await updateRun(other.id, (r) => {
+      r.outreach = { ...run.outreach!, deals: [{ ...d2, id: "x1", creatorName: best.name, creatorId: "c-x", status: "opted_out" }], replacements: [] };
+    });
+    await tick(runId);
+    const rep = (await decisions(runId)).find((d) => d.kind === "replacement")!;
+    expect(rep).toBeTruthy();
+    expect(rep.title).not.toContain(best.name);
+    expect(rep.batch).toBe("start");
+    expect(rep.options[0].effects[0]).toContain("pierwszy mail");
+
+    // "No, thanks": not proposed again for that conversation.
+    for (const a of rep.options.find((o) => o.id === "reject")!.actions) await applyAction(runId, a, "boss@agency.pl");
+    await tick(runId);
+    expect((await decisions(runId)).some((d) => d.kind === "replacement")).toBe(false);
+
+    // Another ended conversation: accepting adds the creator to the conversations.
+    await updateRun(runId, (r) => {
+      r.outreach!.deals.find((d) => d.id === d2.id)!.status = "no_response";
+    });
+    await tick(runId);
+    const next = (await decisions(runId)).find((d) => d.kind === "replacement")!;
+    const before = (await getRun(runId))!.outreach!.deals.length;
+    for (const a of next.options[0].actions) await applyAction(runId, a, "boss@agency.pl");
+    expect((await getRun(runId))!.outreach!.deals.length).toBe(before + 1);
+  });
+
+  it("asks before searching for new creators when the plan runs out", async () => {
+    const { runId } = await campaign("approve", 1);
+    await updateRun(runId, (r) => {
+      for (const c of r.creators) if (!r.outreach!.deals.some((d) => d.creatorId === c.id)) c.archived = true;
+      r.outreach!.deals[0].status = "declined";
+    });
+    await tick(runId);
+    const more = (await decisions(runId)).find((d) => d.kind === "more_creators")!;
+    expect(more.options.map((o) => o.id)).toEqual(["approve", "dismiss"]);
+    for (const a of more.options[1].actions) await applyAction(runId, a, "boss@agency.pl");
+    expect((await decisions(runId)).some((d) => d.kind === "more_creators")).toBe(false);
+  });
+
+  it("remembers a person's answer and the agent uses it for the same question (still for approval)", async () => {
+    const { runId } = await campaign("approve", 2);
+    const run = (await getRun(runId))!;
+    const [d1, d2] = run.outreach!.deals;
+    const ask = (dealId: string) =>
+      updateRun(runId, (r) => {
+        const d = r.outreach!.deals.find((x) => x.id === dealId)!;
+        d.status = "contacted";
+        d.messages.forEach((m) => m.status === "awaiting_approval" && (m.status = "sent"));
+      });
+    await ask(d1.id);
+    await ask(d2.id);
+    // Real mail path with the demo agent: the creator's email arrives through the mailbox.
+    await updateRun(runId, (r) => (r.demo = false));
+    const { demoOutreachEngine } = await import("@/lib/outreach/engine");
+    const { setMailerForTests, setOutreachEngineForTests } = await import("@/lib/outreach/runner");
+    let inbox: { from: string; text: string }[] = [];
+    setOutreachEngineForTests(demoOutreachEngine);
+    setMailerForTests({
+      send: async () => ({ messageId: `<s-${Math.random()}@x>` }),
+      fetch: async () => inbox.splice(0).map((m, i) => ({ ...m, subject: "Re: Współpraca", messageId: `<in-${Date.now()}-${i}@x>`, inReplyTo: null, references: [], date: new Date().toISOString() })),
+    } as never);
+    const readRepliesForTests = async (_: string, dealId: string, text: string) => {
+      const email = (await getRun(runId))!.outreach!.deals.find((d) => d.id === dealId)!.email!;
+      inbox = [{ from: email, text }];
+      await tick(runId);
+    };
+    await readRepliesForTests(runId, d1.id, "Hej! Czy wysyłka produktów jest też za granicę, do Niemiec?");
+    const esc = (await decisions(runId)).find((d) => d.kind === "escalation" && d.dealId === d1.id)!;
+    expect(esc.canRemember).toBe(true);
+    const answer = "Tak, wysyłamy też do Niemiec, kurierem w 3 dni.";
+    await applyAction(runId, { action: "resolve", dealId: d1.id, decision: "send", body: answer, remember: true }, "boss@agency.pl");
+    expect((await getRun(runId))!.outreach!.settings.faq).toEqual([{ q: expect.stringContaining("Niemiec"), a: answer }]);
+
+    await readRepliesForTests(runId, d2.id, "Cześć, czy wysyłka produktów może być za granicę? Mieszkam w Niemczech.");
+    const reply = (await getRun(runId))!.outreach!.deals.find((d) => d.id === d2.id)!.messages.at(-1)!;
+    expect(reply).toMatchObject({ kind: "reply", status: "awaiting_approval" });
+    expect(reply.body).toContain(answer);
+    setMailerForTests(null);
+    setOutreachEngineForTests(null);
+  });
+});
+
+describe("what next", () => {
+  it("once every published collaboration is rated: a summary from the report's numbers, until read", async () => {
+    const { runId } = await campaign("approve", 2);
+    const results = (label: string, views: number) => ({ publishedAt: "", snapshots: [{ at: "", source: "creator", views, likes: null, comments: null, orders: null, revenue: null, currency: "PLN" }], checkpointsDone: [], statsRequestedAt: null, invoice: { status: "paid", amount: 1000, currency: "PLN" }, rating: { score: 80, label, reasons: [] }, nextOfferDrafted: false });
+    await updateRun(runId, (r) => {
+      const [a, b] = r.outreach!.deals;
+      for (const [d, label, views] of [[a, "ambassador", 100_000], [b, "no_repeat", 5_000]] as const) {
+        d.status = "agreed";
+        d.agreedRate = { amount: 1000, currency: "PLN" };
+        d.production = { publishedUrl: "https://instagram.com/p/x", results: results(label, views), reviews: [], task: null } as never;
+      }
+    });
+    const next = (await decisions(runId)).find((d) => d.kind === "next_steps")!;
+    const [a, b] = (await getRun(runId))!.outreach!.deals;
+    expect(next.body).toContain(`Zaproś do stałej współpracy: ${a.creatorName}`);
+    expect(next.body).toContain(`Nie wracać do: ${b.creatorName}`);
+    expect(next.facts.find((f) => f.label === "Najtańsze 1000 wyświetleń")!.value).toContain(a.creatorName);
+    for (const x of next.options[0].actions) await applyAction(runId, x, "boss@agency.pl");
+    expect((await decisions(runId)).some((d) => d.kind === "next_steps")).toBe(false);
+  });
+});
