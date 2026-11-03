@@ -92,6 +92,7 @@ const brand = {
   socials: [],
   competitors: [],
   avoid: ["medical claims"],
+  regulated: [],
 } as const;
 
 describe("brand analysis over HTTP", () => {

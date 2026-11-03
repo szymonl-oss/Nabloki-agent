@@ -41,6 +41,9 @@ export const brandProfileSchema = z.object({
     }),
   ),
   avoid: z.array(z.string()).describe("Topics, claims or creator types to stay away from"),
+  regulated: z
+    .array(z.enum(["alcohol", "gambling", "supplements", "otc_drugs", "prescription_drugs", "finance", "crypto", "nicotine", "cbd", "children", "political"]))
+    .describe("Regulated industries the brand's products fall under (empty if none): alcohol, gambling/betting, food supplements, over-the-counter or prescription medicines, loans/credit/investments, crypto, tobacco/vapes/nicotine, CBD/hemp, products for children, politics"),
 });
 export type BrandProfile = z.infer<typeof brandProfileSchema>;
 

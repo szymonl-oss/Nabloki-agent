@@ -27,6 +27,16 @@ export const outreachSettingsSchema = z.object({
   slots: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)).max(20).optional(),
   /** Access codes or invite links handed out one per creator (digital access). */
   accessCodes: z.array(z.string().trim().min(1).max(300)).max(500).optional(),
+  /**
+   * The industry rules (lib/rules) the person reviewed and confirmed before the start: the
+   * categories they apply to this campaign. Required when any apply.
+   */
+  rules: z
+    .object({
+      categories: z.array(z.enum(["alcohol", "gambling", "supplements", "otc_drugs", "prescription_drugs", "finance", "crypto", "nicotine", "cbd", "children", "political"])).max(11),
+      confirmedAt: z.string().max(40),
+    })
+    .optional(),
   /** Where the tracked links lead (sign-up, booking, app store page); defaults to the brand's site. */
   landingUrl: z.string().trim().max(500).optional(),
   offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),

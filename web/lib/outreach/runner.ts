@@ -1,6 +1,7 @@
 import type { Emit } from "../agent/engine";
 import type { Run } from "../agent/schemas";
 import { openSlots } from "../rewards";
+import { categoriesOf, rulesFor } from "../rules";
 import { getRun, listRunsByWorkspace, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
@@ -69,6 +70,15 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
   // A visit needs times to choose from, before any creator hears from us.
   if (settings.reward === "visit" && !openSlots(settings).length) throw new OutreachError("slots_missing");
+  // Regulated industries: a banned one never starts; the others only after a person confirmed the rules.
+  if (run.brand) {
+    const chosen = settings.rules?.categories ?? categoriesOf(run.brand);
+    const market = [run.brand.market?.country ?? "US", run.brand.market?.language ?? run.locale] as const;
+    const rules = rulesFor(chosen, ...market);
+    // What the brand analysis found can't be unticked to get around a ban (a keyword guess can).
+    if (rulesFor([...chosen, ...(run.brand.regulated ?? [])], ...market).some((r) => r.banned)) throw new OutreachError("category_banned");
+    if (rules.length && !settings.rules?.confirmedAt) throw new OutreachError("rules_not_confirmed");
+  }
   const plan = await accessForWorkspace(run.workspaceId);
   if (plan.readOnly) throw new OutreachError(plan.reason === "unverified" ? "unverified" : "read_only");
   // A brand on its trial talks to a limited number of creators (no mass mailing from trial accounts).

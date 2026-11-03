@@ -2,6 +2,7 @@
 import type { BrandProfile } from "../agent/schemas";
 import type { ContentReviewResult, ProductionSettings } from "./schemas";
 import { disclosureFor } from "../markets";
+import { rulesIssues, type Rule } from "../rules";
 
 export function defaultProductionSettings(input: { brand: BrandProfile; locale: "pl" | "en"; reward?: string }): ProductionSettings {
   const pl = input.locale === "pl";
@@ -55,6 +56,8 @@ export function checkContent(input: {
   discountCode: string | null;
   avoid: string[];
   locale: "pl" | "en";
+  /** Industry rules (lib/rules): required disclaimers and forbidden claims. */
+  rules?: Rule[];
 }): ContentCheck {
   const text = input.submission.toLowerCase();
   const pl = input.locale === "pl";
@@ -77,6 +80,7 @@ export function checkContent(input: {
     const words = a.toLowerCase().split(/\s+/).filter((w) => w.length > 4);
     if (words.length && words.every((w) => text.includes(w))) issues.push(pl ? `Możliwy zakazany temat lub obietnica: „${a}”.` : `Possible off-limits topic or claim: "${a}".`);
   }
+  issues.push(...rulesIssues(input.submission, input.rules ?? [], pl));
   return { issues, blocking: issues.length > 0 };
 }
 

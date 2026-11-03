@@ -25,6 +25,12 @@ function demoBusiness(b: BrandProfile, hint: string, locale: Locale): BrandProfi
     return { ...b, name: "Trattoria Demo", businessType: "local_service", category: t(locale, "Restauracja", "Restaurant"), products: [t(locale, "Kolacja degustacyjna", "Tasting dinner")], summary: t(locale, "Trattoria Demo to fikcyjna restauracja demo: kuchnia włoska w centrum miasta.", "Trattoria Demo is a fictional demo restaurant: Italian food in the city centre.") };
   if (/aplikac|app\b|apps\.|saas|software|program/.test(h))
     return { ...b, name: "Fitly (demo)", businessType: "digital", category: t(locale, "Aplikacja fitness", "Fitness app"), products: [t(locale, "Aplikacja Fitly Premium", "Fitly Premium app")], summary: t(locale, "Fitly to fikcyjna aplikacja demo z planami treningów.", "Fitly is a fictional demo app with workout plans.") };
+  if (/suplement|supplement|witamin|vitamin|kolagen|collagen/.test(h))
+    return { ...b, name: "Vita Demo", category: t(locale, "Suplementy diety", "Food supplements"), products: [t(locale, "Kolagen w proszku (suplement diety)", "Collagen powder (food supplement)")], summary: t(locale, "Vita Demo to fikcyjna marka demo suplementów diety.", "Vita Demo is a fictional demo food supplement brand."), regulated: ["supplements"] };
+  if (/browar|piwo|brewery|beer|craft beer/.test(h))
+    return { ...b, name: "Browar Demo", category: t(locale, "Piwo rzemieślnicze", "Craft beer"), products: [t(locale, "Piwo IPA", "IPA beer")], summary: t(locale, "Browar Demo to fikcyjny browar demo.", "Browar Demo is a fictional demo brewery."), audience: { ...b.audience, ageRange: "25-40" }, regulated: ["alcohol"] };
+  if (/e-papieros|vape|vaping|liquid/.test(h))
+    return { ...b, name: "Vape Demo", category: t(locale, "E-papierosy", "Vapes"), products: [t(locale, "E-papieros jednorazowy", "Disposable vape")], summary: t(locale, "Vape Demo to fikcyjna marka demo e-papierosów.", "Vape Demo is a fictional demo vape brand."), regulated: ["nicotine"] };
   if (/festiwal|festival|koncert|concert|konferenc|conference|wydarzen|event/.test(h))
     return { ...b, name: "Fest Demo", businessType: "events", category: t(locale, "Festiwal", "Festival"), products: [t(locale, "Bilet na festiwal", "Festival ticket")], summary: t(locale, "Fest Demo to fikcyjny festiwal demo.", "Fest Demo is a fictional demo festival.") };
   return b;
@@ -41,6 +47,7 @@ function brand(locale: Locale): BrandProfile {
     products: [t(locale, "Krem SPF 50 do cery naczynkowej", "SPF 50 cream for redness-prone skin"), t(locale, "Serum łagodzące", "Soothing serum"), t(locale, "Żel do mycia twarzy", "Gentle face wash")],
     category: t(locale, "Pielęgnacja twarzy", "Facial skincare"),
     businessType: "physical_product",
+    regulated: [],
     priceSegment: "mid",
     audience: {
       description: t(locale, "Kobiety 25–40, świadome składów, z problemami z cerą wrażliwą", "Women 25-40 who read ingredient lists and deal with sensitive skin"),

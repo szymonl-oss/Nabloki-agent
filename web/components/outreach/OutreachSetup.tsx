@@ -8,6 +8,8 @@ import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/sc
 import { buttonClass } from "@/components/ui/Button";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { OutreachSettingsForm } from "./OutreachSettingsForm";
+import { IndustryRules } from "./IndustryRules";
+import { categoriesOf, rulesFor } from "@/lib/rules";
 
 export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults?: OutreachSettings | null; onStarted: (run: Run) => void }) {
   const t = useTranslations("outreach");
@@ -44,6 +46,15 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Regulated industries: a banned one can't start; the others wait for the person's confirmation above.
+  const rulesBlock = (() => {
+    if (!run.brand) return null;
+    const chosen = settings.rules?.categories ?? categoriesOf(run.brand);
+    const market = [run.brand.market?.country ?? "US", run.brand.market?.language ?? run.locale] as const;
+    if (rulesFor([...chosen, ...(run.brand.regulated ?? [])], ...market).some((r) => r.banned)) return "category_banned" as const;
+    return rulesFor(chosen, ...market).length && !settings.rules?.confirmedAt ? ("rules_not_confirmed" as const) : null;
+  })();
+
   async function start() {
     const valid = outreachSettingsSchema.safeParse(settings);
     if (!valid.success || selected.size === 0) {
@@ -60,7 +71,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (res.ok) onStarted(data as Run);
-    else setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing"].includes(data.error ?? "") ? data.error : "generic"}`));
+    else setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing", "category_banned", "rules_not_confirmed"].includes(data.error ?? "") ? data.error : "generic"}`));
   }
 
   return (
@@ -107,14 +118,17 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
         )}
       </section>
 
+      {run.brand ? <IndustryRules brand={run.brand} value={settings} onChange={setSettings} /> : null}
+
       <section className="card p-6 sm:p-8">
         <OutreachSettingsForm value={settings} onChange={setSettings} />
       </section>
 
       <div className="flex flex-col items-start gap-3">
-        <button type="button" onClick={start} disabled={busy || selected.size === 0} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
+        <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
           {busy ? t("setup.starting") : t("setup.start")}
         </button>
+        {rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : null}
         {error ? (
           <p role="alert" className="text-sm text-coral">
             {error}

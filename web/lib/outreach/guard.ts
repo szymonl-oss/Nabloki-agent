@@ -5,10 +5,11 @@
 import type { Run } from "../agent/schemas";
 import { siteUrl } from "../site";
 import { marketOf, NEEDS_POSTAL_ADDRESS, USD_PER } from "../markets";
+import { rulesIssues, settingsRules } from "../rules";
 import type { Deal, Message, OutreachSettings } from "./schemas";
 
 export type GuardFlag = {
-  kind: "amount" | "gift_amount" | "currency" | "commitment" | "address" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
+  kind: "amount" | "gift_amount" | "currency" | "commitment" | "address" | "link" | "contact" | "other_creator" | "placeholder" | "empty" | "claim";
   /** The words that raised it, as they appear in the message. */
   detail: string;
 };
@@ -174,6 +175,9 @@ export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: Guar
 
   const placeholder = PLACEHOLDER_RE.exec(text);
   if (placeholder) flags.push({ kind: "placeholder", detail: placeholder[0] });
+
+  // Regulated industries: a claim the law forbids (curing, sure profit, easy wins…) never leaves on its own.
+  for (const issue of rulesIssues(text, settingsRules(ctx.run.brand, settings, ctx.run.locale), pl, { disclaimers: false })) flags.push({ kind: "claim", detail: issue });
   return flags;
 }
 
@@ -190,6 +194,7 @@ export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
     other_creator: ["Nazwisko innego twórcy", "Another creator's name"],
     placeholder: ["Niewypełnione miejsce w tekście", "An unfilled placeholder"],
     empty: ["Pusta wiadomość", "Empty message"],
+    claim: ["Treść niedozwolona w Twojej branży", "Content not allowed in your industry"],
     address: ["Prawo w kraju twórcy wymaga adresu pocztowego nadawcy w mailu (uzupełnij w Zaawansowanych)", "The creator's country requires the sender's postal address in the email (add it under Advanced)"],
   };
   return flags.map((f) => `${label[f.kind][pl ? 0 : 1]}${f.detail ? `: ${f.detail}` : ""}`);

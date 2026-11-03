@@ -509,7 +509,9 @@
         "read_only": "The account is read-only, so the agent won't send new messages.",
         "unverified": "Confirm your email first: the link is in your inbox.",
         "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more.",
-        "slots_missing": "Add at least one future visit time in question 2 so creators have something to pick."
+        "slots_missing": "Add at least one future visit time in question 2 so creators have something to pick.",
+        "category_banned": "This campaign can't start: advertising in this industry is banned in this market (details above).",
+        "rules_not_confirmed": "Confirm the rules for your industry (above) to start."
       },
       "typicalAgency": "Usually for you: {amount}",
       "typicalMarket": "Market: about {amount}",
@@ -923,6 +925,20 @@
       "access": "Access",
       "link": "Creator's link",
       "linkStats": "{clicks} clicks · {conversions} sign-ups"
+    },
+    "rules": {
+      "title": "Rules for your industry",
+      "found": "The agent recognised an industry with legal limits. It will follow these rules when choosing creators, in the brief, in the agreement and when checking content (market: {country}).",
+      "none": "The agent didn't recognise an industry with legal limits. If that's wrong, select it below.",
+      "categories": "Industries",
+      "detected": "recognised",
+      "bannedTitle": "We can't run this campaign:",
+      "age": "The creator and most of their audience: {age}+ (the creator confirms it in the agreement).",
+      "disclaimer": "In every post: \"{text}\".",
+      "claim": "Never: {label}.",
+      "legal": "A lawyer or the legal team should see the content and the agreement.",
+      "confirm": "I know these rules and confirm the agent should follow them in this campaign.",
+      "disclaimerNote": "A helpful list, not legal advice. The brand is responsible for complying with the law."
     }
   },
   "results": {

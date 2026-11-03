@@ -509,7 +509,9 @@
         "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości.",
         "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce.",
         "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej.",
-        "slots_missing": "Dodaj w pytaniu 2 co najmniej jeden przyszły termin wizyty, żeby twórcy mieli z czego wybrać."
+        "slots_missing": "Dodaj w pytaniu 2 co najmniej jeden przyszły termin wizyty, żeby twórcy mieli z czego wybrać.",
+        "category_banned": "Tej kampanii nie da się uruchomić: reklama w tej branży jest zakazana na tym rynku (szczegóły wyżej).",
+        "rules_not_confirmed": "Potwierdź zasady dla Twojej branży (wyżej), żeby zacząć."
       },
       "typicalAgency": "Typowo u Was: {amount}",
       "typicalMarket": "Rynek: ok. {amount}",
@@ -923,6 +925,20 @@
       "access": "Dostęp",
       "link": "Link twórcy",
       "linkStats": "{clicks} kliknięć · {conversions} zapisów"
+    },
+    "rules": {
+      "title": "Zasady dla Twojej branży",
+      "found": "Agent rozpoznał branżę z ograniczeniami prawnymi. Tych zasad będzie pilnował przy wyborze twórców, w briefie, w umowie i przy sprawdzaniu treści (rynek: {country}).",
+      "none": "Agent nie rozpoznał branży z ograniczeniami prawnymi. Jeśli się myli, zaznacz ją poniżej.",
+      "categories": "Branże",
+      "detected": "rozpoznane",
+      "bannedTitle": "Tej kampanii nie poprowadzimy:",
+      "age": "Twórca i większość jego odbiorców: {age}+ (twórca potwierdza to w umowie).",
+      "disclaimer": "W każdym poście: „{text}”.",
+      "claim": "Nigdy: {label}.",
+      "legal": "Treść i umowę powinien zobaczyć prawnik albo dział prawny.",
+      "confirm": "Znam te zasady i potwierdzam, że agent ma ich pilnować w tej kampanii.",
+      "disclaimerNote": "To lista pomocnicza, nie porada prawna. Za zgodność z prawem odpowiada marka."
     }
   },
   "results": {

@@ -13,6 +13,7 @@ import { undoMs } from "../outreach/actions";
 import { homeCountry } from "../markets";
 import { detailsReady, freeSlots, matchSlot, needsShipping, rewardOf, rewardText } from "../rewards";
 import { ensureTracking, trackedUrl } from "../tracking";
+import { campaignRules, contractClauses } from "../rules";
 import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 import { clientApprovalRequired, sendToClient } from "./clientReview";
@@ -208,11 +209,15 @@ export async function productionStep(runId: string) {
         products: rewardText(ctx.settings, p, ctx.production.productsText, locale),
         disclosure: ctx.production.disclosureTags.join(", "),
       });
+      // Regulated industries: the creator confirms their age and their audience's, and the required text.
+      const clauses = contractClauses(campaignRules(run), deal.language);
+      const heading = deal.language === "pl" ? "Postanowienia dodatkowe (branża z ograniczeniami prawnymi):" : "Additional terms (regulated industry):";
+      const contractText = clauses.length ? `${text}\n\n${heading}\n${clauses.map((c, i) => `${String.fromCharCode(97 + i)}) ${c}`).join("\n")}` : text;
       await withDeal(runId, deal.id, (d, out) => {
         const pp = d.production!;
         if (pp.contract) return;
         pp.stage = "contract";
-        pp.contract = { text, status: "draft" };
+        pp.contract = { text: contractText, status: "draft" };
         pp.draftDueAt = draftDue.toISOString();
         pp.publishDueAt = publishDue.toISOString();
         pp.task = { kind: "approve_contract", note: "" };
@@ -359,7 +364,7 @@ export async function applyProductionReply(runId: string, dealId: string, analys
   if (await resultsInbound(runId, dealId, analysis, inbound)) return true;
 
   if (analysis.kind === "draft_submission" && analysis.submission) {
-    const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale });
+    const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale, rules: campaignRules(run) });
     const model = await engine
       .reviewContent({ ...ctx, submission: analysis.submission, brief: p.brief?.text ?? "", codeIssues: check.issues })
       .catch(() => ({ verdict: "escalate" as const, issues: [], feedback: "" }));

@@ -1,3 +1,4 @@
+import { categoriesOf, rulesFor, rulesPrompt } from "../rules";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaToolUnion } from "@anthropic-ai/sdk/resources/beta";
 import { z } from "zod";
@@ -143,7 +144,8 @@ function guidanceBlock(guidance: Guidance[]) {
 }
 
 function brandBlock(brand: BrandProfile) {
-  return `Brand profile:\n${json(brand)}`;
+  // Regulated industries: whom to look for and what the campaigns may promise (lib/rules).
+  return `Brand profile:\n${json(brand)}${rulesPrompt(rulesFor(categoriesOf(brand), brand.market?.country ?? "US", brand.market?.language ?? "en"))}`;
 }
 
 export const claudeEngine: Engine = {
