@@ -26,6 +26,8 @@ export type Results = {
     currency: string | null;
     /** Uploaded in the creator's portal; the file itself is in kv "portalFiles". */
     file?: { name: string; type: string; size: number; at: string } | null;
+    /** What the agent read from the invoice (amount, account, number), checked by code. */
+    reading?: import("../invoices/check").InvoiceReading | null;
   };
   rating: { score: number; label: CollaborationLabel; reasons: string[] } | null;
   nextOfferDrafted: boolean;

@@ -14,6 +14,8 @@ import type { Results, ResultSnapshot } from "./schemas";
 import { apiDirectEnabled, platformOf, postComments, postDetails, recentPosts, type SocialPost } from "../agent/apidirect";
 import { postTime } from "../agent/socialMetrics";
 import type { Run } from "../agent/schemas";
+import { lastPayee, readInvoice, type InvoiceReading } from "../invoices";
+import { invoiceFile } from "../portal/actions";
 
 const isYouTube = (url: string | null) => Boolean(url && /youtube\.com|youtu\.be/.test(url));
 
@@ -237,8 +239,21 @@ export async function resultsStep(runId: string) {
 }
 
 /** Creator emails after publication: stats and invoices. Returns true if handled. */
-export async function resultsInbound(runId: string, dealId: string, analysis: { kind: string; stats: { views: string | null; likes: string | null; comments: string | null } | null }) {
+export async function resultsInbound(runId: string, dealId: string, analysis: { kind: string; stats: { views: string | null; likes: string | null; comments: string | null } | null }, inbound = "") {
   if (analysis.kind !== "stats" && analysis.kind !== "invoice") return false;
+  let reading: InvoiceReading | null = null;
+  if (analysis.kind === "invoice") {
+    // Read the invoice before a person sees it, so nobody retypes the amount or the account.
+    const run = await getRun(runId);
+    const deal = run?.outreach?.deals.find((d) => d.id === dealId);
+    if (run && deal?.production?.results?.invoice.status === "requested") {
+      const file = await invoiceFile(dealId);
+      reading = await readInvoice({ text: inbound, file: file && file.type !== "text/plain" ? file : null, currency: deal.agreedRate?.currency ?? run.outreach!.settings.currency, useModel: !run.demo });
+      const who = deal.email ?? deal.creatorId;
+      const before = run.workspaceId ? await lastPayee(run.workspaceId, who) : null;
+      if (before && reading.account) reading.previousAccount = before.account;
+    }
+  }
   await withDeal(runId, dealId, (d, out) => {
     const r: Results | undefined = d.production?.results;
     if (!r) return;
@@ -249,6 +264,13 @@ export async function resultsInbound(runId: string, dealId: string, analysis: { 
     }
     if (analysis.kind === "invoice" && r.invoice.status === "requested") {
       r.invoice.status = "received";
+      if (reading) {
+        r.invoice.reading = reading;
+        if (reading.amount !== null) {
+          r.invoice.amount = reading.amount;
+          r.invoice.currency = reading.currency ?? r.invoice.currency;
+        }
+      }
       // Paying money is always a person's call.
       d.production!.task = { kind: "pay_invoice", note: `${r.invoice.amount ?? ""} ${r.invoice.currency ?? ""}`.trim() };
       pushEvent(out, { kind: "invoice_received", dealId: d.id, detail: d.creatorName });

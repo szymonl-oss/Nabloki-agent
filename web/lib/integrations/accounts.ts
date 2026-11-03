@@ -5,6 +5,7 @@ import { envMailAccount, type MailAccount } from "../outreach/mailer";
 import { managedAccount, managedMailEnabled } from "../outreach/managed";
 import { envShopifyAccount, type ShopifyAccount } from "../production/shopify";
 import { connectionFor, readSecret, updateConnection, type Connection, type NotifySecret, type OAuthSecret, type ShopifySecret, type SmtpSecret } from "./index";
+import type { ShippingAccount } from "../shipping";
 import { freshToken, oauthMailAccount, type OAuthProvider } from "./oauth";
 
 export async function accountFromConnection(conn: Connection): Promise<MailAccount> {
@@ -45,4 +46,10 @@ export async function shopifyFor(run: Pick<Run, "workspaceId" | "clientId">): Pr
 export async function notifyTargets(run: Pick<Run, "workspaceId">): Promise<NotifySecret | null> {
   const conn = await connectionFor(run.workspaceId, undefined, "notify");
   return conn ? readSecret<NotifySecret>(conn) : null;
+}
+
+/** The carrier account parcels go out with (client's own, else the agency's); null: ship by hand. */
+export async function shippingFor(run: Pick<Run, "workspaceId" | "clientId">): Promise<ShippingAccount | null> {
+  const conn = await connectionFor(run.workspaceId, run.clientId, "shipping");
+  return conn ? readSecret<ShippingAccount>(conn) : null;
 }

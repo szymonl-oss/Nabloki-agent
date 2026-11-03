@@ -6,10 +6,10 @@ import { getRun } from "../store";
 import { decisionsFor, type Decision } from "./index";
 
 export type BatchName = NonNullable<Decision["batch"]>;
-export const BATCHES: BatchName[] = ["start", "routine", "contracts"];
+export const BATCHES: BatchName[] = ["start", "routine", "contracts", "payments"];
 
 /** The option a pack applies: the recommended "yes" of each item, never an edit. */
-const PACK_OPTION: Record<BatchName, string> = { start: "approve", routine: "approve", contracts: "approve" };
+const PACK_OPTION: Record<BatchName, string> = { start: "approve", routine: "approve", contracts: "approve", payments: "paid" };
 
 export async function approveBatch(runId: string, batch: BatchName, keys: string[], actor: string) {
   const run = await getRun(runId);

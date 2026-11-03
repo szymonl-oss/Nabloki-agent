@@ -3,6 +3,7 @@ import { getConnection, publicConnection, readSecret, updateConnection, type Sho
 import { accountFromConnection } from "@/lib/integrations/accounts";
 import { verifyMailAccount } from "@/lib/outreach/mailer";
 import { verifyShopify } from "@/lib/production/shopify";
+import { verifyShipping, type ShippingAccount } from "@/lib/shipping";
 
 /** Checks a saved connection again and records the result. */
 export async function POST(request: Request, { params }: RouteContext<"/api/integrations/[id]/test">) {
@@ -15,6 +16,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/inte
   try {
     if (conn.kind === "mailbox") await verifyMailAccount(await accountFromConnection(conn));
     else if (conn.kind === "shopify") await verifyShopify(readSecret<ShopifySecret>(conn));
+    else if (conn.kind === "shipping") await verifyShipping(readSecret<ShippingAccount>(conn));
   } catch (err) {
     lastError = (err as Error).message.slice(0, 200);
   }

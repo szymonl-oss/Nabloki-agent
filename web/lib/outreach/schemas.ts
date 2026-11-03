@@ -61,6 +61,7 @@ export type MessageKind =
   | "brief"
   | "reminder"
   | "feedback"
+  | "tracking"
   // results (stage 4)
   | "stats_request"
   | "invoice_request"
@@ -186,6 +187,9 @@ export type OutreachEvent = {
     | "order_created"
     | "ship_manually"
     | "shipped"
+    | "shipping_quoted"
+    | "ship_failed"
+    | "delivered"
     | "brief_sent"
     | "draft_received"
     | "content_approved"

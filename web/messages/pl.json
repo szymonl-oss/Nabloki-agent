@@ -659,7 +659,8 @@
         "stats_request": "Prośba o statystyki",
         "invoice_request": "Prośba o fakturę",
         "next_offer": "Propozycja stałej współpracy",
-        "portal": "Panel twórcy"
+        "portal": "Panel twórcy",
+        "tracking": "Numer przesyłki"
       },
       "log": {
         "title": "Dziennik agenta",
@@ -707,7 +708,10 @@
           "next_offer_drafted": "Propozycja stałej współpracy do akceptacji: {detail}",
           "client_review_requested": "Szkic u klienta do akceptacji: {detail}",
           "client_approved": "Klient zaakceptował treść: {detail}",
-          "client_changes": "Klient prosi o poprawki: {detail}"
+          "client_changes": "Klient prosi o poprawki: {detail}",
+          "shipping_quoted": "Paczka gotowa do nadania: {detail}",
+          "ship_failed": "Nie udało się nadać paczki: {detail}",
+          "delivered": "Paczka doręczona: {detail}"
         }
       },
       "team": {
@@ -742,7 +746,8 @@
         "packs": {
           "start": "Start rozmów",
           "routine": "Wiadomości rutynowe",
-          "contracts": "Umowy"
+          "contracts": "Umowy",
+          "payments": "Płatności"
         }
       },
       "unedited": "Zatwierdzone bez poprawek: {pct}%",
@@ -767,7 +772,9 @@
         "waiting_address": "Czeka na adres",
         "ordered": "Zamówione",
         "manual": "Do wysłania ręcznie",
-        "shipped": "Wysłane"
+        "shipped": "Wysłane",
+        "quoted": "Gotowa do nadania",
+        "approved": "Nadajemy…"
       },
       "submission": "Szkic od twórcy",
       "issues": "Uwagi",
@@ -869,7 +876,9 @@
         "never": "Twórca jeszcze go nie otwierał",
         "invoice": "Pobierz fakturę",
         "error": "Nie udało się pobrać linku"
-      }
+      },
+      "delivered": "Doręczone",
+      "label": "Etykieta do wydruku"
     }
   },
   "results": {
@@ -1067,7 +1076,8 @@
       "inbox": "Do decyzji",
       "settings": "Ustawienia",
       "more": "Więcej",
-      "inboxList": "Lista decyzji"
+      "inboxList": "Lista decyzji",
+      "payments": "Do zapłaty"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1105,6 +1115,12 @@
         "active": "Aktywne współprace: {n}.",
         "wait": "Twórcy czekają na Twoją decyzję średnio {h} godz.",
         "over": "Masz dziś więcej pracy niż czasu, więc agent nie zaczyna nowych rozmów i domyka trwające. Możesz dodać minut albo zostawić tak, a agent zwolni sam."
+      },
+      "toPay": {
+        "title": "Do zapłaty",
+        "line": "{n, plural, one {# faktura} few {# faktury} other {# faktur}} · {total}",
+        "flagged": "{n, plural, one {# do sprawdzenia} other {# do sprawdzenia}} przed zapłatą",
+        "open": "Lista przelewów"
       }
     },
     "newClient": {
@@ -1360,7 +1376,8 @@
       "creators": "Twórcy",
       "calendar": "Kalendarz",
       "rates": "Stawki i wyniki",
-      "inbox": "Do decyzji"
+      "inbox": "Do decyzji",
+      "payments": "Do zapłaty"
     },
     "welcome": {
       "eyebrow": "Witaj w Nabloki",
@@ -1476,7 +1493,8 @@
         "microsoft": "Połącz Microsoft",
         "smtp": "Inna skrzynka (SMTP/IMAP)",
         "shopify": "Połącz Shopify",
-        "notify": "Ustaw powiadomienia"
+        "notify": "Ustaw powiadomienia",
+        "shipping": "Podłącz wysyłkę (EasyPost)"
       },
       "providers": {
         "google": "Google",
@@ -1484,7 +1502,8 @@
         "smtp": "SMTP/IMAP",
         "shopify": "Shopify",
         "slack": "Slack / e-mail",
-        "slack_app": "Aplikacja Slack (z przyciskami)"
+        "slack_app": "Aplikacja Slack (z przyciskami)",
+        "easypost": "EasyPost"
       },
       "fields": {
         "user": "Adres skrzynki (login)",
@@ -1498,7 +1517,15 @@
         "domain": "Domena sklepu",
         "token": "Token Admin API",
         "slack": "Webhook Slacka",
-        "notifyEmail": "E-mail do powiadomień"
+        "notifyEmail": "E-mail do powiadomień",
+        "apiKey": "Klucz API EasyPost",
+        "weight": "Typowa waga paczki (g)",
+        "fromName": "Nadawca (firma lub osoba)",
+        "fromPhone": "Telefon nadawcy",
+        "fromStreet": "Ulica i numer",
+        "fromCity": "Miasto",
+        "fromZip": "Kod pocztowy",
+        "fromCountry": "Kraj (2 litery)"
       },
       "oauth": {
         "connected": "Skrzynka połączona",
@@ -1521,7 +1548,10 @@
       "managed": "Bez podłączonej skrzynki agent pisze z adresu <b>{address}</b>, a odpowiedzi twórców trafiają prosto do aplikacji. Własna skrzynka (Google, Microsoft, SMTP) ma pierwszeństwo.",
       "titleBrand": "Integracje marki",
       "subtitleBrand": "Skrzynka, z której agent pisze w imieniu marki, i Twój sklep.",
-      "mailboxManagedHint": "Agent pisze z adresu Nabloki: {address}"
+      "mailboxManagedHint": "Agent pisze z adresu Nabloki: {address}",
+      "shipping": "Wysyłka paczek",
+      "shippingHint": "Opcjonalnie: agent przygotuje paczkę do twórcy u przewoźnika, Ty klikasz „Nadaj”. Bez tego wysyłasz sam.",
+      "shippingHow": "EasyPost obsługuje wielu przewoźników na świecie (DHL, UPS, FedEx, poczty krajowe…). Załóż konto na easypost.com, podepnij przewoźników i wklej klucz API. Etykiety opłacasz na swoim koncie EasyPost."
     },
     "collabs": {
       "eyebrow": "Wszyscy klienci",
@@ -1564,7 +1594,8 @@
         "pay_invoice": "faktura",
         "comment_alert": "komentarze",
         "client_review": "u klienta",
-        "disclosure_missing": "brak oznaczenia reklamy"
+        "disclosure_missing": "brak oznaczenia reklamy",
+        "ship_label": "wysyłka"
       },
       "closed": {
         "declined": "odmowa",
@@ -1856,6 +1887,26 @@
           "cta": "Zacznij"
         }
       }
+    },
+    "payments": {
+      "eyebrow": "Rozliczenia",
+      "title": "Do zapłaty",
+      "summary": "{n, plural, one {# faktura czeka} few {# faktury czekają} other {# faktur czeka}} na przelew{flagged, plural, =0 {.} other {, w tym # do sprawdzenia.}} Dane do przelewu odczytał agent; kontrole sprawdzają kwotę i numer konta.",
+      "empty": "Nie ma faktur do zapłaty.",
+      "csv": "Pobierz CSV",
+      "account": "Konto",
+      "reference": "Tytuł przelewu",
+      "amount": "Kwota",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano: {what}",
+      "select": "Zaznacz: {name}",
+      "flagged": "Do sprawdzenia przed zapłatą (zdecyduj w karcie współpracy):",
+      "open": "Otwórz współpracę",
+      "how": "Najpierw zrób przelewy w swoim banku, potem zaznacz zapłacone faktury. Nabloki nie wysyła pieniędzy.",
+      "markPaid": "Zapłacone: zaznaczone ({n}) · {total}",
+      "marked": "Zapisano jako zapłacone: {n}",
+      "partly": "Zapisano {done}, pominięto {skipped} (zmieniły się w międzyczasie)",
+      "error": "Nie udało się. Odśwież i spróbuj ponownie."
     }
   },
   "share": {
@@ -2304,7 +2355,13 @@
         "what": "Umowy wypełnione z Twojego szablonu: kontrola nie znalazła zmian w treści, pustych pól ani innej kwoty niż uzgodniona.",
         "effects": "Każda zaznaczona umowa wyjdzie do swojego twórcy z linkiem do panelu; twórca akceptuje ją odpowiedzią „AKCEPTUJĘ” albo w panelu."
       },
-      "doubt": "Do sprawdzenia:"
+      "doubt": "Do sprawdzenia:",
+      "payments": {
+        "title": "Faktury do zapłaty bez uwag",
+        "what": "Kwota zgodna z uzgodnioną, poprawny numer konta, to samo konto co przy poprzedniej wypłacie. Najpierw zapłać je w swoim banku (dane do przelewu są w kartach i na stronie „Do zapłaty”).",
+        "effects": "Zaznaczone faktury zapiszemy jako zapłacone. Nabloki nie wysyła pieniędzy."
+      },
+      "paid": "Zapłacone: zaznaczone ({n})"
     },
     "editingFor": "Poprawiasz tekst opcji: {label}",
     "editThis": "Popraw ten tekst",

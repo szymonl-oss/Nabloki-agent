@@ -9,7 +9,7 @@ import { prepareRound } from "@/lib/agent/pipeline";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
 
 const id = z.string().min(1).max(64);
-const UNDOABLE = new Set(["approve", "cancel", "send_now", "resolve", "approve_contract", "mark_shipped", "approve_content", "request_changes", "clear_task", "mark_paid", "stop_deal"]);
+const UNDOABLE = new Set(["approve", "cancel", "send_now", "resolve", "approve_contract", "mark_shipped", "ship_label", "approve_content", "request_changes", "clear_task", "mark_paid", "stop_deal"]);
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), messageId: id }),
   z.object({ action: z.literal("cancel"), messageId: id }),
@@ -30,6 +30,7 @@ const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings"), settings: outreachSettingsSchema }),
   z.object({ action: z.literal("approve_contract"), dealId: id, text: z.string().max(20000).optional() }),
   z.object({ action: z.literal("mark_shipped"), dealId: id }),
+  z.object({ action: z.literal("ship_label"), dealId: id }),
   z.object({ action: z.literal("approve_content"), dealId: id, feedback: z.string().max(5000).optional() }),
   z.object({ action: z.literal("request_changes"), dealId: id, feedback: z.string().min(1).max(5000) }),
   z.object({ action: z.literal("clear_task"), dealId: id }),

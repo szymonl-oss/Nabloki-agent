@@ -5,8 +5,8 @@ import { randomBytes } from "node:crypto";
 import { decryptJson, encryptJson } from "../crypto";
 import { kvDelete, kvGet, kvList, kvSet } from "../kv";
 
-export type ConnectionKind = "mailbox" | "shopify" | "notify";
-export type Provider = "google" | "microsoft" | "smtp" | "shopify" | "slack" | "slack_app";
+export type ConnectionKind = "mailbox" | "shopify" | "notify" | "shipping";
+export type Provider = "google" | "microsoft" | "smtp" | "shopify" | "slack" | "slack_app" | "easypost";
 
 export type SmtpSecret = { smtpHost: string; smtpPort: number; imapHost: string; imapPort: number; user: string; pass: string; from: string };
 export type OAuthSecret = { email: string; refreshToken: string; accessToken: string | null; expiresAt: number };

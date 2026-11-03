@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-type Pending = { runId: string; token: string; label: string; until: number; onUndone: () => void };
+/** `more`: a pack across campaigns (e.g. invoices marked paid) is undone together. */
+type Pending = { runId: string; token: string; more?: { runId: string; token: string }[]; label: string; until: number; onUndone: () => void };
 
 const UndoCtx = createContext<(p: Omit<Pending, "until">) => void>(() => {});
 const WINDOW_MS = 10_000;
@@ -38,9 +39,15 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     if (!pending) return;
     const p = pending;
     setPending(null);
-    const res = await fetch(`/api/runs/${p.runId}/undo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: p.token }) }).catch(() => null);
-    const r = res?.ok ? ((await res.json()) as { restored: number; tooLate: number }) : null;
-    setFlash(r && r.restored && !r.tooLate ? t("undone") : t("tooLate"));
+    let restored = 0;
+    let failed = false;
+    for (const x of [{ runId: p.runId, token: p.token }, ...(p.more ?? [])]) {
+      const res = await fetch(`/api/runs/${x.runId}/undo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: x.token }) }).catch(() => null);
+      const r = res?.ok ? ((await res.json()) as { restored: number; tooLate: number }) : null;
+      if (r) restored += r.restored;
+      if (!r || r.tooLate) failed = true;
+    }
+    setFlash(restored && !failed ? t("undone") : t("tooLate"));
     p.onUndone();
   }
 

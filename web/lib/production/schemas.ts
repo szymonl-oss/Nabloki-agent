@@ -36,7 +36,7 @@ export type Production = {
   address: string | null;
   postingDate: string | null;
   contract: { text: string; status: "draft" | "approved" | "sent" | "accepted" } | null;
-  shipping: { status: "waiting_address" | "ordered" | "manual" | "shipped"; orderRef: string | null };
+  shipping: Shipping;
   discount: { code: string; percent: number; source: "shopify" | "local" } | null;
   brief: { text: string; sentAt: string | null } | null;
   draftDueAt: string | null;
@@ -45,13 +45,28 @@ export type Production = {
   reviews: ContentReview[];
   publishedUrl: string | null;
   /** Something only a person can do right now (approve the contract, ship by hand, judge content). */
-  task: { kind: "approve_contract" | "ship_manually" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert" | "disclosure_missing"; note: string } | null;
+  task: { kind: "approve_contract" | "ship_manually" | "ship_label" | "review_content" | "check_message" | "overdue" | "pay_invoice" | "comment_alert" | "disclosure_missing"; note: string } | null;
   /** Last daily look at the creator's newest posts for an unreported publication (API Direct). */
   publicationCheckedAt?: string | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
   /** The agency's client approves the draft on the share page before the creator hears back. */
   clientReview?: ClientReview | null;
+};
+
+/**
+ * "quoted": the agent prepared a parcel with a carrier (EasyPost) and waits for a click;
+ * "approved": a person clicked "Ship", the label is bought once the undo window passes.
+ */
+export type Shipping = {
+  status: "waiting_address" | "ordered" | "manual" | "quoted" | "approved" | "shipped";
+  orderRef: string | null;
+  quote?: { shipmentId: string; rateId: string; amount: number; currency: string; carrier: string; service: string; to: import("../shipping").ShipAddress; at: string } | null;
+  approvedAt?: string | null;
+  approvedBy?: string | null;
+  tracking?: { code: string; url: string | null; labelUrl: string | null } | null;
+  deliveredAt?: string | null;
+  checkedAt?: string | null;
 };
 
 export type ClientReview = {

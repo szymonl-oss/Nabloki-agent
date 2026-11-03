@@ -101,8 +101,27 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
         <div>
           <dt className="text-subtle">{t("order")}</dt>
           <dd>
-            {t(`shippingStatus.${p.shipping.status}`)}
+            {p.shipping.deliveredAt ? t("delivered") : t(`shippingStatus.${p.shipping.status}`)}
             {p.shipping.orderRef ? ` · ${p.shipping.orderRef}` : ""}
+            {p.shipping.tracking ? (
+              <span className="block text-xs">
+                {p.shipping.tracking.url ? (
+                  <a href={p.shipping.tracking.url} target="_blank" rel="noreferrer" className="font-mono underline underline-offset-4">
+                    {p.shipping.tracking.code}
+                  </a>
+                ) : (
+                  <span className="font-mono">{p.shipping.tracking.code}</span>
+                )}
+                {p.shipping.tracking.labelUrl ? (
+                  <>
+                    {" · "}
+                    <a href={p.shipping.tracking.labelUrl} target="_blank" rel="noreferrer" className="text-violet underline underline-offset-4">
+                      {t("label")}
+                    </a>
+                  </>
+                ) : null}
+              </span>
+            ) : null}
           </dd>
         </div>
         <div>

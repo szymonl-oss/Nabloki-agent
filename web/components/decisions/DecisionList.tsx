@@ -31,7 +31,7 @@ export function arrange(items: DecisionItem[]): Entry[] {
   const single = (item: DecisionItem): Entry => ({ kind: "single", key: item.key, item });
   return [
     ...singles.filter((i) => i.urgent).map(single),
-    ...(["start", "contracts", "routine"] as Batch[]).filter((b) => packs.has(b)).map((b): Entry => ({ kind: "pack", key: `pack:${b}`, batch: b, items: packs.get(b)! })),
+    ...(["start", "contracts", "payments", "routine"] as Batch[]).filter((b) => packs.has(b)).map((b): Entry => ({ kind: "pack", key: `pack:${b}`, batch: b, items: packs.get(b)! })),
     ...singles.filter((i) => !i.urgent).map(single),
   ];
 }
@@ -124,7 +124,7 @@ function PackView({ batch, items, onDone, onApproved }: { batch: Batch; items: D
       </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy || !selected.length} onClick={approve} className={buttonClass("primary", "h-11 px-5 text-sm disabled:opacity-60")}>
-          {busy ? "…" : t("approve", { n: selected.length })}
+          {busy ? "…" : t(batch === "payments" ? "paid" : "approve", { n: selected.length })}
         </button>
       </div>
     </section>

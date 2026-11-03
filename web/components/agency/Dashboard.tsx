@@ -127,6 +127,8 @@ export function Dashboard() {
 
       {!empty && day ? <WorkCard work={day.work} canEdit={role === "owner"} onChange={(n) => setBudget(n)} /> : null}
 
+      {!empty && day?.toPay.count ? <ToPayLine toPay={day.toPay} /> : null}
+
       {!empty && day ? (
         <section aria-labelledby="agent-title" className="flex flex-col gap-3">
           <h2 id="agent-title" className="text-lg font-semibold tracking-tight">
@@ -269,5 +271,29 @@ function WorkCard({ work, canEdit, onChange }: { work: Today["work"]; canEdit: b
       </ul>
       {over ? <p className="rounded-xl border border-coral/30 bg-coral/[0.06] px-3 py-2 text-sm">{t("over")}</p> : null}
     </section>
+  );
+}
+
+function ToPayLine({ toPay }: { toPay: Today["toPay"] }) {
+  const t = useTranslations("agency.dashboard.toPay");
+  const locale = useLocale();
+  const total = toPay.totals
+    .map((x) => {
+      try {
+        return new Intl.NumberFormat(locale, { style: "currency", currency: x.currency, maximumFractionDigits: 0 }).format(x.amount);
+      } catch {
+        return `${x.amount} ${x.currency}`;
+      }
+    })
+    .join(" + ");
+  return (
+    <Link href="/app/payments" className="card flex flex-wrap items-center justify-between gap-3 p-5 transition-colors hover:border-line-strong sm:p-6">
+      <span>
+        <span className="eyebrow block text-[11px]">{t("title")}</span>
+        <span className="mt-1 block text-lg font-semibold tracking-tight">{t("line", { n: toPay.count, total: total || "—" })}</span>
+        {toPay.flagged ? <span className="mt-1 block text-sm text-coral">{t("flagged", { n: toPay.flagged })}</span> : null}
+      </span>
+      <span className="text-sm text-muted">{t("open")} →</span>
+    </Link>
   );
 }

@@ -22,6 +22,7 @@ export type OutreachAction =
   // producer (stage 3)
   | { action: "approve_contract"; dealId: string; text?: string }
   | { action: "mark_shipped"; dealId: string }
+  | { action: "ship_label"; dealId: string }
   | { action: "approve_content"; dealId: string; feedback?: string }
   | { action: "request_changes"; dealId: string; feedback: string }
   | { action: "clear_task"; dealId: string }
@@ -144,6 +145,12 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
     }
   });
   if (failure) throw new ActionError(failure);
+  // A person paid this account: next time a different one on an invoice gets flagged.
+  if (a.action === "mark_paid" && run.workspaceId) {
+    const deal = run.outreach?.deals.find((d) => d.id === a.dealId);
+    const account = deal?.production?.results?.invoice.reading?.account;
+    if (deal && account) await (await import("../invoices")).rememberPayee(run.workspaceId, deal.email ?? deal.creatorId, account);
+  }
   // An accepted replacement joins the conversations like any creator handed over by a person.
   if (a.action === "accept_replacement") {
     const rep = run.outreach?.replacements?.find((x) => x.forDealId === a.forDealId);
@@ -302,8 +309,20 @@ ${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled"
       const p = deal?.production;
       if (!deal || !p) throw new ActionError("no_production");
       p.shipping.status = "shipped";
-      if (p.task?.kind === "ship_manually") p.task = null;
+      if (p.task?.kind === "ship_manually" || p.task?.kind === "ship_label") p.task = null;
       push(o, { kind: "shipped", dealId: deal.id, detail: deal.creatorName });
+      return;
+    }
+
+    case "ship_label": {
+      // The label (it costs money) is bought by the next tick once the undo window has passed.
+      const deal = o.deals.find((d) => d.id === a.dealId);
+      const p = deal?.production;
+      if (!deal || !p || p.shipping.status !== "quoted" || !p.shipping.quote) throw new ActionError("no_quote");
+      p.shipping.status = "approved";
+      p.shipping.approvedAt = nowIso;
+      p.shipping.approvedBy = actor ?? null;
+      if (p.task?.kind === "ship_label") p.task = null;
       return;
     }
 

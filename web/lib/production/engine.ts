@@ -195,7 +195,15 @@ export function demoProductionInbound(deal: Deal, index: number, discountCode: s
       const views = 20_000 + ((index * 7919) % 60_000);
       return t(l, `Statystyki po tygodniu: ${views.toLocaleString("pl-PL")} wyświetleń, ${Math.round(views * 0.06)} polubień, ${Math.round(views * 0.004)} komentarzy.`, `Stats after a week: ${views.toLocaleString("en-GB")} views, ${Math.round(views * 0.06)} likes, ${Math.round(views * 0.004)} comments.`);
     }
-    if (lastOut?.kind === "invoice_request" && r.invoice.status === "requested") return t(l, "W załączniku faktura za publikację.", "Please find my invoice attached.");
+    if (lastOut?.kind === "invoice_request" && r.invoice.status === "requested") {
+      const fee = deal.agreedRate ? `${deal.agreedRate.amount} ${deal.agreedRate.currency}` : "";
+      const no = `${new Date().getFullYear()}/${(index % 90) + 10}`;
+      return t(
+        l,
+        `W załączniku faktura FV/${no} za publikację. Do zapłaty: ${fee}. Konto: PL61 1090 1014 0000 0712 1981 2874.`,
+        `Please find my invoice INV-${no} attached. Amount due: ${fee}. IBAN: DE89 3704 0044 0532 0130 00.`,
+      );
+    }
   }
   return null;
 }

@@ -10,6 +10,7 @@ import { MAX_FOLLOW_UPS } from "../outreach/policy";
 import type { Autonomy, Deal, Message, OutreachSettings, Tier } from "../outreach/schemas";
 import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
+import { formatAccount, invoiceFlags } from "../invoices/check";
 import { usualChoice, type Habits } from "./usual";
 
 export type DecisionKind = "message" | "agreement" | "escalation" | "contract" | "content" | "invoice" | "shipping" | "task" | "replacement" | "more_creators" | "next_steps" | "settings_proposal" | "client_feedback" | "questions";
@@ -59,7 +60,7 @@ export type Decision = {
   /** The person's answer can be remembered for the same question later (questions the agent couldn't answer). */
   canRemember?: boolean;
   /** Similar decisions that can be reviewed and approved together; null = always one by one. */
-  batch: "start" | "routine" | "contracts" | null;
+  batch: "start" | "routine" | "contracts" | "payments" | null;
 };
 
 export type DecisionOptions = {
@@ -85,13 +86,35 @@ export function tierLabel(tier: Tier, pl: boolean) {
 
 const ROUTINE: Message["kind"][] = ["followup", "reminder", "stats_request", "invoice_request", "details_request"];
 
-const money = (amount: number, currency: string, locale: string) => {
+const money = (amount: number, currency: string, locale: string, cents = false) => {
   try {
-    return new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+    return new Intl.NumberFormat(locale === "pl" ? "pl-PL" : "en-GB", { style: "currency", currency, maximumFractionDigits: cents ? 2 : 0 }).format(amount);
   } catch {
     return `${amount} ${currency}`;
   }
 };
+/** One transfer for an invoice waiting to be paid: who, how much, where to, with what reference. */
+export function payment(run: Run, d: Deal) {
+  const inv = d.production?.results?.invoice;
+  if (!inv || inv.status !== "received") return null;
+  const r = inv.reading ?? null;
+  const campaign = run.campaigns.find((c) => c.id === d.campaignId)?.name ?? "";
+  return {
+    runId: run.id,
+    dealId: d.id,
+    creator: d.creatorName,
+    payee: r?.payee ?? d.creatorName,
+    amount: inv.amount ?? d.agreedRate?.amount ?? null,
+    currency: inv.currency ?? d.agreedRate?.currency ?? run.outreach?.settings.currency ?? null,
+    account: r ? formatAccount(r) || null : null,
+    number: r?.number ?? null,
+    reference: [r?.number ? (run.locale === "pl" ? `Faktura ${r.number}` : `Invoice ${r.number}`) : null, campaign].filter(Boolean).join(", ").slice(0, 140) || d.creatorName,
+    flags: invoiceFlags(r, d.agreedRate ?? null, run.locale === "pl"),
+    receivedAt: [...(run.outreach?.events ?? [])].reverse().find((e) => e.kind === "invoice_received" && e.dealId === d.id)?.at ?? null,
+  };
+}
+export type Payment = NonNullable<ReturnType<typeof payment>>;
+
 const day = (iso: string | null | undefined, locale: string) => (iso ? new Date(iso).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { day: "numeric", month: "long" }) : null);
 const quote = (text: string, max = 500) => {
   const t = ownText(text).trim();
@@ -651,26 +674,31 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
     if (task.kind === "pay_invoice") {
       const inv = p.results?.invoice;
       const agreed = d.agreedRate;
+      const reading = inv?.reading ?? null;
+      const flags = reading ? invoiceFlags(reading, agreed, pl) : inv?.amount && agreed && inv.amount !== agreed.amount ? [pl ? "Kwota na fakturze różni się od uzgodnionej stawki" : "The invoice amount differs from the agreed fee"] : [];
       const differs = Boolean(inv?.amount && agreed && inv.amount !== agreed.amount);
+      const pay = payment(run, d);
       out.push({
         ...base,
         key,
         kind: "invoice",
         title: pl ? `Faktura do zapłaty: ${d.creatorName}` : `Invoice to pay: ${d.creatorName}`,
         summary: pl
-          ? `Faktura od ${d.creatorName}${inv?.amount ? ` na ${money(inv.amount, inv.currency ?? s.currency, o.locale)}` : ""}${differs ? ": inna kwota niż uzgodniona" : agreed ? ", zgodna z ustaleniami" : ""}. Zapłać w banku i oznacz.`
-          : `Invoice from ${d.creatorName}${inv?.amount ? ` for ${money(inv.amount, inv.currency ?? s.currency, o.locale)}` : ""}${differs ? ": a different amount than agreed" : agreed ? ", as agreed" : ""}. Pay in your bank and mark it.`,
+          ? `Faktura od ${d.creatorName}${inv?.amount ? ` na ${money(inv.amount, inv.currency ?? s.currency, o.locale, true)}` : ""}${flags.length ? ": do sprawdzenia przed zapłatą" : agreed ? ", zgodna z ustaleniami" : ""}. Zapłać w banku i oznacz.`
+          : `Invoice from ${d.creatorName}${inv?.amount ? ` for ${money(inv.amount, inv.currency ?? s.currency, o.locale, true)}` : ""}${flags.length ? ": check before paying" : agreed ? ", as agreed" : ""}. Pay in your bank and mark it.`,
         body: null,
         bodyLabel: null,
         highlights: [],
         facts: [
-          { label: pl ? "Kwota na fakturze" : "Invoice amount", value: inv?.amount ? money(inv.amount, inv.currency ?? s.currency, o.locale) : task.note || "—", warn: differs },
-          ...(agreed ? [{ label: pl ? "Uzgodniona stawka" : "Agreed fee", value: money(agreed.amount, agreed.currency, o.locale) }] : []),
+          { label: pl ? "Kwota na fakturze" : "Invoice amount", value: inv?.amount ? money(inv.amount, inv.currency ?? s.currency, o.locale, true) : task.note || "—", warn: differs },
+          ...(agreed ? [{ label: pl ? "Uzgodniona stawka" : "Agreed fee", value: money(agreed.amount, agreed.currency, o.locale, true) }] : []),
+          ...(pay?.account ? [{ label: pl ? "Konto" : "Account", value: pay.account, warn: flags.some((f) => /konta|IBAN|account/i.test(f)) }] : []),
+          ...(pay ? [{ label: pl ? "Tytuł przelewu" : "Payment reference", value: pay.reference }] : []),
           { label: pl ? "Plik" : "File", value: inv?.file ? inv.file.name : pl ? "przysłana mailem" : "sent by email" },
         ],
-        sources: [],
-        flags: differs ? [pl ? "Kwota na fakturze różni się od uzgodnionej stawki" : "The invoice amount differs from the agreed fee"] : [],
-        recommendation: differs ? { text: pl ? "Wyjaśnij różnicę z twórcą przed zapłatą." : "Clear up the difference with the creator before paying.", option: null } : null,
+        sources: reading ? [{ label: reading.source === "model" ? (pl ? "Agent odczytał fakturę z pliku" : "The agent read the invoice file") : pl ? "Agent odczytał dane z wiadomości twórcy" : "The agent read the creator's message", text: [reading.number, reading.payee, pay?.account].filter(Boolean).join(" · ") || "—" }] : [],
+        flags,
+        recommendation: flags.length ? { text: pl ? "Wyjaśnij to z twórcą przed zapłatą." : "Clear this up with the creator before paying.", option: null } : null,
         options: [
           {
             id: "paid",
@@ -681,6 +709,57 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
           },
         ],
         urgent: false,
+        habit: "invoice",
+        habitLabel: pl ? "Faktura do zapłaty" : "Invoice to pay",
+        batch: flags.length ? null : "payments",
+      });
+      continue;
+    }
+    if (task.kind === "ship_label" && p.shipping.quote) {
+      const q = p.shipping.quote;
+      const to = q.to;
+      const home = (run.brand?.market?.country ?? "").toUpperCase();
+      const abroad = Boolean(home) && to.country !== home;
+      const cost = money(q.amount, q.currency, o.locale, true);
+      out.push({
+        ...base,
+        key,
+        kind: "shipping",
+        title: pl ? `Nadaj paczkę: ${d.creatorName}` : `Ship the parcel: ${d.creatorName}`,
+        summary: pl ? `Paczka do ${d.creatorName} (${to.city}, ${to.country}) przez ${q.carrier}, koszt ${cost}.` : `A parcel to ${d.creatorName} (${to.city}, ${to.country}) with ${q.carrier}, costs ${cost}.`,
+        body: null,
+        bodyLabel: null,
+        highlights: [],
+        facts: [
+          { label: pl ? "Do" : "To", value: [to.name, to.street1, `${to.zip} ${to.city}`, to.country].join(", ") },
+          { label: pl ? "Przewoźnik" : "Carrier", value: `${q.carrier} · ${q.service}` },
+          { label: pl ? "Koszt etykiety" : "Label cost", value: cost },
+          { label: pl ? "Produkty" : "Products", value: s.production?.productsText || "—" },
+        ],
+        sources: p.address ? [{ label: pl ? "Adres podał twórca" : "Address given by the creator", text: p.address }] : [],
+        flags: abroad ? [pl ? `Wysyłka za granicę (${to.country}): sprawdź, czy paczka nie wymaga deklaracji celnej.` : `Shipping abroad (${to.country}): check whether the parcel needs a customs declaration.`] : [],
+        recommendation: { text: pl ? "Agent wybrał najtańszą dostępną usługę. Sprawdź adres, a potem nadaj." : "The agent picked the cheapest available service. Check the address, then ship.", option: "ship" },
+        options: [
+          {
+            id: "ship",
+            label: pl ? "Nadaj paczkę" : "Ship the parcel",
+            tone: "primary",
+            actions: [{ action: "ship_label", dealId: d.id }],
+            effects: pl
+              ? [`Kupimy etykietę ${q.carrier} za ${cost} na Twoim koncie przewoźnika.`, `Wyślemy ${d.creatorName} numer przesyłki.`, "Etykietę do wydruku znajdziesz w karcie współpracy. Doręczenie sprawdzamy sami."]
+              : [`We buy a ${q.carrier} label for ${cost} on your carrier account.`, `We send ${d.creatorName} the tracking number.`, "The printable label is in the collaboration card. We check delivery ourselves."],
+          },
+          {
+            id: "self",
+            label: pl ? "Wyślę sam" : "I'll ship it myself",
+            tone: "secondary",
+            actions: [{ action: "mark_shipped", dealId: d.id }],
+            effects: pl ? ["Nie kupujemy etykiety. Zapisujemy, że produkt wysyłasz sam."] : ["No label is bought. We record that you ship the product yourself."],
+          },
+        ],
+        urgent: true,
+        habit: "shipping:label",
+        habitLabel: pl ? "Nadanie paczki" : "Shipping a parcel",
         batch: null,
       });
       continue;

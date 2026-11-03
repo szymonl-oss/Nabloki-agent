@@ -659,7 +659,8 @@
         "stats_request": "Stats request",
         "invoice_request": "Invoice request",
         "next_offer": "Long-term offer",
-        "portal": "Creator hub"
+        "portal": "Creator hub",
+        "tracking": "Tracking number"
       },
       "log": {
         "title": "Agent log",
@@ -707,7 +708,10 @@
           "next_offer_drafted": "Long-term offer awaiting approval: {detail}",
           "client_review_requested": "Draft sent to the client: {detail}",
           "client_approved": "Client approved the content: {detail}",
-          "client_changes": "Client asked for changes: {detail}"
+          "client_changes": "Client asked for changes: {detail}",
+          "shipping_quoted": "Parcel ready to ship: {detail}",
+          "ship_failed": "Couldn't ship the parcel: {detail}",
+          "delivered": "Parcel delivered: {detail}"
         }
       },
       "team": {
@@ -742,7 +746,8 @@
         "packs": {
           "start": "Starting conversations",
           "routine": "Routine messages",
-          "contracts": "Agreements"
+          "contracts": "Agreements",
+          "payments": "Payments"
         }
       },
       "unedited": "Approved without edits: {pct}%",
@@ -767,7 +772,9 @@
         "waiting_address": "Waiting for address",
         "ordered": "Ordered",
         "manual": "Ship by hand",
-        "shipped": "Shipped"
+        "shipped": "Shipped",
+        "quoted": "Ready to ship",
+        "approved": "Shipping…"
       },
       "submission": "Draft from the creator",
       "issues": "Notes",
@@ -869,7 +876,9 @@
         "never": "The creator hasn't opened it yet",
         "invoice": "Download invoice",
         "error": "Couldn't get the link"
-      }
+      },
+      "delivered": "Delivered",
+      "label": "Printable label"
     }
   },
   "results": {
@@ -1067,7 +1076,8 @@
       "inbox": "Decisions",
       "settings": "Settings",
       "more": "More",
-      "inboxList": "Decision list"
+      "inboxList": "Decision list",
+      "payments": "To pay"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1105,6 +1115,12 @@
         "active": "Active collaborations: {n}.",
         "wait": "Creators wait for your decision {h} h on median.",
         "over": "You have more work than time today, so the agent starts no new conversations and finishes the running ones. Add minutes or leave it; the agent slows down on its own."
+      },
+      "toPay": {
+        "title": "To pay",
+        "line": "{n, plural, one {# invoice} other {# invoices}} · {total}",
+        "flagged": "{n} to check before paying",
+        "open": "Transfer list"
       }
     },
     "newClient": {
@@ -1360,7 +1376,8 @@
       "creators": "Creators",
       "calendar": "Calendar",
       "rates": "Rates and results",
-      "inbox": "Decisions"
+      "inbox": "Decisions",
+      "payments": "To pay"
     },
     "welcome": {
       "eyebrow": "Welcome to Nabloki",
@@ -1476,7 +1493,8 @@
         "microsoft": "Connect Microsoft",
         "smtp": "Other mailbox (SMTP/IMAP)",
         "shopify": "Connect Shopify",
-        "notify": "Set up notifications"
+        "notify": "Set up notifications",
+        "shipping": "Connect shipping (EasyPost)"
       },
       "providers": {
         "google": "Google",
@@ -1484,7 +1502,8 @@
         "smtp": "SMTP/IMAP",
         "shopify": "Shopify",
         "slack": "Slack / email",
-        "slack_app": "Slack app (with buttons)"
+        "slack_app": "Slack app (with buttons)",
+        "easypost": "EasyPost"
       },
       "fields": {
         "user": "Mailbox address (login)",
@@ -1498,7 +1517,15 @@
         "domain": "Store domain",
         "token": "Admin API token",
         "slack": "Slack webhook",
-        "notifyEmail": "Notification email"
+        "notifyEmail": "Notification email",
+        "apiKey": "EasyPost API key",
+        "weight": "Typical parcel weight (g)",
+        "fromName": "Sender (company or person)",
+        "fromPhone": "Sender phone",
+        "fromStreet": "Street and number",
+        "fromCity": "City",
+        "fromZip": "Postal code",
+        "fromCountry": "Country (2 letters)"
       },
       "oauth": {
         "connected": "Mailbox connected",
@@ -1521,7 +1548,10 @@
       "managed": "Without a connected mailbox the agent writes from <b>{address}</b>, and creators' replies come straight into the app. Your own mailbox (Google, Microsoft, SMTP) takes priority.",
       "titleBrand": "Brand integrations",
       "subtitleBrand": "The mailbox the agent writes from on behalf of your brand, and your shop.",
-      "mailboxManagedHint": "The agent writes from the Nabloki address: {address}"
+      "mailboxManagedHint": "The agent writes from the Nabloki address: {address}",
+      "shipping": "Parcel shipping",
+      "shippingHint": "Optional: the agent prepares the parcel to the creator with a carrier and you click \"Ship\". Without it you ship yourself.",
+      "shippingHow": "EasyPost works with many carriers worldwide (DHL, UPS, FedEx, national posts…). Create an account at easypost.com, add carriers and paste the API key. Labels are paid on your EasyPost account."
     },
     "collabs": {
       "eyebrow": "All clients",
@@ -1564,7 +1594,8 @@
         "pay_invoice": "invoice",
         "comment_alert": "comments",
         "client_review": "with client",
-        "disclosure_missing": "ad disclosure missing"
+        "disclosure_missing": "ad disclosure missing",
+        "ship_label": "shipping"
       },
       "closed": {
         "declined": "declined",
@@ -1856,6 +1887,26 @@
           "cta": "Start"
         }
       }
+    },
+    "payments": {
+      "eyebrow": "Settlements",
+      "title": "To pay",
+      "summary": "{n, plural, one {# invoice is} other {# invoices are}} waiting for a transfer{flagged, plural, =0 {.} other {, # to check.}} The agent read the transfer details; checks look at the amount and the account.",
+      "empty": "No invoices to pay.",
+      "csv": "Download CSV",
+      "account": "Account",
+      "reference": "Payment reference",
+      "amount": "Amount",
+      "copy": "Copy",
+      "copied": "Copied: {what}",
+      "select": "Select: {name}",
+      "flagged": "Check before paying (decide on the collaboration card):",
+      "open": "Open the collaboration",
+      "how": "Make the transfers in your bank first. Then check what you paid: Nabloki never moves money.",
+      "markPaid": "Paid: checked ({n}) · {total}",
+      "marked": "Recorded as paid: {n}",
+      "partly": "Recorded {done}, skipped {skipped} (they changed in the meantime)",
+      "error": "Something went wrong. Refresh and try again."
     }
   },
   "share": {
@@ -2304,7 +2355,13 @@
         "what": "Agreements filled from your template: the check found no changed text, no empty fields and no amount other than the agreed one.",
         "effects": "Each checked agreement goes to its creator with a link to their hub; they accept by replying \"I ACCEPT\" or in the hub."
       },
-      "doubt": "To check:"
+      "doubt": "To check:",
+      "payments": {
+        "title": "Invoices to pay, nothing flagged",
+        "what": "Amount as agreed, a valid account number, the same account as last time. Pay them in your bank first (transfer details are on the cards and on the \"To pay\" page).",
+        "effects": "We record the checked invoices as paid. Nabloki never moves money."
+      },
+      "paid": "Paid: checked ({n})"
     },
     "editingFor": "Editing the text of: {label}",
     "editThis": "Edit this text",

@@ -64,6 +64,7 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
       { id: "collabs", group: "go", label: t("collabs"), href: "/app/collabs" },
       { id: "creators", group: "go", label: t("creators"), href: "/app/creators" },
       { id: "calendar", group: "go", label: t("calendar"), href: "/app/calendar" },
+      { id: "payments", group: "go", label: t("payments"), href: "/app/payments" },
       { id: "rates", group: "go", label: t("rates"), href: "/app/rates" },
       ...(brand ? [] : [{ id: "new", group: "go" as const, label: t("newClient"), href: "/app?new=1" }]),
       { id: "team", group: "go", label: t("team"), href: "/app/team" },

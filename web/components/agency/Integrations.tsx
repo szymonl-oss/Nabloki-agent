@@ -86,9 +86,9 @@ export function Integrations({ clientId }: { clientId: string | null }) {
   const [data, setData] = useState<Data | null>(null);
   const { workspace } = useAgency();
   const brand = workspace?.kind === "brand";
-  const [form, setForm] = useState<"smtp" | "shopify" | "notify" | null>(null);
+  const [form, setForm] = useState<"smtp" | "shopify" | "notify" | "shipping" | null>(null);
   const [preset, setPreset] = useState<keyof typeof PRESETS>("gmail");
-  const [fields, setFields] = useState<Record<string, string>>({ ...PRESETS.gmail, user: "", pass: "", from: "", domain: "", token: "", slackWebhook: "", email: "" });
+  const [fields, setFields] = useState<Record<string, string>>({ ...PRESETS.gmail, user: "", pass: "", from: "", domain: "", token: "", slackWebhook: "", email: "", apiKey: "", fromName: "", fromStreet: "", fromCity: "", fromZip: "", fromCountry: "", fromPhone: "", weight: "500" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -113,7 +113,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
   const inherited = (kind: PublicConnection["kind"]) => (clientId ? (data?.connections.find((c) => c.kind === kind && c.clientId === null) ?? null) : null);
   const set = (k: string, v: string) => setFields((f) => ({ ...f, [k]: v }));
 
-  async function save(e: FormEvent, kind: "mailbox" | "shopify" | "notify") {
+  async function save(e: FormEvent, kind: "mailbox" | "shopify" | "notify" | "shipping") {
     e.preventDefault();
     setBusy(true);
     setError(null);
@@ -122,12 +122,20 @@ export function Integrations({ clientId }: { clientId: string | null }) {
         ? { kind, clientId, smtpHost: fields.smtpHost, smtpPort: fields.smtpPort, imapHost: fields.imapHost, imapPort: fields.imapPort, user: fields.user, pass: fields.pass, from: fields.from }
         : kind === "shopify"
           ? { kind, clientId, domain: fields.domain, token: fields.token }
-          : { kind, slackWebhook: fields.slackWebhook || null, email: fields.email || null };
+          : kind === "shipping"
+            ? {
+                kind,
+                clientId,
+                apiKey: fields.apiKey,
+                from: { name: fields.fromName, street1: fields.fromStreet, city: fields.fromCity, zip: fields.fromZip, country: fields.fromCountry, phone: fields.fromPhone || undefined },
+                weightGrams: fields.weight || undefined,
+              }
+            : { kind, slackWebhook: fields.slackWebhook || null, email: fields.email || null };
     const res = await fetch("/api/integrations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setBusy(false);
     if (res.ok) {
       setForm(null);
-      setFields((f) => ({ ...f, pass: "", token: "" }));
+      setFields((f) => ({ ...f, pass: "", token: "", apiKey: "" }));
       toast(t("saved"));
       load();
       return;
@@ -253,6 +261,35 @@ export function Integrations({ clientId }: { clientId: string | null }) {
         ) : (
           <button type="button" onClick={() => setForm("shopify")} className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}>
             {t("connect.shopify")}
+          </button>
+        )
+      ) : null}
+
+      <Row kind="shipping" title={t("shipping")} hint={t("shippingHint")} own={own("shipping")} parent={inherited("shipping")} onTest={test} onRemove={remove} />
+      {!own("shipping") && data.secrets ? (
+        form === "shipping" ? (
+          <form onSubmit={(e) => save(e, "shipping")} className="flex flex-col gap-4 rounded-2xl border border-line-strong p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {input("apiKey", t("fields.apiKey"), { type: "password", autoComplete: "off" })}
+              {input("weight", t("fields.weight"), { inputMode: "numeric" })}
+              {input("fromName", t("fields.fromName"))}
+              {input("fromPhone", t("fields.fromPhone"), { type: "tel" })}
+              {input("fromStreet", t("fields.fromStreet"))}
+              {input("fromCity", t("fields.fromCity"))}
+              {input("fromZip", t("fields.fromZip"))}
+              {input("fromCountry", t("fields.fromCountry"), { placeholder: "PL, DE, US…", maxLength: 2 })}
+            </div>
+            <p className="text-xs text-subtle">{t("shippingHow")}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+                {busy ? t("testing") : t("testAndSave")}
+              </button>
+              {error ? <p className="text-sm text-coral">{error}</p> : null}
+            </div>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setForm("shipping")} className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}>
+            {t("connect.shipping")}
           </button>
         )
       ) : null}

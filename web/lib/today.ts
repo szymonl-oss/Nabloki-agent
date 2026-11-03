@@ -2,7 +2,7 @@
 // and where each campaign is, in one sentence each. Computed by code from the campaigns.
 import type { Run } from "./agent/schemas";
 import { capacity } from "./capacity";
-import { decisionsFor, estimateMinutes } from "./decisions";
+import { decisionsFor, estimateMinutes, payment } from "./decisions";
 import type { Workspace } from "./workspace";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -88,6 +88,14 @@ export function demoGuide(runs: Run[], ownPage: string | null) {
   return { steps, next: steps.find((s) => !s.done)?.id ?? null };
 }
 
+/** Invoices waiting for a transfer, per currency, for the "To pay" line. */
+function toPay(runs: Run[]) {
+  const list = runs.flatMap((r) => (r.outreach?.deals ?? []).map((d) => payment(r, d)).filter((p) => p !== null));
+  const totals = new Map<string, number>();
+  for (const p of list) if (p.amount !== null && p.currency) totals.set(p.currency, (totals.get(p.currency) ?? 0) + p.amount);
+  return { count: list.length, flagged: list.filter((p) => p.flags.length).length, totals: [...totals].map(([currency, amount]) => ({ currency, amount })) };
+}
+
 export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl" | "en", now = Date.now(), opts: { demo?: boolean; ownPage?: string | null; workspace?: Pick<Workspace, "kind" | "timeBudgetMin"> | null } = {}) {
   const decisions = runs.flatMap((r) => decisionsFor(r, { locale }));
   decisions.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.since.localeCompare(b.since));
@@ -95,6 +103,7 @@ export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl
     waiting: { count: decisions.length, minutes: decisions.length ? estimateMinutes(decisions) : 0, top: decisions.slice(0, 3).map((d) => ({ summary: d.summary, key: d.key, urgent: d.urgent })) },
     agentDid: agentDidLines(runs, locale, now),
     work: capacity(runs, opts.workspace ?? null, now),
+    toPay: toPay(runs),
     guide: opts.demo || runs.some((r) => r.demo) ? demoGuide(runs, opts.ownPage ?? null) : null,
     campaigns: runs.map((r) => ({
       id: r.id,

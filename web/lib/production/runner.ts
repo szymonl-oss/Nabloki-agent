@@ -7,7 +7,10 @@ import { getRun } from "../store";
 import { claudeProductionEngine, demoProductionEngine, type ProductionContext, type ProductionEngine } from "./engine";
 import { checkContent, defaultProductionSettings, discountCodeFor, fillTemplate, isContractAcceptance, mergeReview } from "./policy";
 import type { Production, ProductionReply } from "./schemas";
-import { shopifyFor } from "../integrations/accounts";
+import { shippingFor, shopifyFor } from "../integrations/accounts";
+import { buyLabel, parseAddress, quoteShipment, shipmentStatus, type ShippingAccount } from "../shipping";
+import { undoMs } from "../outreach/actions";
+import { homeCountry } from "../markets";
 import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 import { clientApprovalRequired, sendToClient } from "./clientReview";
@@ -116,8 +119,25 @@ export async function productionStep(runId: string) {
     if (p.address && p.shipping.status === "waiting_address") {
       let status: Production["shipping"]["status"] = "manual";
       let orderRef: string | null = null;
+      let quote: Production["shipping"]["quote"] = null;
+      let note = p.address;
       const shop = run.demo || !ctx.production.shopifyVariantIds.length ? null : await shopifyFor(run);
-      if (shop) {
+      const carrier = run.demo || shop ? null : await shippingFor(run);
+      if (carrier) {
+        // A parcel through the carrier account: the agent prepares it, a person clicks "Ship".
+        const to = parseAddress(p.address, ctx.creator.country ?? run.brand?.market?.country ?? homeCountry(ctx.settings.currency));
+        if (to) {
+          try {
+            quote = { ...(await quoteShipment(carrier, { ...to, email: deal.email ?? undefined })), at: now().toISOString() };
+            status = "quoted";
+          } catch (err) {
+            console.error("shipping quote failed", err);
+            note = `${p.address}\n\n${locale === "pl" ? "Nie udało się wycenić paczki" : "Couldn't price the parcel"}: ${(err as Error).message.slice(0, 200)}`;
+          }
+        } else {
+          note = `${p.address}\n\n${locale === "pl" ? "Nie udało się odczytać adresu dla kuriera" : "Couldn't read the address for the carrier"}`;
+        }
+      } else if (shop) {
         try {
           orderRef = await createSeedingDraftOrder(ctx.production.shopifyVariantIds, `${deal.creatorName} (${deal.email})\n${p.address}\nNabloki: ${ctx.campaign.name}`, shop);
           status = "ordered";
@@ -131,9 +151,28 @@ export async function productionStep(runId: string) {
       await withDeal(runId, deal.id, (d, out) => {
         const pp = d.production!;
         if (pp.shipping.status !== "waiting_address") return;
-        pp.shipping = { status, orderRef };
-        if (status === "manual" && !pp.task) pp.task = { kind: "ship_manually", note: pp.address ?? "" };
-        pushEvent(out, { kind: status === "ordered" ? "order_created" : "ship_manually", dealId: d.id, detail: d.creatorName });
+        pp.shipping = { status, orderRef, quote };
+        if (status === "manual" && !pp.task) pp.task = { kind: "ship_manually", note };
+        if (status === "quoted" && !pp.task) pp.task = { kind: "ship_label", note: "" };
+        pushEvent(out, { kind: status === "ordered" ? "order_created" : status === "quoted" ? "shipping_quoted" : "ship_manually", dealId: d.id, detail: d.creatorName });
+      });
+    }
+
+    // 2b. "Ship" was clicked and the undo window has passed: buy the label, tell the creator.
+    if (p.shipping.status === "approved" && p.shipping.quote && now().getTime() - Date.parse(p.shipping.approvedAt ?? "") >= undoMs()) {
+      await shipParcel(run, deal, ctx.creator.name);
+    }
+    // 2c. The parcel is on its way: look at the carrier's tracking a few times a day.
+    if (p.shipping.status === "shipped" && p.shipping.quote && !p.shipping.deliveredAt && now().getTime() - Date.parse(p.shipping.checkedAt ?? "1970-01-01") >= 6 * scale.hour) {
+      const carrier = await shippingFor(run);
+      const state = carrier ? await shipmentStatus(carrier, p.shipping.quote.shipmentId).catch(() => null) : null;
+      await withDeal(runId, deal.id, (d, out) => {
+        const s = d.production!.shipping;
+        s.checkedAt = now().toISOString();
+        if (state === "delivered" && !s.deliveredAt) {
+          s.deliveredAt = now().toISOString();
+          pushEvent(out, { kind: "delivered", dealId: d.id, detail: d.creatorName });
+        }
       });
     }
 
@@ -222,6 +261,43 @@ export async function productionStep(runId: string) {
   }
 }
 
+/** Buys the label for the approved quote; the tracking number goes to the creator (part of the "Ship" click). */
+async function shipParcel(run: Run, deal: Deal, creatorName: string) {
+  const carrier: ShippingAccount | null = await shippingFor(run);
+  const quote = deal.production!.shipping.quote!;
+  let label: Awaited<ReturnType<typeof buyLabel>> | null = null;
+  let error: string | null = carrier ? null : "no_shipping_account";
+  if (carrier) {
+    try {
+      label = await buyLabel(carrier, quote);
+    } catch (err) {
+      error = (err as Error).message.slice(0, 200);
+    }
+  }
+  const footer = label ? await portalFooterFor(run, deal) : null;
+  await withDeal(run.id, deal.id, (d, out) => {
+    const pp = d.production!;
+    if (pp.shipping.status !== "approved") return;
+    const pl = d.language === "pl";
+    if (!label) {
+      pp.shipping.status = "manual";
+      pp.task = { kind: "ship_manually", note: `${pp.address ?? ""}\n\n${run.locale === "pl" ? "Nie udało się kupić etykiety" : "Couldn't buy the label"}: ${error}` };
+      pushEvent(out, { kind: "ship_failed", dealId: d.id, detail: `${d.creatorName}: ${error}` });
+      return;
+    }
+    pp.shipping = { ...pp.shipping, status: "shipped", tracking: { code: label.trackingCode, url: label.trackingUrl, labelUrl: label.labelUrl }, checkedAt: now().toISOString() };
+    if (pp.task?.kind === "ship_label") pp.task = null;
+    const first = creatorName.split(" ")[0];
+    const where = `${quote.carrier}, ${label.trackingCode}${label.trackingUrl ? `\n${label.trackingUrl}` : ""}`;
+    const body = pl
+      ? `Hej ${first}! Paczka do Ciebie jest już nadana. Numer przesyłki: ${where}`
+      : `Hi ${first}! Your parcel is on its way. Tracking: ${where}`;
+    // Pre-approved by the "Ship" click, whose card said the creator gets the tracking number.
+    d.messages.push(newMessage({ direction: "out", kind: "tracking", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: "scheduled", sendAt: now().toISOString() }));
+    pushEvent(out, { kind: "shipped", dealId: d.id, detail: `${d.creatorName}: ${quote.carrier} ${label.trackingCode}`, by: pp.shipping.approvedBy ?? undefined });
+  });
+}
+
 /** Handles a creator email for a deal in production. Returns true if it was handled here. */
 export async function productionInbound(runId: string, dealId: string, inbound: string) {
   const run = (await getRun(runId))!;
@@ -263,7 +339,7 @@ export async function applyProductionReply(runId: string, dealId: string, analys
   const scale = timeScale(run);
   const p = deal.production;
 
-  if (await resultsInbound(runId, dealId, analysis)) return true;
+  if (await resultsInbound(runId, dealId, analysis, inbound)) return true;
 
   if (analysis.kind === "draft_submission" && analysis.submission) {
     const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale });
