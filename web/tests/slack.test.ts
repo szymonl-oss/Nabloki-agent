@@ -146,7 +146,7 @@ describe("Slack app", () => {
     expect(JSON.stringify(blocks)).toContain("To pierwszy kontakt");
     const approve = actions[0].elements!.find((e) => e.action_id === "nabloki_decide_approve")!;
     const messageId = (JSON.parse(approve.value!).k as string).replace("msg:", "");
-    expect(actions[0].elements!.find((e) => e.action_id === "nabloki_open")!.url).toContain(`/pl/app/${run.id}?tab=deals&deal=`);
+    expect(actions[0].elements!.find((e) => e.action_id === "nabloki_open")!.url).toContain("/pl/app/inbox?d=msg%3A");
 
     const payload = (user: string, action = "nabloki_decide_approve", team = "T1", block = actions[0]) => ({
       type: "block_actions",

@@ -6,30 +6,9 @@ import { kvGet, kvList, kvSet } from "../kv";
 import { asAttention, notify, notifyDigest } from "../notify";
 import { listRunsByWorkspace, updateRun } from "../store";
 import type { Workspace } from "../workspace";
-import { decisionsFor, type Decision, type DecisionKind } from "./index";
+import { decisionsFor, estimateMinutes } from "./index";
 
-/** Rough seconds a person needs per decision, to say how long the review takes. */
-const SECONDS: Record<DecisionKind, number> = {
-  message: 25,
-  agreement: 60,
-  escalation: 90,
-  contract: 120,
-  content: 90,
-  invoice: 30,
-  shipping: 30,
-  task: 60,
-  replacement: 20,
-  more_creators: 15,
-  next_steps: 45,
-  client_feedback: 60,
-  questions: 120,
-};
-
-export function estimateMinutes(items: Decision[]) {
-  // Items in a pack are skimmed together: a third of the time each.
-  const secs = items.reduce((n, d) => n + (d.batch ? SECONDS[d.kind] / 3 : SECONDS[d.kind]), 0);
-  return Math.max(1, Math.round(secs / 60));
-}
+export { estimateMinutes };
 
 const MORNING_HOUR = 7;
 const warsaw = (now: Date) => ({
@@ -52,7 +31,8 @@ export async function notifyUrgent(run: Run, dayMs: number, now = Date.now()) {
   const late = decisions.filter((d) => !reminded.has(d.key) && now - Date.parse(d.since) > dayMs && !fresh.includes(d));
   const pl = run.locale === "pl";
   const items = [...fresh.map((d) => asAttention(d)), ...late.map((d) => asAttention(d, pl ? "Przypomnienie, czeka ponad dobę: " : "Reminder, waiting over a day: "))];
-  if (items.length) await notify(run, items);
+  // The link opens the review queue at the first of these decisions.
+  if (items.length) await notify(run, items, `/app/inbox?d=${encodeURIComponent(items[0].key)}`);
   await updateRun(run.id, (r) => {
     if (!r.outreach) return;
     r.outreach.notifiedKeys = [...new Set([...known, ...fresh.map((d) => d.key)])];
@@ -85,7 +65,7 @@ export async function decisionDigests(now = new Date()) {
     const packNames: Record<string, [string, string]> = { start: ["Start rozmów", "Starting conversations"], routine: ["Wiadomości rutynowe", "Routine messages"], contracts: ["Umowy bez zmian warunków", "Agreements with unchanged terms"] };
     const lines = [
       ...[...packs].filter(([, n]) => n > 1).map(([b, n]) => (pl ? `Pakiet „${packNames[b][0]}”: ${n} do przejrzenia i zatwierdzenia jednym kliknięciem` : `Pack "${packNames[b][1]}": ${n} to review and approve with one click`)),
-      ...pending.filter((d) => !d.batch || (packs.get(d.batch) ?? 0) < 2).map((d) => d.title),
+      ...pending.filter((d) => !d.batch || (packs.get(d.batch) ?? 0) < 2).map((d) => d.summary),
     ];
     await notifyDigest(ws.id, locale, title, lines.slice(0, 40), pending.slice(0, 12).map((d) => asAttention(d)));
     for (const run of runs) {

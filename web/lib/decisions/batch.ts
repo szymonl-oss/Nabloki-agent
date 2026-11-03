@@ -1,7 +1,7 @@
 // Approving a pack of similar decisions the person reviewed together. The server builds
 // the decisions again and only takes keys that are still waiting and belong to the pack,
 // so something that must be decided one by one can never slip in.
-import { ActionError, applyAction } from "../outreach/actions";
+import { ActionError, applyAction, rememberForUndo } from "../outreach/actions";
 import { getRun } from "../store";
 import { decisionsFor, type Decision } from "./index";
 
@@ -15,6 +15,8 @@ export async function approveBatch(runId: string, batch: BatchName, keys: string
   const run = await getRun(runId);
   if (!run) throw new ActionError("not_found");
   const waiting = new Map(decisionsFor(run, { locale: run.locale }).map((d) => [d.key, d]));
+  // The whole pack can be undone for a few seconds, like a single decision.
+  const undo = await rememberForUndo(run, keys.map((k) => waiting.get(k)?.dealId).filter((x): x is string => Boolean(x)), actor);
   const done: string[] = [];
   const skipped: string[] = [];
   for (const key of keys) {
@@ -32,5 +34,5 @@ export async function approveBatch(runId: string, batch: BatchName, keys: string
       skipped.push(key);
     }
   }
-  return { done, skipped };
+  return { done, skipped, undo };
 }

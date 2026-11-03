@@ -31,6 +31,8 @@ export type Decision = {
   kind: DecisionKind;
   /** e.g. "First email to Ola Nowak". */
   title: string;
+  /** The whole decision in one sentence, built from the data: what's shown first. */
+  summary: string;
   creator: { name: string; email: string | null; tier: Tier; followers: number | null } | null;
   /** What exactly is being approved: the full text. */
   body: string | null;
@@ -206,6 +208,45 @@ function negotiationVariants(run: Run, d: Deal, rate: { amount: number; currency
 
 const lastInbound = (deal: Deal) => [...deal.messages].reverse().find((m) => m.direction === "in");
 
+/** One sentence for a conversation that needs a person. */
+function escalationSummary(d: Deal, reason: string, s: OutreachSettings, inbound: string, pl: boolean) {
+  const loc = pl ? "pl" : "en";
+  const rate = d.proposedRate ? money(d.proposedRate.amount, d.proposedRate.currency, loc) : null;
+  const limit = money(s.rateLimits[d.tier], s.currency, loc);
+  const asked = quote(inbound, 110);
+  switch (reason) {
+    case "agreement":
+      return pl ? `${d.creatorName} zgadza się${rate ? ` na ${rate}` : " na warunki"}. Agent przygotował potwierdzenie: potwierdzasz Ty.` : `${d.creatorName} agrees${rate ? ` to ${rate}` : " to the terms"}. The agent drafted the confirmation: you confirm.`;
+    case "rate_above_limit":
+      return pl ? `${d.creatorName} chce ${rate ?? "więcej"}, Twój limit to ${limit}.` : `${d.creatorName} asks ${rate ?? "more"}, your limit is ${limit}.`;
+    case "currency_mismatch":
+      return pl ? `${d.creatorName} podał(a) stawkę w innej walucie${rate ? ` (${rate})` : ""}.` : `${d.creatorName} quoted another currency${rate ? ` (${rate})` : ""}.`;
+    case "send_failed":
+      return pl ? `Nie udało się wysłać wiadomości do ${d.creatorName}.` : `A message to ${d.creatorName} couldn't be sent.`;
+    default:
+      return pl ? `${d.creatorName} pyta o coś, czego agent nie wie: „${asked}”` : `${d.creatorName} asks something the agent doesn't know: "${asked}"`;
+  }
+}
+
+/** One sentence for a message waiting to be sent. */
+function messageSummary(d: Deal, m: Message, followers: number | null, inbound: string | null, verdict: string | null, held: boolean, pl: boolean) {
+  const prefix = held ? (pl ? "Kontrola zatrzymała tę wiadomość. " : "The check held this message. ") : "";
+  const who = `${d.creatorName}${followers ? ` (${d.tier}, ${followers.toLocaleString(pl ? "pl-PL" : "en-GB")} ${pl ? "obserwujących" : "followers"})` : ""}`;
+  const kinds: Partial<Record<Message["kind"], [string, string]>> = {
+    first: [`Pierwszy mail do ${who}.`, `First email to ${who}.`],
+    followup: [`Follow-up do ${d.creatorName}: nie odpisał(a) na poprzedni mail.`, `Follow-up to ${d.creatorName}: no reply to the last email.`],
+    reply: [`Odpowiedź agenta dla ${d.creatorName}${inbound ? ` na: „${quote(inbound, 90)}”` : ""}.`, `The agent's reply to ${d.creatorName}${inbound ? ` to: "${quote(inbound, 90)}"` : ""}.`],
+    feedback: verdict === "approve" ? [`Akceptacja szkicu ${d.creatorName}: agent uznał go za gotowy.`, `Approving ${d.creatorName}'s draft: the agent found it ready.`] : [`Prośba o poprawki szkicu do ${d.creatorName}.`, `Asking ${d.creatorName} for draft changes.`],
+    brief: [`Brief dla ${d.creatorName}.`, `Brief for ${d.creatorName}.`],
+    details_request: [`Prośba do ${d.creatorName} o adres i datę publikacji.`, `Asking ${d.creatorName} for the address and posting date.`],
+    reminder: [`Przypomnienie dla ${d.creatorName} o terminie szkicu.`, `Reminding ${d.creatorName} of the draft deadline.`],
+    stats_request: [`Prośba do ${d.creatorName} o statystyki publikacji.`, `Asking ${d.creatorName} for the post's stats.`],
+    invoice_request: [`Prośba do ${d.creatorName} o fakturę.`, `Asking ${d.creatorName} for an invoice.`],
+    next_offer: [`Propozycja stałej współpracy dla ${d.creatorName}.`, `Long-term offer to ${d.creatorName}.`],
+  };
+  return prefix + (kinds[m.kind]?.[pl ? 0 : 1] ?? (pl ? `Wiadomość do ${d.creatorName}.` : `Message to ${d.creatorName}.`));
+}
+
 /** What sending a message of this kind leads to (and what stopping it does). */
 function messageEffects(run: Run, deal: Deal, m: Message, pl: boolean): { yes: string[]; no: string[] } {
   const s = run.outreach!.settings;
@@ -306,7 +347,7 @@ export function contractDeviations(template: string, text: string) {
     .filter((s) => s.length >= 15 && !text.includes(s));
 }
 
-function contractDecision(run: Run, deal: Deal, base: Omit<Decision, "kind" | "title" | "body" | "bodyLabel" | "highlights" | "facts" | "sources" | "flags" | "recommendation" | "options" | "batch" | "urgent">, pl: boolean): Decision {
+function contractDecision(run: Run, deal: Deal, base: Omit<Decision, "kind" | "title" | "summary" | "body" | "bodyLabel" | "highlights" | "facts" | "sources" | "flags" | "recommendation" | "options" | "batch" | "urgent">, pl: boolean): Decision {
   const p = deal.production!;
   const s = run.outreach!.settings;
   const text = p.contract?.text ?? "";
@@ -326,6 +367,9 @@ function contractDecision(run: Run, deal: Deal, base: Omit<Decision, "kind" | "t
     ...base,
     kind: "contract",
     title: pl ? `Umowa z ${deal.creatorName}` : `Agreement with ${deal.creatorName}`,
+    summary: pl
+      ? `Umowa z ${deal.creatorName} na ${facts[0].value}: ${flags.length ? "są miejsca do sprawdzenia" : "kompletna i zgodna z szablonem"}.`
+      : `Agreement with ${deal.creatorName} for ${facts[0].value}: ${flags.length ? "some parts need a look" : "complete and matching the template"}.`,
     body: text,
     bodyLabel: pl ? "Umowa do zatwierdzenia" : "Agreement to approve",
     highlights: highlightsIn(text),
@@ -406,6 +450,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         key: `esc:${d.id}:${d.messages.length}`,
         kind: agreement ? "agreement" : "escalation",
         title: `${d.creatorName}: ${reasons[esc.reason]?.[pl ? 0 : 1] ?? esc.reason}`,
+        summary: escalationSummary(d, esc.reason, s, inbound?.body ?? "", pl),
         body: reply || null,
         bodyLabel: pl ? "Odpowiedź przygotowana przez agenta" : "Reply drafted by the agent",
         highlights: highlightsIn(reply),
@@ -495,6 +540,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         key: `msg:${m.id}`,
         kind: m.kind === "feedback" ? "content" : "message",
         title: `${title[pl ? 0 : 1]}: ${d.creatorName}`,
+        summary: messageSummary(d, m, who.followers, inbound?.body ?? null, review?.verdict ?? null, held, pl),
         body: m.body,
         bodyLabel: m.subject ? `${pl ? "Temat" : "Subject"}: ${m.subject}` : null,
         highlights: highlightsIn(m.body),
@@ -542,6 +588,12 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         key,
         kind: "content",
         title: pl ? `Szkic do oceny: ${d.creatorName}` : `Draft to review: ${d.creatorName}`,
+        summary: (() => {
+          const missing = contentChecklist(run, d, submission, pl).filter((f) => f.warn).map((f) => f.label.toLowerCase());
+          return pl
+            ? `Szkic od ${d.creatorName}: ${missing.length ? `do sprawdzenia: ${missing.join(", ")}` : "kontrole w kodzie przeszły, agent nie był pewien oceny"}.`
+            : `Draft from ${d.creatorName}: ${missing.length ? `to check: ${missing.join(", ")}` : "code checks passed, the agent wasn't sure"}.`;
+        })(),
         body: submission,
         bodyLabel: pl ? "Szkic twórcy" : "The creator's draft",
         highlights: highlightsIn(submission),
@@ -584,6 +636,9 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         key,
         kind: "invoice",
         title: pl ? `Faktura do zapłaty: ${d.creatorName}` : `Invoice to pay: ${d.creatorName}`,
+        summary: pl
+          ? `Faktura od ${d.creatorName}${inv?.amount ? ` na ${money(inv.amount, inv.currency ?? s.currency, o.locale)}` : ""}${differs ? ": inna kwota niż uzgodniona" : agreed ? ", zgodna z ustaleniami" : ""}. Zapłać w banku i oznacz.`
+          : `Invoice from ${d.creatorName}${inv?.amount ? ` for ${money(inv.amount, inv.currency ?? s.currency, o.locale)}` : ""}${differs ? ": a different amount than agreed" : agreed ? ", as agreed" : ""}. Pay in your bank and mark it.`,
         body: null,
         bodyLabel: null,
         highlights: [],
@@ -615,6 +670,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         key,
         kind: "shipping",
         title: pl ? `Wyślij produkt: ${d.creatorName}` : `Ship the product: ${d.creatorName}`,
+        summary: pl ? `Wyślij produkt do ${d.creatorName}${p.address ? `: ${p.address.split("\n")[0]}` : ""}.` : `Ship the product to ${d.creatorName}${p.address ? `: ${p.address.split("\n")[0]}` : ""}.`,
         body: null,
         bodyLabel: null,
         highlights: [],
@@ -657,6 +713,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
       key,
       kind: "task",
       title: `${labels[task.kind]?.[pl ? 0 : 1] ?? task.kind}: ${d.creatorName}`,
+      summary: `${labels[task.kind]?.[pl ? 0 : 1] ?? task.kind}: ${d.creatorName}.`,
       body: task.note || null,
       bodyLabel: task.note ? (pl ? "Co znalazł agent" : "What the agent found") : null,
       highlights: [],
@@ -718,6 +775,9 @@ function replacementDecisions(run: Run, o: DecisionOptions): Decision[] {
       dealId: null,
       kind: "replacement",
       title: pl ? `Zamiast ${old.creatorName}: ${next.name}` : `Instead of ${old.creatorName}: ${next.name}`,
+      summary: pl
+        ? `${old.creatorName} ${why[old.status]?.[0] ?? ""}. Na to miejsce proponuję ${next.name} (${next.tier}, dopasowanie ${next.fitScore}/100).`
+        : `${old.creatorName} ${why[old.status]?.[1] ?? ""}. In their place I suggest ${next.name} (${next.tier}, fit ${next.fitScore}/100).`,
       creator: { name: next.name, email: null, tier: next.tier, followers },
       body: null,
       bodyLabel: null,
@@ -762,6 +822,7 @@ function replacementDecisions(run: Run, o: DecisionOptions): Decision[] {
       dealId: null,
       kind: "more_creators",
       title: pl ? `Plan kampanii „${campaign?.name ?? ""}” się wyczerpał` : `The "${campaign?.name ?? ""}" plan ran out of creators`,
+      summary: pl ? `W planie kampanii „${campaign?.name ?? ""}” nie ma już twórców na zastępstwo. Poszukać nowych?` : `The "${campaign?.name ?? ""}" plan has no one left to step in. Look for new creators?`,
       creator: null,
       body: null,
       bodyLabel: null,
@@ -827,6 +888,7 @@ function nextSteps(run: Run, o: DecisionOptions): Decision | null {
     dealId: null,
     kind: "next_steps",
     title: pl ? "Wyniki są gotowe: co dalej" : "Results are in: what next",
+    summary: tips[0] ?? (pl ? "Wyniki kampanii są gotowe." : "The campaign results are in."),
     creator: null,
     body: tips.join("\n") || null,
     bodyLabel: pl ? "Propozycje agenta (z liczb w raporcie)" : "The agent's suggestions (from the report's numbers)",
@@ -860,6 +922,7 @@ function info(run: Run, key: string, kind: DecisionKind, title: string, href: st
     dealId: null,
     kind,
     title,
+    summary: title,
     creator: null,
     body: null,
     bodyLabel: null,
@@ -886,6 +949,33 @@ function sort(list: Decision[]) {
   }
   return list.sort((a, b) => Number(b.urgent) - Number(a.urgent) || RANK[a.kind] - RANK[b.kind] || a.since.localeCompare(b.since));
 }
+
+/** Rough seconds a person needs per decision, to say how long the review takes. */
+const SECONDS: Record<DecisionKind, number> = {
+  message: 25,
+  agreement: 60,
+  escalation: 90,
+  contract: 120,
+  content: 90,
+  invoice: 30,
+  shipping: 30,
+  task: 60,
+  replacement: 20,
+  more_creators: 15,
+  next_steps: 45,
+  client_feedback: 60,
+  questions: 120,
+};
+
+export function estimateMinutes(items: Pick<Decision, "kind" | "batch">[]) {
+  // Items in a pack are skimmed together: a third of the time each.
+  const secs = items.reduce((n, d) => n + (d.batch ? SECONDS[d.kind] / 3 : SECONDS[d.kind]), 0);
+  return Math.max(1, Math.round(secs / 60));
+}
+
+/** The option a person most likely wants: the agent's recommendation, else the first primary one. */
+export const mainOption = (d: Pick<Decision, "options" | "recommendation">) =>
+  d.options.find((o) => o.id === d.recommendation?.option) ?? d.options.find((o) => o.tone === "primary") ?? d.options[0] ?? null;
 
 /** Puts the person's edited text into the option's actions. */
 export function withEdit(option: DecisionOption, text: string | null): OutreachAction[] {

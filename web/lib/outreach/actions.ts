@@ -1,6 +1,7 @@
 // What the supervising person can do. Every action is applied to the stored run.
 import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
+import { kvDelete, kvGet, kvSet } from "../kv";
 import { getRun, updateRun } from "../store";
 import { portalFooterFor } from "../portal";
 import { sendToClient } from "../production/clientReview";
@@ -52,6 +53,60 @@ function recordEdit(o: Outreach, kind: Message["kind"], before: string, after: s
   o.edits = [...(o.edits ?? []), { at, kind, before: before.slice(0, 3000), after: after.slice(0, 3000), learned: false }].slice(-30);
 }
 
+/** How long a person can undo a decision; the message waits that long before it's sent. */
+export const undoMs = () => Number(process.env.NABLOKI_UNDO_MS ?? 10_000);
+
+/** The collaborations an action changes, so they can be put back as they were. */
+export function dealsTouched(r: Run, a: OutreachAction): string[] {
+  if ("dealId" in a && a.dealId) return [a.dealId];
+  if ("messageId" in a) {
+    const d = r.outreach?.deals.find((x) => x.messages.some((m) => m.id === a.messageId));
+    return d ? [d.id] : [];
+  }
+  return [];
+}
+
+type UndoRecord = { runId: string; at: string; by: string; deals: Record<string, Deal> };
+
+/** Remembers the collaborations as they were before a person's decision. Returns the token for "Undo". */
+export async function rememberForUndo(run: Run, dealIds: string[], by: string) {
+  const deals = Object.fromEntries((run.outreach?.deals ?? []).filter((d) => dealIds.includes(d.id)).map((d) => [d.id, structuredClone(d)]));
+  if (!Object.keys(deals).length) return null;
+  const token = randomUUID();
+  await kvSet<UndoRecord>("undo", token, { runId: run.id, at: new Date().toISOString(), by, deals });
+  return token;
+}
+
+/**
+ * "Undo": puts the collaborations back as they were, unless something already left in the
+ * meantime (a sent email can't be unsent). Only the person who decided can undo, within the window.
+ */
+export async function undoDecision(runId: string, token: string, by: string): Promise<{ restored: number; tooLate: number }> {
+  const rec = await kvGet<UndoRecord>("undo", token);
+  if (!rec || rec.runId !== runId || rec.by !== by) throw new ActionError("not_found");
+  if (Date.now() - Date.parse(rec.at) > undoMs() + 5_000) throw new ActionError("too_late");
+  await kvDelete("undo", token);
+  let restored = 0;
+  let tooLate = 0;
+  await updateRun(runId, (r) => {
+    const o = r.outreach;
+    if (!o) return;
+    for (const [dealId, before] of Object.entries(rec.deals)) {
+      const i = o.deals.findIndex((d) => d.id === dealId);
+      if (i < 0) continue;
+      const sentBefore = new Set(before.messages.filter((m) => m.status === "sent").map((m) => m.id));
+      if (o.deals[i].messages.some((m) => m.status === "sent" && !sentBefore.has(m.id))) {
+        tooLate++;
+        continue;
+      }
+      o.deals[i] = before;
+      restored++;
+      push(o, { kind: "person_action", dealId, detail: "undo", by });
+    }
+  });
+  return { restored, tooLate };
+}
+
 const pending = (m: Message) => m.status === "scheduled" || m.status === "awaiting_approval";
 
 /** Applies a person's action. `actor` (their email) goes into the deal's history. */
@@ -73,6 +128,9 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
           if (m.direction === "out" && (m.status === "scheduled" || m.status === "awaiting_approval") && before.get(m.id) !== `${m.status}|${m.body}`) {
             m.approvedBy = actor ?? "person";
             delete m.heldFor;
+            // A short pause before a person's message leaves, so "Undo" can still stop it.
+            const grace = Date.now() + undoMs();
+            if (actor && m.status === "scheduled" && (!m.sendAt || Date.parse(m.sendAt) < grace)) m.sendAt = new Date(grace).toISOString();
           }
         }
       }

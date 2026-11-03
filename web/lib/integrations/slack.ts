@@ -83,7 +83,7 @@ function decisionBlocks(run: Pick<Run, "id" | "locale">, d: Decision, open: Bloc
   const pl = run.locale === "pl";
   const preview = d.body ? (d.body.length > 600 ? `${d.body.slice(0, 600)}…` : d.body) : "";
   const lines = [
-    `*${escape(d.title)}*`,
+    `*${escape(d.summary)}*`,
     ...d.flags.map((f) => `:warning: ${escape(f)}`),
     ...(d.recommendation ? [`_${pl ? "Agent poleca" : "The agent recommends"}:_ ${escape(d.recommendation.text)}`] : []),
     ...d.facts.slice(0, 4).map((f) => `${f.warn ? ":warning: " : ""}${escape(f.label)}: *${escape(f.value)}*`),
@@ -123,7 +123,7 @@ export function slackBlocks(run: Pick<Run, "id" | "locale">, title: string, item
   const shown = items.slice(0, 12);
   for (const item of shown) {
     // A morning digest spans campaigns: each decision knows its own campaign.
-    const open = { type: "button", text: plain(pl ? "Otwórz" : "Open"), url: appUrl(item.decision?.href ?? (item.dealId ? `/app/${run.id}?tab=deals&deal=${item.dealId}` : `/app/${run.id}`)), action_id: "nabloki_open" };
+    const open = { type: "button", text: plain(pl ? "Otwórz" : "Open"), url: appUrl(item.decision ? `/app/inbox?d=${encodeURIComponent(item.decision.key)}` : (item.dealId ? `/app/${run.id}?tab=deals&deal=${item.dealId}` : `/app/${run.id}`)), action_id: "nabloki_open" };
     if (item.decision && SLACK_KINDS.includes(item.decision.kind) && item.decision.options.length) {
       blocks.push(...decisionBlocks(run, item.decision, open));
     } else if (item.approve) {

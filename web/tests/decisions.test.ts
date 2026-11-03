@@ -130,7 +130,7 @@ describe("packs", () => {
     expect(firsts).toHaveLength(3);
     const [a, b, unchecked] = firsts;
     const result = await approveBatch(runId, "start", [a.key, b.key], "boss@agency.pl");
-    expect(result).toEqual({ done: [a.key, b.key], skipped: [] });
+    expect(result).toMatchObject({ done: [a.key, b.key], skipped: [] });
 
     const run = (await getRun(runId))!;
     const status = (d: Decision) => run.outreach!.deals.find((x) => x.id === d.dealId)!.messages[0].status;
@@ -150,8 +150,8 @@ describe("packs", () => {
     expect(fresh.find((d) => d.key === b.key)!.batch).toBeNull();
     // A forged request with a held message, an unknown key and a key from another pack.
     const result = await approveBatch(runId, "start", [b.key, "msg:nope", a.key], "boss@agency.pl");
-    expect(result).toEqual({ done: [a.key], skipped: [b.key, "msg:nope"] });
-    expect(await approveBatch(runId, "contracts", [a.key], "boss@agency.pl")).toEqual({ done: [], skipped: [a.key] });
+    expect(result).toMatchObject({ done: [a.key], skipped: [b.key, "msg:nope"] });
+    expect(await approveBatch(runId, "contracts", [a.key], "boss@agency.pl")).toMatchObject({ done: [], skipped: [a.key] });
   });
 });
 
@@ -370,7 +370,7 @@ describe("when people hear about decisions", () => {
   it("what blocks a creator is announced right away; anything waiting over a day gets one reminder", async () => {
     const { runId } = await campaign("auto", 6);
     await until(runId, (d) => d.some((x) => x.kind === "agreement"));
-    const announced = sent.filter((t) => t.includes("Twórca przyjął warunki"));
+    const announced = sent.filter((t) => t.includes("zgadza się"));
     expect(announced.length).toBeGreaterThanOrEqual(1);
     const before = sent.length;
     await updateRun(runId, (r) => {
@@ -383,4 +383,50 @@ describe("when people hear about decisions", () => {
     await tick(runId);
     expect(sent.slice(before).filter((t) => t.includes("czeka ponad dobę"))).toHaveLength(1);
   }, 20000);
+});
+
+describe("simple and quick", () => {
+  it("every decision has one sentence first and a recommended option", async () => {
+    const { runId } = await campaign("approve", 2);
+    const { mainOption } = await import("@/lib/decisions");
+    for (const d of await decisions(runId)) {
+      expect(d.summary.length).toBeGreaterThan(10);
+      expect(mainOption(d)?.id).toBe("approve");
+    }
+    expect((await decisions(runId))[0].summary).toMatch(/^Pierwszy mail do /);
+  });
+
+  it("undo: a person's message waits a few seconds; undo puts everything back; once sent it's too late", async () => {
+    process.env.NABLOKI_UNDO_MS = "10000";
+    try {
+      const { undoDecision, rememberForUndo } = await import("@/lib/outreach/actions");
+      const { runId } = await campaign("approve", 1);
+      const run = (await getRun(runId))!;
+      const deal = run.outreach!.deals[0];
+      const token = (await rememberForUndo(run, [deal.id], "boss@agency.pl"))!;
+      await applyAction(runId, { action: "approve", messageId: deal.messages[0].id }, "boss@agency.pl");
+      let m = (await getRun(runId))!.outreach!.deals[0].messages[0];
+      expect(m.status).toBe("scheduled");
+      expect(Date.parse(m.sendAt!)).toBeGreaterThan(Date.now() + 8000);
+      await tick(runId);
+      expect((await getRun(runId))!.outreach!.deals[0].messages[0].status).toBe("scheduled");
+
+      // Someone else can't undo it; the person who decided can.
+      await expect(undoDecision(runId, token, "other@agency.pl")).rejects.toThrow("not_found");
+      expect(await undoDecision(runId, token, "boss@agency.pl")).toEqual({ restored: 1, tooLate: 0 });
+      m = (await getRun(runId))!.outreach!.deals[0].messages[0];
+      expect(m.status).toBe("awaiting_approval");
+      expect(m.approvedBy).toBeUndefined();
+
+      // Once the email went out, undo doesn't pretend otherwise.
+      const again = (await rememberForUndo((await getRun(runId))!, [deal.id], "boss@agency.pl"))!;
+      await applyAction(runId, { action: "approve", messageId: m.id }, "boss@agency.pl");
+      await updateRun(runId, (r) => (r.outreach!.deals[0].messages[0].sendAt = new Date(Date.now() - 1000).toISOString()));
+      await tick(runId);
+      expect((await getRun(runId))!.outreach!.deals[0].messages[0].status).toBe("sent");
+      expect(await undoDecision(runId, again, "boss@agency.pl")).toEqual({ restored: 0, tooLate: 1 });
+    } finally {
+      process.env.NABLOKI_UNDO_MS = "0";
+    }
+  });
 });

@@ -697,7 +697,8 @@
           "clear_task": "zamknął(ęła) zadanie",
           "mark_paid": "oznaczył(a) jako opłacone",
           "assign": "zmienił(a) opiekuna",
-          "note": "dodał(a) notatkę"
+          "note": "dodał(a) notatkę",
+          "undo": "cofnięcie decyzji"
         },
         "inPack": "(w pakiecie: {pack})",
         "packs": {
@@ -1742,7 +1743,10 @@
       "open": "Otwórz",
       "approved": "Zatwierdzone, wiadomość zaraz wyjdzie",
       "cancelled": "Wiadomość nie zostanie wysłana",
-      "error": "Nie udało się. Odśwież i spróbuj ponownie."
+      "error": "Nie udało się. Odśwież i spróbuj ponownie.",
+      "waiting": "{n, plural, one {# sprawa czeka} few {# sprawy czekają} other {# spraw czeka}} na Ciebie",
+      "minutes": "ok. {n} min",
+      "start": "Zacznij"
     }
   },
   "share": {
@@ -2190,10 +2194,30 @@
         "title": "Umowy bez zmian warunków",
         "what": "Umowy wypełnione z Twojego szablonu: kontrola nie znalazła zmian w treści, pustych pól ani innej kwoty niż uzgodniona.",
         "effects": "Każda zaznaczona umowa wyjdzie do swojego twórcy z linkiem do panelu; twórca akceptuje ją odpowiedzią „AKCEPTUJĘ” albo w panelu."
-      }
+      },
+      "doubt": "Do sprawdzenia:"
     },
     "editingFor": "Poprawiasz tekst opcji: {label}",
     "editThis": "Popraw ten tekst",
-    "remember": "Zapamiętaj tę odpowiedź na takie same pytania w tej kampanii"
+    "remember": "Zapamiętaj tę odpowiedź na takie same pytania w tej kampanii",
+    "others": "Inne opcje ({n})",
+    "details": "Szczegóły",
+    "hideDetails": "Zwiń szczegóły",
+    "undo": {
+      "action": "Cofnij",
+      "left": "{s} s",
+      "undone": "Cofnięto: nic nie zostało wysłane",
+      "tooLate": "Za późno: wiadomość już wyszła"
+    },
+    "queue": {
+      "progress": "{done} z {total}",
+      "minutes": "zostało ok. {n} min",
+      "skip": "Pomiń →",
+      "list": "Lista",
+      "failed": "Nie udało się: {label}. Sprawa wróciła na listę.",
+      "allDone": "Gotowe: załatwione sprawy: {n}. Agent pracuje dalej.",
+      "back": "Wróć do listy",
+      "keys": "Skróty: Enter = polecana decyzja · N = nie · O = inne opcje · S = szczegóły · → = pomiń · Esc = lista"
+    }
   }
 }

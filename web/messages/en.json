@@ -697,7 +697,8 @@
           "clear_task": "closed a task",
           "mark_paid": "marked as paid",
           "assign": "changed the owner",
-          "note": "added a note"
+          "note": "added a note",
+          "undo": "undid a decision"
         },
         "inPack": "(in a pack: {pack})",
         "packs": {
@@ -1742,7 +1743,10 @@
       "open": "Open",
       "approved": "Approved, the message goes out shortly",
       "cancelled": "The message won't be sent",
-      "error": "That didn't work. Refresh and try again."
+      "error": "That didn't work. Refresh and try again.",
+      "waiting": "{n, plural, one {# item waits} other {# items wait}} for you",
+      "minutes": "about {n} min",
+      "start": "Start"
     }
   },
   "share": {
@@ -2190,10 +2194,30 @@
         "title": "Agreements with unchanged terms",
         "what": "Agreements filled from your template: the check found no changed text, no empty fields and no amount other than the agreed one.",
         "effects": "Each checked agreement goes to its creator with a link to their hub; they accept by replying \"I ACCEPT\" or in the hub."
-      }
+      },
+      "doubt": "To check:"
     },
     "editingFor": "Editing the text of: {label}",
     "editThis": "Edit this text",
-    "remember": "Remember this answer for the same questions in this campaign"
+    "remember": "Remember this answer for the same questions in this campaign",
+    "others": "Other options ({n})",
+    "details": "Details",
+    "hideDetails": "Hide details",
+    "undo": {
+      "action": "Undo",
+      "left": "{s} s",
+      "undone": "Undone: nothing was sent",
+      "tooLate": "Too late: the message already went out"
+    },
+    "queue": {
+      "progress": "{done} of {total}",
+      "minutes": "about {n} min left",
+      "skip": "Skip →",
+      "list": "List",
+      "failed": "Didn't work: {label}. The item is back on the list.",
+      "allDone": "Done: {n} handled. The agent keeps working.",
+      "back": "Back to the list",
+      "keys": "Keys: Enter = recommended · N = no · O = other options · S = details · → = skip · Esc = list"
+    }
   }
 }

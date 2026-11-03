@@ -2,13 +2,14 @@ import { after } from "next/server";
 import { z } from "zod";
 import { listUsers } from "@/lib/auth";
 import { requireRun } from "@/lib/auth/access";
-import { ActionError, applyAction } from "@/lib/outreach/actions";
+import { ActionError, applyAction, dealsTouched, rememberForUndo } from "@/lib/outreach/actions";
 import { clientApprovalRequired } from "@/lib/production/clientReview";
 import { tick } from "@/lib/outreach/runner";
 import { prepareRound } from "@/lib/agent/pipeline";
 import { outreachSettingsSchema } from "@/lib/outreach/schemas";
 
 const id = z.string().min(1).max(64);
+const UNDOABLE = new Set(["approve", "cancel", "send_now", "resolve", "approve_contract", "mark_shipped", "approve_content", "request_changes", "clear_task", "mark_paid", "stop_deal"]);
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), messageId: id }),
   z.object({ action: z.literal("cancel"), messageId: id }),
@@ -62,6 +63,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
       if (!members.includes(parsed.data.assignee)) return Response.json({ error: "not_a_member" }, { status: 400 });
     }
     const clientApproval = parsed.data.action === "approve_content" && (await clientApprovalRequired(access.run));
+    // Decisions can be undone for a few seconds: remember the collaboration as it was.
+    const undo = UNDOABLE.has(parsed.data.action) ? await rememberForUndo(access.run, dealsTouched(access.run, parsed.data), access.user.email) : null;
     const run = await applyAction(runId, parsed.data, access.user.email, { clientApproval });
     // Approvals and "send now" should go out without waiting for the next timer.
     after(() => tick(runId));
@@ -77,7 +80,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
         }
       });
     }
-    return Response.json(run);
+    return Response.json(run, undo ? { headers: { "X-Undo-Token": undo } } : undefined);
   } catch (err) {
     if (err instanceof ActionError) return Response.json({ error: err.message }, { status: 409 });
     if (err instanceof Error && err.message.includes("not found")) return Response.json({ error: "not_found" }, { status: 404 });

@@ -2,7 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { DecisionList } from "@/components/decisions/DecisionList";
+import { useSearchParams } from "next/navigation";
+import { DecisionList, DecisionQueue } from "@/components/decisions/DecisionList";
+import { buttonClass } from "@/components/ui/Button";
+import { estimateMinutes } from "@/lib/decisions";
 import type { DecisionItem } from "@/components/decisions/DecisionView";
 import { CheckIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
@@ -31,6 +34,8 @@ export function InboxRoom() {
     };
   }, [load]);
 
+  const params = useSearchParams();
+  const [queue, setQueue] = useState(() => params.get("start") === "1" || Boolean(params.get("d")));
   const refresh = async () => {
     await Promise.all([load(), reload()]);
   };
@@ -41,7 +46,7 @@ export function InboxRoom() {
       <header>
         <p className="eyebrow">{t("eyebrow")}</p>
         <h1 className="display mt-3 text-[clamp(34px,5vw,56px)]">{t("title")}</h1>
-        <p className="mt-2 max-w-2xl text-muted">{t("subtitle")}</p>
+        {queue ? null : <p className="mt-2 max-w-2xl text-muted">{t("subtitle")}</p>}
       </header>
 
       {items === null ? (
@@ -52,7 +57,23 @@ export function InboxRoom() {
           {t("empty")}
         </p>
       ) : (
-        <DecisionList items={brand ? items.map((i) => ({ ...i, client: null })) : items} onDone={refresh} />
+        <>
+          {queue ? null : (
+            <div className="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <p className="font-medium">
+                {t("waiting", { n: items.length })} <span className="text-subtle">· {t("minutes", { n: estimateMinutes(items) })}</span>
+              </p>
+              <button type="button" onClick={() => setQueue(true)} className={buttonClass("primary", "h-11 px-6 text-sm")}>
+                {t("start")}
+              </button>
+            </div>
+          )}
+          {queue ? (
+            <DecisionQueue items={brand ? items.map((i) => ({ ...i, client: null })) : items} onDone={refresh} startKey={params.get("d")} onExit={() => setQueue(false)} />
+          ) : (
+            <DecisionList items={brand ? items.map((i) => ({ ...i, client: null })) : items} onDone={refresh} />
+          )}
+        </>
       )}
     </div>
   );
