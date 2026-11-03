@@ -123,6 +123,84 @@ function HabitsSection() {
   );
 }
 
+/** Sign-ups, bookings and installs from creators' links: the key for the brand's site, and a paste box. */
+function ConversionsSection() {
+  const t = useTranslations("agency.team.conversions");
+  const toast = useToast();
+  const { role } = useAgency();
+  const [key, setKey] = useState<string | null>(null);
+  const [csv, setCsv] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(false);
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const load = () =>
+    fetch("/api/conversions/key", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { key: string } | null) => d && setKey(d.key))
+      .catch(() => {});
+  async function rotate() {
+    if (!window.confirm(t("rotateConfirm"))) return;
+    const res = await fetch("/api/conversions/key", { method: "POST" }).catch(() => null);
+    if (res?.ok) setKey(((await res.json()) as { key: string }).key);
+  }
+  async function importCsv(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const res = await fetch("/api/conversions/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csv }) }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) return toast(t("error"), "error");
+    const r = (await res.json()) as { added: number; unknown: number; duplicate: number };
+    toast(t("imported", { added: r.added, unknown: r.unknown, duplicate: r.duplicate }));
+    if (r.added) setCsv("");
+  }
+  const example = `curl -X POST ${origin}/api/conversions \\\n  -H "Authorization: Bearer ${key ?? "…"}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"ref":"<nbk>","type":"signup","id":"<your-id>"}'`;
+  return (
+    <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="conversions-title">
+      <div>
+        <h2 id="conversions-title" className="text-lg font-semibold tracking-tight">
+          {t("title")}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t("hint")}</p>
+      </div>
+      <div className="flex flex-col gap-2 rounded-2xl border border-line p-4">
+        <p className="text-sm font-medium">{t("siteTitle")}</p>
+        <p className="text-sm text-muted">{t("siteHint")}</p>
+        {shown && key ? (
+          <>
+            <pre className="overflow-x-auto whitespace-pre rounded-xl bg-bg/60 p-3 font-mono text-xs">{example}</pre>
+            {role === "owner" ? (
+              <button type="button" onClick={rotate} className="self-start text-xs text-coral underline-offset-4 hover:underline">
+                {t("rotate")}
+              </button>
+            ) : null}
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setShown(true);
+              if (!key) load();
+            }}
+            className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}
+          >
+            {t("show")}
+          </button>
+        )}
+      </div>
+      <form onSubmit={importCsv} className="flex flex-col gap-2 rounded-2xl border border-line p-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium">{t("csvTitle")}</span>
+          <span className="text-sm text-muted">{t("csvHint")}</span>
+          <textarea className={`${fieldClass} py-2.5 font-mono text-sm`} rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"k3x9p2a,signup\nk3x9p2a,booking,120"} />
+        </label>
+        <button type="submit" disabled={busy || !csv.trim()} className={buttonClass("primary", "self-start disabled:opacity-60")}>
+          {t("import")}
+        </button>
+      </form>
+    </section>
+  );
+}
+
 function DangerZone() {
   const t = useTranslations("agency.team.danger");
   const locale = useLocale();
@@ -211,6 +289,7 @@ export function TeamRoom() {
 
       <Integrations clientId={null} />
 
+      <ConversionsSection />
       <HabitsSection />
 
       {role === "owner" ? <DangerZone /> : null}

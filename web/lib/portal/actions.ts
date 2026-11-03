@@ -2,6 +2,7 @@
 // collaboration is, recorded in the conversation for the agency, and then handled
 // by the same producer logic as an email, minus the guessing.
 import { z } from "zod";
+import { freeSlots, slotLabel } from "../rewards";
 import { kvGet, kvSet } from "../kv";
 import { newMessage, now, withDeal } from "../outreach/state";
 import type { Deal } from "../outreach/schemas";
@@ -15,6 +16,7 @@ const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg"] as const;
 
 export const portalActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("details"), address: z.string().trim().min(5).max(500), postingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null) }),
+  z.object({ type: z.literal("book"), slot: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/) }),
   z.object({ type: z.literal("accept_contract"), confirm: z.literal(true) }),
   z.object({ type: z.literal("draft"), text: z.string().trim().min(3).max(5000) }),
   z.object({ type: z.literal("published"), url: z.string().trim().url().max(500).refine((u) => /^https?:\/\//.test(u), "http(s) only") }),
@@ -35,6 +37,7 @@ export class PortalError extends Error {}
 const reply = (patch: Partial<ProductionReply> & Pick<ProductionReply, "kind">): ProductionReply => ({
   address: null,
   postingDate: null,
+  visitSlot: null,
   submission: null,
   publishedUrl: null,
   stats: null,
@@ -50,6 +53,8 @@ function check(deal: Deal, a: PortalAction) {
   switch (a.type) {
     case "details":
       return p.shipping.status === "waiting_address" ? null : "address_locked";
+    case "book":
+      return p.contract ? "booking_locked" : null;
     case "accept_contract":
       return p.contract?.status === "sent" ? null : "no_contract";
     case "draft": {
@@ -74,6 +79,8 @@ function summary(a: PortalAction, pl: boolean) {
   switch (a.type) {
     case "details":
       return `${pl ? "Adres do wysyłki" : "Shipping address"}:\n${a.address}${a.postingDate ? `\n${pl ? "Preferowana data publikacji" : "Preferred posting date"}: ${a.postingDate}` : ""}`;
+    case "book":
+      return `${pl ? "Wybrany termin wizyty" : "Chosen visit time"}: ${slotLabel(a.slot, pl ? "pl" : "en")} (${a.slot})`;
     case "accept_contract":
       return pl ? "Akceptuję umowę." : "I accept the agreement.";
     case "draft":
@@ -97,6 +104,8 @@ export async function portalAction(record: PortalRecord, a: PortalAction) {
   if (!run || !deal) throw new PortalError("not_found");
   const blocked = check(deal, a);
   if (blocked) throw new PortalError(blocked);
+  // Only a time we offered and nobody else took.
+  if (a.type === "book" && !freeSlots(run.outreach!.settings, run.outreach!.deals, deal.id).includes(a.slot)) throw new PortalError("slot_taken");
 
   let file: { name: string; type: string; size: number; at: string } | null = null;
   if (a.type === "invoice" && a.file) {
@@ -116,6 +125,9 @@ export async function portalAction(record: PortalRecord, a: PortalAction) {
   switch (a.type) {
     case "details":
       await applyProductionReply(run.id, deal.id, reply({ kind: "details", address: a.address, postingDate: a.postingDate }), text);
+      break;
+    case "book":
+      await applyProductionReply(run.id, deal.id, reply({ kind: "details", visitSlot: a.slot }), text);
       break;
     case "accept_contract":
       await applyProductionReply(run.id, deal.id, reply({ kind: "contract_accepted" }), text);

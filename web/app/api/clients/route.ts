@@ -28,11 +28,15 @@ export async function GET(request: Request) {
   );
 }
 
-const schema = z.object({
-  name: z.string().trim().min(1).max(120),
-  url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url"),
-  brief: z.string().trim().max(4000).default(""),
-});
+// A link to the site, a social profile or a marketplace shop; a business without any link
+// describes itself in the brief instead.
+const schema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    url: z.union([z.literal(""), z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url")]).default(""),
+    brief: z.string().trim().max(4000).default(""),
+  })
+  .refine((v) => v.url || v.brief.length >= 20, "url_or_description");
 
 export async function POST(request: Request) {
   const ws = await requireWorkspace(request);

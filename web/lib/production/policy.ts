@@ -3,7 +3,7 @@ import type { BrandProfile } from "../agent/schemas";
 import type { ContentReviewResult, ProductionSettings } from "./schemas";
 import { disclosureFor } from "../markets";
 
-export function defaultProductionSettings(input: { brand: BrandProfile; locale: "pl" | "en" }): ProductionSettings {
+export function defaultProductionSettings(input: { brand: BrandProfile; locale: "pl" | "en"; reward?: string }): ProductionSettings {
   const pl = input.locale === "pl";
   return {
     contractTemplate: pl
@@ -27,7 +27,8 @@ Parties: {{brand}} ("Brand") and {{creator}} ("Creator"), contact: {{email}}.
 4. The content will be clearly labelled as an advertisement as required by law and platform rules ({{disclosure}}).
 5. The Creator grants the Brand the right to share the publication on the Brand's channels for 6 months.
 6. This agreement is concluded when the Creator replies "I ACCEPT" to the message containing it.`,
-    discountPercent: 15,
+    // A discount code sells products online; a visit, access or event doesn't need one by default.
+    discountPercent: !input.reward || input.reward === "product" ? 15 : 0,
     productsText: input.brand.products.slice(0, 3).join(", "),
     shopifyVariantIds: [],
     draftDays: 10,

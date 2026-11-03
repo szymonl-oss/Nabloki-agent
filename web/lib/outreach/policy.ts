@@ -1,5 +1,6 @@
 // The rules the agent can't talk its way around: limits, autonomy, opt-outs and
 // the legal footer are enforced here in code, not in the prompt.
+import { suggestedFor } from "../rewards";
 import { moneyIn, ownText } from "./guard";
 import { convert, homeCountry, marketOf, roundMoney, type EmailLaw } from "../markets";
 import type { BrandProfile } from "../agent/schemas";
@@ -25,6 +26,8 @@ export function defaultSettings(input: { brand: BrandProfile; currency: string; 
     signature: "",
     offer: "mixed",
     offerNotes: "",
+    // The agent's guess from what the business is (a parcel, a visit, access…); the person confirms it.
+    ...suggestedFor({ businessType: input.brand.businessType ?? "physical_product" }),
     currency: input.currency,
     rateLimits: {
       nano: round(BASE_LIMITS_PLN.nano),

@@ -158,12 +158,13 @@ export const claudeEngine: Engine = {
         description: "Submit the finished brand profile.",
         schema: brandProfileSchema,
       },
-      prompt: `Analyse the brand behind ${url}.
-
-1. Fetch the page and up to 5 key subpages (products, about, pricing, reviews).
+      prompt: `${url ? `Analyse the brand behind ${url}.` : "Analyse the business described in the brief below (it has no website)."}
+${url && /instagram\.com|tiktok\.com|facebook\.com|allegro\.|amazon\.|etsy\.com|ebay\.|youtube\.com/i.test(url) ? "The link is a social profile or a marketplace shop, not the brand's own site: read it, then search the web for the business by name.\n" : ""}
+1. ${url ? "Fetch the page and up to 5 key subpages (products, about, pricing, reviews)." : "Search the web for the business by the name and details in the brief."}
 2. Search for the brand's own social media profiles.
 3. Identify 3-5 direct competitors in the same market and any creator collaborations they ran.
 4. Work out the target audience, price segment, tone of voice, look and feel, and main market and language.
+5. Decide what kind of business it is (businessType): it ships goods, customers come in (restaurant, salon, hotel, clinic, gym), digital (app, software, online service), events, or other.
 ${brief ? `\nBrief from the brand (trust it over your own assumptions):\n${brief}\n` : ""}
 Then call submit_brand_profile.`,
     });

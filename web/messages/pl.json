@@ -508,7 +508,8 @@
         "generic": "Nie udało się zacząć rozmów. Spróbuj ponownie.",
         "read_only": "Konto jest w trybie tylko do odczytu, więc agent nie wyśle nowych wiadomości.",
         "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce.",
-        "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej."
+        "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej.",
+        "slots_missing": "Dodaj w pytaniu 2 co najmniej jeden przyszły termin wizyty, żeby twórcy mieli z czego wybrać."
       },
       "typicalAgency": "Typowo u Was: {amount}",
       "typicalMarket": "Rynek: ok. {amount}",
@@ -558,7 +559,42 @@
         "when": "np. publikacja między 10 a 20 listopada",
         "how": "np. kod rabatowy 15% ważny 30 dni",
         "where": "np. sklep.pl/kampania"
-      }
+      },
+      "rewardQ": "Co dostaje twórca (poza ewentualnym wynagrodzeniem)?",
+      "rewards": {
+        "product": "Produkt w paczce",
+        "visit": "Wizytę (np. kolacja, zabieg, nocleg)",
+        "digital": "Dostęp (aplikacja, konto)",
+        "event": "Zaproszenie na wydarzenie",
+        "cash": "Tylko wynagrodzenie"
+      },
+      "rewardHints": {
+        "product": "Agent poprosi o adres i przygotuje wysyłkę.",
+        "visit": "Agent zaproponuje twórcy terminy poniżej, a twórca wybierze jeden w swoim panelu. Bez paczki.",
+        "digital": "Każdy twórca dostanie jeden kod albo link z listy poniżej, razem z briefem. Bez paczki.",
+        "event": "Agent zaprosi twórcę na wydarzenie i poda, gdzie i kiedy. Bez paczki.",
+        "cash": "Bez paczki i bez wizyty: tylko publikacja za wynagrodzenie."
+      },
+      "wherePlaceholder": "np. ul. Długa 5, Kraków",
+      "slots": "Terminy do wyboru dla twórców",
+      "addSlot": "Dodaj termin",
+      "removeSlot": "Usuń termin",
+      "slotsMissing": "Dodaj co najmniej jeden termin, żeby twórcy mieli z czego wybrać.",
+      "accessCodes": "Kody albo linki dostępu (jeden w wierszu)",
+      "accessCodesHint": "Na liście: {n}. Każdy twórca dostaje inny.",
+      "goalQ": "Co jest dla Ciebie sukcesem?",
+      "goals": {
+        "sales": "Sprzedaż",
+        "signups": "Zapisy, rezerwacje, pobrania",
+        "reach": "Zasięg (ile osób zobaczy)"
+      },
+      "goalHints": {
+        "sales": "Liczymy sprzedaż z kodów rabatowych i linków twórców.",
+        "signups": "Każdy twórca dostaje własny link, więc widać, ile zapisów przyszło od kogo. Jak przekazać zapisy do Nabloki: Ustawienia → „Zapisy od twórców”.",
+        "reach": "Liczymy wyświetlenia i koszt dotarcia do 1000 osób."
+      },
+      "landingUrl": "Dokąd prowadzą linki twórców",
+      "landingUrlHint": "Strona zapisu, rezerwacji albo aplikacji w sklepie. Puste: Twoja strona główna."
     },
     "board": {
       "working": "Agent pracuje",
@@ -711,7 +747,9 @@
           "client_changes": "Klient prosi o poprawki: {detail}",
           "shipping_quoted": "Paczka gotowa do nadania: {detail}",
           "ship_failed": "Nie udało się nadać paczki: {detail}",
-          "delivered": "Paczka doręczona: {detail}"
+          "delivered": "Paczka doręczona: {detail}",
+          "visit_booked": "Wybrany termin wizyty: {detail}",
+          "access_sent": "Wysłano dostęp: {detail}"
         }
       },
       "team": {
@@ -761,7 +799,8 @@
         "shipping": "Produkt",
         "brief": "Brief",
         "content": "Treść",
-        "published": "Publikacja"
+        "published": "Publikacja",
+        "visit": "Termin wizyty"
       },
       "discount": "Kod rabatowy",
       "order": "Zamówienie",
@@ -774,7 +813,8 @@
         "manual": "Do wysłania ręcznie",
         "shipped": "Wysłane",
         "quoted": "Gotowa do nadania",
-        "approved": "Nadajemy…"
+        "approved": "Nadajemy…",
+        "not_needed": "Bez wysyłki"
       },
       "submission": "Szkic od twórcy",
       "issues": "Uwagi",
@@ -878,7 +918,11 @@
         "error": "Nie udało się pobrać linku"
       },
       "delivered": "Doręczone",
-      "label": "Etykieta do wydruku"
+      "label": "Etykieta do wydruku",
+      "visitAt": "Wizyta",
+      "access": "Dostęp",
+      "link": "Link twórcy",
+      "linkStats": "{clicks} kliknięć · {conversions} zapisów"
     }
   },
   "results": {
@@ -892,7 +936,11 @@
       "orders": "Zamówienia z kodów",
       "revenue": "Przychód",
       "cpa": "Koszt zamówienia",
-      "roas": "Zwrot z wydatków"
+      "roas": "Zwrot z wydatków",
+      "clicks": "Kliknięcia w linki",
+      "conversions": "Zapisy i rezerwacje",
+      "costPerConversion": "Koszt jednego zapisu",
+      "cpm": "Koszt 1000 wyświetleń"
     },
     "table": {
       "creator": "Twórca",
@@ -904,7 +952,10 @@
       "cpm": "Koszt 1000 wyświetleń",
       "cpa": "CPA",
       "roas": "Zwrot z wydatków",
-      "label": "Ocena"
+      "label": "Ocena",
+      "clicks": "Kliknięcia",
+      "conversions": "Zapisy",
+      "costPerConversion": "Koszt zapisu"
     },
     "empty": "Wyniki pojawią się po pierwszych publikacjach.",
     "summaryTitle": "Podsumowanie agenta",
@@ -1128,7 +1179,7 @@
       "subtitle": "Marka, dla której agencja prowadzi influencer marketing. Brief klienta trafi do każdej jego kampanii.",
       "name": "Nazwa klienta",
       "namePlaceholder": "np. Lumi Cosmetics",
-      "url": "Strona marki",
+      "url": "Strona albo profil marki",
       "urlPlaceholder": "lumicosmetics.pl",
       "brief": "Stały brief klienta (opcjonalnie)",
       "briefPlaceholder": "Wartości marki, czego unikać, ulubieni twórcy, budżety…",
@@ -1137,12 +1188,14 @@
       "saving": "Zapisuję…",
       "cancel": "Anuluj",
       "errors": {
-        "required": "Podaj nazwę i adres strony.",
+        "required": "Podaj nazwę i link albo krótki opis firmy (co najmniej 20 znaków).",
         "url": "Podaj poprawny, publiczny adres strony.",
         "generic": "Nie udało się zapisać klienta.",
         "plan_limit": "Twój plan nie pozwala na więcej klientów. Zmień plan w „Plan i płatności”.",
         "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować."
-      }
+      },
+      "urlHint": "Strona internetowa, profil na Instagramie lub TikToku, sklep na Allegro, Amazonie albo Etsy. Nie masz żadnego? Zostaw puste i opisz firmę niżej.",
+      "briefNoSite": "Bez linku agent pozna firmę z opisu: co robicie, dla kogo, gdzie (miasto, kraj)."
     },
     "prompt": {
       "label": "Nowa kampania dla {client}",
@@ -1233,6 +1286,20 @@
         "noUsual": "za mało decyzji ({n} z 5), brak nawyku",
         "reset": "Wyzeruj",
         "empty": "Jeszcze nic. Nawyki pojawią się po kilku decyzjach."
+      },
+      "conversions": {
+        "title": "Zapisy od twórców",
+        "hint": "Każdy twórca dostaje własny link. Kliknięcia liczymy sami. Zapisy, rezerwacje albo pobrania przekaż na jeden z dwóch sposobów, a raport pokaże, ile przyszło od kogo.",
+        "siteTitle": "Automatycznie, z Twojej strony",
+        "siteHint": "Link twórcy dopisuje do adresu parametr nbk. Gdy ktoś się zapisze, Twoja strona (albo osoba od strony) wysyła do Nabloki krótką wiadomość z tym kodem, jak w przykładzie poniżej. Klucz jest tajny.",
+        "show": "Pokaż instrukcję i klucz",
+        "rotate": "Wygeneruj nowy klucz (stary przestanie działać)",
+        "rotateConfirm": "Wygenerować nowy klucz? Strona używająca starego przestanie przekazywać zapisy.",
+        "csvTitle": "Ręcznie, wklejając listę",
+        "csvHint": "Z arkusza albo eksportu: w każdym wierszu kod twórcy (nbk), rodzaj (signup, booking, install, purchase) i opcjonalnie wartość.",
+        "import": "Dodaj zapisy",
+        "imported": "Dodano: {added} · nieznane kody: {unknown} · powtórzone: {duplicate}",
+        "error": "Nie udało się. Spróbuj ponownie."
       }
     },
     "workspace": {
@@ -2211,11 +2278,15 @@
       "accept": "Akceptuję umowę",
       "accepted": "Umowa zaakceptowana. Pokaż treść",
       "preparing": "Przygotowujemy umowę. Pojawi się tutaj i w mailu.",
-      "afterDetails": "Umowę przygotujemy, gdy podasz adres."
+      "afterDetails": "Umowę przygotujemy, gdy podasz adres.",
+      "afterVisit": "Umowę przygotujemy, gdy wybierzesz termin wizyty."
     },
     "brief": {
       "title": "Brief",
-      "later": "Brief pojawi się po akceptacji umowy."
+      "later": "Brief pojawi się po akceptacji umowy.",
+      "link": "Twój link",
+      "linkHint": "Wstaw go w bio, opis albo relację: tak widzimy, kto przyszedł od Ciebie.",
+      "access": "Twój dostęp"
     },
     "draft": {
       "title": "Szkic do akceptacji",
@@ -2281,10 +2352,24 @@
       "not_started": "Panel ruszy po uzgodnieniu współpracy.",
       "file_too_large": "Plik jest za duży (maks. 4 MB).",
       "invalid_input": "Sprawdź wpisane dane.",
-      "rate_limited": "Za dużo prób. Spróbuj za chwilę."
+      "rate_limited": "Za dużo prób. Spróbuj za chwilę.",
+      "slot_taken": "Ten termin jest już zajęty. Wybierz inny.",
+      "booking_locked": "Termin jest już w umowie. Napisz do nas, jeśli trzeba go zmienić."
     },
     "footer": "Ten link jest tylko dla Ciebie: nie przekazuj go dalej. Dane przetwarza {agency}.",
-    "privacy": "Polityka prywatności"
+    "privacy": "Polityka prywatności",
+    "visit": {
+      "title": "Termin wizyty",
+      "hint": "Wybierz termin, który Ci pasuje. Po wyborze przygotujemy umowę.",
+      "where": "Gdzie: {where}",
+      "pick": "Dostępne terminy",
+      "save": "Wybieram ten termin",
+      "change": "Zmień termin",
+      "none": "Wolne terminy się skończyły. Napisz do nas, a zaproponujemy nowe.",
+      "locked": "Termin jest już w umowie. W razie zmian napisz do nas."
+    },
+    "introVisit": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): termin wizyty, umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili.",
+    "introOther": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili."
   },
   "audiences": {
     "eyebrow": "Dla kogo",

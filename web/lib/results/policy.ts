@@ -1,4 +1,5 @@
 // All numbers in reports are computed here, in code. The model only narrates them.
+import { goalOf } from "../rewards";
 import type { Run } from "../agent/schemas";
 import type { Deal } from "../outreach/schemas";
 import type { CollaborationLabel, CreatorReport, Results, ResultSnapshot, RunReport } from "./schemas";
@@ -98,24 +99,37 @@ export function buildReport(run: Run): RunReport {
       cpm: m.views && cost ? (cost / m.views) * 1000 : null,
       cpa: m.orders && cost ? cost / m.orders : null,
       roas: m.revenue !== null && cost ? m.revenue / cost : null,
+      clicks: deal.tracking ? deal.tracking.clicks : null,
+      conversions: deal.tracking ? deal.tracking.conversions : null,
+      costPerConversion: deal.tracking?.conversions && cost ? cost / deal.tracking.conversions : null,
       label: r.rating?.label ?? null,
     });
   }
-  const sum = (k: "cost" | "views" | "orders" | "revenue") => creators.reduce((a, c) => a + (c[k] ?? 0), 0);
+  const sum = (k: "cost" | "views" | "orders" | "revenue" | "clicks" | "conversions") => creators.reduce((a, c) => a + (c[k] ?? 0), 0);
   const cost = sum("cost");
   const orders = sum("orders");
   const revenue = sum("revenue");
+  const views = sum("views");
+  const conversions = sum("conversions");
+  const goal = o ? goalOf(o.settings) : "sales";
+  // Best first, by what the campaign is measured on.
+  const score = (c: CreatorReport) => (goal === "signups" ? -(c.costPerConversion ?? Infinity) : goal === "reach" ? -(c.cpm ?? Infinity) : (c.roas ?? -1));
   return {
     currency,
-    creators: creators.sort((a, b) => (b.roas ?? -1) - (a.roas ?? -1)),
+    goal,
+    creators: creators.sort((a, b) => score(b) - score(a)),
     totals: {
       cost,
-      views: sum("views"),
+      views,
       orders,
       revenue,
       cpa: orders ? cost / orders : null,
       roas: cost ? revenue / cost : null,
       published: creators.length,
+      clicks: sum("clicks"),
+      conversions,
+      costPerConversion: conversions ? cost / conversions : null,
+      cpm: views && cost ? (cost / views) * 1000 : null,
     },
   };
 }

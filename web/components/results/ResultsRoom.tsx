@@ -62,14 +62,40 @@ export function ResultsRoom({ runId }: { runId: string }) {
   const compact = (n: number | null) => (n === null ? "—" : new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n));
   const ratio = (n: number | null) => (n === null ? "—" : `${n.toLocaleString(locale, { maximumFractionDigits: 1 })}×`);
 
-  const tiles: [string, string][] = [
-    [t("totals.cost"), money(report.totals.cost)],
-    [t("totals.views"), compact(report.totals.views || null)],
-    [t("totals.orders"), String(report.totals.orders)],
-    [t("totals.revenue"), money(report.totals.revenue)],
-    [t("totals.cpa"), money(report.totals.cpa)],
-    [t("totals.roas"), ratio(report.totals.roas)],
-  ];
+  // The numbers that matter for what the campaign is measured on.
+  const goal = report.goal ?? "sales";
+  const tiles: [string, string][] =
+    goal === "signups"
+      ? [
+          [t("totals.cost"), money(report.totals.cost)],
+          [t("totals.views"), compact(report.totals.views || null)],
+          [t("totals.clicks"), String(report.totals.clicks)],
+          [t("totals.conversions"), String(report.totals.conversions)],
+          [t("totals.costPerConversion"), money(report.totals.costPerConversion)],
+          [t("totals.cpm"), money(report.totals.cpm)],
+        ]
+      : goal === "reach"
+        ? [
+            [t("totals.cost"), money(report.totals.cost)],
+            [t("totals.views"), compact(report.totals.views || null)],
+            [t("totals.cpm"), money(report.totals.cpm)],
+            [t("totals.clicks"), String(report.totals.clicks)],
+          ]
+        : [
+            [t("totals.cost"), money(report.totals.cost)],
+            [t("totals.views"), compact(report.totals.views || null)],
+            [t("totals.orders"), String(report.totals.orders)],
+            [t("totals.revenue"), money(report.totals.revenue)],
+            [t("totals.cpa"), money(report.totals.cpa)],
+            [t("totals.roas"), ratio(report.totals.roas)],
+          ];
+  type Col = "creator" | "campaign" | "cost" | "views" | "orders" | "revenue" | "cpm" | "cpa" | "roas" | "clicks" | "conversions" | "costPerConversion" | "label";
+  const cols: Col[] =
+    goal === "signups"
+      ? ["creator", "campaign", "cost", "views", "clicks", "conversions", "costPerConversion", "label"]
+      : goal === "reach"
+        ? ["creator", "campaign", "cost", "views", "cpm", "clicks", "label"]
+        : ["creator", "campaign", "cost", "views", "orders", "revenue", "cpm", "cpa", "roas", "label"];
 
   return (
     <div className="flex flex-col gap-6 pb-8">
@@ -114,7 +140,7 @@ export function ResultsRoom({ runId }: { runId: string }) {
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="border-b border-line text-subtle">
                   <tr>
-                    {(["creator", "campaign", "cost", "views", "orders", "revenue", "cpm", "cpa", "roas", "label"] as const).map((k) => (
+                    {cols.map((k) => (
                       <th key={k} scope="col" className={`px-4 py-3 font-normal ${["creator", "campaign", "label"].includes(k) ? "" : "text-right"}`}>
                         {t(`table.${k}`)}
                       </th>
@@ -127,17 +153,33 @@ export function ResultsRoom({ runId }: { runId: string }) {
                       <th scope="row" className="px-4 py-3 font-medium">
                         {c.creatorName}
                       </th>
-                      <td className="px-4 py-3 text-muted">{c.campaignName}</td>
-                      <td className="px-4 py-3 text-right font-mono">{money(c.cost)}</td>
-                      <td className="px-4 py-3 text-right font-mono">{compact(c.views)}</td>
-                      <td className="px-4 py-3 text-right font-mono">{c.orders ?? "—"}</td>
-                      <td className="px-4 py-3 text-right font-mono">{money(c.revenue)}</td>
-                      <td className="px-4 py-3 text-right font-mono">{money(c.cpm)}</td>
-                      <td className="px-4 py-3 text-right font-mono">{money(c.cpa)}</td>
-                      <td className={`px-4 py-3 text-right font-mono ${c.roas !== null && c.roas >= 1 ? "text-success" : c.roas !== null ? "text-coral" : ""}`}>{ratio(c.roas)}</td>
-                      <td className="px-4 py-3">
-                        {c.label ? <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs ${labelStyle[c.label]}`}>{tl(c.label)}</span> : "—"}
-                      </td>
+                      {cols.slice(1).map((k) => {
+                        const cell = "px-4 py-3 text-right font-mono";
+                        switch (k) {
+                          case "campaign":
+                            return <td key={k} className="px-4 py-3 text-muted">{c.campaignName}</td>;
+                          case "cost":
+                          case "revenue":
+                          case "cpm":
+                          case "cpa":
+                          case "costPerConversion":
+                            return <td key={k} className={cell}>{money(c[k])}</td>;
+                          case "views":
+                            return <td key={k} className={cell}>{compact(c.views)}</td>;
+                          case "orders":
+                          case "clicks":
+                          case "conversions":
+                            return <td key={k} className={cell}>{c[k] ?? "—"}</td>;
+                          case "roas":
+                            return <td key={k} className={`${cell} ${c.roas !== null && c.roas >= 1 ? "text-success" : c.roas !== null ? "text-coral" : ""}`}>{ratio(c.roas)}</td>;
+                          default:
+                            return (
+                              <td key={k} className="px-4 py-3">
+                                {c.label ? <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs ${labelStyle[c.label]}`}>{tl(c.label)}</span> : "—"}
+                              </td>
+                            );
+                        }
+                      })}
                     </tr>
                   ))}
                 </tbody>

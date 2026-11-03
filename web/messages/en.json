@@ -508,7 +508,8 @@
         "generic": "Couldn't start the conversations. Please try again.",
         "read_only": "The account is read-only, so the agent won't send new messages.",
         "unverified": "Confirm your email first: the link is in your inbox.",
-        "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more."
+        "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more.",
+        "slots_missing": "Add at least one future visit time in question 2 so creators have something to pick."
       },
       "typicalAgency": "Usually for you: {amount}",
       "typicalMarket": "Market: about {amount}",
@@ -558,7 +559,42 @@
         "when": "e.g. posting between Nov 10 and 20",
         "how": "e.g. 15% discount code valid 30 days",
         "where": "e.g. shop.com/campaign"
-      }
+      },
+      "rewardQ": "What does the creator get (besides any fee)?",
+      "rewards": {
+        "product": "A product by post",
+        "visit": "A visit (e.g. dinner, treatment, stay)",
+        "digital": "Access (app, account)",
+        "event": "An event invitation",
+        "cash": "Only a fee"
+      },
+      "rewardHints": {
+        "product": "The agent asks for an address and prepares the shipping.",
+        "visit": "The agent offers the times below and the creator picks one in their hub. No parcel.",
+        "digital": "Each creator gets one code or link from the list below, with the brief. No parcel.",
+        "event": "The agent invites the creator and says where and when. No parcel.",
+        "cash": "No parcel and no visit: just a post for a fee."
+      },
+      "wherePlaceholder": "e.g. 5 Long Street, London",
+      "slots": "Times creators can choose from",
+      "addSlot": "Add a time",
+      "removeSlot": "Remove the time",
+      "slotsMissing": "Add at least one time so creators have something to pick.",
+      "accessCodes": "Access codes or links (one per line)",
+      "accessCodesHint": "On the list: {n}. Each creator gets a different one.",
+      "goalQ": "What counts as success for you?",
+      "goals": {
+        "sales": "Sales",
+        "signups": "Sign-ups, bookings, installs",
+        "reach": "Reach (how many people see it)"
+      },
+      "goalHints": {
+        "sales": "We count sales from creators' discount codes and links.",
+        "signups": "Each creator gets their own link, so you see who brought which sign-ups. How to pass sign-ups to Nabloki: Settings → \"Sign-ups from creators\".",
+        "reach": "We count views and the cost of reaching 1,000 people."
+      },
+      "landingUrl": "Where creators' links lead",
+      "landingUrlHint": "The sign-up, booking or app store page. Empty: your home page."
     },
     "board": {
       "working": "The agent is working",
@@ -711,7 +747,9 @@
           "client_changes": "Client asked for changes: {detail}",
           "shipping_quoted": "Parcel ready to ship: {detail}",
           "ship_failed": "Couldn't ship the parcel: {detail}",
-          "delivered": "Parcel delivered: {detail}"
+          "delivered": "Parcel delivered: {detail}",
+          "visit_booked": "Visit time chosen: {detail}",
+          "access_sent": "Access sent: {detail}"
         }
       },
       "team": {
@@ -761,7 +799,8 @@
         "shipping": "Product",
         "brief": "Brief",
         "content": "Content",
-        "published": "Published"
+        "published": "Published",
+        "visit": "Visit time"
       },
       "discount": "Discount code",
       "order": "Order",
@@ -774,7 +813,8 @@
         "manual": "Ship by hand",
         "shipped": "Shipped",
         "quoted": "Ready to ship",
-        "approved": "Shipping…"
+        "approved": "Shipping…",
+        "not_needed": "Nothing to ship"
       },
       "submission": "Draft from the creator",
       "issues": "Notes",
@@ -878,7 +918,11 @@
         "error": "Couldn't get the link"
       },
       "delivered": "Delivered",
-      "label": "Printable label"
+      "label": "Printable label",
+      "visitAt": "Visit",
+      "access": "Access",
+      "link": "Creator's link",
+      "linkStats": "{clicks} clicks · {conversions} sign-ups"
     }
   },
   "results": {
@@ -892,7 +936,11 @@
       "orders": "Orders from codes",
       "revenue": "Revenue",
       "cpa": "Cost per order",
-      "roas": "Return on spend"
+      "roas": "Return on spend",
+      "clicks": "Link clicks",
+      "conversions": "Sign-ups & bookings",
+      "costPerConversion": "Cost per sign-up",
+      "cpm": "Cost per 1,000 views"
     },
     "table": {
       "creator": "Creator",
@@ -904,7 +952,10 @@
       "cpm": "Cost per 1,000 views",
       "cpa": "CPA",
       "roas": "Return on spend",
-      "label": "Rating"
+      "label": "Rating",
+      "clicks": "Clicks",
+      "conversions": "Sign-ups",
+      "costPerConversion": "Cost per sign-up"
     },
     "empty": "Results appear after the first posts go live.",
     "summaryTitle": "The agent's summary",
@@ -1128,7 +1179,7 @@
       "subtitle": "A brand your agency runs influencer marketing for. The client brief goes into every campaign.",
       "name": "Client name",
       "namePlaceholder": "e.g. Lumi Cosmetics",
-      "url": "Brand website",
+      "url": "Brand website or profile",
       "urlPlaceholder": "lumicosmetics.com",
       "brief": "Standing client brief (optional)",
       "briefPlaceholder": "Brand values, what to avoid, favourite creators, budgets…",
@@ -1137,12 +1188,14 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "errors": {
-        "required": "Enter a name and a website.",
+        "required": "Enter a name and a link, or a short description of the business (at least 20 characters).",
         "url": "Enter a valid, public website address.",
         "generic": "Couldn't save the client.",
         "plan_limit": "Your plan doesn't allow more clients. Upgrade under \"Plan and billing\".",
         "read_only": "The account is read-only. Choose a plan to continue."
-      }
+      },
+      "urlHint": "A website, an Instagram or TikTok profile, or a shop on Amazon, Etsy or eBay. None at all? Leave it empty and describe the business below.",
+      "briefNoSite": "Without a link the agent learns the business from this: what you do, for whom, where (city, country)."
     },
     "prompt": {
       "label": "New campaign for {client}",
@@ -1233,6 +1286,20 @@
         "noUsual": "too few decisions ({n} of 5), no habit yet",
         "reset": "Reset",
         "empty": "Nothing yet. Habits appear after a few decisions."
+      },
+      "conversions": {
+        "title": "Sign-ups from creators",
+        "hint": "Each creator gets their own link. We count the clicks. Pass on sign-ups, bookings or installs in one of two ways and the report shows who brought what.",
+        "siteTitle": "Automatically, from your site",
+        "siteHint": "The creator's link adds an nbk parameter to your page address. When someone signs up, your site (or whoever runs it) sends Nabloki a short message with that code, as in the example below. The key is secret.",
+        "show": "Show the instructions and key",
+        "rotate": "Generate a new key (the old one stops working)",
+        "rotateConfirm": "Generate a new key? A site using the old one stops passing sign-ups.",
+        "csvTitle": "By hand, pasting a list",
+        "csvHint": "From a spreadsheet or an export: on each line the creator's code (nbk), the type (signup, booking, install, purchase) and optionally a value.",
+        "import": "Add sign-ups",
+        "imported": "Added: {added} · unknown codes: {unknown} · repeated: {duplicate}",
+        "error": "Something went wrong. Please try again."
       }
     },
     "workspace": {
@@ -2211,11 +2278,15 @@
       "accept": "Accept agreement",
       "accepted": "Agreement accepted. Show text",
       "preparing": "We're preparing the agreement. It will appear here and in your inbox.",
-      "afterDetails": "We'll prepare the agreement once you've added your address."
+      "afterDetails": "We'll prepare the agreement once you've added your address.",
+      "afterVisit": "We'll prepare the agreement once you pick a visit time."
     },
     "brief": {
       "title": "Brief",
-      "later": "The brief appears once the agreement is accepted."
+      "later": "The brief appears once the agreement is accepted.",
+      "link": "Your link",
+      "linkHint": "Put it in your bio, description or story: that's how we see who came from you.",
+      "access": "Your access"
     },
     "draft": {
       "title": "Draft for review",
@@ -2281,10 +2352,24 @@
       "not_started": "The hub opens once the collaboration is agreed.",
       "file_too_large": "The file is too large (max 4 MB).",
       "invalid_input": "Please check what you entered.",
-      "rate_limited": "Too many attempts. Try again in a moment."
+      "rate_limited": "Too many attempts. Try again in a moment.",
+      "slot_taken": "That time is already taken. Please pick another.",
+      "booking_locked": "The time is already in the agreement. Message us if it needs to change."
     },
     "footer": "This link is just for you: please don't forward it. Your data is processed by {agency}.",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "visit": {
+      "title": "Visit time",
+      "hint": "Pick a time that suits you. We'll prepare the agreement after that.",
+      "where": "Where: {where}",
+      "pick": "Available times",
+      "save": "Book this time",
+      "change": "Change the time",
+      "none": "No free times left. Message us and we'll offer new ones.",
+      "locked": "This time is in the agreement. Message us if it needs to change."
+    },
+    "introVisit": "Everything for your collaboration with {brand} ({campaign}) in one place: visit time, agreement, draft, post link, stats and invoice. No digging through emails.",
+    "introOther": "Everything for your collaboration with {brand} ({campaign}) in one place: agreement, draft, post link, stats and invoice. No digging through emails."
   },
   "audiences": {
     "eyebrow": "Who it's for",

@@ -56,10 +56,13 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
   const p = deal.production!;
   const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale) : "—");
 
+  // A parcel has an address and a shipping step; a visit has its time; access, events and fees go straight to the agreement.
+  const parcel = p.shipping.status !== "not_needed";
+  const visit = Boolean(p.booking) || (!parcel && p.stage === "details" && !p.contract);
   const steps: { key: string; state: StepState }[] = [
-    { key: "details", state: p.address ? "done" : "current" },
+    ...(parcel ? [{ key: "details", state: (p.address ? "done" : "current") as StepState }] : visit ? [{ key: "visit", state: (p.booking ? "done" : "current") as StepState }] : []),
     { key: "contract", state: p.contract?.status === "accepted" ? "done" : p.contract ? "current" : "todo" },
-    { key: "shipping", state: p.shipping.status === "shipped" || p.shipping.status === "ordered" ? "done" : p.address ? "current" : "todo" },
+    ...(parcel ? [{ key: "shipping", state: (p.shipping.status === "shipped" || p.shipping.status === "ordered" ? "done" : p.address ? "current" : "todo") as StepState }] : []),
     { key: "brief", state: p.brief ? "done" : p.contract?.status === "accepted" ? "current" : "todo" },
     { key: "content", state: p.stage === "approved" || p.stage === "published" ? "done" : p.stage === "content" ? "current" : "todo" },
     { key: "published", state: p.stage === "published" ? "done" : p.stage === "approved" ? "current" : "todo" },
@@ -98,6 +101,25 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
             </dd>
           </div>
         ) : null}
+        {p.booking ? (
+          <div>
+            <dt className="text-subtle">{t("visitAt")}</dt>
+            <dd>{new Date(p.booking.slot).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</dd>
+          </div>
+        ) : null}
+        {p.access ? (
+          <div>
+            <dt className="text-subtle">{t("access")}</dt>
+            <dd className="break-all font-mono">{p.access.code}</dd>
+          </div>
+        ) : null}
+        {deal.tracking ? (
+          <div>
+            <dt className="text-subtle">{t("link")}</dt>
+            <dd>{t("linkStats", { clicks: deal.tracking.clicks, conversions: deal.tracking.conversions })}</dd>
+          </div>
+        ) : null}
+        {parcel ? (
         <div>
           <dt className="text-subtle">{t("order")}</dt>
           <dd>
@@ -124,6 +146,7 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
             ) : null}
           </dd>
         </div>
+        ) : null}
         <div>
           <dt className="text-subtle">{t("draftDue")}</dt>
           <dd>{date(p.draftDueAt)}</dd>

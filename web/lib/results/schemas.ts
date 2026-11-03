@@ -46,11 +46,17 @@ export type CreatorReport = {
   cpm: number | null; // cost per 1000 views
   cpa: number | null; // cost per order
   roas: number | null; // revenue / cost
+  /** The creator's own link: clicks and conversions (sign-ups, bookings, installs). */
+  clicks: number | null;
+  conversions: number | null;
+  costPerConversion: number | null;
   label: CollaborationLabel | null;
 };
 
 export type RunReport = {
   currency: string;
+  /** What the campaign is measured by: sales, sign-ups/bookings from the links, or reach. */
+  goal: "sales" | "signups" | "reach";
   creators: CreatorReport[];
-  totals: { cost: number; views: number; orders: number; revenue: number; cpa: number | null; roas: number | null; published: number };
+  totals: { cost: number; views: number; orders: number; revenue: number; cpa: number | null; roas: number | null; published: number; clicks: number; conversions: number; costPerConversion: number | null; cpm: number | null };
 };

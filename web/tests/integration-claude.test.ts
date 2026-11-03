@@ -82,6 +82,7 @@ const brand = {
   summary: "Skincare",
   products: ["SPF"],
   category: "Skincare",
+  businessType: "physical_product",
   priceSegment: "mid",
   audience: { description: "Women 25-40", ageRange: "25-40", gender: "mostly_women", interests: ["skincare"] },
   usp: ["short INCI"],

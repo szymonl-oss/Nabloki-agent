@@ -2,6 +2,8 @@
 // post, stats and invoice in one place instead of scattered emails. The link is
 // `${dealId}.${hmac}`; we store only a nonce, so a leaked database alone can't
 // rebuild links, and a new nonce turns the old link off.
+import { freeSlots, rewardOf } from "../rewards";
+import { trackedUrl } from "../tracking";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Run } from "../agent/schemas";
 import { kvGet, kvSet } from "../kv";
@@ -65,8 +67,8 @@ export const portalFooterFor = async (run: Pick<Run, "id" | "workspaceId">, deal
 /** Footer added to the emails that ask the creator for something. */
 export function portalFooter(deal: Pick<Deal, "language">, url: string) {
   return deal.language === "pl"
-    ? `Wszystko (adres, umowa, szkic, link do publikacji, statystyki, faktura) możesz też załatwić w swoim panelu współpracy:\n${url}`
-    : `You can also handle everything (address, agreement, draft, post link, stats, invoice) in your collaboration hub:\n${url}`;
+    ? `Wszystko (dane do współpracy, umowa, szkic, link do publikacji, statystyki, faktura) możesz też załatwić w swoim panelu współpracy:\n${url}`
+    : `You can also handle everything (your details, agreement, draft, post link, stats, invoice) in your collaboration hub:\n${url}`;
 }
 
 export async function resolvePortal(token: string): Promise<PortalRecord | null> {
@@ -102,6 +104,16 @@ export type PortalView = {
   address: string | null;
   /** The address can't change once the parcel is on its way. */
   addressLocked: boolean;
+  /** What the creator gets: decides the first step (address, visit time, nothing). */
+  reward: "product" | "visit" | "digital" | "event" | "cash";
+  /** A visit: the times on offer, and the one picked (it can change until the agreement is sent). */
+  slots: string[];
+  booking: string | null;
+  bookingLocked: boolean;
+  /** Digital access (shown once the agreement is accepted) and the creator's own link. */
+  access: string | null;
+  trackedLink: string | null;
+  where: string | null;
   contract: { status: "preparing" | "sent" | "accepted"; text: string | null };
   brief: string | null;
   draft: { status: DraftStatus; feedback: string | null; submissions: { at: string; text: string }[] };
@@ -150,6 +162,13 @@ export function portalView(run: Run, deal: Deal, workspace: Workspace | null): P
     postingDate: p?.postingDate ?? null,
     address: p?.address ?? null,
     addressLocked: Boolean(p && p.shipping.status !== "waiting_address"),
+    reward: rewardOf(o.settings),
+    slots: freeSlots(o.settings, o.deals, deal.id),
+    booking: p?.booking?.slot ?? null,
+    bookingLocked: Boolean(p?.contract),
+    access: p?.contract?.status === "accepted" ? (p.access?.code ?? null) : null,
+    trackedLink: p && deal.tracking?.code ? trackedUrl(deal.tracking.code) : null,
+    where: o.settings.facts?.where ?? null,
     contract: !p?.contract || p.contract.status === "draft" || p.contract.status === "approved"
       ? { status: "preparing", text: null }
       : { status: p.contract.status === "accepted" ? "accepted" : "sent", text: p.contract.text },

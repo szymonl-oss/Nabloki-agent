@@ -1,5 +1,6 @@
 import type { Emit } from "../agent/engine";
 import type { Run } from "../agent/schemas";
+import { openSlots } from "../rewards";
 import { getRun, listRunsByWorkspace, updateRun } from "../store";
 import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
@@ -66,6 +67,8 @@ export async function startOutreach(runId: string, creatorIds: string[], setting
   const run = await getRun(runId);
   if (!run) throw new OutreachError("not_found");
   if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
+  // A visit needs times to choose from, before any creator hears from us.
+  if (settings.reward === "visit" && !openSlots(settings).length) throw new OutreachError("slots_missing");
   const plan = await accessForWorkspace(run.workspaceId);
   if (plan.readOnly) throw new OutreachError(plan.reason === "unverified" ? "unverified" : "read_only");
   // A brand on its trial talks to a limited number of creators (no mass mailing from trial accounts).
@@ -408,7 +411,7 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
       if (now().getTime() - new Date(lastOut.sentAt).getTime() < scale.day / 2) return;
       const index = o.deals.indexOf(deal);
       const text = deal.production
-        ? demoProductionInbound(deal, index, deal.production.discount?.code ?? null, o.settings.production?.disclosureTags ?? [])
+        ? demoProductionInbound(deal, index, deal.production.discount?.code ?? null, o.settings.production?.disclosureTags ?? [], () => openSlots(o.settings)[0] ?? null)
         : demoInbound(deal, index, o.settings.rateLimits[deal.tier], o.settings.currency);
       if (text) incoming.push({ deal, text, subject: `Re: ${lastOut.subject}`, messageId: `<demo-in-${shortId()}@example.com>`, date: now().toISOString() });
     });

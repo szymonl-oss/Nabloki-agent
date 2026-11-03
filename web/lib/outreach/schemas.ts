@@ -15,6 +15,20 @@ export const outreachSettingsSchema = z.object({
   /** Sender's postal address: required in first emails by US CAN-SPAM and Canada's CASL. */
   senderAddress: z.string().trim().max(300).optional(),
   offer: z.enum(["gifting", "paid", "affiliate", "mixed"]),
+  /**
+   * What the creator gets besides any fee: a parcel, a visit (restaurant, salon, hotel…),
+   * digital access (an app, an account), an event invitation, or only the fee. Missing on old
+   * campaigns: a parcel, as before.
+   */
+  reward: z.enum(["product", "visit", "digital", "event", "cash"]).optional(),
+  /** What counts as success: sales (discount code), sign-ups/bookings/installs (a tracked link per creator), or reach. */
+  goal: z.enum(["sales", "signups", "reach"]).optional(),
+  /** Visit times offered to creators (ISO local date-time, "2026-11-20T18:00"); the creator picks one. */
+  slots: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)).max(20).optional(),
+  /** Access codes or invite links handed out one per creator (digital access). */
+  accessCodes: z.array(z.string().trim().min(1).max(300)).max(500).optional(),
+  /** Where the tracked links lead (sign-up, booking, app store page); defaults to the brand's site. */
+  landingUrl: z.string().trim().max(500).optional(),
   offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),
   currency: z.string().trim().length(3),
   /** Highest fee per post the agent may agree to, per creator tier. */
@@ -149,6 +163,8 @@ export type Deal = {
   notes?: DealNote[];
   /** Waiting for a free slot in the person's day (lib/capacity): no email yet. */
   waitingForSlot?: boolean;
+  /** This creator's own tracked link (lib/tracking): clicks and conversions counted per creator. */
+  tracking?: { code: string; clicks: number; conversions: number; value: number; byType: Record<string, number> } | null;
 };
 
 export type DealNote = { id: string; by: string; at: string; text: string };
@@ -190,6 +206,8 @@ export type OutreachEvent = {
     | "shipping_quoted"
     | "ship_failed"
     | "delivered"
+    | "visit_booked"
+    | "access_sent"
     | "brief_sent"
     | "draft_received"
     | "content_approved"

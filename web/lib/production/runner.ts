@@ -11,6 +11,8 @@ import { shippingFor, shopifyFor } from "../integrations/accounts";
 import { buyLabel, parseAddress, quoteShipment, shipmentStatus, type ShippingAccount } from "../shipping";
 import { undoMs } from "../outreach/actions";
 import { homeCountry } from "../markets";
+import { detailsReady, freeSlots, matchSlot, needsShipping, rewardOf, rewardText } from "../rewards";
+import { ensureTracking, trackedUrl } from "../tracking";
 import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 import { clientApprovalRequired, sendToClient } from "./clientReview";
@@ -37,7 +39,7 @@ function context(run: Run, deal: Deal): ProductionContext | null {
     creator,
     deal,
     settings: o.settings,
-    production: o.settings.production ?? defaultProductionSettings({ brand: run.brand, locale: run.locale }),
+    production: o.settings.production ?? defaultProductionSettings({ brand: run.brand, locale: run.locale, reward: rewardOf(o.settings) }),
     locale: run.locale,
   };
 }
@@ -100,11 +102,21 @@ export async function productionStep(runId: string) {
         continue;
       }
       const footer = await portalFooterFor(run, deal);
+      // Every collaboration gets its own link: sign-ups, bookings and installs count per creator.
+      await ensureTracking(run, deal);
       await withDeal(runId, deal.id, (d, out) => {
         if (d.production) return;
         out.settings.production ??= ctx.production;
         const p = emptyProduction();
         p.discount = discount;
+        // Nothing to ship for a visit, digital access, an event or a fee only.
+        if (!needsShipping(out.settings)) p.shipping = { status: "not_needed", orderRef: null };
+        // Digital access: one code or invite link from the pool, never the same twice.
+        if (rewardOf(out.settings) === "digital" && out.settings.accessCodes?.length) {
+          const used = new Set(out.deals.map((x) => x.production?.access?.code).filter(Boolean));
+          const code = out.settings.accessCodes.find((c) => !used.has(c));
+          if (code) p.access = { code };
+        }
         d.production = p;
         const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
         d.messages.push(newMessage({ direction: "out", kind: "details_request", subject: replySubject(d), body: composeBody(request, out.settings, footer), status: g.status, sendAt: g.sendAt }));
@@ -116,7 +128,7 @@ export async function productionStep(runId: string) {
     const p = deal.production;
 
     // 2. Shipping as soon as the address is known (in parallel with the contract).
-    if (p.address && p.shipping.status === "waiting_address") {
+    if (p.address && p.shipping.status === "waiting_address" && needsShipping(ctx.settings)) {
       let status: Production["shipping"]["status"] = "manual";
       let orderRef: string | null = null;
       let quote: Production["shipping"]["quote"] = null;
@@ -176,9 +188,12 @@ export async function productionStep(runId: string) {
       });
     }
 
-    // 3. Address known → contract draft for the brand to approve (contracts always need a person).
-    if (p.address && !p.contract) {
-      const draftDue = new Date(now().getTime() + ctx.production.draftDays * scale.day);
+    // 3. What we need from the creator is in (an address for a parcel, a time for a visit)
+    //    → contract draft for the brand to approve (contracts always need a person).
+    if (detailsReady(p, ctx.settings) && !p.contract) {
+      // After a visit the creator needs a few days to make the content.
+      const after = p.booking ? Date.parse(p.booking.slot) + 3 * scale.day : 0;
+      const draftDue = new Date(Math.max(now().getTime() + ctx.production.draftDays * scale.day, after));
       const publishDue = p.postingDate && !Number.isNaN(Date.parse(p.postingDate)) ? new Date(p.postingDate) : new Date(now().getTime() + ctx.production.publishDays * scale.day);
       const fee = deal.agreedRate ? `${deal.agreedRate.amount} ${deal.agreedRate.currency}` : locale === "pl" ? "produkty (barter)" : "products (gifting)";
       const text = fillTemplate(ctx.production.contractTemplate, {
@@ -190,7 +205,7 @@ export async function productionStep(runId: string) {
         draftDue: fmtDate(draftDue, locale),
         publishDue: fmtDate(publishDue, locale),
         fee,
-        products: ctx.production.productsText || "—",
+        products: rewardText(ctx.settings, p, ctx.production.productsText, locale),
         disclosure: ctx.production.disclosureTags.join(", "),
       });
       await withDeal(runId, deal.id, (d, out) => {
@@ -212,6 +227,8 @@ export async function productionStep(runId: string) {
       try {
         brief = await engine.brief({
           ...ctx,
+          trackedLink: deal.tracking?.code ? trackedUrl(deal.tracking.code) : null,
+          accessCode: p.access?.code ?? null,
           discountCode: p.discount?.code ?? null,
           draftDue: fmtDate(new Date(p.draftDueAt!), locale),
           publishDue: fmtDate(new Date(p.publishDueAt!), locale),
@@ -314,7 +331,7 @@ export async function productionInbound(runId: string, dealId: string, inbound: 
     return null;
   });
   if (p.contract?.status === "sent" && isContractAcceptance(inbound)) {
-    analysis = { kind: "contract_accepted", address: null, postingDate: null, submission: null, publishedUrl: null, reply: null, stats: null };
+    analysis = { kind: "contract_accepted", address: null, postingDate: null, visitSlot: null, submission: null, publishedUrl: null, reply: null, stats: null };
   }
   if (!analysis) {
     await withDeal(runId, dealId, (d) => {
@@ -383,8 +400,19 @@ export async function applyProductionReply(runId: string, dealId: string, analys
   await withDeal(runId, dealId, (d, out) => {
     const pp = d.production!;
     if (analysis.kind === "details") {
-      if (analysis.address) pp.address = analysis.address;
+      if (analysis.address && needsShipping(out.settings)) pp.address = analysis.address;
       if (analysis.postingDate) pp.postingDate = analysis.postingDate;
+      // A visit: the time must be one we offered (the model's reading is checked in code).
+      if (rewardOf(out.settings) === "visit" && !pp.contract) {
+        const free = freeSlots(out.settings, out.deals, d.id);
+        const slot = matchSlot(analysis.visitSlot, out.settings, undefined, free) ?? matchSlot(inbound, out.settings, undefined, free);
+        if (slot) {
+          pp.booking = { slot, at: now().toISOString() };
+          pushEvent(out, { kind: "visit_booked", dealId: d.id, detail: d.creatorName });
+        } else if (!pp.booking) {
+          pp.task = { kind: "check_message", note: inbound.slice(0, 300) };
+        }
+      }
     } else if (analysis.kind === "contract_accepted" && pp.contract?.status === "sent") {
       pp.contract.status = "accepted";
       pushEvent(out, { kind: "contract_accepted", dealId: d.id, detail: d.creatorName });

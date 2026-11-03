@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Benchmarks } from "@/lib/benchmarks";
 import { AUTONOMY, type OutreachSettings, type Tier } from "@/lib/outreach/schemas";
+import { GOALS, goalOf, REWARDS, rewardOf } from "@/lib/rewards";
 
 const field =
   "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
@@ -23,6 +24,89 @@ function Label({ text, hint, children }: { text: string; hint?: string; children
       {children}
       {hint ? <span className="text-xs text-subtle">{hint}</span> : null}
     </label>
+  );
+}
+
+/** What the creator gets, and what the agent needs for it: visit times, access codes, the event. */
+function RewardFields({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
+  const t = useTranslations("outreach.setup");
+  const reward = rewardOf(value);
+  const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
+  const [slot, setSlot] = useState("");
+  const slots = value.slots ?? [];
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <p className="text-sm text-muted">{t("rewardQ")}</p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("rewardQ")}>
+        {REWARDS.map((r) => (
+          <button
+            key={r}
+            type="button"
+            role="radio"
+            aria-checked={reward === r}
+            onClick={() => set("reward", r)}
+            className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${reward === r ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+          >
+            {t(`rewards.${r}`)}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-subtle">{t(`rewardHints.${reward}`)}</p>
+      {reward === "visit" || reward === "event" ? (
+        <Label text={t("factsFields.where")}>
+          <input className={`${field} h-11`} value={value.facts?.where ?? ""} placeholder={t("wherePlaceholder")} onChange={(e) => set("facts", { ...value.facts, where: e.target.value })} />
+        </Label>
+      ) : null}
+      {reward === "event" ? (
+        <Label text={t("factsFields.when")}>
+          <input className={`${field} h-11`} value={value.facts?.when ?? ""} placeholder={t("factsPlaceholders.when")} onChange={(e) => set("facts", { ...value.facts, when: e.target.value })} />
+        </Label>
+      ) : null}
+      {reward === "visit" ? (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-muted">{t("slots")}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <input type="datetime-local" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label={t("slots")} className={`${field} h-11 max-w-60`} />
+            <button
+              type="button"
+              disabled={!slot || slots.includes(slot.slice(0, 16)) || slots.length >= 20}
+              onClick={() => {
+                set("slots", [...slots, slot.slice(0, 16)].sort());
+                setSlot("");
+              }}
+              className="h-11 rounded-full border border-line-strong px-4 text-sm disabled:opacity-50"
+            >
+              {t("addSlot")}
+            </button>
+          </div>
+          {slots.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {slots.map((x) => (
+                <li key={x} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
+                  {new Date(x).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  <button type="button" onClick={() => set("slots", slots.filter((y) => y !== x))} aria-label={t("removeSlot")} className="text-subtle hover:text-coral">
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-coral">{t("slotsMissing")}</p>
+          )}
+        </div>
+      ) : null}
+      {reward === "digital" ? (
+        <Label text={t("accessCodes")} hint={t("accessCodesHint", { n: value.accessCodes?.length ?? 0 })}>
+          <textarea
+            className={`${field} py-2.5 font-mono text-sm`}
+            rows={3}
+            value={(value.accessCodes ?? []).join("\n")}
+            onChange={(e) => set("accessCodes", e.target.value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 500))}
+            placeholder={"PROMO-AB12\nhttps://app.example.com/invite/xyz"}
+          />
+        </Label>
+      ) : null}
+    </div>
   );
 }
 
@@ -95,9 +179,33 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
             ))}
           </div>
           <textarea className={`${field} py-2.5`} rows={2} maxLength={1500} value={value.offerNotes} placeholder={t("offerNotesPlaceholder")} aria-label={t("offerNotes")} onChange={(e) => set("offerNotes", e.target.value)} />
+          <RewardFields value={value} onChange={onChange} />
         </li>
         <li className="flex flex-col gap-2">
-          <p className="font-medium">3. {t("q3")}</p>
+          <p className="font-medium">3. {t("goalQ")}</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("goalQ")}>
+            {GOALS.map((g) => (
+              <button
+                key={g}
+                type="button"
+                role="radio"
+                aria-checked={goalOf(value) === g}
+                onClick={() => set("goal", g)}
+                className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${goalOf(value) === g ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+              >
+                {t(`goals.${g}`)}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-subtle">{t(`goalHints.${goalOf(value)}`)}</p>
+          {goalOf(value) !== "reach" ? (
+            <Label text={t("landingUrl")} hint={t("landingUrlHint")}>
+              <input className={`${field} h-11`} value={value.landingUrl ?? ""} placeholder="https://…" inputMode="url" onChange={(e) => set("landingUrl", e.target.value)} />
+            </Label>
+          ) : null}
+        </li>
+        <li className="flex flex-col gap-2">
+          <p className="font-medium">4. {t("q3")}</p>
           <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("q3")}>
             {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((k) => {
               const on = preset === k;

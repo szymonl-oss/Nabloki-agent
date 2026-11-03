@@ -14,6 +14,10 @@ export const brandProfileSchema = z.object({
   summary: z.string().describe("2-3 sentences: what the brand sells and to whom"),
   products: z.array(z.string()).describe("Key products or product lines"),
   category: z.string(),
+  /** What kind of business: decides what a creator gets (parcel, visit, access…) and what success means. */
+  businessType: z
+    .enum(["physical_product", "local_service", "digital", "events", "other"])
+    .describe("physical_product: ships goods; local_service: customers come in (restaurant, salon, hotel, clinic, gym); digital: app, software, online service; events: tickets, festivals, conferences; other"),
   priceSegment: z.enum(["budget", "mid", "premium", "luxury"]),
   audience: z.object({
     description: z.string(),

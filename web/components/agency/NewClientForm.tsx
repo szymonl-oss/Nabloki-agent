@@ -31,7 +31,8 @@ export function NewClientForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || url.trim().length < 3) {
+    // No website is fine: a social profile or marketplace link, or a description of the business.
+    if (!name.trim() || (url.trim().length < 3 && brief.trim().length < 20)) {
       setError(t("errors.required"));
       return;
     }
@@ -69,12 +70,13 @@ export function NewClientForm({
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t("url")}</span>
           <input className={`${fieldClass} h-11`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("urlPlaceholder")} inputMode="url" />
+          <span className="text-xs text-subtle">{t("urlHint")}</span>
         </label>
       </div>
       <label className="flex flex-col gap-1.5">
         <span className="text-sm text-muted">{t("brief")}</span>
         <textarea className={`${fieldClass} py-2.5`} rows={3} maxLength={4000} value={brief} onChange={(e) => setBrief(e.target.value)} placeholder={t("briefPlaceholder")} />
-        <span className="text-xs text-subtle">{t("briefHint")}</span>
+        <span className="text-xs text-subtle">{url.trim() ? t("briefHint") : t("briefNoSite")}</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>

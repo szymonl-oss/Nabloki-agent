@@ -15,6 +15,21 @@ async function step(emit: Emit, events: Parameters<Emit>[0][]) {
 
 const t = (locale: Locale, pl: string, en: string) => (locale === "pl" ? pl : en);
 
+/**
+ * The demo is one skincare brand; a restaurant, an app or an event in the link or the brief
+ * turns it into that kind of business, so every path (visit, access, invitation) can be tried.
+ */
+function demoBusiness(b: BrandProfile, hint: string, locale: Locale): BrandProfile {
+  const h = hint.toLowerCase();
+  if (/restaur|bistro|kawiarn|cafe|salon|hotel|klinik|clinic|gabinet|spa\b|siłowni|gym/.test(h))
+    return { ...b, name: "Trattoria Demo", businessType: "local_service", category: t(locale, "Restauracja", "Restaurant"), products: [t(locale, "Kolacja degustacyjna", "Tasting dinner")], summary: t(locale, "Trattoria Demo to fikcyjna restauracja demo: kuchnia włoska w centrum miasta.", "Trattoria Demo is a fictional demo restaurant: Italian food in the city centre.") };
+  if (/aplikac|app\b|apps\.|saas|software|program/.test(h))
+    return { ...b, name: "Fitly (demo)", businessType: "digital", category: t(locale, "Aplikacja fitness", "Fitness app"), products: [t(locale, "Aplikacja Fitly Premium", "Fitly Premium app")], summary: t(locale, "Fitly to fikcyjna aplikacja demo z planami treningów.", "Fitly is a fictional demo app with workout plans.") };
+  if (/festiwal|festival|koncert|concert|konferenc|conference|wydarzen|event/.test(h))
+    return { ...b, name: "Fest Demo", businessType: "events", category: t(locale, "Festiwal", "Festival"), products: [t(locale, "Bilet na festiwal", "Festival ticket")], summary: t(locale, "Fest Demo to fikcyjny festiwal demo.", "Fest Demo is a fictional demo festival.") };
+  return b;
+}
+
 function brand(locale: Locale): BrandProfile {
   return {
     name: "Lumi Skin",
@@ -25,6 +40,7 @@ function brand(locale: Locale): BrandProfile {
     ),
     products: [t(locale, "Krem SPF 50 do cery naczynkowej", "SPF 50 cream for redness-prone skin"), t(locale, "Serum łagodzące", "Soothing serum"), t(locale, "Żel do mycia twarzy", "Gentle face wash")],
     category: t(locale, "Pielęgnacja twarzy", "Facial skincare"),
+    businessType: "physical_product",
     priceSegment: "mid",
     audience: {
       description: t(locale, "Kobiety 25–40, świadome składów, z problemami z cerą wrażliwą", "Women 25-40 who read ingredient lists and deal with sensitive skin"),
@@ -217,14 +233,14 @@ const usedCampaigns = (existing: { name: string }[], pool: CampaignDraft[]) =>
   pool.filter((c) => !existing.some((e) => e.name === c.name));
 
 export const demoEngine: Engine = {
-  async analyzeBrand({ locale, url }, emit) {
+  async analyzeBrand({ locale, url, brief }, emit) {
     await step(emit, [
       { kind: "fetch", detail: url },
       { kind: "fetch", detail: `${url.replace(/\/$/, "")}/${locale === "pl" ? "produkty" : "products"}` },
       { kind: "search", detail: "Lumi Skin instagram tiktok" },
       { kind: "search", detail: t(locale, "konkurencja kosmetyki cera naczynkowa", "competitors skincare redness-prone skin") },
     ]);
-    return brand(locale);
+    return demoBusiness(brand(locale), `${url} ${brief ?? ""}`, locale);
   },
 
   async applyCorrection({ brand: b, correction }) {

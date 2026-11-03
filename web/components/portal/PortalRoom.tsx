@@ -103,6 +103,38 @@ function DetailsForm({ view, send }: { view: PortalView; send: Send }) {
   );
 }
 
+/** A visit: the creator picks one of the offered times. */
+function BookingForm({ view, send }: { view: PortalView; send: Send }) {
+  const t = useTranslations("portal.visit");
+  const locale = useLocale();
+  const [slot, setSlot] = useState(view.booking ?? "");
+  const { busy, submit, status } = useSubmit(send);
+  const label = (x: string) => new Date(x).toLocaleString(locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  if (!view.slots.length) return <p className="text-sm text-muted">{t("none")}</p>;
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (slot) submit({ type: "book", slot });
+      }}
+    >
+      <div role="radiogroup" aria-label={t("pick")} className="flex flex-col gap-2">
+        {view.slots.map((x) => (
+          <label key={x} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm ${slot === x ? "border-violet bg-violet/10" : "border-line"}`}>
+            <input type="radio" name="slot" value={x} checked={slot === x} onChange={() => setSlot(x)} className="accent-[var(--violet)]" />
+            <span className="first-letter:uppercase">{label(x)}</span>
+          </label>
+        ))}
+      </div>
+      {status}
+      <button type="submit" disabled={busy || !slot} className={`${primary} self-start`}>
+        {view.booking ? t("change") : t("save")}
+      </button>
+    </form>
+  );
+}
+
 function ContractBox({ text, send }: { text: string; send: Send }) {
   const t = useTranslations("portal.contract");
   const [agree, setAgree] = useState(false);
@@ -304,8 +336,12 @@ export function PortalRoom({ token }: { token: string }) {
   const first = view.creatorName.split(" ")[0];
   const d = view.draft;
 
-  const detailsState: StepState = view.address ? "done" : "you";
-  const contractState: StepState = view.contract.status === "accepted" ? "done" : view.contract.status === "sent" ? "you" : view.address ? "us" : "later";
+  // The first step depends on what the creator gets: an address for a parcel, a time for a visit, nothing otherwise.
+  const firstStep = view.reward === "product" ? "address" : view.reward === "visit" ? "visit" : null;
+  const detailsDone = firstStep === "address" ? Boolean(view.address) : firstStep === "visit" ? Boolean(view.booking) : true;
+  const detailsState: StepState = detailsDone ? "done" : "you";
+  const contractState: StepState = view.contract.status === "accepted" ? "done" : view.contract.status === "sent" ? "you" : detailsDone ? "us" : "later";
+  const slotLabel = (x: string) => new Date(x).toLocaleString(locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   const briefState: StepState = view.brief ? "done" : view.contract.status === "accepted" ? "us" : "later";
   const draftState: StepState = d.status === "approved" ? "done" : d.status === "waiting" || d.status === "changes" ? "you" : d.status === "not_yet" ? "later" : "us";
   const publishState: StepState = view.publishedUrl ? "done" : view.canPublish ? "you" : "later";
@@ -329,7 +365,7 @@ export function PortalRoom({ token }: { token: string }) {
         <section className="pt-4">
           <p className="eyebrow">{t("eyebrow")}</p>
           <h1 className="display mt-4 text-[clamp(34px,6vw,60px)]">{t("hello", { name: first })}</h1>
-          <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t("intro", { brand: view.brand, campaign: view.campaign.name })}</p>
+          <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t(view.reward === "product" ? "intro" : view.reward === "visit" ? "introVisit" : "introOther", { brand: view.brand, campaign: view.campaign.name })}</p>
           {view.closed ? <p className="mt-4 rounded-2xl border border-line-strong px-4 py-3 text-sm text-muted">{t("closed")}</p> : null}
         </section>
 
@@ -351,19 +387,36 @@ export function PortalRoom({ token }: { token: string }) {
         {view.campaign.formats.length ? <p className="-mt-4 text-sm text-muted">{t("formats", { formats: view.campaign.formats.join(" · ") })}</p> : null}
 
         <ol className="flex flex-col gap-4">
-          <Step n={++n} title={t("details.title")} state={detailsState}>
-            {view.addressLocked ? (
-              <>
-                <p className="whitespace-pre-line rounded-xl bg-bg/60 px-3 py-2 text-sm">{view.address}</p>
-                <p className="text-sm text-muted">{t("details.locked")}</p>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted">{t("details.hint")}</p>
-                <DetailsForm view={view} send={send} />
-              </>
-            )}
-          </Step>
+          {firstStep === "address" ? (
+            <Step n={++n} title={t("details.title")} state={detailsState}>
+              {view.addressLocked ? (
+                <>
+                  <p className="whitespace-pre-line rounded-xl bg-bg/60 px-3 py-2 text-sm">{view.address}</p>
+                  <p className="text-sm text-muted">{t("details.locked")}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted">{t("details.hint")}</p>
+                  <DetailsForm view={view} send={send} />
+                </>
+              )}
+            </Step>
+          ) : firstStep === "visit" ? (
+            <Step n={++n} title={t("visit.title")} state={detailsState}>
+              {view.where ? <p className="text-sm text-muted">{t("visit.where", { where: view.where })}</p> : null}
+              {view.bookingLocked && view.booking ? (
+                <>
+                  <p className="rounded-xl bg-bg/60 px-3 py-2 text-sm font-medium first-letter:uppercase">{slotLabel(view.booking)}</p>
+                  <p className="text-sm text-muted">{t("visit.locked")}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted">{t("visit.hint")}</p>
+                  <BookingForm view={view} send={send} />
+                </>
+              )}
+            </Step>
+          ) : null}
 
           <Step n={++n} title={t("contract.title")} state={contractState}>
             {view.contract.status === "sent" && view.contract.text ? (
@@ -374,12 +427,29 @@ export function PortalRoom({ token }: { token: string }) {
                 <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-xl border border-line bg-bg/60 p-4 font-sans text-sm">{view.contract.text}</pre>
               </details>
             ) : (
-              <p className="text-sm text-muted">{t(view.address ? "contract.preparing" : "contract.afterDetails")}</p>
+              <p className="text-sm text-muted">{t(detailsDone ? "contract.preparing" : firstStep === "visit" ? "contract.afterVisit" : "contract.afterDetails")}</p>
             )}
           </Step>
 
           <Step n={++n} title={t("brief.title")} state={briefState}>
             {view.brief ? <Linkified text={view.brief} className="rounded-xl bg-bg/60 px-4 py-3 text-sm leading-relaxed" /> : <p className="text-sm text-muted">{t("brief.later")}</p>}
+            {view.brief && (view.trackedLink || view.access) ? (
+              <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                {view.trackedLink ? (
+                  <div className="rounded-xl border border-line px-3 py-2">
+                    <dt className="eyebrow text-[10px]">{t("brief.link")}</dt>
+                    <dd className="mt-1 break-all font-mono">{view.trackedLink}</dd>
+                    <dd className="mt-1 text-xs text-subtle">{t("brief.linkHint")}</dd>
+                  </div>
+                ) : null}
+                {view.access ? (
+                  <div className="rounded-xl border border-line px-3 py-2">
+                    <dt className="eyebrow text-[10px]">{t("brief.access")}</dt>
+                    <dd className="mt-1 break-all font-mono">{view.access}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
           </Step>
 
           <Step n={++n} title={t("draft.title")} state={draftState}>

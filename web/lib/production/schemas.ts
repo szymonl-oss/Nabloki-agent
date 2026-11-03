@@ -50,6 +50,10 @@ export type Production = {
   publicationCheckedAt?: string | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
+  /** A visit: the time the creator picked from the offered ones. */
+  booking?: { slot: string; at: string } | null;
+  /** Digital access handed to this creator (one code or invite link from the pool). */
+  access?: { code: string } | null;
   /** The agency's client approves the draft on the share page before the creator hears back. */
   clientReview?: ClientReview | null;
 };
@@ -59,7 +63,8 @@ export type Production = {
  * "approved": a person clicked "Ship", the label is bought once the undo window passes.
  */
 export type Shipping = {
-  status: "waiting_address" | "ordered" | "manual" | "quoted" | "approved" | "shipped";
+  /** "not_needed": nothing to ship (a visit, digital access, an event or only a fee). */
+  status: "waiting_address" | "ordered" | "manual" | "quoted" | "approved" | "shipped" | "not_needed";
   orderRef: string | null;
   quote?: { shipmentId: string; rateId: string; amount: number; currency: string; carrier: string; service: string; to: import("../shipping").ShipAddress; at: string } | null;
   approvedAt?: string | null;
@@ -85,6 +90,7 @@ export const productionReplySchema = z.object({
   kind: z.enum(["details", "contract_accepted", "draft_submission", "published", "stats", "invoice", "question", "other"]),
   address: z.string().nullable().describe("Full shipping address if given"),
   postingDate: z.string().nullable().describe("Preferred posting date, ISO yyyy-mm-dd, if given"),
+  visitSlot: z.string().nullable().describe("For a visit: the offered time the creator chose, as yyyy-mm-ddThh:mm exactly as offered; null if none"),
   submission: z.string().nullable().describe("The draft content or a link to it, verbatim"),
   publishedUrl: z.string().nullable(),
   stats: z
