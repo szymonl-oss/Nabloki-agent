@@ -541,7 +541,10 @@
           "hint": "Messages go out after the time to stop them; we ask about fees, agreements, content and payments."
         },
         "custom": "You have custom settings (under Advanced)."
-      }
+      },
+      "senderAddress": "Sender's postal address",
+      "senderAddressHint": "Required in emails to creators in the US (CAN-SPAM) and Canada (CASL). Added to the footer only where it's required.",
+      "senderAddressPlaceholder": "e.g. Lumi Skin, 123 Main St, New York, NY 10001, USA"
     },
     "board": {
       "working": "The agent is working",

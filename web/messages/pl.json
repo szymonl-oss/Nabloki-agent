@@ -541,7 +541,10 @@
           "hint": "Wiadomości wychodzą po czasie na zatrzymanie; pytamy przy stawkach, umowach, treściach i płatnościach."
         },
         "custom": "Masz własne ustawienia (w Zaawansowanych)."
-      }
+      },
+      "senderAddress": "Adres pocztowy nadawcy",
+      "senderAddressHint": "Wymagany w mailach do twórców z USA (CAN-SPAM) i Kanady (CASL). Dopisujemy go do stopki tylko tam, gdzie jest wymagany.",
+      "senderAddressPlaceholder": "np. Lumi Skin, 123 Main St, New York, NY 10001, USA"
     },
     "board": {
       "working": "Agent pracuje",

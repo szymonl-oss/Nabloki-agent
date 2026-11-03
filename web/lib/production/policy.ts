@@ -1,6 +1,7 @@
 // Content rules checked in code before (and regardless of) the model's review.
 import type { BrandProfile } from "../agent/schemas";
 import type { ContentReviewResult, ProductionSettings } from "./schemas";
+import { disclosureFor } from "../markets";
 
 export function defaultProductionSettings(input: { brand: BrandProfile; locale: "pl" | "en" }): ProductionSettings {
   const pl = input.locale === "pl";
@@ -31,7 +32,8 @@ Parties: {{brand}} ("Brand") and {{creator}} ("Creator"), contact: {{email}}.
     shopifyVariantIds: [],
     draftDays: 10,
     publishDays: 21,
-    disclosureTags: pl ? ["#reklama", "#współpracareklamowa"] : ["#ad", "#sponsored"],
+    // The ad disclosure creators use in the brand's market language (#ad, #anzeige, #publicidad…).
+    disclosureTags: disclosureFor(input.brand.market?.language ?? input.locale),
     mustMention: [],
   };
 }

@@ -4,33 +4,55 @@
 // It never decides for the person: whatever a person approves goes out.
 import type { Run } from "../agent/schemas";
 import { siteUrl } from "../site";
+import { marketOf, NEEDS_POSTAL_ADDRESS, USD_PER } from "../markets";
 import type { Deal, Message, OutreachSettings } from "./schemas";
 
 export type GuardFlag = {
-  kind: "amount" | "gift_amount" | "currency" | "commitment" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
+  kind: "amount" | "gift_amount" | "currency" | "commitment" | "address" | "link" | "contact" | "other_creator" | "placeholder" | "empty";
   /** The words that raised it, as they appear in the message. */
   detail: string;
 };
 
 // ---- Money in free text ----
 
-const CURRENCY: Record<string, string> = { "zł": "PLN", zl: "PLN", pln: "PLN", "€": "EUR", eur: "EUR", euro: "EUR", $: "USD", usd: "USD", "£": "GBP", gbp: "GBP" };
-const NUMBER = String.raw`(\d{1,3}(?:[  .,]\d{3})+|\d+)([.,]\d{1,2})?(\s?(?:tys\.?|k)(?![a-ząćęłńóśźż]))?`;
-const AFTER = new RegExp(String.raw`${NUMBER}\s?(zł|zl|pln|eur|euro|€|usd|\$|gbp|£)(?![a-ząćęłńóśźż])`, "gi");
-const BEFORE = new RegExp(String.raw`(€|\$|£)\s?${NUMBER}`, "gi");
+// Symbols and codes of every currency we know (lib/markets), written after or before the number.
+const SYMBOL: Record<string, string> = {
+  "zł": "PLN", zl: "PLN", euro: "EUR", "€": "EUR", "£": "GBP", "¥": "JPY", "₹": "INR", "₩": "KRW", "₺": "TRY", "₴": "UAH", "₱": "PHP", "฿": "THB", "₫": "VND", "₦": "NGN", "₪": "ILS",
+  "r$": "BRL", "c$": "CAD", "a$": "AUD", "us$": "USD", "nz$": "NZD", "s$": "SGD", "hk$": "HKD",
+};
+const DOLLARS = ["USD", "CAD", "AUD", "NZD", "SGD", "HKD", "MXN", "TWD"];
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Symbols and the common codes in any case; the other ISO codes only in capitals ("2 try" isn't Turkish lira).
+const COMMON = ["pln", "eur", "usd", "gbp", "chf", "cad", "aud"];
+const alt = (xs: string[]) => [...xs].sort((a, b) => b.length - a.length).map(esc).join("|");
+const UNITS_I = alt([...Object.keys(SYMBOL), ...COMMON, "$"]);
+const UNITS_U = alt(Object.keys(USD_PER).filter((c) => !COMMON.includes(c.toLowerCase())));
+const NUMBER = String.raw`(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+)([.,]\d{1,2})?(\s?(?:tys\.?|k)(?![a-ząćęłńóśźż]))?`;
+const AFTERS = [new RegExp(String.raw`${NUMBER}\s?(${UNITS_I})(?![a-ząćęłńóśźż])`, "gi"), new RegExp(String.raw`${NUMBER}\s?(${UNITS_U})(?![A-Za-z])`, "g")];
+const BEFORES = [new RegExp(String.raw`(?<![a-z])(${UNITS_I})\s?${NUMBER}`, "gi"), new RegExp(String.raw`(?<![A-Za-z])(${UNITS_U})\s?${NUMBER}`, "g")];
 
 export type Money = { amount: number; currency: string; text: string };
 
 const toNumber = (int: string, dec: string | undefined, thousands: string | undefined) => {
-  const n = Number(int.replace(/[  .,]/g, "")) + (dec ? Number(`0.${dec.slice(1)}`) : 0);
+  const n = Number(int.replace(/[ \u00a0.,]/g, "")) + (dec ? Number(`0.${dec.slice(1)}`) : 0);
   return thousands ? n * 1000 : n;
 };
 
-/** Every amount of money written in a text ("2 500 zł", "€300", "5 tys. PLN"). */
-export function moneyIn(text: string): Money[] {
+/** Every amount of money written in a text ("2 500 zł", "€300", "USD 1,200", "R$ 900"). A bare "$" is read as `dollar` (default USD). */
+export function moneyIn(text: string, dollar = "USD"): Money[] {
+  const unit = (u: string) => (u === "$" ? (DOLLARS.includes(dollar.toUpperCase()) ? dollar.toUpperCase() : "USD") : (SYMBOL[u.toLowerCase()] ?? u.toUpperCase()));
   const found: Money[] = [];
-  for (const m of text.matchAll(AFTER)) found.push({ amount: toNumber(m[1], m[2], m[3]), currency: CURRENCY[m[4].toLowerCase()], text: m[0].trim() });
-  for (const m of text.matchAll(BEFORE)) found.push({ amount: toNumber(m[2], m[3], m[4]), currency: CURRENCY[m[1].toLowerCase()], text: m[0].trim() });
+  const seen = new Set<number>();
+  for (const m of AFTERS.flatMap((re) => [...text.matchAll(re)])) {
+    seen.add(m.index!);
+    found.push({ amount: toNumber(m[1], m[2], m[3]), currency: unit(m[4]), text: m[0].trim() });
+  }
+  for (const m of BEFORES.flatMap((re) => [...text.matchAll(re)])) {
+    // "300 EUR 500" must not count the same number twice.
+    const at = m.index! + m[1].length;
+    if ([...seen].some((s) => Math.abs(s - at) <= 1)) continue;
+    found.push({ amount: toNumber(m[2], m[3], m[4]), currency: unit(m[1]), text: m[0].trim() });
+  }
   return found;
 }
 
@@ -108,7 +130,7 @@ export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: Guar
 
   // Money: never more than the limit for the tier (or the fee a person already agreed).
   const ceiling = Math.max(settings.rateLimits[deal.tier], deal.agreedRate?.currency.toUpperCase() === settings.currency.toUpperCase() ? deal.agreedRate.amount : 0);
-  for (const m of moneyIn(text)) {
+  for (const m of moneyIn(text, settings.currency)) {
     if (m.currency !== settings.currency.toUpperCase()) flags.push({ kind: "currency", detail: m.text });
     else if (m.amount > ceiling) flags.push({ kind: "amount", detail: `${m.text} (${pl ? "limit" : "limit"} ${ceiling.toLocaleString(pl ? "pl-PL" : "en-GB")} ${settings.currency})` });
     else if (settings.offer === "gifting" && !deal.agreedRate) flags.push({ kind: "gift_amount", detail: m.text });
@@ -143,6 +165,13 @@ export function checkOutbound(message: Pick<Message, "body" | "kind">, ctx: Guar
     if (name.includes(" ") && name.length >= 6 && text.toLowerCase().includes(name.toLowerCase())) flags.push({ kind: "other_creator", detail: name });
   }
 
+  // US (CAN-SPAM) and Canada (CASL) require the sender's postal address in a commercial email.
+  if (message.kind === "first" || message.kind === "followup") {
+    const creator = ctx.run.creators.find((c) => c.id === deal.creatorId);
+    const law = marketOf(creator?.country ?? ctx.run.brand?.market.country).law;
+    if (NEEDS_POSTAL_ADDRESS.includes(law) && !settings.senderAddress?.trim()) flags.push({ kind: "address", detail: creator?.country ?? ctx.run.brand?.market.country ?? "" });
+  }
+
   const placeholder = PLACEHOLDER_RE.exec(text);
   if (placeholder) flags.push({ kind: "placeholder", detail: placeholder[0] });
   return flags;
@@ -161,6 +190,7 @@ export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
     other_creator: ["Nazwisko innego twórcy", "Another creator's name"],
     placeholder: ["Niewypełnione miejsce w tekście", "An unfilled placeholder"],
     empty: ["Pusta wiadomość", "Empty message"],
+    address: ["Prawo w kraju twórcy wymaga adresu pocztowego nadawcy w mailu (uzupełnij w Zaawansowanych)", "The creator's country requires the sender's postal address in the email (add it under Advanced)"],
   };
   return flags.map((f) => `${label[f.kind][pl ? 0 : 1]}${f.detail ? `: ${f.detail}` : ""}`);
 }

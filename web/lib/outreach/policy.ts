@@ -1,6 +1,7 @@
 // The rules the agent can't talk its way around: limits, autonomy, opt-outs and
 // the legal footer are enforced here in code, not in the prompt.
 import { moneyIn, ownText } from "./guard";
+import { convert, homeCountry, marketOf, roundMoney, type EmailLaw } from "../markets";
 import type { BrandProfile } from "../agent/schemas";
 import type { Autonomy, Deal, DealStatus, Message, Outreach, OutreachSettings, ReplyAnalysis, Tier } from "./schemas";
 
@@ -8,12 +9,16 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 export const NO_RESPONSE_AFTER_DAYS = 7;
 export const MAX_FOLLOW_UPS = 2;
 
+// Default fee limits on the Polish market (PLN); other markets scale by their fee level (lib/markets).
 const BASE_LIMITS_PLN: Record<Tier, number> = { nano: 600, micro: 3000, mid: 8000, macro: 25000 };
-const PLN_PER: Record<string, number> = { PLN: 1, EUR: 4.3, USD: 4, GBP: 5 };
 
 export function defaultSettings(input: { brand: BrandProfile; currency: string; locale: "pl" | "en" }): OutreachSettings {
-  const rate = PLN_PER[input.currency] ?? 4;
-  const round = (n: number) => Math.max(50, Math.round(n / rate / 50) * 50);
+  const market = marketOf(input.brand.market?.country ?? homeCountry(input.currency));
+  const pl = marketOf("PL").feeFactor;
+  const round = (n: number) => {
+    const local = convert((n * market.feeFactor) / pl, "PLN", input.currency) ?? convert(n, "PLN", "USD") ?? n;
+    return roundMoney(local, input.currency);
+  };
   return {
     brandName: input.brand.name,
     senderName: input.locale === "pl" ? `Zespół ${input.brand.name}` : `The ${input.brand.name} team`,
@@ -42,21 +47,37 @@ export function gate(autonomy: Autonomy, settings: OutreachSettings, now: Date, 
   return { status: "scheduled" as const, sendAt: new Date(now.getTime() + settings.vetoHours * hourMs).toISOString() };
 }
 
-/** GDPR notice + opt-out, appended to every first email and follow-up. */
-export function legalFooter(language: string, source: string | null) {
+/**
+ * Why we write and how to opt out, appended to every first email and follow-up, in the
+ * creator's language. Where the law asks for it (US CAN-SPAM, Canada's CASL) the sender's
+ * postal address is added too.
+ */
+export function legalFooter(language: string, source: string | null, opts: { law?: EmailLaw; address?: string | null } = {}) {
   const where = source ? new URL(source).hostname.replace(/^www\./, "") : null;
-  if (language === "pl") {
-    return `—\nPiszę, bo Twój adres e-mail jest publicznie podany${where ? ` na ${where}` : ""}. Jeśli nie chcesz więcej wiadomości, odpisz „STOP”, a nie odezwiemy się ponownie.`;
-  }
-  return `—\nI'm writing because your email address is publicly listed${where ? ` on ${where}` : ""}. If you'd rather not hear from us, reply "STOP" and we won't contact you again.`;
+  const lang = language.toLowerCase().slice(0, 2);
+  const T: Record<string, (w: string | null) => string> = {
+    pl: (w) => `Piszę, bo Twój adres e-mail jest publicznie podany${w ? ` na ${w}` : ""}. Jeśli nie chcesz więcej wiadomości, odpisz „STOP”, a nie odezwiemy się ponownie.`,
+    en: (w) => `I'm writing because your email address is publicly listed${w ? ` on ${w}` : ""}. If you'd rather not hear from us, reply "STOP" and we won't contact you again.`,
+    de: (w) => `Ich schreibe Ihnen, weil Ihre E-Mail-Adresse öffentlich angegeben ist${w ? ` auf ${w}` : ""}. Wenn Sie keine weiteren Nachrichten möchten, antworten Sie mit „STOP“, und wir melden uns nicht mehr.`,
+    fr: (w) => `Je vous écris car votre adresse e-mail est publiée${w ? ` sur ${w}` : ""}. Si vous ne souhaitez plus recevoir de messages, répondez « STOP » et nous ne vous recontacterons pas.`,
+    es: (w) => `Te escribo porque tu correo es público${w ? ` en ${w}` : ""}. Si no quieres recibir más mensajes, responde «STOP» y no volveremos a escribirte.`,
+    it: (w) => `Ti scrivo perché il tuo indirizzo e-mail è pubblico${w ? ` su ${w}` : ""}. Se non vuoi ricevere altri messaggi, rispondi «STOP» e non ti contatteremo più.`,
+    pt: (w) => `Escrevo porque o seu e-mail está publicado${w ? ` em ${w}` : ""}. Se não quiser receber mais mensagens, responda "STOP" e não voltaremos a contactar.`,
+    nl: (w) => `Ik schrijf je omdat je e-mailadres openbaar staat${w ? ` op ${w}` : ""}. Wil je geen berichten meer ontvangen? Antwoord dan "STOP" en we nemen geen contact meer op.`,
+  };
+  const text = (T[lang] ?? T.en)(where);
+  const address = opts.address?.trim() && opts.law && NEEDS_ADDRESS.includes(opts.law) ? `\n${opts.address.trim()}` : "";
+  return `—\n${text}${address}`;
 }
+
+const NEEDS_ADDRESS: EmailLaw[] = ["can_spam", "casl"];
 
 export function composeBody(draftBody: string, settings: OutreachSettings, footer: string | null) {
   const signature = settings.signature.trim() || `${settings.senderName}\n${settings.brandName}`;
   return [draftBody.trim(), signature, footer].filter(Boolean).join("\n\n");
 }
 
-const OPT_OUT = /(^|\b)(stop|unsubscribe|wypisz|wypisać|nie pisz|nie piszcie|remove me|do not contact|don't contact)(\b|$)/i;
+const OPT_OUT = /(^|\b)(stop|unsubscribe|wypisz|wypisać|nie pisz|nie piszcie|remove me|do not contact|don't contact|abmelden|keine e-mails|désabonner|desabonner|ne plus me contacter|darme de baja|dar de baja|no me escribas|cancellami|non contattarmi|descadastrar|não me contacte|afmelden)(\b|$)/i;
 
 /** Opt-outs are honoured even if the model misreads them. Only the reply's own text is checked, not the quote. */
 export function isOptOut(text: string) {
@@ -92,7 +113,7 @@ export function decideReply(input: {
 
   // Amounts are read from the creator's own words too, so a fee the model missed still reaches a person.
   const limit = settings.rateLimits[tier];
-  const written = moneyIn(ownText(input.inboundText));
+  const written = moneyIn(ownText(input.inboundText), settings.currency);
   const otherCurrency = written.find((m) => m.currency !== settings.currency.toUpperCase());
   if (otherCurrency && !analysis.proposedRate) return escalate("currency_mismatch", analysis, input.locale);
   const above = written.filter((m) => m.currency === settings.currency.toUpperCase() && m.amount > limit).sort((a, b) => b.amount - a.amount)[0];

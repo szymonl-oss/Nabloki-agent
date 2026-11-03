@@ -47,6 +47,13 @@ export function Dashboard() {
     };
   }, [locale]);
 
+  // The account's time zone, taken from the owner's browser once: the morning review comes at 7:00 local time.
+  useEffect(() => {
+    if (role !== "owner" || !workspace || workspace.timeZone) return;
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timeZone) fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ timeZone }) }).catch(() => null);
+  }, [role, workspace]);
+
   // The person's daily minutes: the agent paces new conversations to fit them.
   const setBudget = async (timeBudgetMin: number) => {
     await fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ timeBudgetMin }) }).catch(() => null);

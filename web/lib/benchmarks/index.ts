@@ -4,6 +4,7 @@
 import { CREATOR_TIERS, type Platform, type Run } from "../agent/schemas";
 import { dealMetrics } from "../results/policy";
 import { listRunsByWorkspace } from "../store";
+import { convert, homeCountry, marketOf, roundMoney } from "../markets";
 
 export type Tier = (typeof CREATOR_TIERS)[number];
 export type Spread = { n: number; low: number; median: number; high: number };
@@ -11,21 +12,30 @@ export type Spread = { n: number; low: number; median: number; high: number };
 /** Below this many agreed fees we lean on the market estimate. */
 export const MIN_SAMPLES = 3;
 
-// Rough per-post fees and typical views on the Polish market (PLN). Only a fallback.
+// Rough per-post fees and typical views on the Polish market (PLN), the original reference.
+// Other markets scale it by their fee level (lib/markets) and convert at rough static rates.
 const MARKET_PLN: Record<Tier, { low: number; median: number; high: number; views: number }> = {
   nano: { low: 300, median: 600, high: 1000, views: 3_000 },
   micro: { low: 800, median: 1_500, high: 3_000, views: 15_000 },
   mid: { low: 3_000, median: 6_000, high: 10_000, views: 60_000 },
   macro: { low: 10_000, median: 20_000, high: 40_000, views: 250_000 },
 };
-const PLN_PER: Record<string, number> = { PLN: 1, EUR: 4.3, USD: 4, GBP: 5, CZK: 0.17 };
+const PL_FACTOR = marketOf("PL").feeFactor;
 
-export function marketRate(tier: Tier, currency: string) {
-  const rate = PLN_PER[currency.toUpperCase()] ?? null;
-  if (!rate) return null;
+/** A rough market fee for a tier in a currency, for the market of `country` (by default the currency's home market). */
+export function marketRate(tier: Tier, currency: string, country?: string | null) {
+  const target = marketOf(country ?? homeCountry(currency));
   const m = MARKET_PLN[tier];
-  const round = (n: number) => Math.round(n / rate / 50) * 50 || Math.round(n / rate);
-  return { low: round(m.low), median: round(m.median), high: round(m.high), views: m.views };
+  const at = (pln: number) => {
+    const usdUs = (convert(pln, "PLN", "USD") ?? 0) / PL_FACTOR;
+    const local = convert(usdUs * target.feeFactor, "USD", currency);
+    return local === null ? null : roundMoney(local, currency);
+  };
+  const low = at(m.low);
+  const median = at(m.median);
+  const high = at(m.high);
+  if (low === null || median === null || high === null) return null;
+  return { low, median, high, views: m.views };
 }
 
 function spread(values: number[], round = (n: number) => Math.round(n)): Spread | null {

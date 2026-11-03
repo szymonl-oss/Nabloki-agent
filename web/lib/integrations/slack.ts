@@ -7,6 +7,7 @@ import type { Run } from "../agent/schemas";
 import { getUser } from "../auth";
 import { ActionError, applyAction } from "../outreach/actions";
 import { getRun } from "../store";
+import { getWorkspace } from "../workspace";
 import type { Attention } from "../notify";
 import { decisionsFor, type Decision } from "../decisions";
 import { clientApprovalRequired } from "../production/clientReview";
@@ -211,7 +212,8 @@ export async function handleSlackInteraction(payload: SlackInteraction): Promise
   }
 
   const who = member.name || member.email;
-  const time = new Date().toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+  const tz = (run.workspaceId ? (await getWorkspace(run.workspaceId))?.timeZone : undefined) ?? "UTC";
+  const time = new Date().toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
 
   // A decision card: it only works while that exact decision still waits (its key changes with every new step).
   if (decide) {

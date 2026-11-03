@@ -351,7 +351,10 @@ describe("when people hear about decisions", () => {
   });
 
   it("routine decisions wait for one morning review with a time estimate; nothing before 7:00, once a day", async () => {
-    const { runId } = await campaign("approve", 3);
+    const { boss, runId } = await campaign("approve", 3);
+    // The review follows the account's own time zone.
+    const { updateWorkspace } = await import("@/lib/workspace");
+    await updateWorkspace(boss.workspaceId!, { timeZone: "Europe/Warsaw" });
     expect(sent).toEqual([]);
     await decisionDigests(new Date("2026-11-03T06:30:00+01:00"));
     expect(sent).toEqual([]);

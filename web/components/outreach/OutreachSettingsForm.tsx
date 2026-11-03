@@ -140,6 +140,11 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
             <input className={`${field} h-11`} value={value.signature} placeholder={t("signaturePlaceholder")} onChange={(e) => set("signature", e.target.value)} />
           </Label>
         </div>
+        <div className="sm:col-span-2">
+          <Label text={t("senderAddress")} hint={t("senderAddressHint")}>
+            <input className={`${field} h-11`} value={value.senderAddress ?? ""} maxLength={300} placeholder={t("senderAddressPlaceholder")} onChange={(e) => set("senderAddress", e.target.value)} />
+          </Label>
+        </div>
         <Label text={t("currency")}>
           <input className={`${field} h-11 uppercase`} maxLength={3} value={value.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} />
         </Label>

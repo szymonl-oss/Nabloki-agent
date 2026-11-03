@@ -64,8 +64,13 @@ describe("benchmarks", () => {
     expect(micro.views!.median).toBe(30_000);
     expect(ig.roas).toEqual({ n: 3, low: 2, median: 3, high: 3 });
     expect(ig.tiers.find((t) => t.tier === "mid")!.agreed).toBeNull();
-    // Market estimates are converted for other currencies.
-    expect(computeBenchmarks([], "EUR").tiers.find((t) => t.tier === "micro")!.market!.median).toBeLessThan(500);
+    // Market estimates follow the market of the currency: Polish rates stay as they were,
+    // the euro area and the US are higher, emerging markets lower.
+    const microAt = (cur: string) => computeBenchmarks([], cur).tiers.find((t) => t.tier === "micro")!.market!.median;
+    expect(microAt("PLN")).toBe(1500);
+    expect(microAt("EUR")).toBeGreaterThan(500);
+    expect(microAt("USD")).toBeGreaterThan(microAt("EUR"));
+    expect(microAt("INR")).toBeGreaterThan(0);
   });
 
   it("the forecast fills the budget with liked, best-fitting creators and gives ranges", () => {

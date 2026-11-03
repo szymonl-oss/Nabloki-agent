@@ -11,6 +11,7 @@ import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext
 import { accessForWorkspace, BRAND_TRIAL } from "../billing";
 import { getWorkspace, workspaceKind } from "../workspace";
 import { capacity } from "../capacity";
+import { marketOf } from "../markets";
 import { kvGet, kvSet } from "../kv";
 import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
@@ -174,6 +175,12 @@ async function profileEmail(run: Run, creator: DealContext["creator"]): Promise<
   return null;
 }
 
+/** Which email law applies to a creator (their country, else the brand's market) and the sender's address for it. */
+export function footerOpts(run: Run, deal: Deal, settings: OutreachSettings) {
+  const creator = run.creators.find((c) => c.id === deal.creatorId);
+  return { law: marketOf(creator?.country ?? run.brand?.market.country).law, address: settings.senderAddress ?? null };
+}
+
 type Slots = { day: string; used: Record<string, number> };
 
 /**
@@ -268,7 +275,7 @@ async function findContacts(runId: string, engine: OutreachEngine, scale: { hour
           direction: "out",
           kind: "first",
           subject: draft.subject,
-          body: composeBody(draft.body, o.settings, legalFooter(d.language, d.emailSource)),
+          body: composeBody(draft.body, o.settings, legalFooter(d.language, d.emailSource, footerOpts(run, d, o.settings))),
           status: g.status,
           sendAt: g.sendAt,
         }),
@@ -518,7 +525,7 @@ async function followUps(runId: string, engine: OutreachEngine, scale: { day: nu
       if (followUpDueAt(d, out.settings, scale.day) === null) return; // state moved on meanwhile
       const g = gate(out.settings.autonomy.followUp, out.settings, now(), scale.hour);
       d.messages.push(
-        newMessage({ direction: "out", kind: "followup", subject: draft.subject, body: composeBody(draft.body, out.settings, legalFooter(d.language, d.emailSource)), status: g.status, sendAt: g.sendAt }),
+        newMessage({ direction: "out", kind: "followup", subject: draft.subject, body: composeBody(draft.body, out.settings, legalFooter(d.language, d.emailSource, footerOpts(run, d, out.settings))), status: g.status, sendAt: g.sendAt }),
       );
       pushEvent(out, { kind: "follow_up", dealId: d.id, detail: d.creatorName });
     });

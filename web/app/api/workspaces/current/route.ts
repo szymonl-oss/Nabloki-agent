@@ -30,6 +30,19 @@ const schema = z.object({
   hideChecklist: z.literal(true).optional(),
   /** Minutes a day for Nabloki: the agent paces new conversations to fit. */
   timeBudgetMin: z.number().int().min(5).max(480).optional(),
+  /** The account's time zone, detected in the browser. */
+  timeZone: z
+    .string()
+    .max(64)
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    })
+    .optional(),
 });
 
 /** Agency name and the look of the client-facing pages (owners only). */

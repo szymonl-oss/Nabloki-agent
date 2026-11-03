@@ -26,6 +26,8 @@ export type Workspace = {
   suspendedAt?: string | null;
   /** Minutes a day the person has for Nabloki: the agent paces new conversations to fit (lib/capacity). */
   timeBudgetMin?: number;
+  /** IANA time zone (e.g. "America/New_York"): the morning review comes at 7:00 local time. */
+  timeZone?: string;
 };
 
 export type WorkspaceKind = "brand" | "agency";
@@ -67,7 +69,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;

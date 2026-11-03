@@ -11,10 +11,21 @@ import { decisionsFor, estimateMinutes } from "./index";
 export { estimateMinutes };
 
 const MORNING_HOUR = 7;
-const warsaw = (now: Date) => ({
-  hour: Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Warsaw" }).format(now)),
-  date: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(now),
-});
+/** The hour and date in the account's own time zone (UTC when it isn't known yet). */
+export const localTime = (now: Date, timeZone = "UTC") => {
+  const tz = (() => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone });
+      return timeZone;
+    } catch {
+      return "UTC";
+    }
+  })();
+  return {
+    hour: Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(now)),
+    date: new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(now),
+  };
+};
 
 /**
  * Called on every pass over a campaign: urgent decisions are announced at once; anything
@@ -40,11 +51,11 @@ export async function notifyUrgent(run: Run, dayMs: number, now = Date.now()) {
   });
 }
 
-/** Once a day per account, from 7:00 Warsaw time: one review of everything not announced yet. */
+/** Once a day per account, from 7:00 in the account's time zone: one review of everything not announced yet. */
 export async function decisionDigests(now = new Date()) {
-  const { hour, date } = warsaw(now);
-  if (hour < MORNING_HOUR) return;
   for (const ws of await kvList<Workspace>("workspaces")) {
+    const { hour, date } = localTime(now, ws.timeZone);
+    if (hour < MORNING_HOUR) continue;
     const id = `${ws.id}:${date}`;
     if (await kvGet("decisionDigests", id)) continue;
     await kvSet("decisionDigests", id, { at: now.toISOString() });

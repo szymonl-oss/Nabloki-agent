@@ -12,6 +12,8 @@ export const outreachSettingsSchema = z.object({
   brandName: z.string().trim().min(1).max(120),
   senderName: z.string().trim().min(1).max(120),
   signature: z.string().trim().max(500),
+  /** Sender's postal address: required in first emails by US CAN-SPAM and Canada's CASL. */
+  senderAddress: z.string().trim().max(300).optional(),
   offer: z.enum(["gifting", "paid", "affiliate", "mixed"]),
   offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),
   currency: z.string().trim().length(3),
