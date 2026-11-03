@@ -210,6 +210,8 @@ export type Outreach = {
   report?: { text: string; at: string } | null;
   /** Attention items the person was already notified about. */
   notifiedKeys?: string[];
+  /** Decisions that already got their one reminder after waiting over a day. */
+  remindedKeys?: string[];
   /** Who the agent proposed in place of a creator who declined, opted out or never replied. */
   replacements?: Replacement[];
   /** Campaigns whose plan ran out of creators: the person asked for more or said not now. */

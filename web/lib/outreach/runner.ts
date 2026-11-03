@@ -5,7 +5,6 @@ import { demoProductionInbound } from "../production/engine";
 import { productionInbound, productionStep } from "../production/runner";
 import { benchmarksFor, rateHint, type Benchmarks } from "../benchmarks";
 import { resultsStep } from "../results/runner";
-import { attentionItems, notify } from "../notify";
 import { brandMemory, isOptedOut } from "../agent/memory";
 import { apiDirectEnabled, socialProfile, type SocialPlatform } from "../agent/apidirect";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
@@ -17,6 +16,7 @@ import { hasMailbox, mailboxFor } from "../integrations/accounts";
 import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./mailer";
 import { checkOutbound, describeFlags } from "./guard";
 import { proposeReplacements } from "./replacements";
+import { notifyUrgent } from "../decisions/digest";
 import { learnFromEdits } from "./style";
 import { managedAllowance, recordManagedSend, replyAddress, suppressedAddresses, takeInbound } from "./managed";
 import {
@@ -143,7 +143,7 @@ export async function tick(runId: string) {
       await resultsStep(runId);
       await sendDue(runId); // production messages sent by the producer shouldn't wait for the next tick
 
-      await notifyNew(runId);
+      await notifyUrgent((await getRun(runId))!, scale.day);
       await updateRun(runId, (r) => {
         if (r.outreach) r.outreach.lastTickAt = now().toISOString();
       });
@@ -155,17 +155,6 @@ export async function tick(runId: string) {
   }
 }
 
-/** One digest per tick with only the items the person hasn't been told about yet. */
-async function notifyNew(runId: string) {
-  const run = (await getRun(runId))!;
-  const items = attentionItems(run);
-  const known = new Set(run.outreach!.notifiedKeys ?? []);
-  const fresh = items.filter((i) => !known.has(i.key));
-  if (fresh.length) await notify(run, fresh);
-  await updateRun(runId, (r) => {
-    if (r.outreach) r.outreach.notifiedKeys = items.map((i) => i.key);
-  });
-}
 
 /** A business email published on the creator's Instagram, TikTok or YouTube profile (API Direct). */
 async function profileEmail(run: Run, creator: DealContext["creator"]): Promise<{ email: string; sourceUrl: string } | null> {
@@ -502,6 +491,8 @@ export async function tickAll() {
   for (const id of await listActiveOutreachRunIds()) await tick(id);
   const { dailyDigests } = await import("../calendar/digest");
   await dailyDigests().catch((err) => reportError(err, { where: "daily digests" }));
+  const { decisionDigests } = await import("../decisions/digest");
+  await decisionDigests().catch((err) => reportError(err, { where: "decision digests" }));
   const { retentionSweep } = await import("../privacy");
   await retentionSweep().catch((err) => reportError(err, { where: "retention" }));
 }

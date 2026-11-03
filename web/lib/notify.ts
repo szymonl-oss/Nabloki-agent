@@ -130,6 +130,17 @@ export async function notify(run: Run, items: Attention[], path = "/app/inbox") 
   return send(targets, title, `${items.map((i) => `• ${i.text}`).join("\n")}\n\n${link}`, blocks);
 }
 
+/** Decisions as notification items: the title as text, the full decision for Slack buttons. */
+export const asAttention = (d: Decision, prefix = ""): Attention => ({ key: d.key, text: `${prefix}${d.title}`, dealId: d.dealId ?? undefined, decision: d });
+
+/** The morning review: every decision not announced yet, across the account's campaigns, in one message. */
+export async function notifyDigest(workspaceId: string, locale: "pl" | "en", title: string, lines: string[], items: Attention[]) {
+  const targets = await targetsFor(workspaceId);
+  if (!targets.slack && !(targets.email && mailerConfigured())) return false;
+  const blocks = targets.slackApp && items[0]?.decision ? slackBlocks({ id: items[0].decision.runId, locale }, title, items, (p) => `${siteUrl}/${locale}${p}`) : undefined;
+  return send(targets, title, `${lines.map((l) => `• ${l}`).join("\n")}\n\n${siteUrl}/${locale}/app/inbox`, blocks);
+}
+
 /** A message for the whole agency (e.g. the daily calendar digest). */
 export async function notifyWorkspace(workspaceId: string, locale: "pl" | "en", title: string, lines: string[], path: string) {
   const targets = await targetsFor(workspaceId);

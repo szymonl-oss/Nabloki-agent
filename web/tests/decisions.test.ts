@@ -1,12 +1,13 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as checkRoute } from "@/app/api/runs/[id]/outreach/check/route";
 import { createNewRun, fillGaps } from "@/lib/agent/pipeline";
 import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { contractDeviations, decisionsFor, withEdit, type Decision } from "@/lib/decisions";
 import { approveBatch } from "@/lib/decisions/batch";
+import { decisionDigests, estimateMinutes } from "@/lib/decisions/digest";
 import { applyAction } from "@/lib/outreach/actions";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
@@ -331,5 +332,55 @@ describe("learning from edits", () => {
     const run = (await getRun(runId))!;
     expect(run.outreach!.edits ?? []).toEqual([]);
     expect(run.outreach!.deals.find((d) => d.id === esc.dealId)!.messages.at(-1)!.edited).toBeUndefined();
+  }, 20000);
+});
+
+describe("when people hear about decisions", () => {
+  const sent: string[] = [];
+  beforeEach(() => {
+    sent.length = 0;
+    process.env.SLACK_WEBHOOK_URL = "https://hooks.example.com/x";
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      sent.push(JSON.parse(init.body).text);
+      return new Response("ok");
+    });
+  });
+  afterEach(() => {
+    delete process.env.SLACK_WEBHOOK_URL;
+    vi.unstubAllGlobals();
+  });
+
+  it("routine decisions wait for one morning review with a time estimate; nothing before 7:00, once a day", async () => {
+    const { runId } = await campaign("approve", 3);
+    expect(sent).toEqual([]);
+    await decisionDigests(new Date("2026-11-03T06:30:00+01:00"));
+    expect(sent).toEqual([]);
+    await decisionDigests(new Date("2026-11-03T07:15:00+01:00"));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatch(/poranny przegląd .*3 spraw, ok\. \d+ min/);
+    expect(sent[0]).toContain("Pakiet „Start rozmów”: 3");
+    await decisionDigests(new Date("2026-11-03T12:00:00+01:00"));
+    expect(sent).toHaveLength(1);
+    // Announced in the review: the next passes don't repeat them.
+    await tick(runId);
+    expect(sent).toHaveLength(1);
+    expect(estimateMinutes(await decisions(runId))).toBeGreaterThanOrEqual(1);
+  });
+
+  it("what blocks a creator is announced right away; anything waiting over a day gets one reminder", async () => {
+    const { runId } = await campaign("auto", 6);
+    await until(runId, (d) => d.some((x) => x.kind === "agreement"));
+    const announced = sent.filter((t) => t.includes("Twórca przyjął warunki"));
+    expect(announced.length).toBeGreaterThanOrEqual(1);
+    const before = sent.length;
+    await updateRun(runId, (r) => {
+      for (const d of r.outreach!.deals) for (const m of d.messages) if (m.status === "received") m.sentAt = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    });
+    process.env.NABLOKI_DEMO_DAY_MS = "86400000";
+    await tick(runId);
+    const reminders = sent.slice(before).filter((t) => t.includes("czeka ponad dobę"));
+    expect(reminders).toHaveLength(1);
+    await tick(runId);
+    expect(sent.slice(before).filter((t) => t.includes("czeka ponad dobę"))).toHaveLength(1);
   }, 20000);
 });

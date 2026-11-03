@@ -104,7 +104,7 @@ function decisionBlocks(run: Pick<Run, "id" | "locale">, d: Decision, open: Bloc
           ...(o.id === recommended ? { style: "primary" } : o.tone === "danger" ? { style: "danger" } : {}),
           text: plain(o.label),
           action_id: `nabloki_decide_${o.id}`,
-          value: JSON.stringify({ r: run.id, k: d.key, o: o.id }),
+          value: JSON.stringify({ r: d.runId, k: d.key, o: o.id }),
           ...(o.tone === "danger"
             ? { confirm: { title: plain(o.label), text: mrkdwn(escape(o.effects.join(" ")).slice(0, 300)), confirm: plain(o.label), deny: plain(pl ? "Wróć" : "Back") } }
             : {}),
@@ -122,7 +122,8 @@ export function slackBlocks(run: Pick<Run, "id" | "locale">, title: string, item
   // Slack allows 50 blocks per message; the rest is one link away.
   const shown = items.slice(0, 12);
   for (const item of shown) {
-    const open = { type: "button", text: plain(pl ? "Otwórz" : "Open"), url: appUrl(item.dealId ? `/app/${run.id}?tab=deals&deal=${item.dealId}` : `/app/${run.id}`), action_id: "nabloki_open" };
+    // A morning digest spans campaigns: each decision knows its own campaign.
+    const open = { type: "button", text: plain(pl ? "Otwórz" : "Open"), url: appUrl(item.decision?.href ?? (item.dealId ? `/app/${run.id}?tab=deals&deal=${item.dealId}` : `/app/${run.id}`)), action_id: "nabloki_open" };
     if (item.decision && SLACK_KINDS.includes(item.decision.kind) && item.decision.options.length) {
       blocks.push(...decisionBlocks(run, item.decision, open));
     } else if (item.approve) {

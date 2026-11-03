@@ -1,5 +1,5 @@
 import { isRunning, type Run } from "./agent/schemas";
-import { attentionItems } from "./notify";
+import { decisionsFor } from "./decisions";
 
 /** What lists and dashboards show about a campaign. */
 export function runSummary(r: Run) {
@@ -17,8 +17,8 @@ export function runSummary(r: Run) {
     deals: r.outreach?.deals.length ?? 0,
     agreed: r.outreach?.deals.filter((d) => d.status === "agreed").length ?? 0,
     published: r.outreach?.deals.filter((d) => d.production?.stage === "published").length ?? 0,
-    needsYou: attentionItems(r).length + (r.status === "questions" ? 1 : 0),
-    attention: attentionItems(r).slice(0, 5).map((a) => a.text),
+    needsYou: decisionsFor(r, { locale: r.locale }).length,
+    attention: decisionsFor(r, { locale: r.locale }).slice(0, 5).map((d) => d.title),
     demo: r.demo,
     updatedAt: r.updatedAt,
   };

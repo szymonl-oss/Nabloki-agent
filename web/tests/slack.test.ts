@@ -15,6 +15,7 @@ import { verifySlackRequest } from "@/lib/integrations/slack";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
 import { getRun } from "@/lib/store";
+import { decisionDigests } from "@/lib/decisions/digest";
 
 const pw = "correct horse battery";
 const SECRET = "slack-signing-secret";
@@ -102,6 +103,9 @@ async function campaignWithApprovals(workspaceId: string) {
   const base_ = defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" });
   await startOutreach(run.id, run.creators.slice(0, 2).map((c) => c.id), { ...base_, autonomy: { first: "approve", followUp: "approve", reply: "approve" } });
   await tick(run.id);
+  // First emails don't block anyone: they come in the morning review, not as a ping.
+  expect(posts.find((p) => p.path === "/hook")).toBeUndefined();
+  await decisionDigests(new Date("2026-11-03T08:30:00+01:00"));
   const hook = posts.find((p) => p.path === "/hook")!;
   return { run: (await getRun(run.id))!, hook };
 }
@@ -193,7 +197,8 @@ describe("Slack app", () => {
     try {
       const { hook } = await campaignWithApprovals(boss.workspaceId!);
       expect(hook.body.blocks).toBeUndefined();
-      expect(String(hook.body.text)).toContain("czeka na akceptację");
+      expect(String(hook.body.text)).toContain("poranny przegląd");
+      expect(String(hook.body.text)).toContain("Start rozmów");
     } finally {
       delete process.env.SLACK_WEBHOOK_URL;
     }
