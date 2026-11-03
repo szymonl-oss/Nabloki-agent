@@ -11,5 +11,5 @@ export async function GET(request: Request) {
   const [runs, clients] = await Promise.all([listRunsByWorkspace(ws.workspace.id), listClients(ws.workspace.id)]);
   const locale = new URL(request.url).searchParams.get("locale") === "en" ? "en" : "pl";
   const ownPage = ws.workspace.kind === "brand" && clients[0] ? `/app/c/${clients[0].id}` : null;
-  return Response.json(today(runs, new Map(clients.map((c) => [c.id, c.name])), locale, Date.now(), { demo: isDemoMode(), ownPage }), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(today(runs, new Map(clients.map((c) => [c.id, c.name])), locale, Date.now(), { demo: isDemoMode(), ownPage, workspace: ws.workspace }), { headers: { "Cache-Control": "no-store" } });
 }

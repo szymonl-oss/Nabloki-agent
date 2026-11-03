@@ -616,7 +616,8 @@
         "declined": "Odmowa",
         "opted_out": "Wypisany",
         "no_response": "Brak odpowiedzi",
-        "stopped": "Zakończone"
+        "stopped": "Zakończone",
+        "queued": "W kolejce (Twój czas)"
       },
       "messageStatus": {
         "awaiting_approval": "Czeka na akceptację",
@@ -1076,7 +1077,18 @@
       "campaignsTitle": "Kampanie",
       "newCampaign": "Nowa kampania",
       "step": "Etap {n} z 4",
-      "firstCampaign": "Zaplanuj pierwszą kampanię: wystarczy jedno zdanie celu"
+      "firstCampaign": "Zaplanuj pierwszą kampanię: wystarczy jedno zdanie celu",
+      "work": {
+        "title": "Twoja praca",
+        "budget": "Mam dziennie:",
+        "minutes": "{n} min",
+        "load": "ok. {load} z {budget} min dziennie",
+        "pace": "Przy {budget} min dziennie agent zaczyna do {perDay} nowych rozmów dziennie; dziś jeszcze {today}.",
+        "queued": "{n, plural, one {# twórca czeka} few {# twórców czeka} other {# twórców czeka}} na start (bez maila, aż zwolni się Twój czas).",
+        "active": "Aktywne współprace: {n}.",
+        "wait": "Twórcy czekają na Twoją decyzję średnio {h} godz.",
+        "over": "Masz dziś więcej pracy niż czasu, więc agent nie zaczyna nowych rozmów i domyka trwające. Możesz dodać minut albo zostawić tak, a agent zwolni sam."
+      }
     },
     "newClient": {
       "title": "Nowy klient",
@@ -1364,7 +1376,10 @@
         "url": "Adres strony lub sklepu",
         "urlHint": "Agent przeanalizuje stronę: produkty, ton marki i klientów.",
         "color": "Kolor marki (strona dla twórców i raporty)",
-        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do rozmów”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty."
+        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do rozmów”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty.",
+        "minutesQuestion": "Ile minut dziennie chcesz na to poświęcać?",
+        "minutesOption": "{n} min dziennie",
+        "minutesHint": "Agent zacznie tylko tyle rozmów, ile zmieści się w tym czasie. Zmienisz to na ekranie „Dziś”."
       }
     },
     "gettingStarted": {

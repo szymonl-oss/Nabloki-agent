@@ -70,6 +70,7 @@ function BrandWelcome() {
   const [name, setName] = useState<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
+  const [minutes, setMinutes] = useState<number | null>(null);
   const [error, setError] = useState(false);
   const brandName = name ?? own?.name ?? workspace?.name ?? "";
   const brandUrl = url ?? own?.url ?? "";
@@ -80,7 +81,7 @@ function BrandWelcome() {
     if (!own) return;
     setError(false);
     const [a, b] = await Promise.all([
-      fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: brandName.trim() || workspace?.name, brandColor }) }),
+      fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: brandName.trim() || workspace?.name, brandColor, timeBudgetMin: minutes ?? workspace?.timeBudgetMin ?? 20 }) }),
       fetch(`/api/clients/${own.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: brandName.trim() || own.name, url: brandUrl.trim() || own.url }) }),
     ]);
     if (!a.ok || !b.ok) return setError(true);
@@ -136,6 +137,22 @@ function BrandWelcome() {
                 ))}
               </div>
             </fieldset>
+            {/* One question sets the pace: the agent starts only as many conversations as fit this time. */}
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm text-muted">{t("minutesQuestion")}</span>
+              <select
+                value={minutes ?? workspace?.timeBudgetMin ?? 20}
+                onChange={(e) => setMinutes(Number(e.target.value))}
+                className="h-11 w-48 rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg"
+              >
+                {[10, 15, 20, 30, 45, 60, 90, 120].map((n) => (
+                  <option key={n} value={n}>
+                    {t("minutesOption", { n })}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-subtle">{t("minutesHint")}</span>
+            </label>
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit" disabled={!own} className={buttonClass("primary", "disabled:opacity-60")}>
                 {tw("next")}

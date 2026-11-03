@@ -28,6 +28,8 @@ const schema = z.object({
   onboarded: z.literal(true).optional(),
   /** Hide the "getting started" list. */
   hideChecklist: z.literal(true).optional(),
+  /** Minutes a day for Nabloki: the agent paces new conversations to fit. */
+  timeBudgetMin: z.number().int().min(5).max(480).optional(),
 });
 
 /** Agency name and the look of the client-facing pages (owners only). */

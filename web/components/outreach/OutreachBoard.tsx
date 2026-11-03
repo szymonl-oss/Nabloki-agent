@@ -172,7 +172,7 @@ function DealRow({ runId, deal, act, locale, events, focus }: { runId: string; d
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs ${statusColor[deal.status]}`}>{t(`statuses.${deal.status}`)}</span>
+          <span className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs ${statusColor[deal.status]}`}>{deal.waitingForSlot ? t("statuses.queued") : t(`statuses.${deal.status}`)}</span>
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="whitespace-nowrap text-sm text-muted hover:text-fg">
             {open ? t("deals.hide") : t("deals.details")}
           </button>

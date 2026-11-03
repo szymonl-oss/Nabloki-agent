@@ -616,7 +616,8 @@
         "declined": "Declined",
         "opted_out": "Opted out",
         "no_response": "No response",
-        "stopped": "Closed"
+        "stopped": "Closed",
+        "queued": "Queued (your time)"
       },
       "messageStatus": {
         "awaiting_approval": "Waiting for approval",
@@ -1076,7 +1077,18 @@
       "campaignsTitle": "Campaigns",
       "newCampaign": "New campaign",
       "step": "Step {n} of 4",
-      "firstCampaign": "Plan your first campaign: one sentence of your goal is enough"
+      "firstCampaign": "Plan your first campaign: one sentence of your goal is enough",
+      "work": {
+        "title": "Your work",
+        "budget": "I have a day:",
+        "minutes": "{n} min",
+        "load": "about {load} of {budget} min a day",
+        "pace": "With {budget} min a day the agent starts up to {perDay} new conversations a day; {today} more today.",
+        "queued": "{n, plural, one {# creator waits} other {# creators wait}} to start (no email until your time frees up).",
+        "active": "Active collaborations: {n}.",
+        "wait": "Creators wait for your decision {h} h on median.",
+        "over": "You have more work than time today, so the agent starts no new conversations and finishes the running ones. Add minutes or leave it; the agent slows down on its own."
+      }
     },
     "newClient": {
       "title": "New client",
@@ -1364,7 +1376,10 @@
         "url": "Website or shop address",
         "urlHint": "The agent analyses the site: products, tone and customers.",
         "color": "Brand colour (creator hub and reports)",
-        "launchHint": "When the plan is ready, like the creators and click \"Start conversations\". Settings are already chosen; you approve every important decision (agreement, contract, payment)."
+        "launchHint": "When the plan is ready, like the creators and click \"Start conversations\". Settings are already chosen; you approve every important decision (agreement, contract, payment).",
+        "minutesQuestion": "How many minutes a day do you want to spend on this?",
+        "minutesOption": "{n} min a day",
+        "minutesHint": "The agent starts only as many conversations as fit this time. Change it on the “Today” screen."
       }
     },
     "gettingStarted": {

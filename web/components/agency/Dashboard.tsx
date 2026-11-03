@@ -47,6 +47,13 @@ export function Dashboard() {
     };
   }, [locale]);
 
+  // The person's daily minutes: the agent paces new conversations to fit them.
+  const setBudget = async (timeBudgetMin: number) => {
+    await fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ timeBudgetMin }) }).catch(() => null);
+    const res = await fetch(`/api/today?locale=${locale}`, { cache: "no-store" }).catch(() => null);
+    if (res?.ok) setDay((await res.json()) as Today);
+  };
+
   // A brand-new agency owner starts with the welcome steps.
   const brand = workspace?.kind === "brand";
   const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !fromLink;
@@ -110,6 +117,8 @@ export function Dashboard() {
           )}
         </section>
       ) : null}
+
+      {!empty && day ? <WorkCard work={day.work} canEdit={role === "owner"} onChange={(n) => setBudget(n)} /> : null}
 
       {!empty && day ? (
         <section aria-labelledby="agent-title" className="flex flex-col gap-3">
@@ -209,5 +218,49 @@ export function Dashboard() {
         </section>
       ) : null}
     </div>
+  );
+}
+
+const BUDGETS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
+
+/** How the person's day looks: minutes of decisions against their budget, and the pace it allows. */
+function WorkCard({ work, canEdit, onChange }: { work: Today["work"]; canEdit: boolean; onChange: (n: number) => void }) {
+  const t = useTranslations("agency.dashboard.work");
+  const over = work.headroomMin < 0;
+  const pct = Math.min(100, Math.round((work.loadMin / Math.max(1, work.budgetMin)) * 100));
+  return (
+    <section aria-labelledby="work-title" className="card flex flex-col gap-3 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="work-title" className="eyebrow text-[11px]">
+          {t("title")}
+        </h2>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          {t("budget")}
+          <select
+            value={work.budgetMin}
+            disabled={!canEdit}
+            onChange={(e) => onChange(Number(e.target.value))}
+            className="h-9 rounded-xl border border-line-strong bg-bg/70 px-2 text-sm text-fg disabled:opacity-60"
+          >
+            {[...new Set([...BUDGETS, work.budgetMin])].sort((a, b) => a - b).map((n) => (
+              <option key={n} value={n}>
+                {t("minutes", { n })}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="text-xl font-semibold tracking-tight">{t("load", { load: Math.round(work.loadMin), budget: work.budgetMin })}</p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
+        <div className={`h-full ${over ? "bg-coral" : "bg-success"}`} style={{ width: `${pct}%` }} />
+      </div>
+      <ul className="flex flex-col gap-1 text-sm text-muted">
+        <li>{t("pace", { budget: work.budgetMin, perDay: work.sustainablePerDay, today: work.newContactsToday })}</li>
+        {work.queued ? <li>{t("queued", { n: work.queued })}</li> : null}
+        <li>{t("active", { n: work.activeDeals })}</li>
+        {work.creatorWaitHours !== null ? <li className={work.creatorWaitHours > 24 ? "text-coral" : ""}>{t("wait", { h: work.creatorWaitHours })}</li> : null}
+      </ul>
+      {over ? <p className="rounded-xl border border-coral/30 bg-coral/[0.06] px-3 py-2 text-sm">{t("over")}</p> : null}
+    </section>
   );
 }

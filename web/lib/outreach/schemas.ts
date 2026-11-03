@@ -138,6 +138,8 @@ export type Deal = {
   assignee?: string | null;
   /** Internal notes: never sent to the creator or shown to the client. */
   notes?: DealNote[];
+  /** Waiting for a free slot in the person's day (lib/capacity): no email yet. */
+  waitingForSlot?: boolean;
 };
 
 export type DealNote = { id: string; by: string; at: string; text: string };

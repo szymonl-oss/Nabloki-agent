@@ -10,6 +10,8 @@ import { apiDirectEnabled, socialProfile, type SocialPlatform } from "../agent/a
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { accessForWorkspace, BRAND_TRIAL } from "../billing";
 import { getWorkspace, workspaceKind } from "../workspace";
+import { capacity } from "../capacity";
+import { kvGet, kvSet } from "../kv";
 import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
@@ -172,9 +174,47 @@ async function profileEmail(run: Run, creator: DealContext["creator"]): Promise<
   return null;
 }
 
+type Slots = { day: string; used: Record<string, number> };
+
+/**
+ * How many new conversations this campaign may start now. The whole account shares one daily
+ * pace that fits the person's time budget (lib/capacity), and campaigns take turns, so one
+ * person keeps up with every decision and no campaign starves the others.
+ */
+async function startSlots(run: Run, want: number) {
+  if (!run.workspaceId || !want) return want;
+  const [ws, runs] = await Promise.all([getWorkspace(run.workspaceId), listRunsByWorkspace(run.workspaceId)]);
+  const cap = capacity(runs, ws);
+  const day = now().toISOString().slice(0, 10);
+  const rec = (await kvGet<Slots>("contactSlots", run.workspaceId)) ?? { day, used: {} };
+  const used = rec.day === day ? rec.used : {};
+  const usedTotal = Object.values(used).reduce((a, b) => a + b, 0);
+  const waiting = runs.filter((r) => r.outreach?.deals.some((d) => d.status === "finding_contact")).length || 1;
+  const fairShare = Math.ceil(cap.sustainablePerDay / waiting) - (used[run.id] ?? 0);
+  return Math.max(0, Math.min(want, cap.newContactsToday, cap.sustainablePerDay - usedTotal, fairShare));
+}
+
+async function takeSlots(run: Run, n: number) {
+  if (!run.workspaceId || !n) return;
+  const day = now().toISOString().slice(0, 10);
+  const rec = (await kvGet<Slots>("contactSlots", run.workspaceId)) ?? { day, used: {} };
+  const used = rec.day === day ? rec.used : {};
+  await kvSet<Slots>("contactSlots", run.workspaceId, { day, used: { ...used, [run.id]: (used[run.id] ?? 0) + n } });
+}
+
 async function findContacts(runId: string, engine: OutreachEngine, scale: { hour: number }) {
   const run = (await getRun(runId))!;
-  const todo = run.outreach!.deals.filter((d) => d.status === "finding_contact").slice(0, CONTACTS_PER_TICK);
+  const waitingAll = run.outreach!.deals.filter((d) => d.status === "finding_contact");
+  const slots = await startSlots(run, Math.min(waitingAll.length, CONTACTS_PER_TICK));
+  const todo = waitingAll.slice(0, slots);
+  // The rest wait for a free slot in the person's day: shown as queued, no email yet.
+  const queuedIds = new Set(waitingAll.slice(slots).map((d) => d.id));
+  if (waitingAll.some((d) => Boolean(d.waitingForSlot) !== queuedIds.has(d.id))) {
+    await updateRun(runId, (r) => {
+      for (const d of r.outreach!.deals) if (d.status === "finding_contact") d.waitingForSlot = queuedIds.has(d.id) || undefined;
+    });
+  }
+  await takeSlots(run, todo.length);
   const memory = todo.length ? await brandMemory(run.input.url, run.id, { workspaceId: run.workspaceId, clientId: run.clientId }) : null;
 
   for (const deal of todo) {

@@ -1,7 +1,9 @@
 // The "Today" screen: what waits for the person, what the agent did since yesterday,
 // and where each campaign is, in one sentence each. Computed by code from the campaigns.
 import type { Run } from "./agent/schemas";
+import { capacity } from "./capacity";
 import { decisionsFor, estimateMinutes } from "./decisions";
+import type { Workspace } from "./workspace";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -86,12 +88,13 @@ export function demoGuide(runs: Run[], ownPage: string | null) {
   return { steps, next: steps.find((s) => !s.done)?.id ?? null };
 }
 
-export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl" | "en", now = Date.now(), opts: { demo?: boolean; ownPage?: string | null } = {}) {
+export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl" | "en", now = Date.now(), opts: { demo?: boolean; ownPage?: string | null; workspace?: Pick<Workspace, "kind" | "timeBudgetMin"> | null } = {}) {
   const decisions = runs.flatMap((r) => decisionsFor(r, { locale }));
   decisions.sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.since.localeCompare(b.since));
   return {
     waiting: { count: decisions.length, minutes: decisions.length ? estimateMinutes(decisions) : 0, top: decisions.slice(0, 3).map((d) => ({ summary: d.summary, key: d.key, urgent: d.urgent })) },
     agentDid: agentDidLines(runs, locale, now),
+    work: capacity(runs, opts.workspace ?? null, now),
     guide: opts.demo || runs.some((r) => r.demo) ? demoGuide(runs, opts.ownPage ?? null) : null,
     campaigns: runs.map((r) => ({
       id: r.id,

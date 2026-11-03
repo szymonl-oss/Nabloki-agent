@@ -24,6 +24,8 @@ export type Workspace = {
   unverified?: boolean;
   /** Stopped by a platform admin (abuse): read-only, nothing goes out. */
   suspendedAt?: string | null;
+  /** Minutes a day the person has for Nabloki: the agent paces new conversations to fit (lib/capacity). */
+  timeBudgetMin?: number;
 };
 
 export type WorkspaceKind = "brand" | "agency";
@@ -65,7 +67,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;
