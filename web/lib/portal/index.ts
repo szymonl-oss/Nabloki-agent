@@ -2,6 +2,7 @@
 // post, stats and invoice in one place instead of scattered emails. The link is
 // `${dealId}.${hmac}`; we store only a nonce, so a leaked database alone can't
 // rebuild links, and a new nonce turns the old link off.
+import { collabOf, needsDraft } from "../collabTypes";
 import { freeSlots, rewardOf } from "../rewards";
 import { trackedUrl } from "../tracking";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -106,6 +107,8 @@ export type PortalView = {
   address: string | null;
   /** The address can't change once the parcel is on its way. */
   addressLocked: boolean;
+  /** The kind of collaboration: UGC has no publication, an event has no draft. */
+  collab: "post" | "ugc" | "ambassador" | "affiliate" | "event" | "giveaway";
   /** What the creator gets: decides the first step (address, visit time, nothing). */
   reward: "product" | "visit" | "digital" | "event" | "cash";
   /** A visit: the times on offer, and the one picked (it can change until the agreement is sent). */
@@ -165,6 +168,7 @@ export function portalView(run: Run, deal: Deal, workspace: Workspace | null): P
     address: p?.address ?? null,
     addressLocked: Boolean(p && p.shipping.status !== "waiting_address"),
     reward: rewardOf(o.settings),
+    collab: collabOf(o.settings),
     slots: freeSlots(o.settings, o.deals, deal.id),
     booking: p?.booking?.slot ?? null,
     bookingLocked: Boolean(p?.contract),
@@ -177,7 +181,8 @@ export function portalView(run: Run, deal: Deal, workspace: Workspace | null): P
     brief: briefSent ? (p?.brief?.text ?? null) : null,
     draft: { status, feedback: status === "changes" ? (feedbackAfter?.body ?? null) : null, submissions: (p?.reviews ?? []).map((r) => ({ at: r.at, text: r.submission })) },
     publishedUrl: p?.publishedUrl ?? null,
-    canPublish: Boolean(p && p.stage === "approved" && status === "approved"),
+    // Event coverage has no draft: it can be posted as soon as the brief is out.
+    canPublish: Boolean(p && p.stage === "approved" && (status === "approved" || !needsDraft(o.settings))),
     results: p?.results
       ? {
           stats: p.results.snapshots.filter((s) => s.source === "creator").map((s) => ({ at: s.at, views: s.views, likes: s.likes, comments: s.comments })),

@@ -1,4 +1,5 @@
 // What the supervising person can do. Every action is applied to the stored run.
+import { afterApproval } from "../collabTypes";
 import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
 import { kvDelete, kvGet, kvSet } from "../kv";
@@ -347,7 +348,7 @@ ${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled"
       }
       deal.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(deal), body: composeBody(text, o.settings, null), status: "scheduled", sendAt: nowIso }));
       if (last) last.verdict = approve ? "approve" : "changes";
-      if (approve) p.stage = "approved";
+      if (approve) afterApproval(p, o.settings);
       p.task = null;
       push(o, { kind: approve ? "content_approved" : "changes_requested", dealId: deal.id, detail: deal.creatorName });
       return;

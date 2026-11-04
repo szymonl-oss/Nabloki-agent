@@ -50,6 +50,11 @@ export type Production = {
   publicationCheckedAt?: string | null;
   /** Stage 4: results, invoice and rating after publication. */
   results?: Results;
+  /** UGC: the approved content was delivered to the brand (nothing is published by the creator). */
+  delivered?: boolean;
+  /** Ambassador: which month this is (1-based), and the earlier months' results. */
+  cycle?: number;
+  pastResults?: { cycle: number; results: import("../results/schemas").Results; publishedUrl: string | null }[];
   /** A visit: the time the creator picked from the offered ones. */
   booking?: { slot: string; at: string } | null;
   /** Digital access handed to this creator (one code or invite link from the pool). */

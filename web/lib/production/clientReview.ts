@@ -1,6 +1,7 @@
 // The agency's client approves creator drafts before the creator hears back (when the
 // client is set up that way). The client's "changes" become a draft for the agency to
 // check, never a message sent straight to the creator.
+import { afterApproval } from "../collabTypes";
 import type { Run } from "../agent/schemas";
 import { composeBody, gate } from "../outreach/policy";
 import type { Deal } from "../outreach/schemas";
@@ -41,7 +42,7 @@ export async function clientDecision(runId: string, dealId: string, decision: "a
       // The agency already approved; the creator's confirmation follows the agency's reply rules.
       const g = gate(o.settings.autonomy.reply, o.settings, now(), timeScale(r).hour);
       deal.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(deal), body: composeBody(review.feedbackToCreator, o.settings, null), status: g.status, sendAt: g.sendAt }));
-      p.stage = "approved";
+      afterApproval(p, o.settings);
       pushEvent(o, { kind: "client_approved", dealId: deal.id, detail: deal.creatorName });
     } else {
       const pl = deal.language === "pl";

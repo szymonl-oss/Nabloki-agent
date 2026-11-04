@@ -148,8 +148,8 @@ export function ResultsRoom({ runId }: { runId: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {report.creators.map((c) => (
-                    <tr key={c.dealId} className="border-b border-line last:border-0">
+                  {report.creators.map((c, i) => (
+                    <tr key={`${c.dealId}-${i}`} className="border-b border-line last:border-0">
                       <th scope="row" className="px-4 py-3 font-medium">
                         {c.creatorName}
                       </th>

@@ -30,6 +30,8 @@ export type Results = {
     reading?: import("../invoices/check").InvoiceReading | null;
   };
   rating: { score: number; label: CollaborationLabel; reasons: string[] } | null;
+  /** Affiliate: the commission worked out in code after 30 days (sales from the code and link × the share). */
+  commission?: { revenue: number; percent: number; amount: number; currency: string } | null;
   nextOfferDrafted: boolean;
   /** Comment monitoring (YouTube API; fictional in demo). */
   comments?: CommentsAnalysis | null;

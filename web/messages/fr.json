@@ -352,15 +352,19 @@
         "submitted": "Merci ! Nous relisons le brouillon et revenons vers toi bientôt.",
         "client": "Le brouillon est chez la marque pour validation. Nous te prévenons dès qu'elle répond.",
         "changes": "",
-        "approved": "Brouillon validé. Tu peux publier comme prévu."
-      }
+        "approved": "Brouillon validé. Tu peux publier comme prévu.",
+        "delivered": "Contenu validé et remis à la marque. Merci !"
+      },
+      "titleUgc": "Contenu pour la marque",
+      "labelUgc": "Colle un lien vers le fichier (Google Drive, WeTransfer). Ne le publie pas sur ton compte."
     },
     "publish": {
       "title": "Publication",
       "hint": "Une fois en ligne, colle le lien vers la publication ou la vidéo. Date limite : {date}.",
       "url": "Lien vers la publication",
       "send": "Envoyer le lien",
-      "later": "Tu ajouteras le lien après la validation du brouillon."
+      "later": "Tu ajouteras le lien après la validation du brouillon.",
+      "laterEvent": "Tu ajouteras le lien pendant ou après l'événement."
     },
     "stats": {
       "title": "Statistiques",

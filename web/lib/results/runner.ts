@@ -1,5 +1,6 @@
 // Stage 4: after publication. Collects results, handles the invoice, rates the
 // collaboration and proposes a long-term one to the best creators.
+import { collabOf, months, publishes } from "../collabTypes";
 import { videoComments, videoStatsFromUrl, youtubeEnabled } from "../agent/youtube";
 import { analyzeComments, demoComments, type CommentsAnalysis } from "./comments";
 import { composeBody, gate } from "../outreach/policy";
@@ -151,6 +152,53 @@ export async function resultsStep(runId: string) {
     const since = new Date(r.publishedAt);
     const age = t - since.getTime();
 
+    // Ambassador: after a month (and its invoice), the next month starts with a new brief.
+    const settled = r.invoice.status === "paid" || r.invoice.status === "not_needed";
+    if (collabOf(o.settings) === "ambassador" && (p.cycle ?? 1) < months(o.settings) && settled && age >= 30 * scale.day) {
+      await withDeal(runId, deal.id, (d, out) => {
+        const pp = d.production!;
+        if (!pp.results || (pp.cycle ?? 1) >= months(out.settings)) return;
+        const prod = out.settings.production;
+        pp.pastResults = [...(pp.pastResults ?? []), { cycle: pp.cycle ?? 1, results: pp.results, publishedUrl: pp.publishedUrl }];
+        pp.cycle = (pp.cycle ?? 1) + 1;
+        pp.results = undefined;
+        pp.publishedUrl = null;
+        pp.brief = null;
+        pp.reviews = [];
+        pp.clientReview = null;
+        pp.remindersSent = 0;
+        pp.task = null;
+        pp.stage = "contract";
+        pp.draftDueAt = new Date(now().getTime() + (prod?.draftDays ?? 10) * scale.day).toISOString();
+        pp.publishDueAt = new Date(now().getTime() + (prod?.publishDays ?? 21) * scale.day).toISOString();
+        pushEvent(out, { kind: "cycle_started", dealId: d.id, detail: `${d.creatorName} (${run.locale === "pl" ? "miesiąc" : "month"} ${pp.cycle})` });
+      });
+      continue;
+    }
+
+    // Affiliate: after 30 days the commission is worked out in code and the creator invoices it.
+    if (collabOf(o.settings) === "affiliate" && r.checkpointsDone.includes(30) && !r.commission) {
+      const sales = Math.max(0, ...r.snapshots.filter((x) => x.source === "shopify").map((x) => x.revenue ?? 0)) + (deal.tracking?.value ?? 0);
+      const percent = o.settings.commissionPercent ?? 10;
+      const amount = Math.round(sales * percent) / 100;
+      const footer = amount > 0 ? await portalFooterFor(run, deal) : null;
+      await withDeal(runId, deal.id, (d, out) => {
+        const rr = d.production!.results!;
+        if (rr.commission) return;
+        rr.commission = { revenue: sales, percent, amount, currency: out.settings.currency };
+        if (amount <= 0) return;
+        rr.invoice = { status: "requested", amount, currency: out.settings.currency };
+        const pl = d.language === "pl";
+        const text = pl
+          ? `Dziękujemy! Przez 30 dni od publikacji Twój kod i link przyniosły sprzedaż za ${sales} ${out.settings.currency}. Twoja prowizja (${percent}%) to ${amount} ${out.settings.currency}. Prześlij proszę rachunek lub fakturę na tę kwotę.`
+          : `Thank you! In the 30 days after your post, your code and link brought ${sales} ${out.settings.currency} in sales. Your commission (${percent}%) is ${amount} ${out.settings.currency}. Please send an invoice for this amount.`;
+        const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
+        d.messages.push(newMessage({ direction: "out", kind: "invoice_request", subject: replySubject(d), body: composeBody(text, out.settings, footer), status: g.status, sendAt: g.sendAt }));
+        pushEvent(out, { kind: "invoice_requested", dealId: d.id, detail: `${d.creatorName}: ${amount} ${out.settings.currency}` });
+      });
+      continue;
+    }
+
     // 2. Checkpoints: YouTube API and Shopify sales from the code.
     const due = CHECKPOINT_DAYS.find((day) => !r.checkpointsDone.includes(day) && age >= day * scale.day);
     if (due !== undefined) {
@@ -207,7 +255,8 @@ export async function resultsStep(runId: string) {
 
     // 3. Creator-reported stats when the API can't see the post.
     const hasApiViews = r.snapshots.some((s) => s.source !== "creator" && s.source !== "shopify" && s.views !== null);
-    if (!hasApiViews && !r.statsRequestedAt && age >= STATS_REQUEST_DAY * scale.day) {
+    // UGC isn't published by the creator: no stats to ask for.
+    if (publishes(o.settings) && !hasApiViews && !r.statsRequestedAt && age >= STATS_REQUEST_DAY * scale.day) {
       const footer = await portalFooterFor(run, deal);
       await withDeal(runId, deal.id, (d, out) => {
         const rr = d.production!.results!;

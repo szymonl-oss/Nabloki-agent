@@ -596,7 +596,31 @@
         "reach": "We count views and the cost of reaching 1,000 people."
       },
       "landingUrl": "Where creators' links lead",
-      "landingUrlHint": "The sign-up, booking or app store page. Empty: your home page."
+      "landingUrlHint": "The sign-up, booking or app store page. Empty: your home page.",
+      "collabQ": "What kind of collaboration?",
+      "collabs": {
+        "post": "A post by the creator",
+        "ugc": "A video for your ads (UGC)",
+        "ambassador": "Ambassador",
+        "affiliate": "Commission on sales",
+        "event": "An event",
+        "giveaway": "A giveaway"
+      },
+      "collabHints": {
+        "post": "The creator posts on their own account, after the draft is approved.",
+        "ugc": "The creator makes the content but doesn't post it. You use it in your own ads; the agreement says for how long.",
+        "ambassador": "A new brief, draft and post every month; paid monthly.",
+        "affiliate": "The creator earns a share of sales from their code and link. After 30 days the agent works out the commission and asks for an invoice.",
+        "event": "The creator comes to the event and covers it live. No draft to approve, so the brief is more precise.",
+        "giveaway": "The agent adds giveaway rules to the agreement. You approve them with the agreement."
+      },
+      "ugcMonths": "How long you may use the content in ads (months)",
+      "months": "How many months",
+      "commission": "Commission (% of sales)",
+      "prize": "Giveaway prize",
+      "prizePlaceholder": "e.g. 3 skincare sets",
+      "whitelist": "I also want to run the post as an ad from the creator's account (partnership ads, Spark Ads)",
+      "whitelistDays": "days"
     },
     "board": {
       "working": "The agent is working",
@@ -751,7 +775,8 @@
           "ship_failed": "Couldn't ship the parcel: {detail}",
           "delivered": "Parcel delivered: {detail}",
           "visit_booked": "Visit time chosen: {detail}",
-          "access_sent": "Access sent: {detail}"
+          "access_sent": "Access sent: {detail}",
+          "cycle_started": "Next month of the collaboration: {detail}"
         }
       },
       "team": {
@@ -802,7 +827,8 @@
         "brief": "Brief",
         "content": "Content",
         "published": "Published",
-        "visit": "Visit time"
+        "visit": "Visit time",
+        "delivered": "Delivered"
       },
       "discount": "Discount code",
       "order": "Order",
@@ -2318,15 +2344,19 @@
         "submitted": "Thank you! We're reviewing the draft and will get back to you soon.",
         "client": "The draft is with the brand for approval. We'll let you know as soon as they reply.",
         "changes": "",
-        "approved": "Draft approved. You can post as scheduled."
-      }
+        "approved": "Draft approved. You can post as scheduled.",
+        "delivered": "Content approved and handed to the brand. Thank you!"
+      },
+      "titleUgc": "Content for the brand",
+      "labelUgc": "Paste a link to the file (Google Drive, WeTransfer). Don't post it on your account."
     },
     "publish": {
       "title": "Post",
       "hint": "Once it's live, paste the link to the post or video. Deadline: {date}.",
       "url": "Link to the post",
       "send": "Send link",
-      "later": "You'll add the link after the draft is approved."
+      "later": "You'll add the link after the draft is approved.",
+      "laterEvent": "You'll add the link during or after the event."
     },
     "stats": {
       "title": "Stats",

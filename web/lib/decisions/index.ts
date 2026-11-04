@@ -12,6 +12,7 @@ import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
 import { formatAccount, invoiceFlags } from "../invoices/check";
 import { campaignRules } from "../rules";
+import { collabIssues, collabOf, publishes, type Collab } from "../collabTypes";
 import { foreign, translationOf } from "../translated";
 import { usualChoice, type Habits } from "./usual";
 
@@ -372,15 +373,29 @@ export function contentChecklist(run: Run, deal: Deal, submission: string, pl: b
     if (i < 0) return null;
     return `„…${submission.slice(Math.max(0, i - 30), i + needle.length + 30).trim()}…”`;
   };
+  // UGC goes into the brand's own ads: no ad label or code in the creator's file.
+  const ugc = !publishes(run.outreach!.settings);
   const tag = prod.disclosureTags.find((t) => lower.includes(t.toLowerCase()));
-  facts.push({ label: pl ? "Oznaczenie reklamy" : "Ad disclosure", value: tag ? `✓ ${around(tag)}` : `✗ ${pl ? "brak" : "missing"} (${prod.disclosureTags.join(", ")})`, warn: !tag });
-  const code = deal.production?.discount?.code;
+  if (!ugc) facts.push({ label: pl ? "Oznaczenie reklamy" : "Ad disclosure", value: tag ? `✓ ${around(tag)}` : `✗ ${pl ? "brak" : "missing"} (${prod.disclosureTags.join(", ")})`, warn: !tag });
+  else facts.push({ label: pl ? "Rodzaj" : "Kind", value: pl ? "Materiał do reklam marki (UGC): twórca go nie publikuje" : "Content for the brand's ads (UGC): the creator doesn't publish it" });
+  for (const issue of collabIssues(submission, run.outreach!.settings, pl)) facts.push({ label: pl ? "Konkurs" : "Giveaway", value: issue, warn: true });
+  const code = ugc ? undefined : deal.production?.discount?.code;
   if (code) facts.push({ label: pl ? "Kod rabatowy" : "Discount code", value: lower.includes(code.toLowerCase()) ? `✓ ${around(code)}` : `✗ ${pl ? "brak" : "missing"} ${code}`, warn: !lower.includes(code.toLowerCase()) });
   for (const m of prod.mustMention) facts.push({ label: pl ? "Wymagana wzmianka" : "Required mention", value: lower.includes(m.toLowerCase()) ? `✓ ${around(m)}` : `✗ ${m}`, warn: !lower.includes(m.toLowerCase()) });
-  const check = checkContent({ submission, settings: prod, discountCode: code ?? null, avoid: run.brand?.avoid ?? [], locale: pl ? "pl" : "en", rules: campaignRules(run) });
+  const check = checkContent({ submission, settings: ugc ? { ...prod, disclosureTags: [] } : prod, discountCode: code ?? null, avoid: run.brand?.avoid ?? [], locale: pl ? "pl" : "en", rules: campaignRules(run) });
   for (const issue of check.issues.filter((i) => /zakazany|off-limits/i.test(i))) facts.push({ label: pl ? "Do sprawdzenia" : "To check", value: issue, warn: true });
   return facts;
 }
+
+const COLLAB_LABELS: Record<Collab, [string, string]> = {
+  post: ["Publikacja", "A post"],
+  ugc: ["Materiał do reklam marki (UGC)", "Content for the brand's ads (UGC)"],
+  ambassador: ["Stały ambasador", "Ambassador"],
+  affiliate: ["Prowizja od sprzedaży", "Commission on sales"],
+  event: ["Wydarzenie", "An event"],
+  giveaway: ["Konkurs", "A giveaway"],
+};
+export const collabLabel = (c: Collab, pl: boolean) => COLLAB_LABELS[c][pl ? 0 : 1];
 
 /** Fixed parts of the template the agreement no longer contains: the agent (or someone) changed them. */
 export function contractDeviations(template: string, text: string) {
@@ -401,6 +416,8 @@ function contractDecision(run: Run, deal: Deal, base: Omit<Decision, "kind" | "t
   if (deal.agreedRate && !text.includes(String(deal.agreedRate.amount))) flags.push(pl ? `Uzgodniona kwota ${money(deal.agreedRate.amount, deal.agreedRate.currency, "pl")} nie występuje w umowie` : `The agreed fee ${money(deal.agreedRate.amount, deal.agreedRate.currency, "en")} isn't in the agreement`);
   const deviations = s.production ? contractDeviations(s.production.contractTemplate, text) : [];
   for (const d of deviations.slice(0, 5)) flags.push(pl ? `Zmieniony fragment szablonu: „${d}”` : `Changed template text: "${d}"`);
+  // Ads from the creator's account are a separate permission: never approved in a pack.
+  if (s.whitelistDays) flags.push(pl ? `Umowa zawiera zgodę na reklamy z konta twórcy przez ${s.whitelistDays} dni (reklamy partnerskie, Spark Ads). Sprawdź ten punkt.` : `The agreement includes permission to run ads from the creator's account for ${s.whitelistDays} days (partnership ads, Spark Ads). Check this term.`);
   // Regulated industries: a lawyer's eye, so this agreement is never approved in a pack.
   const rules = campaignRules(run);
   const legal = rules.filter((r) => r.needsLegal);
@@ -411,6 +428,7 @@ function contractDecision(run: Run, deal: Deal, base: Omit<Decision, "kind" | "t
     { label: pl ? "Publikacja do" : "Publish by", value: day(p.publishDueAt, pl ? "pl" : "en") ?? "—" },
     { label: pl ? "Względem szablonu" : "Against the template", value: deviations.length ? (pl ? `${deviations.length} zmian(y)` : `${deviations.length} change(s)`) : pl ? "bez zmian, wypełnione tylko pola" : "unchanged, fields filled only", warn: deviations.length > 0 },
     ...(rules.length ? [{ label: pl ? "Zasady branży dodane do umowy" : "Industry rules added to the agreement", value: rules.map((r) => (pl ? r.label.pl : r.label.en)).join(", ") }] : []),
+    ...(collabOf(s) !== "post" ? [{ label: pl ? "Rodzaj współpracy" : "Kind of collaboration", value: collabLabel(collabOf(s), pl) }] : []),
   ];
   return {
     ...base,

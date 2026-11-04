@@ -352,15 +352,19 @@
         "submitted": "Danke! Wir prüfen den Entwurf und melden uns bald.",
         "client": "Der Entwurf liegt der Marke zur Freigabe vor. Wir melden uns, sobald sie antwortet.",
         "changes": "",
-        "approved": "Entwurf freigegeben. Du kannst wie geplant veröffentlichen."
-      }
+        "approved": "Entwurf freigegeben. Du kannst wie geplant veröffentlichen.",
+        "delivered": "Material freigegeben und an die Marke übergeben. Danke!"
+      },
+      "titleUgc": "Material für die Marke",
+      "labelUgc": "Füge einen Link zur Datei ein (Google Drive, WeTransfer). Veröffentliche es nicht auf deinem Konto."
     },
     "publish": {
       "title": "Veröffentlichung",
       "hint": "Sobald er online ist, füge den Link zum Beitrag oder Video ein. Frist: {date}.",
       "url": "Link zum Beitrag",
       "send": "Link senden",
-      "later": "Den Link fügst du nach der Freigabe des Entwurfs hinzu."
+      "later": "Den Link fügst du nach der Freigabe des Entwurfs hinzu.",
+      "laterEvent": "Den Link fügst du während oder nach dem Event hinzu."
     },
     "stats": {
       "title": "Statistiken",

@@ -352,15 +352,19 @@
         "submitted": "¡Gracias! Estamos revisando el borrador y te responderemos pronto.",
         "client": "El borrador está con la marca para su aprobación. Te avisaremos en cuanto responda.",
         "changes": "",
-        "approved": "Borrador aprobado. Puedes publicar según lo previsto."
-      }
+        "approved": "Borrador aprobado. Puedes publicar según lo previsto.",
+        "delivered": "Contenido aprobado y entregado a la marca. ¡Gracias!"
+      },
+      "titleUgc": "Contenido para la marca",
+      "labelUgc": "Pega un enlace al archivo (Google Drive, WeTransfer). No lo publiques en tu cuenta."
     },
     "publish": {
       "title": "Publicación",
       "hint": "Cuando esté publicada, pega el enlace a la publicación o al vídeo. Plazo: {date}.",
       "url": "Enlace a la publicación",
       "send": "Enviar enlace",
-      "later": "Añadirás el enlace cuando se apruebe el borrador."
+      "later": "Añadirás el enlace cuando se apruebe el borrador.",
+      "laterEvent": "Añadirás el enlace durante o después del evento."
     },
     "stats": {
       "title": "Estadísticas",

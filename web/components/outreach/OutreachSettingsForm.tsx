@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Benchmarks } from "@/lib/benchmarks";
 import { AUTONOMY, type OutreachSettings, type Tier } from "@/lib/outreach/schemas";
 import { GOALS, goalOf, REWARDS, rewardOf } from "@/lib/rewards";
+import { collabOf, COLLABS } from "@/lib/collabTypes";
 
 const field =
   "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
@@ -110,6 +111,67 @@ function RewardFields({ value, onChange }: { value: OutreachSettings; onChange: 
   );
 }
 
+/** The kind of collaboration and its few numbers: licence length, months, commission, prize, ads from the creator's account. */
+function CollabFields({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
+  const t = useTranslations("outreach.setup");
+  const collab = collabOf(value);
+  const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
+  const num = (v: string, min: number, max: number) => Math.min(max, Math.max(min, Math.round(Number(v) || min)));
+  const small = `${field} h-11 max-w-32`;
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <p className="text-sm text-muted">{t("collabQ")}</p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("collabQ")}>
+        {COLLABS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={collab === c}
+            onClick={() => set("collab", c)}
+            className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${collab === c ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+          >
+            {t(`collabs.${c}`)}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-subtle">{t(`collabHints.${collab}`)}</p>
+      {collab === "ugc" ? (
+        <Label text={t("ugcMonths")}>
+          <input type="number" min={1} max={60} className={small} value={value.ugcMonths ?? 12} onChange={(e) => set("ugcMonths", num(e.target.value, 1, 60))} />
+        </Label>
+      ) : null}
+      {collab === "ambassador" ? (
+        <Label text={t("months")}>
+          <input type="number" min={1} max={24} className={small} value={value.months ?? 3} onChange={(e) => set("months", num(e.target.value, 1, 24))} />
+        </Label>
+      ) : null}
+      {collab === "affiliate" ? (
+        <Label text={t("commission")}>
+          <input type="number" min={1} max={80} className={small} value={value.commissionPercent ?? 10} onChange={(e) => set("commissionPercent", num(e.target.value, 1, 80))} />
+        </Label>
+      ) : null}
+      {collab === "giveaway" ? (
+        <Label text={t("prize")}>
+          <input className={`${field} h-11`} value={value.giveawayPrize ?? ""} placeholder={t("prizePlaceholder")} onChange={(e) => set("giveawayPrize", e.target.value)} />
+        </Label>
+      ) : null}
+      {collab !== "ugc" ? (
+        <label className="mt-1 flex flex-wrap items-center gap-3 text-sm">
+          <input type="checkbox" checked={Boolean(value.whitelistDays)} onChange={(e) => set("whitelistDays", e.target.checked ? 30 : 0)} className="size-4 accent-[#8b5cf6]" />
+          <span>{t("whitelist")}</span>
+          {value.whitelistDays ? (
+            <span className="flex items-center gap-2 text-muted">
+              <input type="number" min={1} max={365} aria-label={t("whitelistDays")} className={`${field} h-9 w-20`} value={value.whitelistDays} onChange={(e) => set("whitelistDays", num(e.target.value, 1, 365))} />
+              {t("whitelistDays")}
+            </span>
+          ) : null}
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
 export function OutreachSettingsForm({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
   const t = useTranslations("outreach.setup");
   const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
@@ -180,6 +242,7 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
           </div>
           <textarea className={`${field} py-2.5`} rows={2} maxLength={1500} value={value.offerNotes} placeholder={t("offerNotesPlaceholder")} aria-label={t("offerNotes")} onChange={(e) => set("offerNotes", e.target.value)} />
           <RewardFields value={value} onChange={onChange} />
+          <CollabFields value={value} onChange={onChange} />
         </li>
         <li className="flex flex-col gap-2">
           <p className="font-medium">3. {t("goalQ")}</p>

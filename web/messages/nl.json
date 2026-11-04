@@ -352,15 +352,19 @@
         "submitted": "Bedankt! We bekijken het concept en laten snel van ons horen.",
         "client": "Het concept ligt bij het merk ter goedkeuring. We laten het je weten zodra ze reageren.",
         "changes": "",
-        "approved": "Concept goedgekeurd. Je kunt posten zoals gepland."
-      }
+        "approved": "Concept goedgekeurd. Je kunt posten zoals gepland.",
+        "delivered": "Content goedgekeurd en aan het merk overgedragen. Bedankt!"
+      },
+      "titleUgc": "Content voor het merk",
+      "labelUgc": "Plak een link naar het bestand (Google Drive, WeTransfer). Plaats het niet op je eigen account."
     },
     "publish": {
       "title": "Publicatie",
       "hint": "Zodra het online staat, plak je de link naar de post of video. Deadline: {date}.",
       "url": "Link naar de post",
       "send": "Link versturen",
-      "later": "Je voegt de link toe nadat het concept is goedgekeurd."
+      "later": "Je voegt de link toe nadat het concept is goedgekeurd.",
+      "laterEvent": "Je voegt de link toe tijdens of na het evenement."
     },
     "stats": {
       "title": "Statistieken",

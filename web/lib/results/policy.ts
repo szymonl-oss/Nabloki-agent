@@ -26,8 +26,9 @@ export function dealMetrics(results: Results) {
   };
 }
 
-export function dealCost(deal: Deal) {
-  return deal.agreedRate?.amount ?? 0;
+/** What the collaboration cost: the agreed fee, or the commission worked out for an affiliate. */
+export function dealCost(deal: Deal, results?: Results | null) {
+  return deal.agreedRate?.amount ?? (results ?? deal.production?.results)?.commission?.amount ?? 0;
 }
 
 /** Rates a finished collaboration: results for the money, plus how smooth it was. */
@@ -84,26 +85,31 @@ export function buildReport(run: Run): RunReport {
   const currency = o?.settings.currency ?? "PLN";
   const creators: CreatorReport[] = [];
   for (const deal of o?.deals ?? []) {
-    const r = deal.production?.results;
-    if (!r) continue;
-    const m = dealMetrics(r);
-    const cost = dealCost(deal);
-    creators.push({
-      dealId: deal.id,
-      creatorName: deal.creatorName,
-      campaignName: run.campaigns.find((c) => c.id === deal.campaignId)?.name ?? "",
-      cost,
-      views: m.views,
-      orders: m.orders,
-      revenue: m.revenue,
-      cpm: m.views && cost ? (cost / m.views) * 1000 : null,
-      cpa: m.orders && cost ? cost / m.orders : null,
-      roas: m.revenue !== null && cost ? m.revenue / cost : null,
-      clicks: deal.tracking ? deal.tracking.clicks : null,
-      conversions: deal.tracking ? deal.tracking.conversions : null,
-      costPerConversion: deal.tracking?.conversions && cost ? cost / deal.tracking.conversions : null,
-      label: r.rating?.label ?? null,
-    });
+    // An ambassador's earlier months count too, one row per month.
+    const months = deal.production?.pastResults ?? [];
+    const periods = [...months.map((x) => ({ r: x.results, label: ` (${x.cycle})` })), ...(deal.production?.results ? [{ r: deal.production.results, label: months.length ? ` (${deal.production.cycle ?? months.length + 1})` : "" }] : [])];
+    for (const [i, { r, label }] of periods.entries()) {
+      // The creator's link counts across months: shown once, on the latest month.
+      const tracking = i === periods.length - 1 ? deal.tracking : null;
+      const m = dealMetrics(r);
+      const cost = dealCost(deal, r);
+      creators.push({
+        dealId: deal.id,
+        creatorName: `${deal.creatorName}${label}`,
+        campaignName: run.campaigns.find((c) => c.id === deal.campaignId)?.name ?? "",
+        cost,
+        views: m.views,
+        orders: m.orders,
+        revenue: m.revenue,
+        cpm: m.views && cost ? (cost / m.views) * 1000 : null,
+        cpa: m.orders && cost ? cost / m.orders : null,
+        roas: m.revenue !== null && cost ? m.revenue / cost : null,
+        clicks: tracking ? tracking.clicks : null,
+        conversions: tracking ? tracking.conversions : null,
+        costPerConversion: tracking?.conversions && cost ? cost / tracking.conversions : null,
+        label: r.rating?.label ?? null,
+      });
+    }
   }
   const sum = (k: "cost" | "views" | "orders" | "revenue" | "clicks" | "conversions") => creators.reduce((a, c) => a + (c[k] ?? 0), 0);
   const cost = sum("cost");

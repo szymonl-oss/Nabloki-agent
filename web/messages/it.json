@@ -352,15 +352,19 @@
         "submitted": "Grazie! Stiamo guardando la bozza e ti risponderemo presto.",
         "client": "La bozza è dal brand per l'approvazione. Ti avvisiamo appena risponde.",
         "changes": "",
-        "approved": "Bozza approvata. Puoi pubblicare come previsto."
-      }
+        "approved": "Bozza approvata. Puoi pubblicare come previsto.",
+        "delivered": "Contenuto approvato e consegnato al brand. Grazie!"
+      },
+      "titleUgc": "Contenuto per il brand",
+      "labelUgc": "Incolla un link al file (Google Drive, WeTransfer). Non pubblicarlo sul tuo account."
     },
     "publish": {
       "title": "Pubblicazione",
       "hint": "Quando è online, incolla il link al post o al video. Scadenza: {date}.",
       "url": "Link al post",
       "send": "Invia link",
-      "later": "Aggiungerai il link dopo l'approvazione della bozza."
+      "later": "Aggiungerai il link dopo l'approvazione della bozza.",
+      "laterEvent": "Aggiungerai il link durante o dopo l'evento."
     },
     "stats": {
       "title": "Statistiche",

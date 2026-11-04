@@ -352,15 +352,19 @@
         "submitted": "Obrigado! Estamos a ver o rascunho e respondemos em breve.",
         "client": "O rascunho está com a marca para aprovação. Avisamos-te assim que responder.",
         "changes": "",
-        "approved": "Rascunho aprovado. Podes publicar como previsto."
-      }
+        "approved": "Rascunho aprovado. Podes publicar como previsto.",
+        "delivered": "Conteúdo aprovado e entregue à marca. Obrigado!"
+      },
+      "titleUgc": "Conteúdo para a marca",
+      "labelUgc": "Cola um link para o ficheiro (Google Drive, WeTransfer). Não o publiques na tua conta."
     },
     "publish": {
       "title": "Publicação",
       "hint": "Quando estiver online, cola o link da publicação ou do vídeo. Prazo: {date}.",
       "url": "Link da publicação",
       "send": "Enviar link",
-      "later": "Adicionas o link depois de o rascunho ser aprovado."
+      "later": "Adicionas o link depois de o rascunho ser aprovado.",
+      "laterEvent": "Adicionas o link durante ou depois do evento."
     },
     "stats": {
       "title": "Estatísticas",

@@ -596,7 +596,31 @@
         "reach": "Liczymy wyświetlenia i koszt dotarcia do 1000 osób."
       },
       "landingUrl": "Dokąd prowadzą linki twórców",
-      "landingUrlHint": "Strona zapisu, rezerwacji albo aplikacji w sklepie. Puste: Twoja strona główna."
+      "landingUrlHint": "Strona zapisu, rezerwacji albo aplikacji w sklepie. Puste: Twoja strona główna.",
+      "collabQ": "Jaki rodzaj współpracy?",
+      "collabs": {
+        "post": "Publikacja u twórcy",
+        "ugc": "Film do Twoich reklam (UGC)",
+        "ambassador": "Stały ambasador",
+        "affiliate": "Prowizja od sprzedaży",
+        "event": "Wydarzenie",
+        "giveaway": "Konkurs"
+      },
+      "collabHints": {
+        "post": "Twórca publikuje u siebie, po akceptacji szkicu.",
+        "ugc": "Twórca nagrywa materiał, ale go nie publikuje. Używasz go we własnych reklamach; umowa mówi, jak długo.",
+        "ambassador": "Co miesiąc nowy brief, szkic i publikacja; rozliczenie co miesiąc.",
+        "affiliate": "Twórca dostaje procent od sprzedaży z kodu i linku. Po 30 dniach agent wyliczy prowizję i poprosi o fakturę.",
+        "event": "Twórca przychodzi na wydarzenie i relacjonuje je na żywo. Bez szkicu do akceptacji, więc brief jest dokładniejszy.",
+        "giveaway": "Agent dopisze regulamin konkursu do umowy. Ty go zatwierdzasz razem z umową."
+      },
+      "ugcMonths": "Jak długo możesz używać materiału w reklamach (miesiące)",
+      "months": "Ile miesięcy",
+      "commission": "Prowizja (% sprzedaży)",
+      "prize": "Nagroda w konkursie",
+      "prizePlaceholder": "np. 3 zestawy kosmetyków",
+      "whitelist": "Chcę też reklamować post z konta twórcy (reklamy partnerskie, Spark Ads)",
+      "whitelistDays": "dni"
     },
     "board": {
       "working": "Agent pracuje",
@@ -751,7 +775,8 @@
           "ship_failed": "Nie udało się nadać paczki: {detail}",
           "delivered": "Paczka doręczona: {detail}",
           "visit_booked": "Wybrany termin wizyty: {detail}",
-          "access_sent": "Wysłano dostęp: {detail}"
+          "access_sent": "Wysłano dostęp: {detail}",
+          "cycle_started": "Kolejny miesiąc współpracy: {detail}"
         }
       },
       "team": {
@@ -802,7 +827,8 @@
         "brief": "Brief",
         "content": "Treść",
         "published": "Publikacja",
-        "visit": "Termin wizyty"
+        "visit": "Termin wizyty",
+        "delivered": "Dostarczone"
       },
       "discount": "Kod rabatowy",
       "order": "Zamówienie",
@@ -2318,15 +2344,19 @@
         "submitted": "Dziękujemy! Sprawdzamy szkic i wkrótce wrócimy z odpowiedzią.",
         "client": "Szkic czeka na akceptację marki. Damy znać, gdy tylko odpowie.",
         "changes": "",
-        "approved": "Szkic zaakceptowany. Możesz publikować zgodnie z terminem."
-      }
+        "approved": "Szkic zaakceptowany. Możesz publikować zgodnie z terminem.",
+        "delivered": "Materiał zaakceptowany i przekazany marce. Dziękujemy!"
+      },
+      "titleUgc": "Materiał dla marki",
+      "labelUgc": "Wklej link do pliku z materiałem (Google Drive, WeTransfer). Nie publikuj go u siebie."
     },
     "publish": {
       "title": "Publikacja",
       "hint": "Po publikacji wklej link do posta lub filmu. Termin: {date}.",
       "url": "Link do publikacji",
       "send": "Wyślij link",
-      "later": "Link podasz po akceptacji szkicu."
+      "later": "Link podasz po akceptacji szkicu.",
+      "laterEvent": "Link podasz po wydarzeniu (albo w jego trakcie)."
     },
     "stats": {
       "title": "Statystyki",

@@ -37,6 +37,20 @@ export const outreachSettingsSchema = z.object({
       confirmedAt: z.string().max(40),
     })
     .optional(),
+  /**
+   * The kind of collaboration (lib/collabTypes): a post (default), content for the brand's ads
+   * (UGC), a monthly ambassador, a commission on sales, an event, or a giveaway.
+   */
+  collab: z.enum(["post", "ugc", "ambassador", "affiliate", "event", "giveaway"]).optional(),
+  /** UGC: how long the brand may use the content in its ads. */
+  ugcMonths: z.number().int().min(1).max(60).optional(),
+  /** Ambassador: how many months. */
+  months: z.number().int().min(1).max(24).optional(),
+  /** Affiliate: the creator's share of sales from their code and link. */
+  commissionPercent: z.number().min(1).max(80).optional(),
+  giveawayPrize: z.string().trim().max(300).optional(),
+  /** Ads from the creator's account (partnership ads, Spark Ads) for this many days; 0 or missing: none. */
+  whitelistDays: z.number().int().min(0).max(365).optional(),
   /** Where the tracked links lead (sign-up, booking, app store page); defaults to the brand's site. */
   landingUrl: z.string().trim().max(500).optional(),
   offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),
@@ -219,6 +233,7 @@ export type OutreachEvent = {
     | "ship_failed"
     | "delivered"
     | "visit_booked"
+    | "cycle_started"
     | "access_sent"
     | "brief_sent"
     | "draft_received"

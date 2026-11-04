@@ -452,7 +452,8 @@ export function PortalRoom({ token }: { token: string }) {
             ) : null}
           </Step>
 
-          <Step n={++n} title={t("draft.title")} state={draftState}>
+          {view.collab !== "event" ? (
+          <Step n={++n} title={t(view.collab === "ugc" ? "draft.titleUgc" : "draft.title")} state={draftState}>
             {d.status === "changes" && d.feedback ? (
               <div className="rounded-xl border border-violet/40 bg-violet/10 px-4 py-3 text-sm">
                 <p className="eyebrow mb-1 text-[10px]">{t("draft.feedback")}</p>
@@ -460,9 +461,9 @@ export function PortalRoom({ token }: { token: string }) {
               </div>
             ) : null}
             {d.status === "waiting" || d.status === "changes" ? (
-              <TextForm type="draft" send={send} label={t(d.status === "changes" ? "draft.newVersion" : "draft.label")} placeholder={t("draft.placeholder")} button={t("draft.send")} />
+              <TextForm type="draft" send={send} label={t(d.status === "changes" ? "draft.newVersion" : view.collab === "ugc" ? "draft.labelUgc" : "draft.label")} placeholder={t("draft.placeholder")} button={t("draft.send")} />
             ) : (
-              <p className="text-sm text-muted">{t(`draft.status.${d.status}`)}</p>
+              <p className="text-sm text-muted">{t(view.collab === "ugc" && d.status === "approved" ? "draft.status.delivered" : `draft.status.${d.status}`)}</p>
             )}
             {d.submissions.length ? (
               <details className="text-sm">
@@ -478,7 +479,9 @@ export function PortalRoom({ token }: { token: string }) {
               </details>
             ) : null}
           </Step>
+          ) : null}
 
+          {view.collab !== "ugc" ? (
           <Step n={++n} title={t("publish.title")} state={publishState}>
             {view.publishedUrl ? (
               <a href={view.publishedUrl} target="_blank" rel="noreferrer noopener" className="break-all text-sm text-violet underline underline-offset-4">
@@ -490,11 +493,12 @@ export function PortalRoom({ token }: { token: string }) {
                 <PublishForm send={send} />
               </>
             ) : (
-              <p className="text-sm text-muted">{t("publish.later")}</p>
+              <p className="text-sm text-muted">{t(view.collab === "event" ? "publish.laterEvent" : "publish.later")}</p>
             )}
           </Step>
+          ) : null}
 
-          {view.results ? (
+          {view.results && view.collab !== "ugc" ? (
             <Step n={++n} title={t("stats.title")} state={view.results.stats.length ? "done" : "you"}>
               <p className="text-sm text-muted">{t("stats.hint")}</p>
               {view.results.stats.length ? (

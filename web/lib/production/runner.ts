@@ -1,4 +1,5 @@
 // Stage 3: from "agreed" to "published". Runs inside the negotiator's tick.
+import { afterApproval, collabClauses, collabIssues, collabOf, needsDraft, publishes } from "../collabTypes";
 import type { Run } from "../agent/schemas";
 import { composeBody, gate } from "../outreach/policy";
 import type { Deal } from "../outreach/schemas";
@@ -196,7 +197,11 @@ export async function productionStep(runId: string) {
       const after = p.booking ? Date.parse(p.booking.slot) + 3 * scale.day : 0;
       const draftDue = new Date(Math.max(now().getTime() + ctx.production.draftDays * scale.day, after));
       const publishDue = p.postingDate && !Number.isNaN(Date.parse(p.postingDate)) ? new Date(p.postingDate) : new Date(now().getTime() + ctx.production.publishDays * scale.day);
-      const fee = deal.agreedRate ? `${deal.agreedRate.amount} ${deal.agreedRate.currency}` : locale === "pl" ? "produkty (barter)" : "products (gifting)";
+      const fee = deal.agreedRate
+        ? `${deal.agreedRate.amount} ${deal.agreedRate.currency}`
+        : collabOf(ctx.settings) === "affiliate"
+          ? locale === "pl" ? `prowizja ${ctx.settings.commissionPercent ?? 10}% od sprzedaży` : `${ctx.settings.commissionPercent ?? 10}% commission on sales`
+          : locale === "pl" ? "produkty (barter)" : "products (gifting)";
       const text = fillTemplate(ctx.production.contractTemplate, {
         brand: ctx.settings.brandName,
         creator: deal.creatorName,
@@ -210,8 +215,8 @@ export async function productionStep(runId: string) {
         disclosure: ctx.production.disclosureTags.join(", "),
       });
       // Regulated industries: the creator confirms their age and their audience's, and the required text.
-      const clauses = contractClauses(campaignRules(run), deal.language);
-      const heading = deal.language === "pl" ? "Postanowienia dodatkowe (branża z ograniczeniami prawnymi):" : "Additional terms (regulated industry):";
+      const clauses = [...collabClauses(ctx.settings, deal.language), ...contractClauses(campaignRules(run), deal.language)];
+      const heading = deal.language === "pl" ? "Postanowienia dodatkowe:" : "Additional terms:";
       const contractText = clauses.length ? `${text}\n\n${heading}\n${clauses.map((c, i) => `${String.fromCharCode(97 + i)}) ${c}`).join("\n")}` : text;
       await withDeal(runId, deal.id, (d, out) => {
         const pp = d.production!;
@@ -247,7 +252,8 @@ export async function productionStep(runId: string) {
         const pp = d.production!;
         if (pp.brief) return;
         pp.brief = { text: brief, sentAt: null };
-        pp.stage = "content";
+        // Event coverage goes live without a draft; everything else sends a draft first.
+        pp.stage = needsDraft(out.settings) ? "content" : "approved";
         const g = gate(out.settings.autonomy.reply, out.settings, now(), scale.hour);
         d.messages.push(newMessage({ direction: "out", kind: "brief", subject: replySubject(d), body: composeBody(brief, out.settings, footer), status: g.status, sendAt: g.sendAt }));
         pushEvent(out, { kind: "brief_sent", dealId: d.id, detail: d.creatorName });
@@ -364,7 +370,10 @@ export async function applyProductionReply(runId: string, dealId: string, analys
   if (await resultsInbound(runId, dealId, analysis, inbound)) return true;
 
   if (analysis.kind === "draft_submission" && analysis.submission) {
-    const check = checkContent({ submission: analysis.submission, settings: ctx.production, discountCode: p.discount?.code ?? null, avoid: ctx.brand.avoid, locale: run.locale, rules: campaignRules(run) });
+    const ugc = !publishes(ctx.settings);
+    const check = checkContent({ submission: analysis.submission, settings: ugc ? { ...ctx.production, disclosureTags: [] } : ctx.production, discountCode: ugc ? null : (p.discount?.code ?? null), avoid: ctx.brand.avoid, locale: run.locale, rules: campaignRules(run) });
+    check.issues.push(...collabIssues(analysis.submission, ctx.settings, run.locale === "pl"));
+    check.blocking = check.issues.length > 0;
     const model = await engine
       .reviewContent({ ...ctx, submission: analysis.submission, brief: p.brief?.text ?? "", codeIssues: check.issues })
       .catch(() => ({ verdict: "escalate" as const, issues: [], feedback: "" }));
@@ -392,7 +401,7 @@ export async function applyProductionReply(runId: string, dealId: string, analys
       const body = review.verdict === "changes" && review.issues.length && !review.feedback.includes(review.issues[0]) ? `${review.feedback}\n\n${review.issues.map((i) => `• ${i}`).join("\n")}` : review.feedback;
       d.messages.push(newMessage({ direction: "out", kind: "feedback", subject: replySubject(d), body: composeBody(body, out.settings, footer), status: g.status, sendAt: g.sendAt }));
       if (review.verdict === "approve") {
-        pp.stage = "approved";
+        afterApproval(pp, out.settings);
         pp.task = null;
         pushEvent(out, { kind: "content_approved", dealId: d.id, detail: d.creatorName });
       } else {

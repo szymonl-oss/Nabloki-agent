@@ -64,8 +64,9 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
     { key: "contract", state: p.contract?.status === "accepted" ? "done" : p.contract ? "current" : "todo" },
     ...(parcel ? [{ key: "shipping", state: (p.shipping.status === "shipped" || p.shipping.status === "ordered" ? "done" : p.address ? "current" : "todo") as StepState }] : []),
     { key: "brief", state: p.brief ? "done" : p.contract?.status === "accepted" ? "current" : "todo" },
-    { key: "content", state: p.stage === "approved" || p.stage === "published" ? "done" : p.stage === "content" ? "current" : "todo" },
-    { key: "published", state: p.stage === "published" ? "done" : p.stage === "approved" ? "current" : "todo" },
+    // Event coverage has no draft; UGC ends when the content is delivered, not published.
+    ...(p.reviews.length || p.stage === "content" || !p.brief || p.delivered ? [{ key: "content", state: (p.stage === "approved" || p.stage === "published" ? "done" : p.stage === "content" ? "current" : "todo") as StepState }] : []),
+    { key: p.delivered ? "delivered" : "published", state: p.stage === "published" ? "done" : p.stage === "approved" ? "current" : "todo" },
   ];
   const style: Record<StepState, string> = {
     done: "border-success/40 bg-success/10 text-success",
