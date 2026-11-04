@@ -7,7 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { today } from "@/lib/today";
 import { buttonClass } from "@/components/ui/Button";
 
-type Today = ReturnType<typeof today>;
+type Today = ReturnType<typeof today> & { ai?: { share: number; over: boolean } | null };
 import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 import { DemoGuide } from "./DemoGuide";
@@ -128,6 +128,13 @@ export function Dashboard() {
       {!empty && day ? <WorkCard work={day.work} canEdit={role === "owner"} onChange={(n) => setBudget(n)} /> : null}
 
       {!empty && day?.toPay.count ? <ToPayLine toPay={day.toPay} /> : null}
+
+      {/* The company's monthly AI limit: a warning at 80%, and what stops at 100%. */}
+      {day?.ai ? (
+        <p role="status" className={`rounded-2xl border px-4 py-3 text-sm ${day.ai.over ? "border-coral/40 bg-coral/10 text-coral" : "border-amber-300/30 bg-amber-300/[0.07]"}`}>
+          {t(day.ai.over ? "aiOver" : "aiWarn", { pct: Math.round(day.ai.share * 100) })}
+        </p>
+      ) : null}
 
       {!empty && day ? (
         <section aria-labelledby="agent-title" className="flex flex-col gap-3">

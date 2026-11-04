@@ -5,6 +5,10 @@ const recent = new Map<string, number>();
 export function reportError(err: unknown, context: Record<string, unknown> = {}) {
   const message = err instanceof Error ? err.message : String(err);
   console.error(`[nabloki] ${context.where ?? "error"}:`, err, context);
+  // Kept for the owner's panel ("System health"), best effort and never throwing.
+  void import("./kv")
+    .then(({ kvSet }) => kvSet("errorLog", `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, { at: new Date().toISOString(), where: String(context.where ?? ""), message: message.slice(0, 300) }))
+    .catch(() => {});
   const url = process.env.ERROR_WEBHOOK_URL;
   if (!url) return;
   const key = `${context.where ?? ""}:${message}`;

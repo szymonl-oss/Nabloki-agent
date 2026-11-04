@@ -30,6 +30,8 @@ export type Workspace = {
   timeZone?: string;
   /** Who else approves: agreements (e.g. the legal team), fees above an amount (e.g. a manager). Copied to every campaign. */
   approvals?: { contract?: string | null; spend?: { above: number; currency: string; by: string } | null };
+  /** Monthly AI cost limit in $ set by the platform admin (else NABLOKI_AI_BUDGET_USD; 0 = none). */
+  aiBudgetUsd?: number | null;
 };
 
 export type WorkspaceKind = "brand" | "agency";
@@ -71,7 +73,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals" | "aiBudgetUsd">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;

@@ -160,4 +160,35 @@ describe("structured outputs over HTTP", () => {
     expect(Object.keys(req.output_config.format.schema.properties)).toEqual(expect.arrayContaining(["classification", "proposedRate", "action"]));
     expect(req.system).toContain("3000 PLN"); // the tier limit is in the prompt
   });
+
+  it("simple reading jobs go to the lighter model without the fallback beta; the main model caches its prompt; usage is counted per company", async () => {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const path = await import("node:path");
+    process.env.NABLOKI_DATA_DIR = await mkdtemp(path.join(tmpdir(), "nabloki-usage-"));
+    const { flushUsage, usageFor, withUsageScope } = await import("@/lib/agent/usage");
+    replies.push(() => ({ ...message([{ type: "text", text: JSON.stringify({ note: "Krócej" }) }], "end_turn"), model: "claude-haiku-5-5", usage: { input_tokens: 1000, output_tokens: 100 } }));
+    await withUsageScope("ws-1", () => claudeOutreachEngine.styleNote({ before: "Długi tekst agenta", after: "Krótki", locale: "pl" }));
+    const light = captured[0];
+    expect(light.body.model).toBe("claude-haiku-5-5");
+    expect(light.body.fallbacks).toBeUndefined();
+    expect(String(light.headers["anthropic-beta"] ?? "")).not.toContain("server-side-fallback");
+
+    const analysis = { classification: "interested", summary: "ok", proposedRate: null, action: "reply", reply: "Super!", escalationReason: null, recommendation: null };
+    replies.push(() => ({ ...message([{ type: "text", text: JSON.stringify(analysis) }], "end_turn"), usage: { input_tokens: 2000, output_tokens: 500, cache_read_input_tokens: 10000 } }));
+    const settings = defaultSettings({ brand: brand as never, currency: "PLN", locale: "pl" });
+    const ctx = { brand: brand as never, campaign: { name: "K", insight: "i", mechanic: "m" } as never, creator: { name: "Ola", tier: "micro", niche: "n", whyFit: "w", evidence: [] } as never, deal: { tier: "micro", language: "pl", messages: [] } as never, settings };
+    await withUsageScope("ws-1", () => claudeOutreachEngine.analyzeReply({ ...ctx, inbound: "Chętnie!" }));
+    const main = captured[1];
+    expect(main.body.model).toBe("claude-opus-5-5");
+    expect(main.body.cache_control).toEqual({ type: "ephemeral" });
+    expect(main.body.fallbacks).toBe("default");
+
+    await flushUsage();
+    const u = await usageFor("ws-1");
+    expect(u.calls).toBe(2);
+    expect(u.byTask.style_note).toBeCloseTo((1000 * 0.1 + 100 * 0.5) / 1e6, 10);
+    expect(u.byTask.outreach).toBeCloseTo((2000 * 4 + 500 * 20 + 10000 * 0.2) / 1e6, 10);
+    expect((await usageFor("other")).calls).toBe(0);
+  });
 });

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { withUsageScope } from "../agent/usage";
 import { AgentError } from "../agent/engine";
 import { reportError } from "../monitoring";
 import { isDemoMode } from "../agent/pipeline";
@@ -19,6 +20,11 @@ export function chatMessage(role: ChatMessage["role"], text: string, cards?: Cha
 
 /** Answers the latest message, then starts any work the tools queued (new rounds…). */
 export async function handleChat(runId: string, origin?: string) {
+  const owner = await getRun(runId);
+  return withUsageScope(owner?.workspaceId, () => handleChatCounted(runId, origin));
+}
+
+async function handleChatCounted(runId: string, origin?: string) {
   const run = await getRun(runId);
   if (!run) return;
   const demo = run.demo || isDemoMode();

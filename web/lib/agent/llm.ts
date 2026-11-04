@@ -5,12 +5,25 @@ import type { BetaMessage, BetaToolUnion } from "@anthropic-ai/sdk/resources/bet
 import type { BetaRunnableTool } from "@anthropic-ai/sdk/lib/tools/BetaRunnableTool";
 import type { z } from "zod";
 import { AgentError, type Emit } from "./engine";
+import { recordUsage, type Task, type Usage } from "./usage";
 
 export const MODEL = "claude-opus-5-5";
 type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
-// Server-side refusal fallback: the API re-routes a declined request itself.
-const FALLBACK = { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
+/**
+ * The model per task. Research, negotiation and anything a creator or client reads use the
+ * main model; simple reading jobs (translating, reading an invoice or a rate card, sorting
+ * comments, a one-line style note) use a lighter one. Both can be changed in the environment.
+ */
+const LIGHT_TASKS: Task[] = ["translate", "read_invoice", "read_rate_card", "comments", "style_note"];
+export const modelFor = (task?: Task) => (task && LIGHT_TASKS.includes(task) ? (process.env.NABLOKI_MODEL_LIGHT ?? "claude-haiku-5-5") : (process.env.NABLOKI_MODEL ?? MODEL));
+
+// Server-side refusal fallback: the API re-routes a declined request itself (Opus and Sonnet only;
+// Haiku has no server-side fallback, so a refusal there is reported like any other).
+const fallbackFor = (model: string) => (/opus|sonnet|fable/.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {});
+
+/** For calls made outside runSubmitStep/runParseStep (reading files): counted the same way. */
+export const countUsage = (model: string, usage: Usage | null | undefined, task: Task) => recordUsage(model, usage, task);
 
 let client: Anthropic | null = null;
 export const anthropic = () => (client ??= new Anthropic());
@@ -43,6 +56,7 @@ type SubmitStep<S extends z.ZodType> = {
   effort: Effort;
   maxIterations?: number;
   emit: Emit;
+  task?: Task;
 };
 
 /**
@@ -52,6 +66,7 @@ type SubmitStep<S extends z.ZodType> = {
  */
 export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): Promise<z.infer<S>> {
   const { submit } = step;
+  const model = modelFor(step.task);
   const submitTool = betaZodTool({
     name: submit.name,
     description: submit.description,
@@ -74,11 +89,13 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
       // strict submit schema keeps being enforced server-side.)
       runner = anthropic().beta.messages.toolRunner({
         stream: true,
-        model: MODEL,
+        model,
         max_tokens: 32000,
         system: step.system,
         output_config: { effort: step.effort },
-        ...FALLBACK,
+        // The system prompt and tools repeat on every turn of the loop: cache them.
+        cache_control: { type: "ephemeral" },
+        ...fallbackFor(model),
         tools: [...(step.tools ?? []), submitTool],
         tool_choice: { type: "auto" },
         max_iterations: step.maxIterations ?? 12,
@@ -93,6 +110,7 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
       for await (const stream of runner) {
         const message = await stream.finalMessage();
         last = message;
+        await recordUsage(message.model ?? model, message.usage, step.task ?? "other");
         await emitToolEvents(message, submit.name, step.emit);
         for (const block of message.content) {
           if (block.type !== "tool_use" || block.name !== submit.name) continue;
@@ -119,15 +137,18 @@ export async function runParseStep<S extends z.ZodType>(input: {
   prompt: string;
   schema: S;
   effort: Effort;
+  task?: Task;
 }): Promise<z.infer<S>> {
   let response;
+  const model = modelFor(input.task);
   try {
     response = await anthropic().beta.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: input.system,
       output_config: { effort: input.effort, format: betaZodOutputFormat(input.schema) },
-      ...FALLBACK,
+      cache_control: { type: "ephemeral" },
+      ...fallbackFor(model),
       messages: [{ role: "user", content: input.prompt }],
     });
   } catch (err) {
@@ -135,6 +156,7 @@ export async function runParseStep<S extends z.ZodType>(input: {
     if (err instanceof Anthropic.AnthropicError) throw new AgentError("api", err.message);
     throw err;
   }
+  await recordUsage(response.model ?? model, response.usage, input.task ?? "other");
   if (response.stop_reason === "refusal") throw new AgentError("refusal");
   if (response.stop_reason === "max_tokens") throw new AgentError("max_tokens");
   if (!response.parsed_output) throw new AgentError("no_result");

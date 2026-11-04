@@ -416,6 +416,7 @@ function roundError(ctx: ToolContext, err: unknown) {
       busy: ["Agent jeszcze pracuje nad poprzednim poleceniem. Spróbuj za chwilę.", "The agent is still working on the previous request. Try again in a moment."],
       no_brand: ["Najpierw muszę skończyć analizę marki.", "I need to finish the brand analysis first."],
       campaign_not_found: ["Nie znalazłem tej kampanii.", "Couldn't find that campaign."],
+      ai_budget: ["Firma wykorzystała miesięczny limit kosztów AI, więc nowe wyszukiwanie czeka. Trwające rozmowy z twórcami idą dalej. Limit zmienia administrator.", "The company used its monthly AI cost limit, so new research waits. Conversations already under way continue. An admin can change the limit."],
     };
     const m = map[err.message];
     return m ? t(ctx, m[0], m[1]) : err.message;

@@ -49,6 +49,7 @@ export const claudeProductionEngine: ProductionEngine = {
   async detailsRequest(ctx) {
     return text(
       await runParseStep({
+        task: "production",
         system: system(ctx),
         effort: "low",
         schema: draftSchema,
@@ -60,6 +61,7 @@ export const claudeProductionEngine: ProductionEngine = {
   async brief(ctx) {
     return text(
       await runParseStep({
+        task: "production",
         system: system(ctx),
         effort: "medium",
         schema: draftSchema,
@@ -81,6 +83,7 @@ Keep creative freedom: it's a brief, not a script.`,
 
   async analyzeReply(ctx) {
     return runParseStep({
+      task: "production",
       system: system(ctx),
       effort: "low",
       schema: productionReplySchema,
@@ -98,6 +101,7 @@ Classify it: shipping details (address and/or posting date), acceptance of the a
 
   async reviewContent(ctx) {
     return runParseStep({
+      task: "production",
       system: system(ctx),
       effort: "medium",
       schema: contentReviewSchema,

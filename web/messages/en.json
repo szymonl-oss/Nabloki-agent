@@ -1125,6 +1125,104 @@
         "suspended": "suspended",
         "suspend": "Suspend",
         "unsuspend": "Restore"
+      },
+      "owner": {
+        "eyebrow": "Product owner",
+        "title": "Nabloki panel",
+        "notReady": "{n} required settings are missing for work with real companies. Details under \"System health\".",
+        "today": "Overview",
+        "tiles": {
+          "companies": "Companies",
+          "companiesHint": "active this week: {active} · new: {fresh}",
+          "paying": "Paying",
+          "contacted": "Creators written to",
+          "repliedHint": "replied: {replied}",
+          "agreed": "Collaborations",
+          "publishedHint": "published: {published}",
+          "revenue": "Revenue this month",
+          "aiCost": "AI cost this month",
+          "margin": "Margin",
+          "marginHint": "target: 80% or more",
+          "edited": "Texts edited by people",
+          "editedHint": "of {sent} sent",
+          "held": "Held by the check",
+          "failed": "Emails that didn't arrive",
+          "optedOut": "Creators who want no emails"
+        },
+        "money": "Money",
+        "moneyHint": "List-price revenue from paying plans (in USD) against the AI cost. The cost split by kind of work.",
+        "tasks": {
+          "brand": "brand analysis",
+          "campaigns": "campaign ideas",
+          "creators": "creator search",
+          "contact": "finding contacts",
+          "outreach": "emails and negotiation",
+          "production": "production",
+          "chat": "chat",
+          "report": "reports",
+          "translate": "translations",
+          "read_invoice": "reading invoices",
+          "read_rate_card": "reading rate cards",
+          "comments": "comments",
+          "style_note": "house style",
+          "other": "other"
+        },
+        "companies": "Companies",
+        "companiesHint": "Pilot numbers, AI cost against what the company pays, and the monthly AI limit (empty: the default).",
+        "cols": {
+          "name": "Company",
+          "plan": "Plan",
+          "pilot": "Pilot",
+          "minutes": "Decision min / day",
+          "ai": "AI cost",
+          "margin": "Margin",
+          "limit": "AI limit ($)",
+          "lastWork": "Agent last ran",
+          "actions": "Actions"
+        },
+        "kinds": {
+          "brand": "brand",
+          "agency": "agency"
+        },
+        "members": "{n, plural, one {# person} other {# people}}",
+        "suspended": "suspended",
+        "problemsN": "reports: {n}",
+        "plans": {
+          "trial": "Trial",
+          "brand": "Brand",
+          "studio": "Studio",
+          "agency": "Agency",
+          "network": "Network"
+        },
+        "statuses": {
+          "trialing": "trial",
+          "active": "paying",
+          "past_due": "payment overdue",
+          "canceled": "canceled"
+        },
+        "pilotLine": "written: {contacted} · replied: {replied} · collaborations: {agreed}",
+        "set": "Set",
+        "suspend": "Suspend",
+        "unsuspend": "Unsuspend",
+        "saved": "Saved",
+        "error": "Something went wrong",
+        "loadError": "Couldn't load the panel.",
+        "quality": "Agent quality",
+        "qualityHint": "How often people correct the agent, what the check held, and what was reported from decision cards.",
+        "problems": "Reported problems",
+        "noProblems": "Nothing reported yet.",
+        "health": "System health",
+        "healthHint": "What's connected (keys never shown) and the latest errors.",
+        "required": "required",
+        "optional": "optional",
+        "errors": "Latest errors (today: {n})",
+        "noErrors": "No errors.",
+        "abuse": "Abuse",
+        "abuseHint": "Unconfirmed accounts, many emails from accounts without a paid plan, and many creators asking not to be written to.",
+        "noAbuse": "Nothing worrying.",
+        "abuseUnverified": "{name} ({owner}) hasn't confirmed their email since {date}.",
+        "abuseHeavy": "{name}: {n} emails today without a paid plan.",
+        "abuseOptOut": "{name}: {pct}% of creators asked not to be written to."
       }
     },
     "runs": {
@@ -1218,7 +1316,9 @@
         "line": "{n, plural, one {# invoice} other {# invoices}} · {total}",
         "flagged": "{n} to check before paying",
         "open": "Transfer list"
-      }
+      },
+      "aiWarn": "{pct}% of the monthly AI cost limit is used. Past it, new research waits; conversations already under way continue.",
+      "aiOver": "The monthly AI cost limit is used up ({pct}%). New campaigns and creators wait until next month or a new limit; conversations already under way continue."
     },
     "newClient": {
       "title": "New client",
@@ -2567,6 +2667,15 @@
       "allDone": "Done: {n} handled. The agent keeps working.",
       "back": "Back to the list",
       "keys": "Keys: Enter = recommended · N = no · O = other options · S = details · → = skip · Esc = list"
+    },
+    "report": {
+      "open": "Report a problem",
+      "label": "What's wrong with this card or the agent's work?",
+      "placeholder": "e.g. the agent misread the creator's reply",
+      "send": "Send the report",
+      "cancel": "Cancel",
+      "thanks": "Thank you, the report went to the Nabloki team.",
+      "error": "Couldn't send."
     }
   }
 }

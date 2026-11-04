@@ -378,11 +378,58 @@ export function DecisionView({
             </section>
           ) : null}
 
-          <Link href={item.href} className="self-start text-sm text-muted underline-offset-4 hover:underline">
-            {t("open")}
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link href={item.href} className="text-sm text-muted underline-offset-4 hover:underline">
+              {t("open")}
+            </Link>
+            <ReportProblem item={item} />
+          </div>
         </div>
       ) : null}
     </article>
+  );
+}
+
+/** "Something's wrong here": what the agent got wrong goes to the Nabloki team with what the card showed. */
+function ReportProblem({ item }: { item: Decision }) {
+  const t = useTranslations("decisions.report");
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  if (state === "sent") return <p className="text-xs text-success">{t("thanks")}</p>;
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-xs text-subtle underline-offset-4 hover:text-fg hover:underline">
+        {t("open")}
+      </button>
+    );
+  return (
+    <form
+      className="flex w-full flex-col gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setState("busy");
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ runId: item.runId, dealId: item.dealId, decisionKey: item.key, title: item.title, excerpt: `${item.summary}\n${(item.body ?? "").slice(0, 1500)}`, note }),
+        }).catch(() => null);
+        setState(res?.ok ? "sent" : "error");
+      }}
+    >
+      <label className="flex flex-col gap-1 text-sm text-muted">
+        {t("label")}
+        <textarea required minLength={3} maxLength={2000} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("placeholder")} className="rounded-xl border border-line-strong bg-bg/70 px-3 py-2 text-sm text-fg outline-none focus:border-violet" />
+      </label>
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={state === "busy" || note.trim().length < 3} className="rounded-full border border-line-strong px-4 py-1.5 text-sm disabled:opacity-50">
+          {t("send")}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-muted">
+          {t("cancel")}
+        </button>
+        {state === "error" ? <span className="text-sm text-coral">{t("error")}</span> : null}
+      </div>
+    </form>
   );
 }

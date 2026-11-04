@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { budgetState } from "./usage";
+import { getWorkspace } from "../workspace";
+import { withUsageScope } from "./usage";
 import { claudeEngine } from "./claude-engine";
 import { demoEngine } from "./demo-engine";
 import { AgentError, type Emit, type Engine } from "./engine";
@@ -88,6 +91,12 @@ function toCreator(v: VerifiedCreator, campaignId: string, round: number): Creat
  * persisted, so a failed run resumes from where it stopped.
  */
 export async function fillGaps(runId: string) {
+  // The AI's cost of this work is counted for the run's company.
+  const owner = await getRun(runId);
+  return withUsageScope(owner?.workspaceId, () => fillGapsCounted(runId));
+}
+
+async function fillGapsCounted(runId: string) {
   const emit = emitter(runId);
   let run = await getRun(runId);
   if (!run) return;
@@ -250,9 +259,17 @@ export class RoundError extends Error {}
 
 /** Applies the round's state changes synchronously, then returns the work to run in the background. */
 export async function prepareRound(runId: string, req: RoundRequest): Promise<() => Promise<void>> {
+  const work = await prepareRoundCounted(runId, req);
+  const owner = await getRun(runId);
+  return () => withUsageScope(owner?.workspaceId, work);
+}
+
+async function prepareRoundCounted(runId: string, req: RoundRequest): Promise<() => Promise<void>> {
   const current = await getRun(runId);
   if (!current) throw new RoundError("not_found");
   if (isRunning(current.status)) throw new RoundError("busy");
+  // New research costs AI credits: it waits once the company used its monthly limit.
+  if (!current.demo && current.workspaceId && (await budgetState(await getWorkspace(current.workspaceId))).over) throw new RoundError("ai_budget");
 
   if (req.mode === "retry") {
     if (current.status !== "error") throw new RoundError("nothing_to_retry");

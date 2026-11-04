@@ -54,6 +54,7 @@ export async function writeReport(run: Run): Promise<{ text: string; at: string;
     text = demoNarrative(report, run.locale, creatorReported);
   } else {
     const res = await runParseStep({
+      task: "report",
       system: `You write short campaign result summaries for a brand. Use only the numbers given; never invent or recompute figures. Write in ${run.locale === "pl" ? "Polish" : "English"}. Plain text.`,
       effort: "low",
       schema: narrativeSchema,

@@ -151,6 +151,7 @@ function brandBlock(brand: BrandProfile) {
 export const claudeEngine: Engine = {
   async analyzeBrand({ locale, url, brief }, emit: Emit) {
     return runSubmitStep({
+      task: "brand",
       system: system(locale),
       effort: "medium",
       tools: [webFetch(8), webSearch(6)],
@@ -174,6 +175,7 @@ Then call submit_brand_profile.`,
 
   async applyCorrection({ locale, brand, correction }) {
     return runParseStep({
+      task: "brand",
       system: system(locale),
       effort: "low",
       schema: brandProfileSchema,
@@ -188,6 +190,7 @@ Return the full brand profile with this correction applied. Change only what the
 
   async generateCampaigns(ctx: CampaignContext, emit: Emit) {
     const result = await runSubmitStep({
+      task: "campaigns",
       system: system(ctx.locale),
       effort: "high",
       tools: [webSearch(4)],
@@ -216,6 +219,7 @@ Then call submit_campaigns.`,
   async findCreators(ctx: CreatorContext, emit: Emit) {
     const { campaign, brand } = ctx;
     const result = await runSubmitStep({
+      task: "creators",
       system: system(ctx.locale),
       effort: "medium",
       tools: [webSearch(12), webFetch(6), ...youtubeTools(), ...socialTools({ workspaceId: ctx.workspaceId, market: brand.market.country, locale: ctx.locale })],
@@ -256,6 +260,7 @@ Then call submit_creators.`,
 
   async generateQuestions(ctx: QuestionsContext) {
     return runParseStep({
+      task: "campaigns",
       system: system(ctx.locale),
       effort: "medium",
       schema: questionsSchema,

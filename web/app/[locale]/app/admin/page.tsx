@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { InvitesAdmin } from "@/components/app/InvitesAdmin";
-import { WorkspacesAdmin } from "@/components/app/WorkspacesAdmin";
+import { OwnerDashboard } from "@/components/app/OwnerDashboard";
 
 export const metadata: Metadata = { title: "Admin · Nabloki", robots: { index: false } };
 
@@ -10,8 +10,10 @@ export default async function AdminPage({ params }: PageProps<"/[locale]/app/adm
   setRequestLocale(locale);
   return (
     <div className="px-4 pt-10 pb-16">
-      <InvitesAdmin />
-      <WorkspacesAdmin />
+      <OwnerDashboard />
+      <div className="mt-16">
+        <InvitesAdmin />
+      </div>
     </div>
   );
 }

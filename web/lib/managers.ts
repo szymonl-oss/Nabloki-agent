@@ -3,7 +3,7 @@
 // then on, and reads their rate card: from the email itself, or from a PDF media kit.
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { anthropic, MODEL } from "./agent/llm";
+import { anthropic, countUsage, modelFor } from "./agent/llm";
 import { moneyIn } from "./outreach/guard";
 
 export type RateCardItem = { format: string; amount: number; currency: string };
@@ -51,12 +51,13 @@ export async function rateCardFromFile(file: { type: string; data: string }): Pr
             ? ({ type: "document", source: { type: "base64", media_type: "application/pdf", data: file.data } } as const)
             : ({ type: "image", source: { type: "base64", media_type: file.type as "image/png" | "image/jpeg", data: file.data } } as const);
         const res = await anthropic().beta.messages.parse({
-          model: MODEL,
+          model: modelFor("read_rate_card"),
           max_tokens: 2000,
           system: "You read creators' media kits and rate cards. Copy each format and its price exactly as printed (ISO currency code). Never guess; skip anything without a price.",
           output_config: { effort: "low", format: betaZodOutputFormat(cardSchema) },
           messages: [{ role: "user", content: [doc, { type: "text", text: "List the formats and their prices." }] }],
         });
+        await countUsage(res.model, res.usage, "read_rate_card");
         return res.parsed_output?.items ?? [];
       })();
   return items.filter((i) => i.amount > 0 && /^[A-Z]{3}$/i.test(i.currency) && i.format.trim()).map((i) => ({ format: i.format.trim().slice(0, 60), amount: i.amount, currency: i.currency.toUpperCase() })).slice(0, 12);

@@ -98,6 +98,7 @@ export async function claudeReply(run: Run, ctx: ToolContext): Promise<string> {
   const history = (run.chat ?? []).slice(-14);
   const last = history.at(-1)?.text ?? "";
   const result = await runSubmitStep({
+    task: "chat",
     system: `You are Nabloki, the AI influencer-marketing agent working for a marketing agency. The agency gives you instructions in a chat; a live preview next to the chat shows the plan, creators, conversations and results.
 
 Rules:

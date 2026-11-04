@@ -1,4 +1,5 @@
 import { requireRun } from "@/lib/auth/access";
+import { withUsageScope } from "@/lib/agent/usage";
 import { AgentError } from "@/lib/agent/engine";
 import { buildReport } from "@/lib/results/policy";
 import { writeReport } from "@/lib/results/report";
@@ -23,7 +24,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   const { run } = access;
   if (!run.outreach) return Response.json({ error: "not_found" }, { status: 404 });
   try {
-    const { text, at, report } = await writeReport(run);
+    const { text, at, report } = await withUsageScope(run.workspaceId, () => writeReport(run));
     await updateRun(id, (r) => {
       if (r.outreach) r.outreach.report = { text, at };
     });

@@ -1,4 +1,5 @@
 import type { Emit } from "../agent/engine";
+import { withUsageScope } from "../agent/usage";
 import { fromManager, rateCardFromFile, rateCardFromText } from "../managers";
 import type { MailAttachment } from "./mailer";
 import type { Run } from "../agent/schemas";
@@ -149,7 +150,8 @@ export async function tick(runId: string) {
   ticking.add(runId);
   try {
     // Several server instances (or the timer and the cron) never work on the same campaign at once.
-    await withExclusiveLock(`tick:${runId}`, async () => {
+    const owner = await getRun(runId);
+    await withExclusiveLock(`tick:${runId}`, () => withUsageScope(owner?.workspaceId, async () => {
       const run = await getRun(runId);
       if (!run?.outreach || run.outreach.paused) return;
       const engine = engineFor(run);
@@ -171,7 +173,7 @@ export async function tick(runId: string) {
       await updateRun(runId, (r) => {
         if (r.outreach) r.outreach.lastTickAt = now().toISOString();
       });
-    });
+    }));
   } catch (err) {
     reportError(err, { where: "outreach tick", runId });
   } finally {

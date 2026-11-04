@@ -1125,6 +1125,104 @@
         "suspended": "zawieszone",
         "suspend": "Zawieś",
         "unsuspend": "Przywróć"
+      },
+      "owner": {
+        "eyebrow": "Właściciel produktu",
+        "title": "Panel Nabloki",
+        "notReady": "Brakuje {n} wymaganych ustawień do pracy z prawdziwymi firmami. Szczegóły w „Zdrowie systemu”.",
+        "today": "Przegląd",
+        "tiles": {
+          "companies": "Firmy",
+          "companiesHint": "aktywne w tym tygodniu: {active} · nowe: {fresh}",
+          "paying": "Płacące",
+          "contacted": "Twórcy, do których napisano",
+          "repliedHint": "odpisało: {replied}",
+          "agreed": "Współprace",
+          "publishedHint": "opublikowane: {published}",
+          "revenue": "Przychód w tym miesiącu",
+          "aiCost": "Koszt AI w tym miesiącu",
+          "margin": "Marża",
+          "marginHint": "cel: 80% i więcej",
+          "edited": "Teksty poprawiane przez ludzi",
+          "editedHint": "z {sent} wysłanych",
+          "held": "Zatrzymane przez kontrolę",
+          "failed": "Maile, które nie doszły",
+          "optedOut": "Twórcy, którzy nie chcą maili"
+        },
+        "money": "Pieniądze",
+        "moneyHint": "Przychód według cennika z płacących planów (w USD) wobec kosztu AI. Koszt rozbity na rodzaje pracy.",
+        "tasks": {
+          "brand": "analiza marek",
+          "campaigns": "pomysły na kampanie",
+          "creators": "szukanie twórców",
+          "contact": "szukanie kontaktów",
+          "outreach": "maile i negocjacje",
+          "production": "realizacja",
+          "chat": "czat",
+          "report": "raporty",
+          "translate": "tłumaczenia",
+          "read_invoice": "odczyt faktur",
+          "read_rate_card": "odczyt cenników",
+          "comments": "komentarze",
+          "style_note": "styl marki",
+          "other": "inne"
+        },
+        "companies": "Firmy",
+        "companiesHint": "Wyniki pilotażu, koszt AI wobec tego, co firma płaci, i miesięczny limit AI (puste pole: limit domyślny).",
+        "cols": {
+          "name": "Firma",
+          "plan": "Plan",
+          "pilot": "Pilotaż",
+          "minutes": "Min. decyzji / dzień",
+          "ai": "Koszt AI",
+          "margin": "Marża",
+          "limit": "Limit AI ($)",
+          "lastWork": "Agent ostatnio",
+          "actions": "Akcje"
+        },
+        "kinds": {
+          "brand": "marka",
+          "agency": "agencja"
+        },
+        "members": "{n, plural, one {# osoba} few {# osoby} other {# osób}}",
+        "suspended": "zawieszona",
+        "problemsN": "zgłoszenia: {n}",
+        "plans": {
+          "trial": "Okres próbny",
+          "brand": "Brand",
+          "studio": "Studio",
+          "agency": "Agency",
+          "network": "Network"
+        },
+        "statuses": {
+          "trialing": "próbny",
+          "active": "płaci",
+          "past_due": "zaległa płatność",
+          "canceled": "anulowany"
+        },
+        "pilotLine": "napisano: {contacted} · odpisało: {replied} · współprace: {agreed}",
+        "set": "Ustaw",
+        "suspend": "Zawieś",
+        "unsuspend": "Odwieś",
+        "saved": "Zapisano",
+        "error": "Nie udało się",
+        "loadError": "Nie udało się wczytać panelu.",
+        "quality": "Jakość agenta",
+        "qualityHint": "Jak często ludzie poprawiają agenta, ile zatrzymała kontrola i co zgłosili z kart decyzji.",
+        "problems": "Zgłoszone problemy",
+        "noProblems": "Nikt jeszcze nic nie zgłosił.",
+        "health": "Zdrowie systemu",
+        "healthHint": "Co jest podłączone (bez pokazywania kluczy) i ostatnie błędy.",
+        "required": "wymagane",
+        "optional": "opcjonalne",
+        "errors": "Ostatnie błędy (dziś: {n})",
+        "noErrors": "Brak błędów.",
+        "abuse": "Nadużycia",
+        "abuseHint": "Niepotwierdzone konta, dużo maili z konta bez płatnego planu i dużo próśb twórców o niepisanie.",
+        "noAbuse": "Nic niepokojącego.",
+        "abuseUnverified": "{name} ({owner}) nie potwierdziło e-maila od {date}.",
+        "abuseHeavy": "{name}: {n} maili dziś, bez płatnego planu.",
+        "abuseOptOut": "{name}: {pct}% twórców poprosiło, żeby do nich nie pisać."
       }
     },
     "runs": {
@@ -1218,7 +1316,9 @@
         "line": "{n, plural, one {# faktura} few {# faktury} other {# faktur}} · {total}",
         "flagged": "{n, plural, one {# do sprawdzenia} other {# do sprawdzenia}} przed zapłatą",
         "open": "Lista przelewów"
-      }
+      },
+      "aiWarn": "Wykorzystano {pct}% miesięcznego limitu kosztów AI. Po przekroczeniu nowe wyszukiwania poczekają, a trwające rozmowy pójdą dalej.",
+      "aiOver": "Miesięczny limit kosztów AI jest wykorzystany ({pct}%). Nowe kampanie i nowi twórcy czekają do przyszłego miesiąca albo do zmiany limitu; trwające rozmowy idą dalej."
     },
     "newClient": {
       "title": "Nowy klient",
@@ -2567,6 +2667,15 @@
       "allDone": "Gotowe: załatwione sprawy: {n}. Agent pracuje dalej.",
       "back": "Wróć do listy",
       "keys": "Skróty: Enter = polecana decyzja · N = nie · O = inne opcje · S = szczegóły · → = pomiń · Esc = lista"
+    },
+    "report": {
+      "open": "Zgłoś problem",
+      "label": "Co jest nie tak z tą kartą albo z pracą agenta?",
+      "placeholder": "np. agent źle zrozumiał odpowiedź twórcy",
+      "send": "Wyślij zgłoszenie",
+      "cancel": "Anuluj",
+      "thanks": "Dziękujemy, zgłoszenie trafiło do zespołu Nabloki.",
+      "error": "Nie udało się wysłać."
     }
   }
 }
