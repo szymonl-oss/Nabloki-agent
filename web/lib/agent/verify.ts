@@ -1,5 +1,6 @@
 import { apiDirectEnabled, recentPosts, socialProfile, SOCIAL_PLATFORMS, type SocialPlatform } from "./apidirect";
-import { profileMetrics, redFlags, tierFromFollowers } from "./socialMetrics";
+import { deadComments, followerJump, profileMetrics, redFlags, tierFromFollowers, type FollowerReading } from "./socialMetrics";
+import { kvGet, kvSet } from "../kv";
 import { channelFromUrl, youtubeEnabled, type YouTubeChannel } from "./youtube";
 import type { CreatorDraft, Platform, VerifiedProfile } from "./schemas";
 
@@ -98,6 +99,13 @@ export function defaultLookup(opts: LookupOptions = {}, lookupYouTube: (url: str
       if (!profile) return { status: "missing" };
       const posts = await recentPosts(profile.platform, url, scope).catch(() => []);
       const m = profileMetrics(profile, posts);
+      // Each check is remembered, so a sudden jump in followers shows next time.
+      const histKey = url.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+      const history = (await kvGet<FollowerReading[]>("followerHistory", histKey).catch(() => null)) ?? [];
+      const where = profile.platform === "instagram" ? "Instagram" : profile.platform === "tiktok" ? "TikTok" : "YouTube";
+      const pl = opts.locale !== "en";
+      const growthFlags = m.followers ? followerJump(history, m.followers, where, pl) : [];
+      if (m.followers) await kvSet("followerHistory", histKey, [...history, { at: new Date().toISOString(), followers: m.followers }].slice(-12)).catch(() => {});
       const ytAverage = profile.totalViews !== null && profile.posts ? Math.round(profile.totalViews / profile.posts) : null;
       return {
         status: "found",
@@ -112,7 +120,7 @@ export function defaultLookup(opts: LookupOptions = {}, lookupYouTube: (url: str
           country: profile.country,
           checkedAt: new Date().toISOString(),
         },
-        flags: [...redFlags(m, profile, { market: opts.market, locale: opts.locale }), ...competitorPosts(posts, opts.competitors ?? [], platform, opts.locale !== "en")],
+        flags: [...redFlags(m, profile, { market: opts.market, locale: opts.locale }), ...growthFlags, ...deadComments(posts, where, pl), ...competitorPosts(posts, opts.competitors ?? [], platform, opts.locale !== "en")],
       };
     } catch {
       return { status: "unknown" };

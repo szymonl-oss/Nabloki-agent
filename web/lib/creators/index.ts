@@ -8,6 +8,8 @@ import type { Deal } from "../outreach/schemas";
 import { kvGet, kvList, kvSet } from "../kv";
 import { listRunsByWorkspace } from "../store";
 import { listClients } from "../workspace";
+import { buildReport } from "../results/policy";
+import { convert } from "../markets";
 
 export type CreatorNote = { id: string; by: string; at: string; text: string };
 
@@ -55,7 +57,12 @@ export type RosterEntry = {
   tags: string[];
   blacklisted: boolean;
   notes: number;
+  /** What their published collaborations brought, all campaigns together (in the first currency). */
+  results: CreatorResults | null;
 };
+
+export { resultScore, type CreatorResults } from "./score";
+import type { CreatorResults } from "./score";
 
 const norm = (url: string) => url.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
 const keysOf = (c: Creator, email: string | null) => [...c.profiles.map((p) => `url:${norm(p.url)}`), ...(email ? [`email:${email.toLowerCase()}`] : []), ...(c.profiles.length ? [] : [`name:${c.name.toLowerCase()}`])];
@@ -77,13 +84,16 @@ export async function buildRoster(workspaceId: string): Promise<RosterEntry[]> {
 
   // Oldest first, so a creator's id stays the same as more campaigns mention them.
   for (const run of [...runs].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const report = run.outreach ? buildReport(run) : null;
+    const rows = new Map<string, NonNullable<typeof report>["creators"]>();
+    for (const c of report?.creators ?? []) rows.set(c.dealId, [...(rows.get(c.dealId) ?? []), c]);
     for (const c of run.creators) {
       const deal = run.outreach?.deals.find((d) => d.creatorId === c.id);
       if (c.archived && !deal) continue; // rejected proposals that never went anywhere
       const keys = keysOf(c, deal?.email ?? null);
       let entry = keys.map((k) => byKey.get(k)).find(Boolean);
       if (!entry) {
-        entry = { key: idFor(keys[0]), name: c.name, profiles: [], tiers: [], niches: [], email: null, clients: [], appearances: [], worked: false, label: null, lastAt: run.createdAt, tags: [], blacklisted: false, notes: 0 };
+        entry = { key: idFor(keys[0]), name: c.name, profiles: [], tiers: [], niches: [], email: null, clients: [], appearances: [], worked: false, label: null, lastAt: run.createdAt, tags: [], blacklisted: false, notes: 0, results: null };
         entries.push(entry);
       }
       for (const k of keys) byKey.set(k, entry);
@@ -108,6 +118,19 @@ export async function buildRoster(workspaceId: string): Promise<RosterEntry[]> {
         roas: roasOf(deal),
         published: deal?.production?.stage === "published",
       });
+      // Real results: every published period of this collaboration.
+      for (const row of (deal && rows.get(deal.id)) ?? []) {
+        const cur = report!.currency;
+        const into = (n: number) => (entry.results && entry.results.currency !== cur ? (convert(n, cur, entry.results.currency) ?? 0) : n);
+        const res: CreatorResults = entry.results ?? { collaborations: 0, currency: cur, cost: 0, revenue: 0, conversions: 0, views: 0, roas: null };
+        res.collaborations += 1;
+        res.cost += into(row.cost);
+        res.revenue += into(row.revenue ?? 0);
+        res.conversions += row.conversions ?? 0;
+        res.views += row.views ?? 0;
+        res.roas = res.cost > 0 && res.revenue > 0 ? Math.round((res.revenue / res.cost) * 10) / 10 : null;
+        entry.results = res;
+      }
       if (deal && ["agreed"].includes(deal.status)) entry.worked = true;
       if (label) entry.label = label;
       if (run.createdAt > entry.lastAt) entry.lastAt = run.createdAt;

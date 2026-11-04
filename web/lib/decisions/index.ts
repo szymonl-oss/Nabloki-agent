@@ -11,6 +11,7 @@ import type { Autonomy, Deal, Message, OutreachSettings, Tier } from "../outreac
 import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
 import { clock } from "../video/clock";
+import { repeatPlan } from "../learning";
 
 const VIDEO_REASON: Record<string, [string, string]> = {
   unsupported_site: ["to link do serwisu społecznościowego, którego nie da się pobrać", "it's a social media link that can't be downloaded"],
@@ -1072,10 +1073,26 @@ function nextSteps(run: Run, o: DecisionOptions): Decision | null {
     flags: [],
     recommendation: null,
     options: [
+      ...(() => {
+        const plan = repeatPlan(run);
+        if (out2.repeatedRunId || !plan.best.length) return [];
+        const names = plan.best.map((d) => d.creatorName).join(", ");
+        return [
+          {
+            id: "repeat",
+            label: pl ? "Powtórz z najlepszymi" : "Repeat with the best",
+            tone: "primary" as const,
+            actions: [{ action: "repeat_best" as const, seen: rated.length }],
+            effects: pl
+              ? [`Agent przygotuje nową kampanię dla tej marki. ${names} będą już zaznaczeni, a agent dobierze podobnych twórców.`, ...(plan.skip.length ? [`Nie zaproponuje: ${plan.skip.join(", ")}.`] : []), "Nic nie zostanie wysłane, dopóki nie klikniesz „Zacznij”."]
+              : [`The agent prepares a new campaign for this brand. ${names} will already be ticked and the agent finds similar creators.`, ...(plan.skip.length ? [`It won't propose: ${plan.skip.join(", ")}.`] : []), "Nothing is sent until you click “Start”."],
+          },
+        ];
+      })(),
       {
         id: "approve",
         label: pl ? "Przeczytane" : "Got it",
-        tone: "primary",
+        tone: out2.repeatedRunId || !repeatPlan(run).best.length ? "primary" : "secondary",
         actions: [{ action: "ack_next_steps", seen: rated.length }],
         effects: pl ? ["Podsumowanie zniknie z listy. Nic nie zostanie wysłane; propozycje stałej współpracy dalej czekają na Twoją decyzję osobno."] : ["The summary leaves the list. Nothing is sent; long-term offers still wait for your decision separately."],
       },

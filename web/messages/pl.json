@@ -1882,7 +1882,8 @@
         "all": "Wszyscy",
         "worked": "Pracowaliśmy",
         "ambassador": "Ambasadorzy",
-        "blacklist": "Czarna lista"
+        "blacklist": "Czarna lista",
+        "best": "Najlepsze wyniki"
       },
       "campaigns": "{count, plural, one {# kampania} few {# kampanie} other {# kampanii}}",
       "worked": "współpraca",
@@ -1938,6 +1939,11 @@
         "confirmLabel": "Potwierdź nazwę twórcy",
         "erase": "Usuń dane twórcy",
         "erased": "Dane twórcy usunięte"
+      },
+      "result": {
+        "roas": "zwrot ×{x}",
+        "signups": "{n} zapisów",
+        "views": "{n} wyświetleń"
       }
     },
     "calendar": {

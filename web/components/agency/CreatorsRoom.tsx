@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Platform } from "@/lib/agent/schemas";
-import type { RosterEntry } from "@/lib/creators";
+import { resultScore, type RosterEntry } from "@/lib/creators/score";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 
 type Row = Omit<RosterEntry, "email" | "appearances"> & { hasEmail: boolean; campaigns: number; deals: number };
@@ -18,7 +18,7 @@ export function CreatorsRoom() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState<Platform | "">("");
-  const [filter, setFilter] = useState<"all" | "worked" | "ambassador" | "blacklist">("all");
+  const [filter, setFilter] = useState<"all" | "best" | "worked" | "ambassador" | "blacklist">("all");
 
   useEffect(() => {
     let alive = true;
@@ -33,12 +33,14 @@ export function CreatorsRoom() {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (rows ?? []).filter(
+    const list = (rows ?? []).filter(
       (r) =>
         (!q || `${r.name} ${r.niches.join(" ")} ${r.tags.join(" ")} ${r.clients.map((c) => c.name).join(" ")}`.toLowerCase().includes(q)) &&
         (!platform || r.profiles.some((p) => p.platform === platform)) &&
-        (filter === "all" ? !r.blacklisted : filter === "worked" ? r.worked : filter === "ambassador" ? r.label === "ambassador" : r.blacklisted),
+        (filter === "all" ? !r.blacklisted : filter === "best" ? Boolean(r.results) && !r.blacklisted : filter === "worked" ? r.worked : filter === "ambassador" ? r.label === "ambassador" : r.blacklisted),
     );
+    // Best results first: the agent's rating, then sales and reach per money spent.
+    return filter === "best" ? list.sort((a, b) => resultScore(b) - resultScore(a)) : list;
   }, [rows, query, platform, filter]);
 
   const field = "h-10 rounded-full border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet";
@@ -62,7 +64,7 @@ export function CreatorsRoom() {
           ))}
         </select>
         <div role="radiogroup" aria-label={t("filter")} className="flex flex-wrap gap-1">
-          {(["all", "worked", "ambassador", "blacklist"] as const).map((f) => (
+          {(["all", "best", "worked", "ambassador", "blacklist"] as const).map((f) => (
             <button
               key={f}
               type="button"
@@ -105,6 +107,11 @@ export function CreatorsRoom() {
                     {reach ? <span className="rounded-full border border-line px-2 py-0.5 text-muted">{compact(reach, locale)}</span> : null}
                     <span className="rounded-full border border-line px-2 py-0.5 text-muted">{t("campaigns", { count: r.campaigns })}</span>
                     {r.worked ? <span className="rounded-full border border-success/40 px-2 py-0.5 text-success">{t("worked")}</span> : null}
+                    {r.results ? (
+                      <span className="rounded-full border border-success/40 px-2 py-0.5 text-success">
+                        {r.results.roas ? t("result.roas", { x: r.results.roas.toLocaleString(locale) }) : r.results.conversions ? t("result.signups", { n: r.results.conversions }) : t("result.views", { n: compact(r.results.views, locale) })}
+                      </span>
+                    ) : null}
                     {r.label ? <span className="rounded-full border border-violet/40 px-2 py-0.5 text-[#c4b5fd]">{t(`labels.${r.label}`)}</span> : null}
                     {r.blacklisted ? <span className="rounded-full border border-coral/40 bg-coral/10 px-2 py-0.5 text-coral">{t("blacklisted")}</span> : null}
                     {r.tags.slice(0, 3).map((tag) => (

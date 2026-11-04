@@ -38,6 +38,7 @@ export type OutreachAction =
   | { action: "find_more"; campaignId: string }
   | { action: "dismiss_more"; campaignId: string }
   | { action: "ack_next_steps"; seen: number }
+  | { action: "repeat_best"; seen: number }
   | { action: "dismiss_proposal"; key: string };
 
 export class ActionError extends Error {}
@@ -169,7 +170,27 @@ export async function applyAction(runId: string, a: OutreachAction, actor?: stri
       }
     }
   }
+  if (a.action === "repeat_best") return repeatBest(run);
   return run;
+}
+
+/** "Repeat with the best": a new campaign for the same brand, with the proven creators already liked. */
+async function repeatBest(run: Run): Promise<Run> {
+  const { createNewRun, fillGaps } = await import("../agent/pipeline");
+  const { repeatBrief, repeatPlan, withSeeds } = await import("../learning");
+  const plan = repeatPlan(run);
+  const seeds = plan.best.map((d) => run.creators.find((c) => c.id === d.creatorId)).filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const next = await createNewRun({ url: run.input.url, brief: repeatBrief(run, plan), locale: run.locale, ownerId: run.ownerId, workspaceId: run.workspaceId, clientId: run.clientId });
+  const work = () => fillGaps(next.id).then(() => updateRun(next.id, (r) => withSeeds(r, seeds, () => randomUUID().replace(/-/g, "").slice(0, 12))));
+  try {
+    const { after } = await import("next/server");
+    after(work);
+  } catch {
+    void work().catch((err) => console.error("[nabloki] repeat campaign", err));
+  }
+  return updateRun(run.id, (r) => {
+    r.outreach!.repeatedRunId = next.id;
+  });
 }
 
 function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval?: boolean; portalFooter?: string | null } = {}) {
@@ -424,6 +445,12 @@ ${p.contract.text}`, o.settings, opts.portalFooter ?? null), status: "scheduled"
       return;
 
     case "ack_next_steps":
+      o.nextStepsSeen = a.seen;
+      return;
+
+    case "repeat_best":
+      // The new campaign itself is created after this update (applyAction), once.
+      if (o.repeatedRunId) throw new ActionError("already_repeated");
       o.nextStepsSeen = a.seen;
       return;
 

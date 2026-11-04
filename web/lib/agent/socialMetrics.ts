@@ -90,3 +90,25 @@ export function redFlags(m: ProfileMetrics, profile: SocialProfile, opts: { mark
   }
   return flags;
 }
+
+/** Lots of likes and almost no comments, post after post: often bought likes or engagement pods. */
+export function deadComments(posts: SocialPost[], where: string, pl: boolean): string[] {
+  const rated = posts.filter((p) => (p.likes ?? 0) >= 500 && p.comments !== null);
+  if (rated.length < 4) return [];
+  const ratio = median(rated.map((p) => (p.comments ?? 0) / (p.likes ?? 1)));
+  if (ratio === null || ratio >= 0.002) return [];
+  return [pl ? `${where}: dużo polubień, prawie brak komentarzy (możliwe kupione polubienia)` : `${where}: many likes, almost no comments (possibly bought likes)`];
+}
+
+export type FollowerReading = { at: string; followers: number };
+
+/** A sudden jump against an earlier check (7 to 90 days back): +40% and at least 5,000 new followers. */
+export function followerJump(history: FollowerReading[], current: number, where: string, pl: boolean, now = Date.now()): string[] {
+  const before = history.filter((h) => now - Date.parse(h.at) >= 7 * DAY && now - Date.parse(h.at) <= 90 * DAY).sort((a, b) => a.at.localeCompare(b.at))[0];
+  if (!before || before.followers <= 0) return [];
+  const growth = (current - before.followers) / before.followers;
+  if (growth < 0.4 || current - before.followers < 5000) return [];
+  const days = Math.round((now - Date.parse(before.at)) / DAY);
+  const pct = Math.round(growth * 100);
+  return [pl ? `${where}: nagły skok obserwujących (+${pct}% w ${days} dni), sprawdź, czy nie są kupione` : `${where}: sudden follower jump (+${pct}% in ${days} days), check they aren't bought`];
+}

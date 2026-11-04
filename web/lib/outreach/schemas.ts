@@ -299,6 +299,8 @@ export type Outreach = {
   dismissedProposals?: string[];
   /** How many rated collaborations the person saw in the "what next" summary. */
   nextStepsSeen?: number;
+  /** The follow-up campaign started from this one's best creators ("Repeat with the best"). */
+  repeatedRunId?: string | null;
   /** A person's edits of the agent's texts, before and after: the agent learns house style from them. */
   edits?: { at: string; kind: MessageKind; before: string; after: string; learned: boolean }[];
 };
