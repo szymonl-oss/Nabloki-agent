@@ -1,9 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { BrainIcon, DocIcon, InboxIcon, QuoteIcon, ShieldIcon, SlidersIcon } from "@/components/ui/icons";
+import { ProductShot } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -53,7 +54,7 @@ function AutonomyLevels({ levels }: { levels: string[] }) {
 export function Features() {
   const t = useTranslations("features");
   const items = t.raw("items") as Item[];
-  const digest = t.raw("digestSample") as string[];
+  const locale = useLocale();
 
   return (
     <section id="features" className="px-4 py-24 sm:py-32">
@@ -76,19 +77,8 @@ export function Features() {
                     {item.levels ? <AutonomyLevels levels={item.levels} /> : null}
                   </div>
 
-                  {isReport ? (
-                    <div className="rounded-2xl border border-line bg-bg/60 p-5">
-                      <p className="eyebrow">{t("digestLabel")}</p>
-                      <ol className="mt-4 flex flex-col gap-2.5 text-[15px]">
-                        {digest.map((line, n) => (
-                          <li key={n} className="flex gap-3">
-                            <span className="font-mono text-subtle">{n + 1}.</span>
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ) : null}
+                  {/* The real Today screen: what's waiting for the person, and how long it takes. */}
+                  {isReport ? <ProductShot src={`/screens/${locale}/today.webp`} alt={item.title} sizes="(min-width: 1024px) 640px, 100vw" className="self-center" /> : null}
                 </TiltCard>
               </Reveal>
             );

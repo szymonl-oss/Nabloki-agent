@@ -154,3 +154,18 @@ npm run lint
 
 - Prawdziwe ceny w `lib/pricing.ts`, polityka prywatności i kontakt w stopce (`TODO`).
 - Produkcja: `DATABASE_URL` (np. Neon/Supabase), `NEXT_PUBLIC_SITE_URL` (https), `ADMIN_EMAIL`. Na Vercelu długie analizy wymagają planu z `maxDuration` 300 s.
+
+## Zrzuty ekranu na stronie głównej
+
+Strona główna pokazuje prawdziwe ekrany aplikacji (`public/screens/pl/` i `public/screens/en/`), zrobione na danych demo. Po większych zmianach w wyglądzie aplikacji odśwież je:
+
+1. Wypełnij pusty folder danymi demo (po polsku i po angielsku):
+   ```bash
+   NABLOKI_DATA_DIR=/tmp/screens NABLOKI_DEMO=1 NABLOKI_DEMO_DELAY_MS=0 NABLOKI_DEMO_DAY_MS=400 NABLOKI_DEMO_HOUR_MS=20 ADMIN_EMAIL=ola@studiofala.pl,ola@studiofala.com NABLOKI_SECRET_KEY=screens-only-secret NABLOKI_BACKGROUND=0 npx tsx scripts/seed-screens.ts pl
+   ```
+   (to samo z `en`). Skrypt wypisze `runId` i `shareToken`.
+2. Uruchom aplikację na tym folderze (`npm run build && NABLOKI_DATA_DIR=/tmp/screens NABLOKI_DEMO=1 npx next start -p 3300`) i zrób zrzuty:
+   ```bash
+   node scripts/capture-screens.cjs http://127.0.0.1:3300 pl <runId> <shareToken> ola@studiofala.pl /tmp/screens/pl
+   ```
+3. Zapisz je jako WebP w `public/screens/<język>/` (hero i today 2560×1600, kroki 1600×1200).

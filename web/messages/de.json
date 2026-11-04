@@ -26,7 +26,8 @@
     "note": "Zugang nur mit Einladung. Schon ein Konto?",
     "login": "Anmelden",
     "ctaOpen": "Kostenloses Konto erstellen",
-    "noteOpen": "14 Tage kostenlos, keine Karte. Schon ein Konto?"
+    "noteOpen": "14 Tage kostenlos, keine Karte. Schon ein Konto?",
+    "shotAlt": "Die Kampagnenansicht in Nabloki: links der Chat mit dem Agenten, rechts der Kampagnenplan mit der Markenanalyse"
   },
   "integrations": {
     "label": "Funktioniert dort, wo du schon arbeitest"
@@ -139,14 +140,6 @@
         "title": "Vom Prompt zum Report",
         "body": "Ein Ort für den ganzen Prozess, für jeden Kunden. Das Dashboard zeigt nur, was auf deine Entscheidung wartet."
       }
-    ],
-    "digestLabel": "Wer die Arbeit macht",
-    "digestSample": [
-      "Stratege: Markenanalyse, Kampagnenkonzepte und Creator von 5 Plattformen.",
-      "Chat-Dirigent: macht aus deinen Anweisungen Planänderungen.",
-      "Verhandler: Ansprache, Follow-ups und Verhandlung in deinen Spannen.",
-      "Produzent: Vertrag, Produkt, Rabattcode, Briefing und Inhaltsprüfung.",
-      "Analyst: Ergebnisse nach 1, 7 und 30 Tagen, Verkäufe aus Codes und ROAS."
     ]
   },
   "email": {

@@ -26,7 +26,8 @@
     "note": "Dostęp na zaproszenie. Masz już konto?",
     "login": "Zaloguj się",
     "ctaOpen": "Załóż konto za darmo",
-    "noteOpen": "14 dni za darmo, bez karty. Masz już konto?"
+    "noteOpen": "14 dni za darmo, bez karty. Masz już konto?",
+    "shotAlt": "Ekran kampanii w Nabloki: czat z agentem po lewej, plan kampanii z analizą marki po prawej"
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Wy już pracujecie"
@@ -139,14 +140,6 @@
         "title": "Od opisu do raportu",
         "body": "Jedno miejsce na całą kampanię każdego klienta. Ekran „Dziś” pokazuje tylko to, co czeka na Waszą decyzję."
       }
-    ],
-    "digestLabel": "Kto robi robotę",
-    "digestSample": [
-      "Plan: analiza marki, pomysły na kampanie i twórcy z 5 platform.",
-      "Czat: Twoje polecenia od razu zmieniają plan.",
-      "Rozmowy: pierwszy mail, przypomnienia i negocjacje w Waszych widełkach.",
-      "Realizacja: umowa, wysyłka produktu, kod rabatowy, wytyczne i sprawdzenie treści.",
-      "Wyniki: po 1, 7 i 30 dniach, sprzedaż z kodów i zwrot z reklamy."
     ]
   },
   "email": {
@@ -2351,53 +2344,6 @@
         "sales": "sprzedaż z {n} wcześniejszych współprac"
       }
     }
-  },
-  "chatDemo": {
-    "label": "Przykład: kampania dla klienta agencji",
-    "client": "Lumi Skin · Black Friday",
-    "tabs": [
-      "Plan",
-      "Negocjacje",
-      "Wyniki",
-      "Klient"
-    ],
-    "user1": "Kampania na Black Friday dla Lumi: 40 tys. zł, TikTok + Instagram, mikrotwórcy.",
-    "agent1": "Analizuję markę i projektuję kampanie. Podgląd obok aktualizuje się na żywo.",
-    "user2": "Druga kampania bardziej odważnie, mniej edukacji.",
-    "agent2": "Runda 2: nowa koncepcja w miejsce drugiej. Polubione zostają.",
-    "clientCard": {
-      "title": "Klient",
-      "text": "„Super, startujemy po 20 listopada”",
-      "button": "Uwzględnij uwagi"
-    },
-    "brandChips": [
-      "Pielęgnacja twarzy",
-      "Kobiety 25–40",
-      "Średnia półka"
-    ],
-    "campaigns": [
-      {
-        "label": "Bezpieczna",
-        "name": "Filtr to nie wakacje"
-      },
-      {
-        "label": "Odważna",
-        "name": "Skład pod lupą"
-      },
-      {
-        "label": "Sprzedażowa",
-        "name": "Rutyna za 3 kroki"
-      }
-    ],
-    "bolder": {
-      "label": "Odważna",
-      "name": "Czarny piątek bez makijażu"
-    },
-    "round2": "runda 2",
-    "clientLiked": "Klient 👍",
-    "creators": "24 mikrotwórców z TikToka i Instagrama",
-    "placeholder": "Napisz polecenie…",
-    "example": "Fikcyjna marka i dane, tylko do zobrazowania"
   },
   "report": {
     "kicker": "Plan kampanii influencer marketingu",

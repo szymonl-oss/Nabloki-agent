@@ -1,12 +1,13 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { ProductShot } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
-import { ChatPreviewDemo } from "./ChatPreviewDemo";
 
 export function Hero({ openSignup = false }: { openSignup?: boolean }) {
   const t = useTranslations("hero");
+  const locale = useLocale();
 
   return (
     <section id="top" className="relative overflow-hidden px-4 pt-36 pb-20 sm:pt-44">
@@ -61,7 +62,8 @@ export function Hero({ openSignup = false }: { openSignup?: boolean }) {
         </Reveal>
 
         <Reveal delay={0.3} className="mt-16 w-full sm:mt-20">
-          <ChatPreviewDemo />
+          {/* The real campaign screen: chat on the left, the plan being built on the right. */}
+          <ProductShot src={`/screens/${locale}/hero.webp`} alt={t("shotAlt")} priority />
         </Reveal>
       </div>
     </section>

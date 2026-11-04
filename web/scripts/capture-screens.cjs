@@ -1,0 +1,88 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script run outside the app */
+// Takes the landing-page screenshots from a running app filled by scripts/seed-screens.ts.
+//   node scripts/capture-screens.cjs <base url> <locale> <runId> <shareToken> <email> <out dir>
+// Writes PNGs at 2x; convert them to WebP into public/screens/<locale>/ (see the README section).
+const { chromium } = require("playwright");
+
+const [, , base, locale, runId, shareToken, email, out] = process.argv;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: locale === "pl" ? "pl-PL" : "en-GB" });
+  const page = await ctx.newPage();
+  const login = await page.request.post(`${base}/api/auth/login`, { data: { email, password: "screens only 123456" } });
+  if (!login.ok()) throw new Error(`login ${login.status()}`);
+
+  // Demo-only notes ("Demo mode…", "demo" badges, "fictional creator") are for people trying the
+  // demo, not for a picture of the product: they're taken off the page before each shot.
+  const tidy = () =>
+    page.evaluate(() => {
+      const leaves = [...document.querySelectorAll("body *")].filter((e) => e.children.length === 0 || e.tagName === "P");
+      for (const e of leaves) {
+        const text = (e.textContent ?? "").trim();
+        if (/^(Tryb demo|Demo mode)/.test(text)) (e.closest("div[class*='border'], p") ?? e).remove();
+        else if (/^demo$/i.test(text) || /\(demo\)$/.test(text) || /^Demo · /i.test(text)) e.remove();
+      }
+      // "Lumi Skin is a fictional demo brand: vegan…" reads as a product description without the note.
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        n.textContent = n.textContent
+          .replace(/ to fikcyjna marka demo: /g, " to ")
+          .replace(/ is a fictional demo brand: /g, " makes ")
+          .replace(/ to fikcyjna aplikacja demo z /g, " to aplikacja z ")
+          .replace(/ is a fictional demo app with /g, " is an app with ");
+      }
+      // The guided demo card on Today.
+      [...document.querySelectorAll("section, div.card")].filter((s) => /Tak działa Nabloki|How Nabloki works|Zobacz Nabloki w 5|See Nabloki in 5/.test(s.querySelector("h2, h3, p")?.textContent ?? "")).forEach((s) => s.remove());
+    });
+  const shot = async (name, clip) => {
+    await tidy();
+    await sleep(900);
+    await page.screenshot({ path: `${out}/${name}.png`, clip });
+    console.log("ok", name);
+  };
+  const scrollPreviewTo = (re) =>
+    page.evaluate((src) => {
+      const re = new RegExp(src, "i");
+      const el = [...document.querySelectorAll("h2, h3, p.eyebrow")].find((e) => re.test(e.textContent ?? ""));
+      el?.scrollIntoView({ block: "start" });
+    }, re);
+
+  // Hero: the whole campaign screen.
+  await page.goto(`${base}/${locale}/app/${runId}`, { waitUntil: "networkidle" });
+  await sleep(2500);
+  await shot("hero");
+
+  // 1. Describe: the chat with the agent's campaign proposals.
+  // Steps: 4:3 pictures (960×720 at 2x).
+  await shot("step-1", { x: 0, y: 64, width: 960, height: 720 });
+
+  // 2. Plan: the creators the agent picked, next to the chat.
+  await scrollPreviewTo("^(Twórcy|Polecani twórcy|Creators|Recommended creators)");
+  await shot("step-2", { x: 320, y: 64, width: 960, height: 720 });
+
+  // 3. Client approval: the client's page from the share link (centred).
+  await page.goto(`${base}/${locale}/share/${shareToken}`, { waitUntil: "networkidle" });
+  await sleep(2000);
+  await page.evaluate(() => {
+    const h = [...document.querySelectorAll("h2, h3")].find((e) => /^(Kampanie|Campaigns)/.test(e.textContent ?? ""));
+    if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 120);
+  });
+  await shot("step-3", { x: 160, y: 0, width: 960, height: 720 });
+
+  // 4. Conversations and results: the negotiations board.
+  await page.goto(`${base}/${locale}/app/${runId}?tab=deals`, { waitUntil: "networkidle" });
+  await sleep(2500);
+  await shot("step-4", { x: 320, y: 64, width: 960, height: 720 });
+
+  // Today: what waits for the person.
+  await page.goto(`${base}/${locale}/app`, { waitUntil: "networkidle" });
+  await sleep(2500);
+  await shot("today");
+
+  await browser.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

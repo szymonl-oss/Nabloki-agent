@@ -1,16 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { ProductShot } from "@/components/ui/ProductShot";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 type Step = { tag: string; title: string; body: string; mock: string[] };
 
+/** The real screen for this step (public/screens/<locale>/step-N.webp), under a progress bar. */
 function StepMock({ step, index, total }: { step: Step; index: number; total: number }) {
+  const locale = useLocale();
   return (
-    <div className="card relative overflow-hidden p-6 sm:p-8">
-      <div aria-hidden className="absolute -right-24 -top-24 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.35),transparent)]" />
+    <div className="flex flex-col gap-4">
       <div className="flex gap-1.5" aria-hidden>
         {Array.from({ length: total }).map((_, i) => (
           <span
@@ -21,21 +23,7 @@ function StepMock({ step, index, total }: { step: Step; index: number; total: nu
           />
         ))}
       </div>
-      <p className="eyebrow mt-6">{step.tag}</p>
-      <ul className="mt-5 flex flex-col gap-3">
-        {step.mock.map((line, i) => (
-          <motion.li
-            key={line}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.08 * i, duration: 0.4 }}
-            className="flex items-center justify-between gap-4 rounded-xl border border-line bg-bg/60 px-4 py-3.5 font-mono text-sm"
-          >
-            <span className="text-fg">{line}</span>
-            <span className="size-2 shrink-0 rounded-full bg-success shadow-[0_0_8px] shadow-success" />
-          </motion.li>
-        ))}
-      </ul>
+      <ProductShot src={`/screens/${locale}/step-${index + 1}.webp`} alt={step.title} width={1600} height={1200} sizes="(min-width: 1024px) 560px, 100vw" />
     </div>
   );
 }

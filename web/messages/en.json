@@ -26,7 +26,8 @@
     "note": "Invite-only access. Already have an account?",
     "login": "Sign in",
     "ctaOpen": "Create a free account",
-    "noteOpen": "14 days free, no card. Already have an account?"
+    "noteOpen": "14 days free, no card. Already have an account?",
+    "shotAlt": "The campaign screen in Nabloki: the chat with the agent on the left, the campaign plan with the brand analysis on the right"
   },
   "integrations": {
     "label": "Works where you already work"
@@ -139,14 +140,6 @@
         "title": "From brief to report",
         "body": "One place for each client's whole campaign. The Today screen shows only what's waiting for your decision."
       }
-    ],
-    "digestLabel": "Who does the work",
-    "digestSample": [
-      "Plan: brand analysis, campaign ideas and creators from 5 platforms.",
-      "Chat: your instructions change the plan right away.",
-      "Conversations: first emails, reminders and negotiation within your ranges.",
-      "Delivery: contract, product shipping, discount code, guidelines and content checks.",
-      "Results: after 1, 7 and 30 days, sales from codes and return on ad spend."
     ]
   },
   "email": {
@@ -2351,53 +2344,6 @@
         "sales": "sales from {n} past collaborations"
       }
     }
-  },
-  "chatDemo": {
-    "label": "Example: a campaign for an agency client",
-    "client": "Lumi Skin · Black Friday",
-    "tabs": [
-      "Plan",
-      "Negotiations",
-      "Results",
-      "Client"
-    ],
-    "user1": "Black Friday campaign for Lumi: €10k, TikTok + Instagram, micro creators.",
-    "agent1": "Analysing the brand and designing campaigns. The preview updates live.",
-    "user2": "Make the second campaign bolder, less education.",
-    "agent2": "Round 2: a new concept replaces the second one. Liked ones stay.",
-    "clientCard": {
-      "title": "Client",
-      "text": "“Love it, let’s start after 20 November”",
-      "button": "Apply feedback"
-    },
-    "brandChips": [
-      "Facial skincare",
-      "Women 25–40",
-      "Mid-range"
-    ],
-    "campaigns": [
-      {
-        "label": "Safe",
-        "name": "SPF isn't just for summer"
-      },
-      {
-        "label": "Bold",
-        "name": "Ingredients under the microscope"
-      },
-      {
-        "label": "Sales",
-        "name": "The 3-step routine"
-      }
-    ],
-    "bolder": {
-      "label": "Bold",
-      "name": "Bare-faced Black Friday"
-    },
-    "round2": "round 2",
-    "clientLiked": "Client 👍",
-    "creators": "24 micro creators from TikTok and Instagram",
-    "placeholder": "Type an instruction…",
-    "example": "Fictional brand and data, for illustration only"
   },
   "report": {
     "kicker": "Influencer marketing campaign plan",

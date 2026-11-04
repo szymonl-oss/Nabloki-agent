@@ -26,7 +26,8 @@
     "note": "Acesso apenas por convite. Já tem conta?",
     "login": "Entrar",
     "ctaOpen": "Criar conta grátis",
-    "noteOpen": "14 dias grátis, sem cartão. Já tem conta?"
+    "noteOpen": "14 dias grátis, sem cartão. Já tem conta?",
+    "shotAlt": "O ecrã da campanha no Nabloki: o chat com o agente à esquerda e o plano da campanha com a análise da marca à direita"
   },
   "integrations": {
     "label": "Funciona onde já trabalha"
@@ -139,14 +140,6 @@
         "title": "Do prompt ao relatório",
         "body": "Um só lugar para todo o processo, para cada cliente. O painel mostra só o que espera a sua decisão."
       }
-    ],
-    "digestLabel": "Quem faz o trabalho",
-    "digestSample": [
-      "Estratega: análise da marca, conceitos de campanha e criadores de 5 plataformas.",
-      "Maestro do chat: transforma as suas instruções em alterações ao plano.",
-      "Negociador: contactos, follow-ups e negociação dentro dos seus intervalos.",
-      "Produtor: contrato, produto, código de desconto, briefing e verificação de conteúdos.",
-      "Analista: resultados após 1, 7 e 30 dias, vendas com códigos e ROAS."
     ]
   },
   "email": {

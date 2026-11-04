@@ -26,7 +26,8 @@
     "note": "Toegang alleen op uitnodiging. Heb je al een account?",
     "login": "Inloggen",
     "ctaOpen": "Gratis account maken",
-    "noteOpen": "14 dagen gratis, geen creditcard. Heb je al een account?"
+    "noteOpen": "14 dagen gratis, geen creditcard. Heb je al een account?",
+    "shotAlt": "Het campagnescherm in Nabloki: links de chat met de agent, rechts het campagneplan met de merkanalyse"
   },
   "integrations": {
     "label": "Werkt waar je al werkt"
@@ -139,14 +140,6 @@
         "title": "Van prompt tot rapport",
         "body": "Eén plek voor het hele proces, voor elke klant. Het dashboard toont alleen wat op jouw beslissing wacht."
       }
-    ],
-    "digestLabel": "Wie het werk doet",
-    "digestSample": [
-      "Strateeg: merkanalyse, campagneconcepten en creators van 5 platforms.",
-      "Chatdirigent: maakt van je instructies wijzigingen in het plan.",
-      "Onderhandelaar: benaderen, opvolgen en onderhandelen binnen je bandbreedtes.",
-      "Producent: contract, product, kortingscode, briefing en contentcontrole.",
-      "Analist: resultaten na 1, 7 en 30 dagen, verkoop via codes en ROAS."
     ]
   },
   "email": {

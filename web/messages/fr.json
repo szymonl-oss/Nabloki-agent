@@ -26,7 +26,8 @@
     "note": "Accès sur invitation. Déjà un compte ?",
     "login": "Se connecter",
     "ctaOpen": "Créer un compte gratuit",
-    "noteOpen": "14 jours gratuits, sans carte. Déjà un compte ?"
+    "noteOpen": "14 jours gratuits, sans carte. Déjà un compte ?",
+    "shotAlt": "L'écran de campagne dans Nabloki : le chat avec l'agent à gauche, le plan de campagne avec l'analyse de la marque à droite"
   },
   "integrations": {
     "label": "Fonctionne là où vous travaillez déjà"
@@ -139,14 +140,6 @@
         "title": "Du prompt au rapport",
         "body": "Un seul endroit pour tout le process, pour chaque client. Le tableau de bord ne montre que ce qui attend votre décision."
       }
-    ],
-    "digestLabel": "Qui fait le travail",
-    "digestSample": [
-      "Stratège : analyse de marque, concepts de campagne et créateurs de 5 plateformes.",
-      "Chef d'orchestre du chat : transforme vos instructions en changements du plan.",
-      "Négociateur : prospection, relances et négociation dans vos fourchettes.",
-      "Producteur : contrat, produit, code promo, brief et vérification des contenus.",
-      "Analyste : résultats à 1, 7 et 30 jours, ventes via les codes et ROAS."
     ]
   },
   "email": {
