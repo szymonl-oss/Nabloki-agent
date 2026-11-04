@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import type { BrandProfile } from "@/lib/agent/schemas";
 import type { OutreachSettings } from "@/lib/outreach/schemas";
 import { categoriesOf, RULE_CATEGORIES, rulesFor, type RuleCategory } from "@/lib/rules";
@@ -20,6 +21,9 @@ export function IndustryRules({ brand, value, onChange }: { brand: BrandProfile;
   const banned = rulesFor([...chosen, ...(brand.regulated ?? [])], country, brand.market?.language ?? locale).filter((r) => r.banned);
   const confirmed = Boolean(value.rules?.confirmedAt);
   const set = (categories: RuleCategory[], confirmedAt: string | null) => onChange({ ...value, rules: confirmedAt ? { categories, confirmedAt } : { categories, confirmedAt: "" } });
+  // Nothing found: one line, with the industries a click away in case the agent missed one.
+  const [open, setOpen] = useState(false);
+  const quiet = !chosen.length && !banned.length && !open;
   const toggle = (c: RuleCategory) => set(chosen.includes(c) ? chosen.filter((x) => x !== c) : [...chosen, c], null);
 
   return (
@@ -29,9 +33,14 @@ export function IndustryRules({ brand, value, onChange }: { brand: BrandProfile;
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{rules.length ? t("found", { country }) : t("none")}</p>
+        {quiet ? (
+          <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+            {t("pick")}
+          </button>
+        ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("categories")}>
+      {quiet ? null : <div className="flex flex-wrap gap-2" role="group" aria-label={t("categories")}>
         {RULE_CATEGORIES.map((c) => {
           const on = chosen.includes(c);
           const label = rulesFor([c], country, locale)[0].label;
@@ -48,7 +57,7 @@ export function IndustryRules({ brand, value, onChange }: { brand: BrandProfile;
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {banned.length ? (
         <div role="alert" className="rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm">

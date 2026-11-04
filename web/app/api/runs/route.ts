@@ -61,8 +61,8 @@ export async function POST(request: Request) {
   if (fromPrompt && brief) {
     const ack =
       locale === "pl"
-        ? `Zaczynam: analizuję ${client.name}, potem przygotuję kampanie i dobiorę twórców. Podgląd po prawej zmienia się na bieżąco. Możesz w każdej chwili napisać, co zmienić.`
-        : `On it: analysing ${client.name}, then I'll design campaigns and find creators. The preview on the right updates live. Tell me anytime what to change.`;
+        ? `Zaczynam: analizuję ${client.name}, potem przygotuję kampanie i dobiorę twórców. Plan pojawia się w „Podglądzie” na bieżąco. Gdy będzie gotowy, wybiorę najlepszych twórców, a Ty klikniesz „Zacznij”. Możesz w każdej chwili napisać, co zmienić.`
+        : `On it: analysing ${client.name}, then I'll design campaigns and find creators. The plan fills in under “Preview” as I go. When it's ready I'll pick the best creators and you click “Start”. Tell me anytime what to change.`;
     await updateRun(run.id, (r) => {
       r.chat = [chatMessage("user", brief), chatMessage("agent", ack)];
     });

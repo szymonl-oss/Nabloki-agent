@@ -19,6 +19,8 @@ import { typingIn } from "./CommandPalette";
 
 const TABS = ["plan", "deals", "results", "client"] as const;
 type Tab = (typeof TABS)[number];
+/** A brand works for itself: no client to share the plan with or to price it for. */
+const BRAND_TABS: readonly Tab[] = ["plan", "deals", "results"];
 
 /** After a chat message the agent may start work a moment later: keep polling meanwhile. */
 const GRACE_MS = 15000;
@@ -46,7 +48,9 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const ta = useTranslations("app");
   const locale = useLocale();
   const params = useSearchParams();
-  const { clients } = useAgency();
+  const { clients, workspace } = useAgency();
+  const isBrand = workspace?.kind === "brand";
+  const tabs = isBrand ? BRAND_TABS : TABS;
   const grace = useRef(0);
   const pollWhile = useCallback((r: Run) => {
     if (r.chatBusy) grace.current = Date.now() + GRACE_MS;
@@ -56,7 +60,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
 
   // The tab lives in the address (?tab=), so links, reloads and notifications land on it.
   const fromUrl = params.get("tab");
-  const tab: Tab = TABS.includes(fromUrl as Tab) ? (fromUrl as Tab) : "plan";
+  const tab: Tab = tabs.includes(fromUrl as Tab) ? (fromUrl as Tab) : "plan";
   const [pane, setPane] = useState<"chat" | "preview">("chat");
 
   const setTab = useCallback(
@@ -75,9 +79,10 @@ export function RunWorkspace({ runId }: { runId: string }) {
   // Alt+1…4 switch preview tabs, "/" jumps to the chat.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && !e.metaKey && !e.ctrlKey && /^Digit[1-4]$/.test(e.code)) {
+      const n = /^Digit([1-4])$/.exec(e.code)?.[1];
+      if (e.altKey && !e.metaKey && !e.ctrlKey && n && tabs[Number(n) - 1]) {
         e.preventDefault();
-        setTab(TABS[Number(e.code.slice(5)) - 1]);
+        setTab(tabs[Number(n) - 1]);
       } else if (e.key === "/" && !typingIn(e) && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         setPane("chat");
@@ -86,7 +91,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setTab]);
+  }, [setTab, tabs]);
 
   const clientName = clients?.find((c) => c.id === run?.clientId)?.name;
   const brandName = run?.brand?.name;
@@ -168,7 +173,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
 
       <section aria-label={t("preview")} className={`min-h-0 flex-1 flex-col lg:flex ${pane === "preview" ? "flex" : "hidden"}`}>
         <div role="tablist" aria-label={t("preview")} className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-4 py-2">
-          {TABS.map((k) => (
+          {tabs.map((k) => (
             <button
               key={k}
               type="button"
@@ -177,7 +182,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
               aria-selected={tab === k}
               aria-controls="preview-pane"
               onClick={() => setTab(k)}
-              title={`Alt+${TABS.indexOf(k) + 1}`}
+              title={`Alt+${tabs.indexOf(k) + 1}`}
               className={`relative flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors ${tab === k ? "text-fg" : "text-muted hover:text-fg"}`}
             >
               {tab === k ? <motion.span layoutId="preview-tab" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 420, damping: 36 }} /> : null}
@@ -191,7 +196,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
           <motion.div key={tab} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
             {tab === "plan" ? (
               <>
-                {run.creators.length ? <OfferCard runId={run.id} /> : null}
+                {run.creators.length && !isBrand ? <OfferCard runId={run.id} /> : null}
                 <CampaignRoom ctl={ctl} onOpenDeals={openDeals} />
               </>
             ) : tab === "deals" ? (

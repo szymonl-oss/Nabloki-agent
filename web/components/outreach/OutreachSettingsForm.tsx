@@ -28,13 +28,52 @@ function Label({ text, hint, children }: { text: string; hint?: string; children
   );
 }
 
+/** Visit times the creators choose from: needed before a visit campaign can start. */
+export function SlotsField({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
+  const t = useTranslations("outreach.setup");
+  const [slot, setSlot] = useState("");
+  const slots = value.slots ?? [];
+  const set = (v: string[]) => onChange({ ...value, slots: v });
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm text-muted">{t("slots")}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="datetime-local" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label={t("slots")} className={`${field} h-11 max-w-60`} />
+        <button
+          type="button"
+          disabled={!slot || slots.includes(slot.slice(0, 16)) || slots.length >= 20}
+          onClick={() => {
+            set([...slots, slot.slice(0, 16)].sort());
+            setSlot("");
+          }}
+          className="h-11 rounded-full border border-line-strong px-4 text-sm disabled:opacity-50"
+        >
+          {t("addSlot")}
+        </button>
+      </div>
+      {slots.length ? (
+        <ul className="flex flex-wrap gap-2">
+          {slots.map((x) => (
+            <li key={x} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
+              {new Date(x).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              <button type="button" onClick={() => set(slots.filter((y) => y !== x))} aria-label={t("removeSlot")} className="text-subtle hover:text-coral">
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-xs text-coral">{t("slotsMissing")}</p>
+      )}
+    </div>
+  );
+}
+
 /** What the creator gets, and what the agent needs for it: visit times, access codes, the event. */
 function RewardFields({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
   const t = useTranslations("outreach.setup");
   const reward = rewardOf(value);
   const set = <K extends keyof OutreachSettings>(key: K, v: OutreachSettings[K]) => onChange({ ...value, [key]: v });
-  const [slot, setSlot] = useState("");
-  const slots = value.slots ?? [];
   return (
     <div className="mt-2 flex flex-col gap-2">
       <p className="text-sm text-muted">{t("rewardQ")}</p>
@@ -63,39 +102,7 @@ function RewardFields({ value, onChange }: { value: OutreachSettings; onChange: 
           <input className={`${field} h-11`} value={value.facts?.when ?? ""} placeholder={t("factsPlaceholders.when")} onChange={(e) => set("facts", { ...value.facts, when: e.target.value })} />
         </Label>
       ) : null}
-      {reward === "visit" ? (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm text-muted">{t("slots")}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <input type="datetime-local" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label={t("slots")} className={`${field} h-11 max-w-60`} />
-            <button
-              type="button"
-              disabled={!slot || slots.includes(slot.slice(0, 16)) || slots.length >= 20}
-              onClick={() => {
-                set("slots", [...slots, slot.slice(0, 16)].sort());
-                setSlot("");
-              }}
-              className="h-11 rounded-full border border-line-strong px-4 text-sm disabled:opacity-50"
-            >
-              {t("addSlot")}
-            </button>
-          </div>
-          {slots.length ? (
-            <ul className="flex flex-wrap gap-2">
-              {slots.map((x) => (
-                <li key={x} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
-                  {new Date(x).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                  <button type="button" onClick={() => set("slots", slots.filter((y) => y !== x))} aria-label={t("removeSlot")} className="text-subtle hover:text-coral">
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-xs text-coral">{t("slotsMissing")}</p>
-          )}
-        </div>
-      ) : null}
+      {reward === "visit" ? <SlotsField value={value} onChange={onChange} /> : null}
       {reward === "digital" ? (
         <Label text={t("accessCodes")} hint={t("accessCodesHint", { n: value.accessCodes?.length ?? 0 })}>
           <textarea

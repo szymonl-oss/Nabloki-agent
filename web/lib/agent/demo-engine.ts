@@ -182,18 +182,53 @@ const TIERS: { tier: CreatorDraft["tier"]; followers: number }[] = [
   { tier: "macro", followers: 620000 },
 ];
 
-// 240 clearly fictional creators, enough for many chat-driven rounds without repeats.
-const creatorPool: PoolCreator[] = Array.from({ length: 240 }, (_, i) => {
-  const n = NICHES[i % NICHES.length];
-  const tier = TIERS[i % TIERS.length];
-  return {
-    name: `${FIRST_NAMES[i % FIRST_NAMES.length]} ${n.label} ${Math.floor(i / FIRST_NAMES.length) + 1} (demo)`,
-    niche: n.niche,
-    tier: tier.tier,
-    platforms: n.platforms,
-    followers: tier.followers + ((i * 1371) % 9000),
-  };
-});
+/** The demo's other businesses get creators from their own world, so the walkthrough looks real. */
+const THEMED: Record<string, typeof NICHES> = {
+  "Trattoria Demo": [
+    { label: "Foodie", niche: ["jedzenie na mieście", "eating out"], platforms: ["tiktok", "instagram"] },
+    { label: "Kuchnia", niche: ["kuchnia włoska", "Italian cooking"], platforms: ["youtube", "instagram"] },
+    { label: "Miasto", niche: ["co robić w mieście", "things to do in town"], platforms: ["instagram", "facebook"] },
+    { label: "Smaki", niche: ["recenzje restauracji", "restaurant reviews"], platforms: ["youtube", "tiktok"] },
+  ],
+  "Fitly (demo)": [
+    { label: "Fit", niche: ["treningi w domu", "home workouts"], platforms: ["tiktok", "instagram"] },
+    { label: "Bieganie", niche: ["bieganie", "running"], platforms: ["youtube", "instagram"] },
+    { label: "Zdrowie", niche: ["zdrowe nawyki", "healthy habits"], platforms: ["instagram", "youtube"] },
+    { label: "Tech", niche: ["aplikacje i gadżety", "apps and gadgets"], platforms: ["youtube", "x"] },
+  ],
+  "Fest Demo": [
+    { label: "Muzyka", niche: ["muzyka na żywo", "live music"], platforms: ["tiktok", "instagram"] },
+    { label: "Wieczory", niche: ["wyjścia i wydarzenia", "nights out and events"], platforms: ["instagram", "facebook"] },
+    { label: "Vlog", niche: ["vlogi z podróży", "travel vlogs"], platforms: ["youtube", "tiktok"] },
+  ],
+  "Browar Demo": [
+    { label: "Piwo", niche: ["piwo rzemieślnicze", "craft beer"], platforms: ["youtube", "instagram"] },
+    { label: "Grill", niche: ["grill i jedzenie", "barbecue and food"], platforms: ["tiktok", "instagram"] },
+  ],
+};
+
+// 240 clearly fictional creators per world, enough for many chat-driven rounds without repeats.
+const pools = new Map<string, PoolCreator[]>();
+function creatorPoolFor(brandName: string): PoolCreator[] {
+  const niches = THEMED[brandName] ?? NICHES;
+  const key = THEMED[brandName] ? brandName : "";
+  if (!pools.has(key))
+    pools.set(
+      key,
+      Array.from({ length: 240 }, (_, i) => {
+        const n = niches[i % niches.length];
+        const tier = TIERS[i % TIERS.length];
+        return {
+          name: `${FIRST_NAMES[i % FIRST_NAMES.length]} ${n.label} ${Math.floor(i / FIRST_NAMES.length) + 1} (demo)`,
+          niche: n.niche,
+          tier: tier.tier,
+          platforms: n.platforms,
+          followers: tier.followers + ((i * 1371) % 9000),
+        };
+      }),
+    );
+  return pools.get(key)!;
+}
 
 function creatorDraft(locale: Locale, c: PoolCreator, campaign: CampaignDraft, i: number): CreatorDraft {
   const slug = c.name
@@ -267,7 +302,7 @@ export const demoEngine: Engine = {
   },
 
   async findCreators(ctx, emit) {
-    const pool = creatorPool.filter((c) => !ctx.exclude.some((e) => e.toLowerCase().includes(c.name.toLowerCase())));
+    const pool = creatorPoolFor(ctx.brand.name).filter((c) => !ctx.exclude.some((e) => e.toLowerCase().includes(c.name.toLowerCase())));
     // Campaigns run in parallel, so each one starts in its own slice of the pool.
     const index = Math.max(0, campaignPool(ctx.locale).findIndex((c) => c.name === ctx.campaign.name));
     const offset = Math.min(index * 12, Math.max(0, pool.length - ctx.count));

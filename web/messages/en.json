@@ -460,9 +460,9 @@
     "demoNote": "Demo mode: instead of a real mailbox, creators reply automatically and time runs faster (a day takes about 20 seconds).",
     "setup": {
       "title": "Set the limits and the agent handles the rest",
-      "subtitle": "The agent finds public contacts for the chosen creators, writes to them and negotiates within your limits. You see every message before it goes out, unless you choose otherwise in question 3.",
+      "subtitle": "The agent finds the creators' public contact, writes to them and negotiates within your limits. You see every message before it goes out.",
       "creators": "Creators the agent will contact",
-      "noLiked": "Give a thumbs up to creators in the campaign plan first.",
+      "noLiked": "The agent hasn't found creators for this campaign yet. Go back to the plan and ask for more.",
       "brandName": "Brand",
       "senderName": "Sender name",
       "signature": "Signature (optional)",
@@ -517,7 +517,7 @@
       "typicalMarket": "Market: about {amount}",
       "limitsFromData": "Set limits from your agency's data (upper quartile of agreed fees, market where data is thin)",
       "limitsFromMarket": "Set limits from rough market rates",
-      "suggested": "Settings are ready: fee limits from market data and your collaborations, and every message waits for your click. Click \"Start conversations with creators\" or change them below.",
+      "suggested": "The agent set this up itself, from market data and your past collaborations. If it looks right, just click “Start conversations with creators”.",
       "faq": "Remembered answers",
       "faqHint": "Answers you gave creators when the agent didn't know. The agent uses them for the same questions; its reply still waits for your approval.",
       "faqRemove": "Remove",
@@ -620,7 +620,15 @@
       "prize": "Giveaway prize",
       "prizePlaceholder": "e.g. 3 skincare sets",
       "whitelist": "I also want to run the post as an ad from the creator's account (partnership ads, Spark Ads)",
-      "whitelistDays": "days"
+      "whitelistDays": "days",
+      "picked": "The agent ticked the {n} best fits. Untick anyone you don't want to write to.",
+      "fit": "{n}% fit",
+      "showAll": "Show all ({n})",
+      "summaryTitle": "Conversation settings",
+      "sumFee": "up to {low} for small accounts, up to {high} for large ones",
+      "change": "Change settings",
+      "hideSettings": "Hide settings",
+      "needsSlots": "Add at least one visit time above, then click “Start”."
     },
     "board": {
       "working": "The agent is working",
@@ -957,7 +965,7 @@
     "rules": {
       "title": "Rules for your industry",
       "found": "The agent recognised an industry with legal limits. It will follow these rules when choosing creators, in the brief, in the agreement and when checking content (market: {country}).",
-      "none": "The agent didn't recognise an industry with legal limits. If that's wrong, select it below.",
+      "none": "The agent didn't recognise an industry with legal limits (e.g. alcohol, supplements, medicines, loans).",
       "categories": "Industries",
       "detected": "recognised",
       "bannedTitle": "We can't run this campaign:",
@@ -966,8 +974,10 @@
       "claim": "Never: {label}.",
       "legal": "A lawyer or the legal team should see the content and the agreement.",
       "confirm": "I know these rules and confirm the agent should follow them in this campaign.",
-      "disclaimerNote": "A helpful list, not legal advice. The brand is responsible for complying with the law."
-    }
+      "disclaimerNote": "A helpful list, not legal advice. The brand is responsible for complying with the law.",
+      "pick": "My industry has limits: select it"
+    },
+    "handoffBest": "Start with the best creators"
   },
   "results": {
     "title": "Results",
@@ -1652,7 +1662,7 @@
         "url": "Website or shop address",
         "urlHint": "The agent analyses the site: products, tone and customers.",
         "color": "Brand colour (creator hub and reports)",
-        "launchHint": "When the plan is ready, like the creators and click \"Start conversations\". Settings are already chosen; you approve every important decision (agreement, contract, payment).",
+        "launchHint": "When the plan is ready, click “Start with the best creators”. The agent picks the best fits and you can still untick them. You approve every important decision (agreement, contract, payment).",
         "minutesQuestion": "How many minutes a day do you want to spend on this?",
         "minutesOption": "{n} min a day",
         "minutesHint": "The agent starts only as many conversations as fit this time. Change it on the “Today” screen."
@@ -2102,7 +2112,7 @@
         },
         "handover": {
           "title": "Pick creators and start conversations",
-          "how": "In the plan, give 👍 to creators who fit and click “Start conversations”.",
+          "how": "Click “Start with the best creators”, or first give 👍 to the ones who fit.",
           "cta": "Open the plan"
         },
         "approve": {

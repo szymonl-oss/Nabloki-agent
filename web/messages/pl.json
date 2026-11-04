@@ -460,9 +460,9 @@
     "demoNote": "Tryb demo: zamiast prawdziwej skrzynki twórcy odpowiadają automatycznie, a czas jest przyspieszony (doba to ok. 20 sekund).",
     "setup": {
       "title": "Ustal ramy, a agent zajmie się resztą",
-      "subtitle": "Agent znajdzie publiczny kontakt do wybranych twórców, napisze do nich i będzie negocjował w Twoich widełkach. Każdą wiadomość zobaczysz przed wysłaniem, chyba że w pytaniu 3 wybierzesz inaczej.",
+      "subtitle": "Agent znajdzie publiczny kontakt do twórców, napisze do nich i będzie negocjował w Twoich granicach. Każdą wiadomość zobaczysz przed wysłaniem.",
       "creators": "Twórcy, do których napisze agent",
-      "noLiked": "Najpierw oznacz 👍 twórców w planie kampanii.",
+      "noLiked": "Agent nie znalazł jeszcze twórców do tej kampanii. Wróć do planu i poproś o więcej.",
       "brandName": "Marka",
       "senderName": "Podpis nadawcy",
       "signature": "Stopka (opcjonalnie)",
@@ -517,7 +517,7 @@
       "typicalMarket": "Rynek: ok. {amount}",
       "limitsFromData": "Ustaw limity z danych agencji (górny kwartyl uzgodnionych stawek, rynek tam, gdzie danych jest mało)",
       "limitsFromMarket": "Ustaw limity wg orientacyjnych stawek rynkowych",
-      "suggested": "Ustawienia są gotowe: limity stawek z danych o rynku i Twoich współpracach, a każda wiadomość poczeka na Twoje kliknięcie. Możesz od razu kliknąć „Zacznij rozmowy z twórcami” albo zmienić je niżej.",
+      "suggested": "Agent ustawił to sam, z danych o rynku i Twoich wcześniejszych współpracach. Jeśli się zgadzasz, po prostu kliknij „Zacznij rozmowy z twórcami”.",
       "faq": "Zapamiętane odpowiedzi",
       "faqHint": "Odpowiedzi, których udzieliłeś twórcom, gdy agent nie znał odpowiedzi. Agent używa ich przy takich samych pytaniach; jego odpowiedź nadal czeka na Twoją akceptację.",
       "faqRemove": "Usuń",
@@ -620,7 +620,15 @@
       "prize": "Nagroda w konkursie",
       "prizePlaceholder": "np. 3 zestawy kosmetyków",
       "whitelist": "Chcę też reklamować post z konta twórcy (reklamy partnerskie, Spark Ads)",
-      "whitelistDays": "dni"
+      "whitelistDays": "dni",
+      "picked": "Agent zaznaczył {n} najlepiej pasujących. Odznacz tych, do których nie chcesz pisać.",
+      "fit": "{n}% pasuje",
+      "showAll": "Pokaż wszystkich ({n})",
+      "summaryTitle": "Ustawienia rozmów",
+      "sumFee": "do {low} przy małych kontach, do {high} przy dużych",
+      "change": "Zmień ustawienia",
+      "hideSettings": "Zwiń ustawienia",
+      "needsSlots": "Dodaj wyżej co najmniej jeden termin wizyty, a potem kliknij „Zacznij”."
     },
     "board": {
       "working": "Agent pracuje",
@@ -957,7 +965,7 @@
     "rules": {
       "title": "Zasady dla Twojej branży",
       "found": "Agent rozpoznał branżę z ograniczeniami prawnymi. Tych zasad będzie pilnował przy wyborze twórców, w briefie, w umowie i przy sprawdzaniu treści (rynek: {country}).",
-      "none": "Agent nie rozpoznał branży z ograniczeniami prawnymi. Jeśli się myli, zaznacz ją poniżej.",
+      "none": "Agent nie rozpoznał branży z ograniczeniami prawnymi (np. alkohol, suplementy, leki, kredyty).",
       "categories": "Branże",
       "detected": "rozpoznane",
       "bannedTitle": "Tej kampanii nie poprowadzimy:",
@@ -966,8 +974,10 @@
       "claim": "Nigdy: {label}.",
       "legal": "Treść i umowę powinien zobaczyć prawnik albo dział prawny.",
       "confirm": "Znam te zasady i potwierdzam, że agent ma ich pilnować w tej kampanii.",
-      "disclaimerNote": "To lista pomocnicza, nie porada prawna. Za zgodność z prawem odpowiada marka."
-    }
+      "disclaimerNote": "To lista pomocnicza, nie porada prawna. Za zgodność z prawem odpowiada marka.",
+      "pick": "Moja branża ma ograniczenia: zaznacz ją"
+    },
+    "handoffBest": "Zacznij z najlepszymi twórcami"
   },
   "results": {
     "title": "Wyniki",
@@ -1652,7 +1662,7 @@
         "url": "Adres strony lub sklepu",
         "urlHint": "Agent przeanalizuje stronę: produkty, ton marki i klientów.",
         "color": "Kolor marki (strona dla twórców i raporty)",
-        "launchHint": "Gdy plan będzie gotowy, polub twórców i kliknij „Przekaż do rozmów”. Ustawienia są już dobrane; każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty.",
+        "launchHint": "Gdy plan będzie gotowy, kliknij „Zacznij z najlepszymi twórcami”. Agent sam wybierze najlepiej pasujących, a Ty możesz ich jeszcze odznaczyć. Każdą ważną decyzję (zgoda, umowa, płatność) zatwierdzasz Ty.",
         "minutesQuestion": "Ile minut dziennie chcesz na to poświęcać?",
         "minutesOption": "{n} min dziennie",
         "minutesHint": "Agent zacznie tylko tyle rozmów, ile zmieści się w tym czasie. Zmienisz to na ekranie „Dziś”."
@@ -2102,7 +2112,7 @@
         },
         "handover": {
           "title": "Wybierz twórców i zacznij rozmowy",
-          "how": "W planie oznacz 👍 twórców, którzy pasują, i kliknij „Przekaż do rozmów”.",
+          "how": "Kliknij „Zacznij z najlepszymi twórcami” albo najpierw oznacz 👍 tych, którzy pasują.",
           "cta": "Otwórz plan"
         },
         "approve": {

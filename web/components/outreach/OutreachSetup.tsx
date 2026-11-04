@@ -1,20 +1,40 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { Run } from "@/lib/agent/schemas";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/schemas";
 import { buttonClass } from "@/components/ui/Button";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
-import { OutreachSettingsForm } from "./OutreachSettingsForm";
+import { OutreachSettingsForm, SlotsField } from "./OutreachSettingsForm";
 import { IndustryRules } from "./IndustryRules";
 import { categoriesOf, rulesFor } from "@/lib/rules";
+import { goalOf, openSlots, rewardOf } from "@/lib/rewards";
+
+/** How many creators the agent picks on its own when the person hasn't voted yet. */
+const AUTO_PICK = 5;
+const VISIBLE = 6;
+const PRESETS = {
+  always: { first: "approve", followUp: "approve", reply: "approve" },
+  important: { first: "approve", followUp: "veto", reply: "approve" },
+  exceptions: { first: "veto", followUp: "auto", reply: "veto" },
+} as const;
 
 export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults?: OutreachSettings | null; onStarted: (run: Run) => void }) {
   const t = useTranslations("outreach");
-  const liked = useMemo(() => run.creators.filter((c) => !c.archived && c.vote === "up"), [run]);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(liked.map((c) => c.id)));
+  const locale = useLocale();
+  // Liked creators first, then the best fits; nobody the person turned down.
+  const candidates = useMemo(
+    () => run.creators.filter((c) => !c.archived && c.vote !== "down").sort((a, b) => Number(b.vote === "up") - Number(a.vote === "up") || b.fitScore - a.fitScore),
+    [run],
+  );
+  const liked = candidates.filter((c) => c.vote === "up");
+  // Without votes the agent picks the best fits itself, so starting needs no homework.
+  const autoPicked = liked.length === 0;
+  const [selected, setSelected] = useState<Set<string>>(() => new Set((autoPicked ? candidates.slice(0, AUTO_PICK) : liked).map((c) => c.id)));
+  const [showAll, setShowAll] = useState(false);
+  const [editing, setEditing] = useState(false);
   // The client's saved limits come first; otherwise sensible defaults for the brand.
   const [settings, setSettings] = useState<OutreachSettings>(() =>
     defaults ?? defaultSettings({
@@ -55,6 +75,9 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     return rulesFor(chosen, ...market).length && !settings.rules?.confirmedAt ? ("rules_not_confirmed" as const) : null;
   })();
 
+  // A visit needs at least one time to offer: the one thing the agent can't guess.
+  const needsSlots = rewardOf(settings) === "visit" && !openSlots(settings).length;
+
   async function start() {
     const valid = outreachSettingsSchema.safeParse(settings);
     if (!valid.success || selected.size === 0) {
@@ -70,9 +93,28 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
-    if (res.ok) onStarted(data as Run);
-    else setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing", "category_banned", "rules_not_confirmed"].includes(data.error ?? "") ? data.error : "generic"}`));
+    if (res.ok) {
+      onStarted(data as Run);
+      // The board replaces this long screen: start reading it from the top.
+      document.getElementById("preview-pane")?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
+    }
+    else {
+      // Something only the settings can fix: open them.
+      if (data.error === "slots_missing") setEditing(true);
+      setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing", "category_banned", "rules_not_confirmed"].includes(data.error ?? "") ? data.error : "generic"}`));
+    }
   }
+
+  const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: settings.currency, maximumFractionDigits: 0 }).format(n);
+  const preset = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find((k) => (["first", "followUp", "reply"] as const).every((r) => PRESETS[k][r] === settings.autonomy[r]));
+  const summary = [
+    [t("setup.q1"), t("setup.sumFee", { low: money(settings.rateLimits.nano), high: money(Math.max(...Object.values(settings.rateLimits))) })],
+    [t("setup.q2"), `${t(`setup.offers.${settings.offer}`)} · ${t(`setup.rewards.${rewardOf(settings)}`)}`],
+    [t("setup.goalQ"), t(`setup.goals.${goalOf(settings)}`)],
+    [t("setup.q3"), preset ? t(`setup.presets.${preset}.label`) : t("setup.presets.custom")],
+  ] as const;
+  const shown = showAll ? candidates : candidates.slice(0, Math.max(VISIBLE, selected.size));
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,55 +122,88 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
         <p className="eyebrow">{t("eyebrow")}</p>
         <h1 className="display mt-3 text-balance text-[clamp(34px,5vw,60px)]">{t("setup.title")}</h1>
         <p className="mt-4 max-w-2xl text-pretty text-lg text-muted">{t("setup.subtitle")}</p>
-        {suggested ? <p className="mt-3 max-w-2xl rounded-2xl border border-success/30 bg-success/5 px-4 py-3 text-sm">{t("setup.suggested")}</p> : null}
       </header>
 
       <section className="card p-6 sm:p-8" aria-labelledby="setup-creators">
         <h2 id="setup-creators" className="text-lg font-semibold tracking-tight">
           {t("setup.creators")} · {selected.size}
         </h2>
-        {liked.length === 0 ? (
+        {candidates.length === 0 ? (
           <p className="mt-3 text-muted">{t("setup.noLiked")}</p>
         ) : (
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {liked.map((c) => (
-              <li key={c.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-bg/40 px-4 py-3 hover:border-line-strong">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(c.id)}
-                    onChange={(e) => {
-                      const next = new Set(selected);
-                      if (e.target.checked) next.add(c.id);
-                      else next.delete(c.id);
-                      setSelected(next);
-                    }}
-                    className="size-4 accent-[#8b5cf6]"
-                  />
-                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  <span className="flex gap-1.5 text-muted">
-                    {c.profiles.map((p) => (
-                      <PlatformIcon key={p.url} platform={p.platform} size={14} />
-                    ))}
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          <>
+            {autoPicked ? <p className="mt-2 text-sm text-muted">{t("setup.picked", { n: selected.size })}</p> : null}
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+              {shown.map((c) => (
+                <li key={c.id}>
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-bg/40 px-4 py-3 hover:border-line-strong">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(c.id)}
+                      onChange={(e) => {
+                        const next = new Set(selected);
+                        if (e.target.checked) next.add(c.id);
+                        else next.delete(c.id);
+                        setSelected(next);
+                      }}
+                      className="size-4 accent-[#8b5cf6]"
+                    />
+                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                    <span className="font-mono text-xs text-subtle">{t("setup.fit", { n: Math.round(c.fitScore) })}</span>
+                    <span className="flex gap-1.5 text-muted">
+                      {c.profiles.map((p) => (
+                        <PlatformIcon key={p.url} platform={p.platform} size={14} />
+                      ))}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            {!showAll && candidates.length > shown.length ? (
+              <button type="button" onClick={() => setShowAll(true)} className="mt-3 text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+                {t("setup.showAll", { n: candidates.length })}
+              </button>
+            ) : null}
+          </>
         )}
       </section>
 
       {run.brand ? <IndustryRules brand={run.brand} value={settings} onChange={setSettings} /> : null}
 
-      <section className="card p-6 sm:p-8">
-        <OutreachSettingsForm value={settings} onChange={setSettings} />
+      {/* The agent has already answered the questions; the person reads four lines and starts, or changes them. */}
+      <section className="card p-6 sm:p-8" aria-labelledby="setup-summary">
+        <h2 id="setup-summary" className="text-lg font-semibold tracking-tight">
+          {t("setup.summaryTitle")}
+        </h2>
+        {suggested || defaults ? <p className="mt-2 text-sm text-muted">{t("setup.suggested")}</p> : null}
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          {summary.map(([q, a]) => (
+            <div key={q} className="rounded-2xl border border-line bg-bg/40 px-4 py-3">
+              <dt className="text-xs text-subtle">{q}</dt>
+              <dd className="mt-1 text-[15px]">{a}</dd>
+            </div>
+          ))}
+        </dl>
+        {needsSlots && !editing ? (
+          <div className="mt-4 rounded-2xl border border-violet/50 bg-violet/5 p-4">
+            <SlotsField value={settings} onChange={setSettings} />
+          </div>
+        ) : null}
+        <button type="button" aria-expanded={editing} onClick={() => setEditing((v) => !v)} className={buttonClass("secondary", "mt-4 h-10 px-4 text-sm")}>
+          {editing ? t("setup.hideSettings") : t("setup.change")}
+        </button>
+        {editing ? (
+          <div className="mt-6 border-t border-line pt-6">
+            <OutreachSettingsForm value={settings} onChange={setSettings} />
+          </div>
+        ) : null}
       </section>
 
       <div className="flex flex-col items-start gap-3">
-        <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
+        <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null || needsSlots} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
           {busy ? t("setup.starting") : t("setup.start")}
         </button>
-        {rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : null}
+        {rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : needsSlots ? <p className="text-sm text-muted">{t("setup.needsSlots")}</p> : null}
         {error ? (
           <p role="alert" className="text-sm text-coral">
             {error}

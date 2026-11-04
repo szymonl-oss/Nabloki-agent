@@ -186,13 +186,14 @@ export function CampaignRoom({ ctl, onOpenDeals }: { ctl: RunControl; onOpenDeal
               {actionError ? <span className="ml-3 text-coral">{actionError}</span> : null}
             </p>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
-              {likedCreators ? (
+              {/* Voting is optional: without likes the agent starts with the best fits. */}
+              {likedCreators || activeCreators.length ? (
                 <button
                   type="button"
                   onClick={onOpenDeals}
                   className={buttonClass("secondary", "h-11 basis-full px-3 text-sm leading-tight !border-success/50 !text-success sm:basis-auto sm:px-5")}
                 >
-                  {to("handoff", { count: likedCreators })}
+                  {likedCreators ? to("handoff", { count: likedCreators }) : to("handoffBest")}
                 </button>
               ) : null}
               <button
