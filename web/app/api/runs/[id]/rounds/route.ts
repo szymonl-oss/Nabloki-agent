@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/runs
   const access = await requireRun(request, id);
   if (access instanceof Response) return access;
   const { run, user } = access;
-  if (!run.demo && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY ?? 20)))) {
+  if (!run.demo && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY || 20)))) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 

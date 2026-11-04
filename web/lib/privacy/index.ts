@@ -114,7 +114,7 @@ export function isErased(erased: Set<string>, c: { name: string; profiles?: { ur
   return erased.size > 0 && identifiers(c, email).some((id) => erased.has(hash(id)));
 }
 
-export const retentionDays = () => Number(process.env.RETENTION_DAYS ?? 180);
+export const retentionDays = () => Number(process.env.RETENTION_DAYS || 180);
 
 /** Creators who were never contacted, in campaigns inactive for longer than the retention period. */
 export function staleCreators(run: Run, now = Date.now()) {

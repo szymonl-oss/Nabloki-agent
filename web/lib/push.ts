@@ -17,7 +17,7 @@ export type PushSubscriptionJson = { endpoint: string; expirationTime?: number |
 type Stored = { id: string; userEmail: string; workspaceId: string; subscription: PushSubscriptionJson; at: string };
 
 export const pushEnabled = () => Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
-export const pushPublicKey = () => process.env.VAPID_PUBLIC_KEY ?? null;
+export const pushPublicKey = () => process.env.VAPID_PUBLIC_KEY || null;
 const idOf = (endpoint: string) => createHash("sha256").update(endpoint).digest("base64url").slice(0, 24);
 
 export async function savePushSubscription(user: User, subscription: PushSubscriptionJson) {

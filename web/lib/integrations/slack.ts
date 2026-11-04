@@ -15,11 +15,11 @@ import type { SlackApp } from "./index";
 import { notifyTargets } from "./accounts";
 
 const SCOPES = "incoming-webhook,chat:write,users:read,users:read.email";
-const api = () => (process.env.SLACK_API_BASE ?? "https://slack.com/api").replace(/\/$/, "");
+const api = () => (process.env.SLACK_API_BASE || "https://slack.com/api").replace(/\/$/, "");
 
 export const slackAvailable = () => Boolean(process.env.SLACK_CLIENT_ID && process.env.SLACK_CLIENT_SECRET && process.env.SLACK_SIGNING_SECRET);
 
-export const slackRedirectUri = (origin: string) => `${(process.env.NEXT_PUBLIC_SITE_URL ?? origin).replace(/\/$/, "")}/api/integrations/slack/callback`;
+export const slackRedirectUri = (origin: string) => `${(process.env.NEXT_PUBLIC_SITE_URL || origin).replace(/\/$/, "")}/api/integrations/slack/callback`;
 
 export function slackAuthorizeUrl(origin: string, state: string) {
   const params = new URLSearchParams({ client_id: process.env.SLACK_CLIENT_ID!, scope: SCOPES, redirect_uri: slackRedirectUri(origin), state });

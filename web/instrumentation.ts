@@ -5,7 +5,7 @@ export async function register() {
   const g = globalThis as { __nablokiTimer?: ReturnType<typeof setInterval> };
   if (g.__nablokiTimer) return;
   const { tickAll } = await import("./lib/outreach/runner");
-  const every = Number(process.env.NABLOKI_TICK_MS ?? 15_000);
+  const every = Number(process.env.NABLOKI_TICK_MS || 15_000);
   let running = false;
   g.__nablokiTimer = setInterval(async () => {
     if (running) return;

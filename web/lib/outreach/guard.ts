@@ -99,7 +99,7 @@ export type GuardContext = { run: Pick<Run, "input" | "brand" | "creators" | "lo
 function allowed(ctx: GuardContext) {
   const creator = ctx.run.creators.find((c) => c.id === ctx.deal.creatorId);
   const hosts = new Set<string>();
-  for (const u of [ctx.run.input.url, siteUrl, process.env.SHOPIFY_STORE_DOMAIN ?? ""]) {
+  for (const u of [ctx.run.input.url, siteUrl, process.env.SHOPIFY_STORE_DOMAIN || ""]) {
     const h = u && hostOf(u);
     if (h) hosts.add(h);
   }

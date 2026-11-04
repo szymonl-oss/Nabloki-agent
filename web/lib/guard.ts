@@ -10,7 +10,7 @@ export function clientIp(request: Request) {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
 }
 
-export function checkRateLimit(request: Request, limit = Number(process.env.RUNS_PER_DAY ?? 20)) {
+export function checkRateLimit(request: Request, limit = Number(process.env.RUNS_PER_DAY || 20)) {
   const ip = clientIp(request);
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < DAY);

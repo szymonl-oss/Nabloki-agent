@@ -49,7 +49,7 @@ export const normalizeEmail = (e: string) => e.trim().toLowerCase();
 export const toPublic = (u: User): PublicUser => ({ id: u.id, email: u.email, name: u.name, role: u.role, workspaceId: u.workspaceId, workspaceRole: u.workspaceRole, emailVerifiedAt: u.emailVerifiedAt });
 
 export const isAdminEmail = (email: string) =>
-  (process.env.ADMIN_EMAIL ?? "")
+  (process.env.ADMIN_EMAIL || "")
     .split(",")
     .map((e) => normalizeEmail(e))
     .filter(Boolean)

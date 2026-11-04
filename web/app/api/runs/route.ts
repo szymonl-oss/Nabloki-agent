@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   // The company's monthly AI limit: a new campaign's research waits once it's used up.
   if (!isDemoMode() && (await budgetState(workspace)).over) return Response.json({ error: "ai_budget" }, { status: 402 });
   // Daily limit per account (real analyses cost API credits).
-  if (!isDemoMode() && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY ?? 20)))) {
+  if (!isDemoMode() && user.role !== "admin" && !(await rateLimit(`user:${user.id}`, Number(process.env.RUNS_PER_DAY || 20)))) {
     return Response.json({ error: "rate_limited" }, { status: 429 });
   }
 

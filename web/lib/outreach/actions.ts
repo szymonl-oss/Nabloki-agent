@@ -59,7 +59,7 @@ function recordEdit(o: Outreach, kind: Message["kind"], before: string, after: s
 }
 
 /** How long a person can undo a decision; the message waits that long before it's sent. */
-export const undoMs = () => Number(process.env.NABLOKI_UNDO_MS ?? 10_000);
+export const undoMs = () => Number(process.env.NABLOKI_UNDO_MS || 10_000);
 
 /** The collaborations an action changes, so they can be put back as they were. */
 export function dealsTouched(r: Run, a: OutreachAction): string[] {

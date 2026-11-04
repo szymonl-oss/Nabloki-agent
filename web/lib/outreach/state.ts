@@ -15,8 +15,8 @@ export const now = () => new Date();
 export function timeScale(run: Pick<Run, "demo">) {
   if (!run.demo) return { day: DAY_MS, hour: HOUR_MS };
   return {
-    day: Number(process.env.NABLOKI_DEMO_DAY_MS ?? 20_000),
-    hour: Number(process.env.NABLOKI_DEMO_HOUR_MS ?? 8_000),
+    day: Number(process.env.NABLOKI_DEMO_DAY_MS || 20_000),
+    hour: Number(process.env.NABLOKI_DEMO_HOUR_MS || 8_000),
   };
 }
 

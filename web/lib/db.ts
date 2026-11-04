@@ -19,7 +19,7 @@ export function ensureTable(key: string, create: (sql: postgres.Sql) => Promise<
 
 const ready: Record<string, Promise<unknown>> = {};
 
-export const dataDir = () => process.env.NABLOKI_DATA_DIR ?? `${process.cwd()}/.data`;
+export const dataDir = () => process.env.NABLOKI_DATA_DIR || `${process.cwd()}/.data`;
 
 /**
  * Runs `fn` only if no other server instance is running it for the same key (Postgres

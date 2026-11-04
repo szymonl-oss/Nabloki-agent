@@ -107,7 +107,7 @@ async function ownerEmail(workspaceId: string | undefined) {
 export async function targetsFor(workspaceId: string | undefined): Promise<Targets> {
   const own = await notifyTargets({ workspaceId }).catch(() => null);
   if (own) return { slack: own.slackWebhook, email: own.email, slackApp: Boolean(own.slackApp) };
-  const installation = { slack: process.env.SLACK_WEBHOOK_URL ?? null, email: process.env.NOTIFY_EMAIL ?? null, slackApp: false };
+  const installation = { slack: process.env.SLACK_WEBHOOK_URL || null, email: process.env.NOTIFY_EMAIL || null, slackApp: false };
   if (process.env.NABLOKI_OPEN_SIGNUP !== "1" && (installation.slack || installation.email)) return installation;
   return { slack: null, email: await ownerEmail(workspaceId), slackApp: false };
 }

@@ -55,12 +55,12 @@ export function envMailAccount(): MailAccount | null {
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
   return {
     host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT ?? 465),
-    imapHost: process.env.IMAP_HOST ?? process.env.SMTP_HOST.replace(/^smtp\./, "imap."),
-    imapPort: Number(process.env.IMAP_PORT ?? 993),
-    user: process.env.IMAP_USER ?? process.env.SMTP_USER,
-    from: process.env.SMTP_FROM ?? process.env.SMTP_USER,
-    auth: { pass: process.env.IMAP_PASS ?? process.env.SMTP_PASS },
+    port: Number(process.env.SMTP_PORT || 465),
+    imapHost: process.env.IMAP_HOST || process.env.SMTP_HOST.replace(/^smtp\./, "imap."),
+    imapPort: Number(process.env.IMAP_PORT || 993),
+    user: process.env.IMAP_USER || process.env.SMTP_USER,
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    auth: { pass: process.env.IMAP_PASS || process.env.SMTP_PASS },
   };
 }
 

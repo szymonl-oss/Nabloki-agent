@@ -10,7 +10,7 @@ export type Label = { trackingCode: string; labelUrl: string | null; trackingUrl
 
 export class ShippingError extends Error {}
 
-const base = () => process.env.EASYPOST_API_URL ?? "https://api.easypost.com/v2";
+const base = () => process.env.EASYPOST_API_URL || "https://api.easypost.com/v2";
 
 async function call<T>(account: ShippingAccount, path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await fetch(`${base()}${path}`, {

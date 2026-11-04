@@ -9,7 +9,7 @@ import { demoReply } from "./demo";
 import { recordStep, type ToolContext } from "./tools";
 
 // Demo: the steps take a moment, like the real agent, so the live progress is visible.
-const demoPause = () => new Promise<void>((r) => setTimeout(r, Number(process.env.NABLOKI_DEMO_DELAY_MS ?? 450)));
+const demoPause = () => new Promise<void>((r) => setTimeout(r, Number(process.env.NABLOKI_DEMO_DELAY_MS || 450)));
 
 const MAX_CHAT = 200;
 

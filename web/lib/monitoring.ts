@@ -21,7 +21,7 @@ export function reportError(err: unknown, context: Record<string, unknown> = {})
   fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: `:rotating_light: Nabloki ${process.env.NODE_ENV ?? ""}: ${message.slice(0, 500)}${details ? `\n${details}` : ""}` }),
+    body: JSON.stringify({ text: `:rotating_light: Nabloki ${process.env.NODE_ENV || ""}: ${message.slice(0, 500)}${details ? `\n${details}` : ""}` }),
     signal: AbortSignal.timeout(5_000),
   }).catch(() => {});
 }

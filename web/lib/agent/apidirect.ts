@@ -17,7 +17,7 @@ export class ApiDirectError extends Error {
 }
 
 export const apiDirectEnabled = () => Boolean(process.env.APIDIRECT_API_KEY);
-const base = () => (process.env.APIDIRECT_API_BASE ?? "https://apidirect.io").replace(/\/$/, "");
+const base = () => (process.env.APIDIRECT_API_BASE || "https://apidirect.io").replace(/\/$/, "");
 
 // ---- Allowance per agency and month ----
 
@@ -128,7 +128,7 @@ export async function apiDirect<T>(path: string, params: Record<string, string |
 
   const units = opts.units ?? 1;
   await reserve(opts.workspaceId, units);
-  const retryMs = Number(process.env.APIDIRECT_RETRY_MS ?? 1000);
+  const retryMs = Number(process.env.APIDIRECT_RETRY_MS || 1000);
 
   return withSlot(path, async () => {
     for (let attempt = 0; ; attempt++) {

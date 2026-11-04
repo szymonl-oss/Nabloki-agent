@@ -16,7 +16,7 @@ type Effort = "low" | "medium" | "high" | "xhigh" | "max";
  * comments, a one-line style note) use a lighter one. Both can be changed in the environment.
  */
 const LIGHT_TASKS: Task[] = ["translate", "read_invoice", "read_rate_card", "comments", "style_note"];
-export const modelFor = (task?: Task) => (task && LIGHT_TASKS.includes(task) ? (process.env.NABLOKI_MODEL_LIGHT ?? "claude-haiku-5-5") : (process.env.NABLOKI_MODEL ?? MODEL));
+export const modelFor = (task?: Task) => (task && LIGHT_TASKS.includes(task) ? (process.env.NABLOKI_MODEL_LIGHT || "claude-haiku-5-5") : (process.env.NABLOKI_MODEL || MODEL));
 
 // Server-side refusal fallback: the API re-routes a declined request itself (Opus and Sonnet only;
 // Haiku has no server-side fallback, so a refusal there is reported like any other).

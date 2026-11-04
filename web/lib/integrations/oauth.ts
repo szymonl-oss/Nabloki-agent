@@ -22,7 +22,7 @@ type ProviderConfig = {
 export const PROVIDERS: Record<OAuthProvider, ProviderConfig> = {
   google: {
     authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
-    tokenUrl: () => process.env.GOOGLE_TOKEN_URL ?? "https://oauth2.googleapis.com/token",
+    tokenUrl: () => process.env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token",
     scope: "openid email https://mail.google.com/",
     clientId: () => process.env.GOOGLE_CLIENT_ID,
     clientSecret: () => process.env.GOOGLE_CLIENT_SECRET,
@@ -32,7 +32,7 @@ export const PROVIDERS: Record<OAuthProvider, ProviderConfig> = {
   },
   microsoft: {
     authUrl: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
-    tokenUrl: () => process.env.MICROSOFT_TOKEN_URL ?? "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    tokenUrl: () => process.env.MICROSOFT_TOKEN_URL || "https://login.microsoftonline.com/common/oauth2/v2.0/token",
     scope: "openid email offline_access https://outlook.office.com/SMTP.Send https://outlook.office.com/IMAP.AccessAsUser.All",
     clientId: () => process.env.MICROSOFT_CLIENT_ID,
     clientSecret: () => process.env.MICROSOFT_CLIENT_SECRET,
@@ -44,7 +44,7 @@ export const PROVIDERS: Record<OAuthProvider, ProviderConfig> = {
 
 export const oauthAvailable = (p: OAuthProvider) => Boolean(PROVIDERS[p].clientId() && PROVIDERS[p].clientSecret());
 
-export const redirectUri = (origin: string, p: OAuthProvider) => `${(process.env.NEXT_PUBLIC_SITE_URL ?? origin).replace(/\/$/, "")}/api/integrations/oauth/${p}/callback`;
+export const redirectUri = (origin: string, p: OAuthProvider) => `${(process.env.NEXT_PUBLIC_SITE_URL || origin).replace(/\/$/, "")}/api/integrations/oauth/${p}/callback`;
 
 type State = { ws: string; client: string | null; user: string; exp: number; n: string; locale: string };
 

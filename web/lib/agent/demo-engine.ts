@@ -3,7 +3,7 @@
 import type { Emit, Engine, Locale } from "./engine";
 import type { BrandProfile, CampaignDraft, CreatorDraft, Platform, QuestionsResult } from "./schemas";
 
-const delay = () => Number(process.env.NABLOKI_DEMO_DELAY_MS ?? 450);
+const delay = () => Number(process.env.NABLOKI_DEMO_DELAY_MS || 450);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function step(emit: Emit, events: Parameters<Emit>[0][]) {

@@ -100,7 +100,7 @@ export const flushUsage = () => queue;
 export const usageFor = async (workspaceId: string | null, month = monthKey()) => (await kvGet<MonthUsage>("aiUsage", key(workspaceId, month))) ?? empty();
 
 /** The company's monthly limit in $ (its own, else the platform default; 0 = none). */
-export const budgetFor = (ws: { aiBudgetUsd?: number | null } | null | undefined) => ws?.aiBudgetUsd ?? Number(process.env.NABLOKI_AI_BUDGET_USD ?? 0);
+export const budgetFor = (ws: { aiBudgetUsd?: number | null } | null | undefined) => ws?.aiBudgetUsd ?? Number(process.env.NABLOKI_AI_BUDGET_USD || 0);
 
 /** How much of the monthly limit is used: for the warning on "Today" and the stop on new research. */
 export async function budgetState(ws: { id: string; aiBudgetUsd?: number | null } | null | undefined) {

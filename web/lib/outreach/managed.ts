@@ -8,7 +8,7 @@ import { kvDelete, kvGet, kvList, kvSet } from "../kv";
 import { getWorkspace, type Workspace } from "../workspace";
 import type { InboundMail, MailAccount } from "./mailer";
 
-export const managedDomain = () => (process.env.MANAGED_MAIL_DOMAIN ?? "").trim().toLowerCase();
+export const managedDomain = () => (process.env.MANAGED_MAIL_DOMAIN || "").trim().toLowerCase();
 
 export const managedMailEnabled = () =>
   Boolean(managedDomain() && process.env.MANAGED_SMTP_HOST && process.env.MANAGED_SMTP_USER && process.env.MANAGED_SMTP_PASS && process.env.MANAGED_INBOUND_SECRET);
@@ -49,7 +49,7 @@ export async function managedAccount(workspaceId: string | undefined): Promise<M
   const slug = await mailSlugFor(ws);
   return {
     host: process.env.MANAGED_SMTP_HOST!,
-    port: Number(process.env.MANAGED_SMTP_PORT ?? 587),
+    port: Number(process.env.MANAGED_SMTP_PORT || 587),
     imapHost: "",
     imapPort: 0,
     user: process.env.MANAGED_SMTP_USER!,

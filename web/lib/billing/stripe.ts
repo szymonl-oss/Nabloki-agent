@@ -3,7 +3,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Plan } from "./index";
 
-const base = () => (process.env.STRIPE_API_BASE ?? "https://api.stripe.com").replace(/\/$/, "");
+const base = () => (process.env.STRIPE_API_BASE || "https://api.stripe.com").replace(/\/$/, "");
 
 async function post<T>(path: string, params: Record<string, string>): Promise<T> {
   const res = await fetch(`${base()}${path}`, {
