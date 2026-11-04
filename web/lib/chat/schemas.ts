@@ -5,7 +5,29 @@ export type ChatCard =
   | { kind: "pay_invoice"; dealId: string; title: string; amount: string }
   | { kind: "escalation"; dealId: string; title: string; summary: string }
   | { kind: "link"; title: string; url: string }
-  | { kind: "copy"; title: string; text: string };
+  | { kind: "copy"; title: string; text: string }
+  | ChoiceCard;
+
+/**
+ * A question with answers to click (1, 2, 3… · Other), like a person would ask. "kickoff": the
+ * campaign's starting questions; "campaigns": which proposed campaigns fit; "chat": the chat
+ * agent asks to clarify (the answer is sent as a message).
+ */
+export type ChoiceCard = {
+  kind: "choice";
+  id: string;
+  target: "kickoff" | "campaigns" | "chat";
+  title: string;
+  options: { id: string; label: string; hint?: string }[];
+  /** The agent's suggestion, highlighted; "reward"/"goal": worked out from the brand once it's analysed. */
+  recommended?: string | null;
+  recommendFrom?: "reward" | "goal" | null;
+  multi?: boolean;
+  other: boolean;
+  skip: boolean;
+  /** Set once answered: what was chosen, in words. */
+  answered?: string | null;
+};
 
 export type ChatMessage = {
   id: string;

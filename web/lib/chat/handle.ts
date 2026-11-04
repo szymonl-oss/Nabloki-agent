@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { chatMessage } from "./message";
 import { withUsageScope } from "../agent/usage";
 import { AgentError } from "../agent/engine";
 import { reportError } from "../monitoring";
@@ -6,7 +6,7 @@ import { isDemoMode } from "../agent/pipeline";
 import { getRun, updateRun } from "../store";
 import { claudeReply } from "./orchestrator";
 import { demoReply } from "./demo";
-import type { ChatCard, ChatMessage } from "./schemas";
+import type { ChatMessage } from "./schemas";
 import { recordStep, type ToolContext } from "./tools";
 
 // Demo: the steps take a moment, like the real agent, so the live progress is visible.
@@ -14,9 +14,7 @@ const demoPause = () => new Promise<void>((r) => setTimeout(r, Number(process.en
 
 const MAX_CHAT = 200;
 
-export function chatMessage(role: ChatMessage["role"], text: string, cards?: ChatCard[]): ChatMessage {
-  return { id: randomUUID().slice(0, 12), role, text, at: new Date().toISOString(), ...(cards?.length ? { cards } : {}) };
-}
+export { chatMessage };
 
 /** Answers the latest message, then starts any work the tools queued (new rounds…). */
 export async function handleChat(runId: string, origin?: string) {
