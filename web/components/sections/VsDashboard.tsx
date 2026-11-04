@@ -10,9 +10,9 @@ export function VsDashboard() {
   const rows = t.raw("rows") as Row[];
 
   return (
-    <section className="px-4 py-24 sm:py-32">
+    <section className="border-y border-line bg-white/[0.015] px-4 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} align="left" />
 
         <Reveal delay={0.1} className="card mt-14 overflow-hidden">
           <div className="hidden grid-cols-2 border-b border-line md:grid">

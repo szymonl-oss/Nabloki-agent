@@ -157,7 +157,7 @@ npm run lint
 
 ## Zrzuty ekranu na stronie głównej
 
-Strona główna pokazuje prawdziwe ekrany aplikacji (`public/screens/pl/` i `public/screens/en/`), zrobione na danych demo. Po większych zmianach w wyglądzie aplikacji odśwież je:
+Strona główna pokazuje prawdziwe ekrany aplikacji (`public/screens/<wersja>/pl/` i `.../en/`), zrobione na danych demo. Po większych zmianach w wyglądzie aplikacji odśwież je:
 
 1. Wypełnij pusty folder danymi demo (po polsku i po angielsku):
    ```bash
@@ -168,4 +168,4 @@ Strona główna pokazuje prawdziwe ekrany aplikacji (`public/screens/pl/` i `pub
    ```bash
    node scripts/capture-screens.cjs http://127.0.0.1:3300 pl <runId> <shareToken> ola@studiofala.pl /tmp/screens/pl
    ```
-3. Zapisz je jako WebP w `public/screens/<język>/` (hero i today 2560×1600, kroki 1600×1200).
+3. Zapisz je jako WebP w nowym folderze `public/screens/<numer+1>/<język>/` (hero 2400×1500, today 2560×1600, kroki 1600×1200) i podbij `SCREENS_VERSION` w `components/ui/ProductShot.tsx`. Nowy adres sprawia, że nikomu nie wyświetlą się stare obrazki z pamięci przeglądarki.

@@ -10,14 +10,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: locale === "pl" ? "pl-PL" : "en-GB" });
+  // The hero picture: a slightly smaller window, so its text stays readable on the landing page.
+  const heroCtx = await browser.newContext({ viewport: { width: 1200, height: 750 }, deviceScaleFactor: 2, locale: locale === "pl" ? "pl-PL" : "en-GB" });
   const page = await ctx.newPage();
   const login = await page.request.post(`${base}/api/auth/login`, { data: { email, password: "screens only 123456" } });
   if (!login.ok()) throw new Error(`login ${login.status()}`);
 
   // Demo-only notes ("Demo mode…", "demo" badges, "fictional creator") are for people trying the
   // demo, not for a picture of the product: they're taken off the page before each shot.
-  const tidy = () =>
-    page.evaluate(() => {
+  const tidyPage = () => {
       const leaves = [...document.querySelectorAll("body *")].filter((e) => e.children.length === 0 || e.tagName === "P");
       for (const e of leaves) {
         const text = (e.textContent ?? "").trim();
@@ -35,7 +36,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       }
       // The guided demo card on Today.
       [...document.querySelectorAll("section, div.card")].filter((s) => /Tak działa Nabloki|How Nabloki works|Zobacz Nabloki w 5|See Nabloki in 5/.test(s.querySelector("h2, h3, p")?.textContent ?? "")).forEach((s) => s.remove());
-    });
+  };
+  const tidy = () => page.evaluate(tidyPage);
   const shot = async (name, clip) => {
     await tidy();
     await sleep(900);
@@ -49,10 +51,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       el?.scrollIntoView({ block: "start" });
     }, re);
 
-  // Hero: the whole campaign screen.
+  // Hero: the agent at work — conversations with creators and the decisions waiting for a person.
+  {
+    const hero = await heroCtx.newPage();
+    const res = await hero.request.post(`${base}/api/auth/login`, { data: { email, password: "screens only 123456" } });
+    if (!res.ok()) throw new Error(`login ${res.status()}`);
+    await hero.goto(`${base}/${locale}/app/${runId}?tab=deals`, { waitUntil: "networkidle" });
+    await sleep(2500);
+    await hero.evaluate(tidyPage);
+    await sleep(600);
+    await hero.screenshot({ path: `${out}/hero.png` });
+    console.log("ok hero");
+  }
+
+  // The plan with the chat (for step 1).
   await page.goto(`${base}/${locale}/app/${runId}`, { waitUntil: "networkidle" });
   await sleep(2500);
-  await shot("hero");
 
   // 1. Describe: the chat with the agent's campaign proposals.
   // Steps: 4:3 pictures (960×720 at 2x).
@@ -74,6 +88,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 4. Conversations and results: the negotiations board.
   await page.goto(`${base}/${locale}/app/${runId}?tab=deals`, { waitUntil: "networkidle" });
   await sleep(2500);
+  await scrollPreviewTo("^(Do decyzji|To decide)");
+  await page.evaluate(() => document.querySelector("#preview-pane, main")?.scrollBy(0, -16));
   await shot("step-4", { x: 320, y: 64, width: 960, height: 720 });
 
   // Today: what waits for the person.

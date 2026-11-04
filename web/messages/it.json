@@ -20,22 +20,22 @@
     "badge": "Per brand, negozi e agenzie",
     "titleA": "Influencer marketing che va da solo.",
     "titleB": "Tu approvi e basta.",
-    "subtitle": "Descrivi una campagna in chat e l'agente trova creator con numeri verificati, li contatta, negozia i compensi e tiene traccia di contratti, contenuti e risultati. Le decisioni importanti restano tue: accordi, contratti e pagamenti.",
+    "subtitle": "Descrivi una campagna in chat. L'agente trova i creator, scrive loro e negozia i compensi, e tu approvi contratti e pagamenti.",
     "ctaPrimary": "Richiedi l'accesso",
     "ctaSecondary": "Guarda come funziona",
     "note": "Accesso solo su invito. Hai già un account?",
     "login": "Accedi",
     "ctaOpen": "Crea un account gratuito",
     "noteOpen": "14 giorni gratis, senza carta. Hai già un account?",
-    "shotAlt": "La schermata della campagna in Nabloki: la chat con l'agente a sinistra, il piano della campagna con l'analisi del brand a destra"
+    "shotAlt": "La schermata delle conversazioni con i creator in Nabloki: email inviate, risposte e decisioni in attesa"
   },
   "integrations": {
     "label": "Funziona dove lavori già"
   },
   "vs": {
-    "eyebrow": "La tua agenzia oggi vs con Nabloki",
-    "title": "Meno lavoro manuale per cliente. Più clienti per persona.",
-    "dashboardLabel": "Un tipico processo d'agenzia",
+    "eyebrow": "Oggi vs con Nabloki",
+    "title": "Meno lavoro manuale, più campagne",
+    "dashboardLabel": "Oggi, a mano",
     "agentLabel": "Con Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "Come funziona",
-    "title": "Dal prompt al report. Tu supervisioni, l'agente lavora.",
-    "subtitle": "Ogni cliente ha il suo brief, i suoi limiti e le sue campagne. L'agente si ferma solo dove deve decidere una persona.",
+    "title": "Dal brief al report",
+    "subtitle": "L'agente porta avanti la campagna passo dopo passo e si ferma dove deve decidere una persona.",
     "steps": [
       {
         "tag": "01 · Prompt",
         "title": "Descrivi la campagna con parole tue",
-        "body": "«Black Friday, 10.000 €, TikTok + IG, micro creator.» L'agente conosce il brief fisso e lo storico del cliente, quindi non devi ripeterti.",
-        "mock": [
-          "Cliente: Lumi Skin",
-          "Budget: 10.000 €",
-          "Piattaforme: TikTok, Instagram"
-        ]
+        "body": "«Black Friday, 10.000 €, TikTok + IG, micro creator.» L'agente conosce il brief fisso e lo storico del cliente, quindi non devi ripeterti."
       },
       {
         "tag": "02 · Piano dal vivo",
         "title": "Il piano si costruisce accanto alla chat",
-        "body": "Analisi del brand, più concept e creator da 5 piattaforme. Rifinisci con istruzioni («più audace», «trova 5 micro creator») o con un pollice.",
-        "mock": [
-          "Concept: 3",
-          "Creator nel piano: 24",
-          "Round 2 pronto"
-        ]
+        "body": "Analisi del brand, più concept e creator da 5 piattaforme. Rifinisci con istruzioni («più audace», «trova 5 micro creator») o con un pollice."
       },
       {
         "tag": "03 · Approvazione del cliente",
         "title": "Il tuo cliente approva tramite link",
-        "body": "Una pagina con logo e colori della tua agenzia, senza account. Il cliente dà 👍/👎 e commenta; l'agente ne tiene conto nel round successivo. Prezzi solo se vuoi.",
-        "mock": [
-          "Cliente: 👍 5 · 👎 1",
-          "Commenti: 2",
-          "Applicato nel round 3"
-        ]
+        "body": "Una pagina con logo e colori della tua agenzia, senza account. Il cliente dà 👍/👎 e commenta; l'agente ne tiene conto nel round successivo. Prezzi solo se vuoi."
       },
       {
         "tag": "04 · Realizzazione",
         "title": "Negoziazione, produzione e risultati",
-        "body": "L'agente contatta i creator, negozia entro i tuoi limiti, prepara contratti e brief, controlla i contenuti e segue i risultati. Contratti, pagamenti e tutto ciò che esce dai limiti passano da una persona.",
-        "mock": [
-          "Conversazioni: 18 · accordi: 7",
-          "In attesa di te: 2",
-          "ROAS: 3,4×"
-        ]
+        "body": "L'agente contatta i creator, negozia entro i tuoi limiti, prepara contratti e brief, controlla i contenuti e segue i risultati. Contratti, pagamenti e tutto ciò che esce dai limiti passano da una persona."
       }
     ]
   },
   "features": {
     "eyebrow": "Funzionalità",
-    "title": "Pensato per agenzie con molti clienti insieme.",
+    "title": "Tutto ciò che serve a una campagna",
     "items": [
       {
         "title": "Decidi tu quanto fa l'agente da solo",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Conversazioni con i creator",
-    "title": "Con il piano pronto, l'agente scrive lui stesso ai creator.",
+    "title": "L'agente scrive ai creator al posto tuo",
     "subtitle": "Ogni email cita un post preciso. Passa sopra la riga evidenziata per vedere da dove l'ha preso l'agente.",
     "to": "A",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Prezzi",
-    "title": "Paghi per il tuo brand o per il numero di clienti, non per utente.",
+    "title": "Prezzi semplici, senza costi per utente",
     "monthly": "Mensile",
     "yearly": "Annuale",
     "yearlyBadge": "2 mesi gratis",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Le domande delle agenzie",
+    "title": "Domande frequenti",
     "items": [
       {
         "q": "Il mio cliente deve avere un account?",
         "a": "No. Gli mandi un link al piano con i colori della tua agenzia. Valuta campagne e creator con un pollice e lascia commenti. Puoi disattivare il link in qualsiasi momento, e i prezzi compaiono solo se lo decidi tu."
+      },
+      {
+        "q": "Mi serve un'agenzia o un team di influencer marketing?",
+        "a": "No. Un brand o un negozio gestisce le campagne da solo: l'agente trova i creator, scrive loro e segue i contratti, e tu approvi le decisioni importanti, anche dal telefono. Le agenzie usano Nabloki per molti clienti insieme."
       },
       {
         "q": "Cosa vede il cliente e cosa no?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Lascia il lavoro all'agente. Tieni le decisioni.",
-    "subtitle": "Accompagniamo di persona le nostre prime agenzie. Lascia i tuoi dati e ti invieremo un invito.",
-    "email": "Email di lavoro",
-    "emailPlaceholder": "tu@agenzia.it",
-    "brand": "Agenzia",
-    "brandPlaceholder": "es. Wave Studio",
+    "title": "Lascia il lavoro all'agente",
+    "subtitle": "Seguiamo di persona le nostre prime aziende. Lasciaci i tuoi contatti e ti invieremo un invito.",
+    "email": "Email",
+    "emailPlaceholder": "tu@azienda.it",
+    "brand": "Azienda",
+    "brandPlaceholder": "es. Lumi Skin",
     "role": "Chi sei?",
     "roles": {
-      "brand": "Brand D2C",
+      "brand": "Brand o negozio",
       "agency": "Agenzia",
       "other": "Altro"
     },
     "submit": "Richiedi l'accesso",
     "submitting": "Salvataggio…",
-    "success": "Grazie! Ti scriveremo con un invito per la tua agenzia.",
+    "success": "Grazie! Ti contatteremo con un invito.",
     "errorEmail": "Inserisci un indirizzo email valido.",
     "errorGeneric": "Qualcosa è andato storto. Riprova tra un momento.",
     "consent": "Useremo la tua email solo per contattarti su Nabloki. Disiscrizione con un clic.",
@@ -276,7 +260,7 @@
     "signupAgency": "Account per un'agenzia"
   },
   "footer": {
-    "tagline": "L'agente IA di influencer marketing per le agenzie.",
+    "tagline": "L'agente IA per l'influencer marketing per brand, negozi e agenzie.",
     "rights": "Tutti i diritti riservati.",
     "privacy": "Privacy",
     "contact": "Contatti",

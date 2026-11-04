@@ -20,22 +20,22 @@
     "badge": "Voor merken, webshops en bureaus",
     "titleA": "Influencermarketing die vanzelf loopt.",
     "titleB": "Jij keurt alleen goed.",
-    "subtitle": "Beschrijf een campagne in de chat en de agent vindt creators met gecontroleerde cijfers, schrijft ze aan, onderhandelt over tarieven en houdt contracten, content en resultaten bij. Belangrijke beslissingen blijven bij jou: afspraken, contracten en betalingen.",
+    "subtitle": "Beschrijf een campagne in de chat. De agent vindt creators, schrijft ze en onderhandelt over tarieven, en jij keurt contracten en betalingen goed.",
     "ctaPrimary": "Toegang aanvragen",
     "ctaSecondary": "Bekijk hoe het werkt",
     "note": "Toegang alleen op uitnodiging. Heb je al een account?",
     "login": "Inloggen",
     "ctaOpen": "Gratis account maken",
     "noteOpen": "14 dagen gratis, geen creditcard. Heb je al een account?",
-    "shotAlt": "Het campagnescherm in Nabloki: links de chat met de agent, rechts het campagneplan met de merkanalyse"
+    "shotAlt": "Het scherm met creatorgesprekken in Nabloki: verstuurde mails, antwoorden en beslissingen die op je wachten"
   },
   "integrations": {
     "label": "Werkt waar je al werkt"
   },
   "vs": {
-    "eyebrow": "Je bureau nu vs met Nabloki",
-    "title": "Minder handwerk per klant. Meer klanten per persoon.",
-    "dashboardLabel": "Een typisch bureauproces",
+    "eyebrow": "Vandaag vs met Nabloki",
+    "title": "Minder handwerk, meer campagnes",
+    "dashboardLabel": "Vandaag, met de hand",
     "agentLabel": "Met Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "Zo werkt het",
-    "title": "Van prompt tot rapport. Jij houdt toezicht, de agent werkt.",
-    "subtitle": "Elke klant heeft een eigen briefing, grenzen en campagnes. De agent stopt alleen waar een mens moet beslissen.",
+    "title": "Van briefing tot rapport",
+    "subtitle": "De agent voert de campagne stap voor stap uit en stopt waar een mens moet beslissen.",
     "steps": [
       {
         "tag": "01 · Prompt",
         "title": "Beschrijf de campagne in je eigen woorden",
-        "body": "„Black Friday, € 10.000, TikTok + IG, micro-creators.” De agent kent de vaste briefing en de geschiedenis van de klant, dus je hoeft niets te herhalen.",
-        "mock": [
-          "Klant: Lumi Skin",
-          "Budget: € 10.000",
-          "Platforms: TikTok, Instagram"
-        ]
+        "body": "„Black Friday, € 10.000, TikTok + IG, micro-creators.” De agent kent de vaste briefing en de geschiedenis van de klant, dus je hoeft niets te herhalen."
       },
       {
         "tag": "02 · Live plan",
         "title": "Het plan groeit naast de chat",
-        "body": "Merkanalyse, meerdere concepten en creators van 5 platforms. Verfijn met instructies („gedurfder”, „zoek 5 micro-creators”) of met een duim.",
-        "mock": [
-          "Concepten: 3",
-          "Creators in het plan: 24",
-          "Ronde 2 klaar"
-        ]
+        "body": "Merkanalyse, meerdere concepten en creators van 5 platforms. Verfijn met instructies („gedurfder”, „zoek 5 micro-creators”) of met een duim."
       },
       {
         "tag": "03 · Goedkeuring van de klant",
         "title": "Je klant keurt goed via een link",
-        "body": "Een pagina met het logo en de kleuren van je bureau, zonder account. De klant geeft 👍/👎 en reageert; de agent verwerkt het in de volgende ronde. Prijzen alleen als je wilt.",
-        "mock": [
-          "Klant: 👍 5 · 👎 1",
-          "Reacties: 2",
-          "Verwerkt in ronde 3"
-        ]
+        "body": "Een pagina met het logo en de kleuren van je bureau, zonder account. De klant geeft 👍/👎 en reageert; de agent verwerkt het in de volgende ronde. Prijzen alleen als je wilt."
       },
       {
         "tag": "04 · Uitvoering",
         "title": "Onderhandeling, productie en resultaten",
-        "body": "De agent benadert creators, onderhandelt binnen je grenzen, maakt contracten en briefings, controleert content en volgt resultaten. Contracten, betalingen en alles buiten de grenzen gaan naar een mens.",
-        "mock": [
-          "Gesprekken: 18 · afgesproken: 7",
-          "Wacht op jou: 2",
-          "ROAS: 3,4×"
-        ]
+        "body": "De agent benadert creators, onderhandelt binnen je grenzen, maakt contracten en briefings, controleert content en volgt resultaten. Contracten, betalingen en alles buiten de grenzen gaan naar een mens."
       }
     ]
   },
   "features": {
     "eyebrow": "Functies",
-    "title": "Gemaakt voor bureaus met veel klanten tegelijk.",
+    "title": "Alles wat een campagne nodig heeft",
     "items": [
       {
         "title": "Jij bepaalt hoeveel de agent zelf doet",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Gesprekken met creators",
-    "title": "Zodra het plan klaar is, schrijft de agent de creators zelf aan.",
+    "title": "De agent schrijft creators voor je",
     "subtitle": "Elke e-mail verwijst naar een concrete post. Ga met je muis over de gemarkeerde regel om te zien waar de agent die vandaan heeft.",
     "to": "Aan",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Prijzen",
-    "title": "Je betaalt voor je merk of je aantal klanten, niet per gebruiker.",
+    "title": "Eenvoudige prijzen, geen kosten per gebruiker",
     "monthly": "Maandelijks",
     "yearly": "Jaarlijks",
     "yearlyBadge": "2 maanden gratis",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Vragen die bureaus ons stellen",
+    "title": "Veelgestelde vragen",
     "items": [
       {
         "q": "Heeft mijn klant een account nodig?",
         "a": "Nee. Je stuurt een link naar het plan in de kleuren van je bureau. De klant beoordeelt campagnes en creators met een duim en laat reacties achter. Je kunt de link altijd uitzetten, en prijzen verschijnen alleen als jij dat wilt."
+      },
+      {
+        "q": "Heb ik een bureau of influencerteam nodig?",
+        "a": "Nee. Een merk of winkel voert de campagnes zelf: de agent vindt creators, schrijft ze en houdt de contracten bij, en jij keurt de belangrijke beslissingen goed, ook vanaf je telefoon. Bureaus gebruiken Nabloki voor veel klanten tegelijk."
       },
       {
         "q": "Wat ziet de klant wel en niet?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Geef het werk aan de agent. Houd de beslissingen.",
-    "subtitle": "Onze eerste bureaus begeleiden we persoonlijk. Laat je gegevens achter en we sturen je een uitnodiging.",
-    "email": "Zakelijk e-mailadres",
-    "emailPlaceholder": "jij@bureau.nl",
-    "brand": "Bureau",
-    "brandPlaceholder": "bijv. Wave Studio",
+    "title": "Laat het werk aan de agent over",
+    "subtitle": "Onze eerste bedrijven begeleiden we persoonlijk. Laat je gegevens achter en we sturen je een uitnodiging.",
+    "email": "E-mail",
+    "emailPlaceholder": "jij@bedrijf.nl",
+    "brand": "Bedrijf",
+    "brandPlaceholder": "bijv. Lumi Skin",
     "role": "Wie ben je?",
     "roles": {
-      "brand": "D2C-merk",
+      "brand": "Merk of winkel",
       "agency": "Bureau",
       "other": "Anders"
     },
     "submit": "Toegang aanvragen",
     "submitting": "Opslaan…",
-    "success": "Bedankt! We nemen contact op met een uitnodiging voor je bureau.",
+    "success": "Bedankt! We nemen contact op met een uitnodiging.",
     "errorEmail": "Vul een geldig e-mailadres in.",
     "errorGeneric": "Er ging iets mis. Probeer het zo nog eens.",
     "consent": "We gebruiken je e-mail alleen om contact op te nemen over Nabloki. Afmelden met één klik.",
@@ -276,7 +260,7 @@
     "signupAgency": "Account voor een bureau"
   },
   "footer": {
-    "tagline": "De AI-agent voor influencermarketing voor bureaus.",
+    "tagline": "De AI-agent voor influencermarketing voor merken, winkels en bureaus.",
     "rights": "Alle rechten voorbehouden.",
     "privacy": "Privacy",
     "contact": "Contact",

@@ -16,7 +16,7 @@ export function EmailDemo() {
   return (
     <section className="px-4 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} align="left" />
 
         <div className="mt-14 grid items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
           <Reveal className="card overflow-hidden">

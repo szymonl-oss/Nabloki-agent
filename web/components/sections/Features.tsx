@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { BrainIcon, DocIcon, InboxIcon, QuoteIcon, ShieldIcon, SlidersIcon } from "@/components/ui/icons";
-import { ProductShot } from "@/components/ui/ProductShot";
+import { ProductShot, screenSrc } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -57,7 +57,7 @@ export function Features() {
   const locale = useLocale();
 
   return (
-    <section id="features" className="px-4 py-24 sm:py-32">
+    <section id="features" className="border-y border-line bg-white/[0.015] px-4 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
 
@@ -67,9 +67,9 @@ export function Features() {
             const isReport = i === items.length - 1;
             return (
               <Reveal key={item.title} delay={0.05 * i} className={`${spans[i]} ${isReport ? "md:col-span-2" : ""}`}>
-                <TiltCard className={`h-full p-7 ${isReport ? "grid gap-8 lg:grid-cols-[1fr_1.4fr]" : ""}`}>
+                <TiltCard className={`h-full p-7 ${isReport ? "grid gap-8 overflow-hidden lg:grid-cols-[1fr_1.4fr]" : ""}`}>
                   <div>
-                    <span className="grid size-10 place-items-center rounded-xl border border-line bg-white/[0.04] text-fg">
+                    <span className="grid size-10 place-items-center rounded-xl border border-violet/30 bg-violet/10 text-violet">
                       <Icon />
                     </span>
                     <h3 className="mt-6 text-xl font-semibold tracking-[-0.01em]">{item.title}</h3>
@@ -78,7 +78,7 @@ export function Features() {
                   </div>
 
                   {/* The real Today screen: what's waiting for the person, and how long it takes. */}
-                  {isReport ? <ProductShot src={`/screens/${locale}/today.webp`} alt={item.title} sizes="(min-width: 1024px) 640px, 100vw" className="self-center" /> : null}
+                  {isReport ? <ProductShot src={screenSrc(locale, "today")} alt={item.title} sizes="(min-width: 1024px) 640px, 100vw" className="-mb-7 self-end rounded-b-none border-b-0" /> : null}
                 </TiltCard>
               </Reveal>
             );

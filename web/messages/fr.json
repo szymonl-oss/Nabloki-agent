@@ -20,22 +20,22 @@
     "badge": "Pour les marques, boutiques et agences",
     "titleA": "Le marketing d'influence qui tourne tout seul.",
     "titleB": "Vous n'avez qu'à valider.",
-    "subtitle": "Décrivez une campagne dans le chat : l'agent trouve des créateurs aux chiffres vérifiés, leur écrit, négocie les tarifs et suit contrats, contenus et résultats. Les décisions importantes restent les vôtres : accords, contrats et paiements.",
+    "subtitle": "Décrivez une campagne dans le chat. L'agent trouve des créateurs, leur écrit et négocie les tarifs, et vous validez contrats et paiements.",
     "ctaPrimary": "Demander un accès",
     "ctaSecondary": "Voir comment ça marche",
     "note": "Accès sur invitation. Déjà un compte ?",
     "login": "Se connecter",
     "ctaOpen": "Créer un compte gratuit",
     "noteOpen": "14 jours gratuits, sans carte. Déjà un compte ?",
-    "shotAlt": "L'écran de campagne dans Nabloki : le chat avec l'agent à gauche, le plan de campagne avec l'analyse de la marque à droite"
+    "shotAlt": "L'écran des échanges avec les créateurs dans Nabloki : e-mails envoyés, réponses et décisions en attente"
   },
   "integrations": {
     "label": "Fonctionne là où vous travaillez déjà"
   },
   "vs": {
-    "eyebrow": "Votre agence aujourd'hui vs avec Nabloki",
-    "title": "Moins de travail manuel par client. Plus de clients par personne.",
-    "dashboardLabel": "Un process d'agence typique",
+    "eyebrow": "Aujourd'hui vs avec Nabloki",
+    "title": "Moins de travail manuel, plus de campagnes",
+    "dashboardLabel": "Aujourd'hui, à la main",
     "agentLabel": "Avec Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "Comment ça marche",
-    "title": "Du prompt au rapport. Vous supervisez, l'agent travaille.",
-    "subtitle": "Chaque client a son brief, ses limites et ses campagnes. L'agent ne s'arrête que là où une personne doit décider.",
+    "title": "Du brief au rapport",
+    "subtitle": "L'agent mène la campagne pas à pas et s'arrête là où une personne doit décider.",
     "steps": [
       {
         "tag": "01 · Prompt",
         "title": "Décrivez la campagne avec vos mots",
-        "body": "« Black Friday, 10 000 €, TikTok + IG, micro-créateurs. » L'agent connaît le brief permanent et l'historique du client, vous ne répétez rien.",
-        "mock": [
-          "Client : Lumi Skin",
-          "Budget : 10 000 €",
-          "Plateformes : TikTok, Instagram"
-        ]
+        "body": "« Black Friday, 10 000 €, TikTok + IG, micro-créateurs. » L'agent connaît le brief permanent et l'historique du client, vous ne répétez rien."
       },
       {
         "tag": "02 · Plan en direct",
         "title": "Le plan se construit à côté du chat",
-        "body": "Analyse de marque, plusieurs concepts et des créateurs de 5 plateformes. Affinez par instructions (« plus audacieux », « trouve 5 micro-créateurs ») ou d'un pouce.",
-        "mock": [
-          "Concepts : 3",
-          "Créateurs dans le plan : 24",
-          "Tour 2 prêt"
-        ]
+        "body": "Analyse de marque, plusieurs concepts et des créateurs de 5 plateformes. Affinez par instructions (« plus audacieux », « trouve 5 micro-créateurs ») ou d'un pouce."
       },
       {
         "tag": "03 · Validation client",
         "title": "Votre client valide via un lien",
-        "body": "Une page au logo et aux couleurs de votre agence, sans compte. Le client donne 👍/👎 et commente ; l'agent en tient compte au tour suivant. Prix affichés seulement si vous le voulez.",
-        "mock": [
-          "Client : 👍 5 · 👎 1",
-          "Commentaires : 2",
-          "Appliqué au tour 3"
-        ]
+        "body": "Une page au logo et aux couleurs de votre agence, sans compte. Le client donne 👍/👎 et commente ; l'agent en tient compte au tour suivant. Prix affichés seulement si vous le voulez."
       },
       {
         "tag": "04 · Réalisation",
         "title": "Négociation, production et résultats",
-        "body": "L'agent contacte les créateurs, négocie dans vos limites, prépare contrats et briefs, vérifie les contenus et suit les résultats. Contrats, paiements et tout ce qui dépasse les limites passent par une personne.",
-        "mock": [
-          "Conversations : 18 · accords : 7",
-          "En attente de vous : 2",
-          "ROAS : 3,4×"
-        ]
+        "body": "L'agent contacte les créateurs, négocie dans vos limites, prépare contrats et briefs, vérifie les contenus et suit les résultats. Contrats, paiements et tout ce qui dépasse les limites passent par une personne."
       }
     ]
   },
   "features": {
     "eyebrow": "Fonctionnalités",
-    "title": "Conçu pour les agences qui gèrent beaucoup de clients à la fois.",
+    "title": "Tout ce dont une campagne a besoin",
     "items": [
       {
         "title": "Vous décidez de ce que l'agent fait seul",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Conversations avec les créateurs",
-    "title": "Une fois le plan prêt, l'agent écrit lui-même aux créateurs.",
+    "title": "L'agent écrit aux créateurs pour vous",
     "subtitle": "Chaque email cite une publication précise. Survolez la ligne surlignée pour voir d'où l'agent l'a tirée.",
     "to": "À",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Tarifs",
-    "title": "Vous payez pour votre marque ou votre nombre de clients, pas par utilisateur.",
+    "title": "Des prix simples, sans coût par utilisateur",
     "monthly": "Mensuel",
     "yearly": "Annuel",
     "yearlyBadge": "2 mois offerts",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Les questions des agences",
+    "title": "Questions fréquentes",
     "items": [
       {
         "q": "Mon client a-t-il besoin d'un compte ?",
         "a": "Non. Vous lui envoyez un lien vers le plan aux couleurs de votre agence. Il note campagnes et créateurs d'un pouce et laisse des commentaires. Vous pouvez désactiver le lien à tout moment, et les prix n'apparaissent que si vous le choisissez."
+      },
+      {
+        "q": "Ai-je besoin d'une agence ou d'une équipe influence ?",
+        "a": "Non. Une marque ou une boutique gère ses campagnes elle-même : l'agent trouve des créateurs, leur écrit et suit les contrats, et vous validez les décisions importantes, aussi depuis votre téléphone. Les agences utilisent Nabloki pour de nombreux clients à la fois."
       },
       {
         "q": "Que voit le client, et que ne voit-il pas ?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Confiez le travail à l'agent. Gardez les décisions.",
-    "subtitle": "Nous accompagnons nos premières agences personnellement. Laissez vos coordonnées et nous vous enverrons une invitation.",
-    "email": "Email professionnel",
-    "emailPlaceholder": "vous@agence.fr",
-    "brand": "Agence",
-    "brandPlaceholder": "p. ex. Wave Studio",
+    "title": "Confiez le travail à l'agent",
+    "subtitle": "Nous accompagnons nos premières entreprises en personne. Laissez vos coordonnées et nous vous enverrons une invitation.",
+    "email": "E-mail",
+    "emailPlaceholder": "vous@entreprise.fr",
+    "brand": "Entreprise",
+    "brandPlaceholder": "ex. Lumi Skin",
     "role": "Qui êtes-vous ?",
     "roles": {
-      "brand": "Marque D2C",
+      "brand": "Marque ou boutique",
       "agency": "Agence",
       "other": "Autre"
     },
     "submit": "Demander un accès",
     "submitting": "Enregistrement…",
-    "success": "Merci ! Nous revenons vers vous avec une invitation pour votre agence.",
+    "success": "Merci ! Nous vous recontacterons avec une invitation.",
     "errorEmail": "Saisissez une adresse email valide.",
     "errorGeneric": "Une erreur s'est produite. Réessayez dans un instant.",
     "consent": "Nous n'utiliserons votre email que pour vous parler de Nabloki. Désinscription en un clic.",
@@ -276,7 +260,7 @@
     "signupAgency": "Compte pour une agence"
   },
   "footer": {
-    "tagline": "L'agent IA de marketing d'influence pour les agences.",
+    "tagline": "L'agent IA de marketing d'influence pour les marques, boutiques et agences.",
     "rights": "Tous droits réservés.",
     "privacy": "Confidentialité",
     "contact": "Contact",

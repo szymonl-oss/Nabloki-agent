@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { ProductShot } from "@/components/ui/ProductShot";
+import { ProductShot, screenSrc } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function Hero({ openSignup = false }: { openSignup?: boolean }) {
@@ -62,8 +62,8 @@ export function Hero({ openSignup = false }: { openSignup?: boolean }) {
         </Reveal>
 
         <Reveal delay={0.3} className="mt-16 w-full sm:mt-20">
-          {/* The real campaign screen: chat on the left, the plan being built on the right. */}
-          <ProductShot src={`/screens/${locale}/hero.webp`} alt={t("shotAlt")} priority />
+          {/* The real app: conversations with creators and the decisions waiting for a person. */}
+          <ProductShot src={screenSrc(locale, "hero")} alt={t("shotAlt")} width={2400} height={1500} priority />
         </Reveal>
       </div>
     </section>

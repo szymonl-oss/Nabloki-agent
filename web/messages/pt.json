@@ -20,22 +20,22 @@
     "badge": "Para marcas, lojas e agências",
     "titleA": "Marketing de influência que funciona sozinho.",
     "titleB": "Você só aprova.",
-    "subtitle": "Descreva uma campanha no chat e o agente encontra criadores com números verificados, escreve-lhes, negoceia valores e acompanha contratos, conteúdos e resultados. As decisões importantes continuam suas: acordos, contratos e pagamentos.",
+    "subtitle": "Descreva uma campanha no chat. O agente encontra criadores, escreve-lhes e negocia os valores, e você aprova contratos e pagamentos.",
     "ctaPrimary": "Pedir acesso",
     "ctaSecondary": "Ver como funciona",
     "note": "Acesso apenas por convite. Já tem conta?",
     "login": "Entrar",
     "ctaOpen": "Criar conta grátis",
     "noteOpen": "14 dias grátis, sem cartão. Já tem conta?",
-    "shotAlt": "O ecrã da campanha no Nabloki: o chat com o agente à esquerda e o plano da campanha com a análise da marca à direita"
+    "shotAlt": "O ecrã de conversas com criadores no Nabloki: emails enviados, respostas e decisões pendentes"
   },
   "integrations": {
     "label": "Funciona onde já trabalha"
   },
   "vs": {
-    "eyebrow": "A sua agência hoje vs com a Nabloki",
-    "title": "Menos trabalho manual por cliente. Mais clientes por pessoa.",
-    "dashboardLabel": "Um processo típico de agência",
+    "eyebrow": "Hoje vs com o Nabloki",
+    "title": "Menos trabalho manual, mais campanhas",
+    "dashboardLabel": "Hoje, à mão",
     "agentLabel": "Com a Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "Como funciona",
-    "title": "Do prompt ao relatório. Você supervisiona, o agente trabalha.",
-    "subtitle": "Cada cliente tem o seu briefing, limites e campanhas. O agente só para onde uma pessoa deve decidir.",
+    "title": "Do briefing ao relatório",
+    "subtitle": "O agente conduz a campanha passo a passo e para onde uma pessoa deve decidir.",
     "steps": [
       {
         "tag": "01 · Prompt",
         "title": "Descreva a campanha por palavras suas",
-        "body": "«Black Friday, 10 000 €, TikTok + IG, microcriadores.» O agente conhece o briefing fixo e o histórico do cliente, por isso não precisa de se repetir.",
-        "mock": [
-          "Cliente: Lumi Skin",
-          "Orçamento: 10 000 €",
-          "Plataformas: TikTok, Instagram"
-        ]
+        "body": "«Black Friday, 10 000 €, TikTok + IG, microcriadores.» O agente conhece o briefing fixo e o histórico do cliente, por isso não precisa de se repetir."
       },
       {
         "tag": "02 · Plano ao vivo",
         "title": "O plano constrói-se ao lado do chat",
-        "body": "Análise da marca, vários conceitos e criadores de 5 plataformas. Afine com instruções («mais ousado», «encontra 5 microcriadores») ou com um polegar.",
-        "mock": [
-          "Conceitos: 3",
-          "Criadores no plano: 24",
-          "Ronda 2 pronta"
-        ]
+        "body": "Análise da marca, vários conceitos e criadores de 5 plataformas. Afine com instruções («mais ousado», «encontra 5 microcriadores») ou com um polegar."
       },
       {
         "tag": "03 · Aprovação do cliente",
         "title": "O seu cliente aprova por link",
-        "body": "Uma página com o logótipo e as cores da sua agência, sem conta. O cliente dá 👍/👎 e comenta; o agente incorpora na ronda seguinte. Preços só se quiser.",
-        "mock": [
-          "Cliente: 👍 5 · 👎 1",
-          "Comentários: 2",
-          "Aplicado na ronda 3"
-        ]
+        "body": "Uma página com o logótipo e as cores da sua agência, sem conta. O cliente dá 👍/👎 e comenta; o agente incorpora na ronda seguinte. Preços só se quiser."
       },
       {
         "tag": "04 · Execução",
         "title": "Negociação, produção e resultados",
-        "body": "O agente contacta os criadores, negoceia dentro dos seus limites, prepara contratos e briefings, verifica conteúdos e acompanha resultados. Contratos, pagamentos e tudo o que sai dos limites passam por uma pessoa.",
-        "mock": [
-          "Conversas: 18 · acordadas: 7",
-          "À sua espera: 2",
-          "ROAS: 3,4×"
-        ]
+        "body": "O agente contacta os criadores, negoceia dentro dos seus limites, prepara contratos e briefings, verifica conteúdos e acompanha resultados. Contratos, pagamentos e tudo o que sai dos limites passam por uma pessoa."
       }
     ]
   },
   "features": {
     "eyebrow": "Funcionalidades",
-    "title": "Feito para agências com muitos clientes ao mesmo tempo.",
+    "title": "Tudo o que uma campanha precisa",
     "items": [
       {
         "title": "Você decide quanto o agente faz sozinho",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Conversas com criadores",
-    "title": "Com o plano pronto, o agente escreve ele próprio aos criadores.",
+    "title": "O agente escreve aos criadores por si",
     "subtitle": "Cada email refere uma publicação concreta. Passe o cursor pela linha destacada para ver de onde o agente a tirou.",
     "to": "Para",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Preços",
-    "title": "Paga pela sua marca ou pelo número de clientes, não por utilizador.",
+    "title": "Preços simples, sem custo por utilizador",
     "monthly": "Mensal",
     "yearly": "Anual",
     "yearlyBadge": "2 meses grátis",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Perguntas que as agências nos fazem",
+    "title": "Perguntas frequentes",
     "items": [
       {
         "q": "O meu cliente precisa de conta?",
         "a": "Não. Envia-lhe um link para o plano com as cores da sua agência. Ele avalia campanhas e criadores com um polegar e deixa comentários. Pode desativar o link quando quiser, e os preços só aparecem se escolher."
+      },
+      {
+        "q": "Preciso de uma agência ou de uma equipa de influência?",
+        "a": "Não. Uma marca ou loja gere as campanhas sozinha: o agente encontra criadores, escreve-lhes e acompanha os contratos, e você aprova as decisões importantes, também pelo telemóvel. As agências usam o Nabloki para muitos clientes ao mesmo tempo."
       },
       {
         "q": "O que vê o cliente e o que não vê?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Entregue o trabalho ao agente. Fique com as decisões.",
-    "subtitle": "Acompanhamos pessoalmente as nossas primeiras agências. Deixe os seus dados e enviamos-lhe um convite.",
-    "email": "Email profissional",
-    "emailPlaceholder": "voce@agencia.pt",
-    "brand": "Agência",
-    "brandPlaceholder": "ex. Wave Studio",
+    "title": "Deixe o trabalho com o agente",
+    "subtitle": "Acompanhamos pessoalmente as nossas primeiras empresas. Deixe o seu contacto e enviaremos um convite.",
+    "email": "Email",
+    "emailPlaceholder": "voce@empresa.pt",
+    "brand": "Empresa",
+    "brandPlaceholder": "ex. Lumi Skin",
     "role": "Quem é?",
     "roles": {
-      "brand": "Marca D2C",
+      "brand": "Marca ou loja",
       "agency": "Agência",
       "other": "Outro"
     },
     "submit": "Pedir acesso",
     "submitting": "A guardar…",
-    "success": "Obrigado! Vamos contactá-lo com um convite para a sua agência.",
+    "success": "Obrigado! Entraremos em contacto com um convite.",
     "errorEmail": "Introduza um email válido.",
     "errorGeneric": "Algo correu mal. Tente de novo dentro de momentos.",
     "consent": "Só usaremos o seu email para falar consigo sobre a Nabloki. Cancele com um clique.",
@@ -276,7 +260,7 @@
     "signupAgency": "Conta para uma agência"
   },
   "footer": {
-    "tagline": "O agente de IA de marketing de influência para agências.",
+    "tagline": "O agente de IA de marketing de influência para marcas, lojas e agências.",
     "rights": "Todos os direitos reservados.",
     "privacy": "Privacidade",
     "contact": "Contacto",

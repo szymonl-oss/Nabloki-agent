@@ -20,22 +20,22 @@
     "badge": "For brands, shops and agencies",
     "titleA": "Influencer marketing that runs itself.",
     "titleB": "You just approve.",
-    "subtitle": "Describe a campaign in the chat and the agent finds creators with verified numbers, writes to them, negotiates fees, and keeps track of contracts, content and results. Important decisions stay with you: agreements, contracts and payments.",
+    "subtitle": "Describe a campaign in the chat. The agent finds creators, writes to them and negotiates fees, and you approve contracts and payments.",
     "ctaPrimary": "Request access",
     "ctaSecondary": "See how it works",
     "note": "Invite-only access. Already have an account?",
     "login": "Sign in",
     "ctaOpen": "Create a free account",
     "noteOpen": "14 days free, no card. Already have an account?",
-    "shotAlt": "The campaign screen in Nabloki: the chat with the agent on the left, the campaign plan with the brand analysis on the right"
+    "shotAlt": "The creator conversations screen in Nabloki: emails sent, replies and decisions waiting for you"
   },
   "integrations": {
     "label": "Works where you already work"
   },
   "vs": {
-    "eyebrow": "Your agency today vs with Nabloki",
-    "title": "Less manual work per client. More clients per person.",
-    "dashboardLabel": "A typical agency process",
+    "eyebrow": "Today vs with Nabloki",
+    "title": "Less manual work, more campaigns",
+    "dashboardLabel": "Today, by hand",
     "agentLabel": "With Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "From a campaign brief to the report. The agent works, you decide.",
-    "subtitle": "Every client has its own brief, limits and campaigns. The agent only stops where a person should decide.",
+    "title": "From brief to report",
+    "subtitle": "The agent runs the campaign step by step and stops wherever a person should decide.",
     "steps": [
       {
         "tag": "01 · Brief",
         "title": "Describe the campaign in your own words",
-        "body": "\"Black Friday, €10k, TikTok + IG, micro creators.\" The agent knows the client's standing brief and history, so you don't repeat yourself.",
-        "mock": [
-          "Client: Lumi Skin",
-          "Budget: €10k",
-          "Platforms: TikTok, Instagram"
-        ]
+        "body": "\"Black Friday, €10k, TikTok + IG, micro creators.\" The agent knows the client's standing brief and history, so you don't repeat yourself."
       },
       {
         "tag": "02 · Live plan",
         "title": "The plan builds next to the chat",
-        "body": "Brand analysis, several concepts and creators from 5 platforms. Refine with instructions (\"bolder\", \"find 5 micro creators\") or with a thumb.",
-        "mock": [
-          "Concepts: 3",
-          "Creators in the plan: 24",
-          "Round 2 ready"
-        ]
+        "body": "Brand analysis, several concepts and creators from 5 platforms. Refine with instructions (\"bolder\", \"find 5 micro creators\") or with a thumb."
       },
       {
         "tag": "03 · Client approval",
         "title": "Your client approves via a link",
-        "body": "A page with your agency's logo and colours, no account needed. The client gives 👍/👎 and comments; the agent works them into the next round. Prices show only if you want.",
-        "mock": [
-          "Client: 👍 5 · 👎 1",
-          "Comments: 2",
-          "Applied in round 3"
-        ]
+        "body": "A page with your agency's logo and colours, no account needed. The client gives 👍/👎 and comments; the agent works them into the next round. Prices show only if you want."
       },
       {
         "tag": "04 · Delivery",
         "title": "Negotiation, production and results",
-        "body": "The agent contacts creators, negotiates within your limits, prepares contracts and briefs, checks content and tracks results. Contracts, payments and anything outside the limits go to a person.",
-        "mock": [
-          "Conversations: 18 · agreed: 7",
-          "Waiting for you: 2",
-          "Return on ad spend: 3.4×"
-        ]
+        "body": "The agent contacts creators, negotiates within your limits, prepares contracts and briefs, checks content and tracks results. Contracts, payments and anything outside the limits go to a person."
       }
     ]
   },
   "features": {
     "eyebrow": "Features",
-    "title": "Built for agencies running many clients at once.",
+    "title": "Everything a campaign needs",
     "items": [
       {
         "title": "You decide how much the agent does alone",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Conversations with creators",
-    "title": "Once the plan is ready, the agent writes to the creators itself.",
+    "title": "The agent writes to creators for you",
     "subtitle": "Every email references a specific post. Hover over the highlighted line to see where the agent took it from.",
     "to": "To",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Pricing",
-    "title": "You pay for your brand or your number of clients, not for seats.",
+    "title": "Simple pricing, no per-seat fees",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "yearlyBadge": "2 months free",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Questions agencies ask us",
+    "title": "Common questions",
     "items": [
       {
         "q": "Does my client need an account?",
         "a": "No. You send them a link to the plan in your agency's colours. They rate campaigns and creators with a thumb and leave comments. You can turn the link off at any time, and prices only show if you choose."
+      },
+      {
+        "q": "Do I need an agency or an influencer team?",
+        "a": "No. A brand or shop runs its campaigns itself: the agent finds creators, writes to them and keeps track of contracts, and you approve the important decisions, also from your phone. Agencies use Nabloki for many clients at once."
       },
       {
         "q": "What does the client see, and what not?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Hand the work to the agent. Keep the decisions.",
-    "subtitle": "We onboard our first agencies by hand, together with you. Leave your details and we'll send an invitation.",
-    "email": "Work email",
-    "emailPlaceholder": "you@agency.com",
-    "brand": "Agency",
-    "brandPlaceholder": "e.g. Wave Studio",
+    "title": "Hand the work to the agent",
+    "subtitle": "We onboard our first companies by hand, together with you. Leave your details and we'll send an invitation.",
+    "email": "Email",
+    "emailPlaceholder": "you@company.com",
+    "brand": "Company",
+    "brandPlaceholder": "e.g. Lumi Skin",
     "role": "Who are you?",
     "roles": {
-      "brand": "D2C brand",
+      "brand": "Brand or shop",
       "agency": "Agency",
       "other": "Other"
     },
     "submit": "Request access",
     "submitting": "Saving…",
-    "success": "Thanks! We'll be in touch with an invitation for your agency.",
+    "success": "Thanks! We'll be in touch with an invitation.",
     "errorEmail": "Please enter a valid email address.",
     "errorGeneric": "Something went wrong. Please try again in a moment.",
     "consent": "We'll only use your email to contact you about Nabloki. Unsubscribe in one click.",
@@ -276,7 +260,7 @@
     "signupAgency": "Account for an agency"
   },
   "footer": {
-    "tagline": "The AI influencer marketing agent for agencies.",
+    "tagline": "The AI influencer marketing agent for brands, shops and agencies.",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
     "contact": "Contact",

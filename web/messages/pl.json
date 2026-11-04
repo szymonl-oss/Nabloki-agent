@@ -20,22 +20,22 @@
     "badge": "Dla marek, sklepów i agencji",
     "titleA": "Influencer marketing, który prowadzi się sam.",
     "titleB": "Ty tylko zatwierdzasz.",
-    "subtitle": "Opisz kampanię w czacie, a agent dobierze twórców ze sprawdzonymi liczbami, napisze do nich, wynegocjuje stawki, przypilnuje umów, treści i wyników. Ważne decyzje, czyli zgody, umowy i płatności, zostają przy Tobie.",
+    "subtitle": "Opisz kampanię w czacie. Agent dobierze twórców, napisze do nich i wynegocjuje stawki, a umowy i płatności zatwierdzasz Ty.",
     "ctaPrimary": "Poproś o dostęp",
     "ctaSecondary": "Zobacz, jak działa",
     "note": "Dostęp na zaproszenie. Masz już konto?",
     "login": "Zaloguj się",
     "ctaOpen": "Załóż konto za darmo",
     "noteOpen": "14 dni za darmo, bez karty. Masz już konto?",
-    "shotAlt": "Ekran kampanii w Nabloki: czat z agentem po lewej, plan kampanii z analizą marki po prawej"
+    "shotAlt": "Ekran rozmów z twórcami w Nabloki: wysłane maile, odpowiedzi i sprawy czekające na decyzję"
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Wy już pracujecie"
   },
   "vs": {
-    "eyebrow": "Agencja dziś kontra z Nabloki",
-    "title": "Mniej ręcznej roboty na klienta. Więcej klientów na osobę.",
-    "dashboardLabel": "Typowy proces w agencji",
+    "eyebrow": "Dziś kontra z Nabloki",
+    "title": "Mniej ręcznej roboty, więcej kampanii",
+    "dashboardLabel": "Dziś, ręcznie",
     "agentLabel": "Z Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "Jak to działa",
-    "title": "Od opisu kampanii do raportu. Agent pracuje, Ty decydujesz.",
-    "subtitle": "Każdy klient ma swój opis, limity i kampanie. Agent zatrzymuje się tylko tam, gdzie decyzja należy do człowieka.",
+    "title": "Od opisu do raportu",
+    "subtitle": "Agent prowadzi kampanię krok po kroku i zatrzymuje się tam, gdzie decyzja należy do człowieka.",
     "steps": [
       {
         "tag": "01 · Opis",
         "title": "Opisujecie kampanię swoimi słowami",
-        "body": "„Black Friday, 40 tys., TikTok + IG, mniejsi twórcy.” Agent pamięta, czym zajmuje się klient i co już robił, więc nie trzeba tego powtarzać.",
-        "mock": [
-          "Klient: Lumi Skin",
-          "Budżet: 40 tys. zł",
-          "Platformy: TikTok, Instagram"
-        ]
+        "body": "„Black Friday, 40 tys., TikTok + IG, mniejsi twórcy.” Agent pamięta, czym zajmuje się klient i co już robił, więc nie trzeba tego powtarzać."
       },
       {
         "tag": "02 · Plan na żywo",
         "title": "Plan powstaje obok czatu",
-        "body": "Analiza marki, kilka koncepcji i twórcy z 5 platform. Poprawiacie poleceniami („bardziej odważnie”, „dobierz 5 mikrotwórców”) albo kciukiem.",
-        "mock": [
-          "Koncepcje: 3",
-          "Twórcy w planie: 24",
-          "Runda 2 gotowa"
-        ]
+        "body": "Analiza marki, kilka koncepcji i twórcy z 5 platform. Poprawiacie poleceniami („bardziej odważnie”, „dobierz 5 mikrotwórców”) albo kciukiem."
       },
       {
         "tag": "03 · Akceptacja klienta",
         "title": "Klient akceptuje przez link",
-        "body": "Strona w barwach i z logo agencji, bez zakładania konta. Klient daje 👍/👎 i komentarze, a agent uwzględnia je w kolejnej rundzie. Ceny pokazujecie tylko, jeśli chcecie.",
-        "mock": [
-          "Klient: 👍 5 · 👎 1",
-          "Komentarze: 2",
-          "Uwzględnione w rundzie 3"
-        ]
+        "body": "Strona w barwach i z logo agencji, bez zakładania konta. Klient daje 👍/👎 i komentarze, a agent uwzględnia je w kolejnej rundzie. Ceny pokazujecie tylko, jeśli chcecie."
       },
       {
         "tag": "04 · Realizacja",
         "title": "Negocjacje, produkcja i wyniki",
-        "body": "Agent pisze do twórców, negocjuje w Waszych widełkach, przygotowuje umowy i briefy, sprawdza treści i liczy wyniki. Umowy, płatności i wszystko poza ramami zatwierdza człowiek.",
-        "mock": [
-          "Rozmowy: 18 · dogadane: 7",
-          "Do Waszej decyzji: 2",
-          "Zwrot z reklamy: 3,4×"
-        ]
+        "body": "Agent pisze do twórców, negocjuje w Waszych widełkach, przygotowuje umowy i briefy, sprawdza treści i liczy wyniki. Umowy, płatności i wszystko poza ramami zatwierdza człowiek."
       }
     ]
   },
   "features": {
     "eyebrow": "Funkcje",
-    "title": "Zbudowany dla agencji, które prowadzą wielu klientów naraz.",
+    "title": "Wszystko, czego potrzebuje kampania",
     "items": [
       {
         "title": "Ile agent może sam? Wy decydujecie",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Rozmowy z twórcami",
-    "title": "Kiedy plan jest gotowy, agent sam pisze do twórców.",
+    "title": "Agent pisze do twórców za Ciebie",
     "subtitle": "Każdy mail nawiązuje do konkretnego posta. Najedź na podświetlony fragment, żeby zobaczyć, skąd agent wziął nawiązanie.",
     "to": "Do",
     "toValue": "ola@przykladowa-tworczyni.pl",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Cennik",
-    "title": "Płacisz za markę albo liczbę klientów, nie za miejsca w zespole.",
+    "title": "Prosty cennik, bez opłat za osoby",
     "monthly": "Miesięcznie",
     "yearly": "Rocznie",
     "yearlyBadge": "2 miesiące gratis",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Pytania, które słyszymy od agencji",
+    "title": "Najczęstsze pytania",
     "items": [
       {
         "q": "Czy klient musi zakładać konto?",
         "a": "Nie. Wysyłacie mu link do planu w barwach agencji. Klient ocenia kampanie i twórców kciukiem i zostawia komentarze. Link możecie w każdej chwili wyłączyć, a ceny pokazujecie tylko wtedy, gdy chcecie."
+      },
+      {
+        "q": "Czy potrzebuję agencji albo zespołu od influencerów?",
+        "a": "Nie. Marka albo sklep prowadzi kampanie sama: agent dobiera twórców, pisze do nich i pilnuje umów, a Ty zatwierdzasz ważne decyzje, także z telefonu. Agencje używają Nabloki do wielu klientów naraz."
       },
       {
         "q": "Co klient widzi, a czego nie?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Oddaj agentowi robotę. Zatrzymaj decyzje.",
-    "subtitle": "Wdrażamy pierwsze agencje ręcznie, razem z Wami. Zostawcie kontakt, a odezwiemy się z zaproszeniem.",
-    "email": "E-mail służbowy",
-    "emailPlaceholder": "ty@agencja.pl",
-    "brand": "Agencja",
-    "brandPlaceholder": "np. Studio Fala",
+    "title": "Oddaj agentowi robotę",
+    "subtitle": "Wdrażamy pierwsze firmy ręcznie, razem z Wami. Zostawcie kontakt, a odezwiemy się z zaproszeniem.",
+    "email": "E-mail",
+    "emailPlaceholder": "ty@firma.pl",
+    "brand": "Firma",
+    "brandPlaceholder": "np. Lumi Skin",
     "role": "Kim jesteś?",
     "roles": {
-      "brand": "Marka D2C",
+      "brand": "Marka albo sklep",
       "agency": "Agencja",
       "other": "Inne"
     },
     "submit": "Poproś o dostęp",
     "submitting": "Zapisuję…",
-    "success": "Dzięki! Odezwiemy się z zaproszeniem dla Waszej agencji.",
+    "success": "Dzięki! Odezwiemy się z zaproszeniem.",
     "errorEmail": "Podaj poprawny adres e-mail.",
     "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
     "consent": "Użyjemy Twojego adresu tylko do kontaktu w sprawie Nabloki. Wypiszesz się jednym kliknięciem.",
@@ -276,7 +260,7 @@
     "signupAgency": "Konto dla agencji"
   },
   "footer": {
-    "tagline": "AI agent influencer marketingu dla agencji.",
+    "tagline": "Agent AI do influencer marketingu dla marek, sklepów i agencji.",
     "rights": "Wszelkie prawa zastrzeżone.",
     "privacy": "Prywatność",
     "contact": "Kontakt",

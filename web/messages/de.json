@@ -20,22 +20,22 @@
     "badge": "Für Marken, Shops und Agenturen",
     "titleA": "Influencer-Marketing, das von selbst läuft.",
     "titleB": "Du gibst nur frei.",
-    "subtitle": "Beschreibe eine Kampagne im Chat, und der Agent findet Creator mit geprüften Zahlen, schreibt sie an, verhandelt Honorare und behält Verträge, Inhalte und Ergebnisse im Blick. Wichtige Entscheidungen bleiben bei dir: Vereinbarungen, Verträge und Zahlungen.",
+    "subtitle": "Beschreibe eine Kampagne im Chat. Der Agent findet Creator, schreibt ihnen und verhandelt Honorare, und du gibst Verträge und Zahlungen frei.",
     "ctaPrimary": "Zugang anfragen",
     "ctaSecondary": "So funktioniert's",
     "note": "Zugang nur mit Einladung. Schon ein Konto?",
     "login": "Anmelden",
     "ctaOpen": "Kostenloses Konto erstellen",
     "noteOpen": "14 Tage kostenlos, keine Karte. Schon ein Konto?",
-    "shotAlt": "Die Kampagnenansicht in Nabloki: links der Chat mit dem Agenten, rechts der Kampagnenplan mit der Markenanalyse"
+    "shotAlt": "Die Creator-Gespräche in Nabloki: gesendete E-Mails, Antworten und Entscheidungen, die auf dich warten"
   },
   "integrations": {
     "label": "Funktioniert dort, wo du schon arbeitest"
   },
   "vs": {
-    "eyebrow": "Deine Agentur heute vs. mit Nabloki",
-    "title": "Weniger Handarbeit pro Kunde. Mehr Kunden pro Person.",
-    "dashboardLabel": "Ein typischer Agenturprozess",
+    "eyebrow": "Heute vs. mit Nabloki",
+    "title": "Weniger Handarbeit, mehr Kampagnen",
+    "dashboardLabel": "Heute, von Hand",
     "agentLabel": "Mit Nabloki",
     "rows": [
       {
@@ -62,54 +62,34 @@
   },
   "how": {
     "eyebrow": "So funktioniert's",
-    "title": "Vom Prompt zum Report. Du behältst den Überblick, der Agent arbeitet.",
-    "subtitle": "Jeder Kunde hat sein eigenes Briefing, eigene Grenzen und Kampagnen. Der Agent hält nur dort an, wo ein Mensch entscheiden sollte.",
+    "title": "Vom Briefing zum Bericht",
+    "subtitle": "Der Agent führt die Kampagne Schritt für Schritt und hält dort an, wo ein Mensch entscheiden sollte.",
     "steps": [
       {
         "tag": "01 · Prompt",
         "title": "Beschreibe die Kampagne in deinen Worten",
-        "body": "„Black Friday, 10.000 €, TikTok + IG, Micro-Creator.“ Der Agent kennt das feste Briefing und die Historie des Kunden, du musst nichts wiederholen.",
-        "mock": [
-          "Kunde: Lumi Skin",
-          "Budget: 10.000 €",
-          "Plattformen: TikTok, Instagram"
-        ]
+        "body": "„Black Friday, 10.000 €, TikTok + IG, Micro-Creator.“ Der Agent kennt das feste Briefing und die Historie des Kunden, du musst nichts wiederholen."
       },
       {
         "tag": "02 · Live-Plan",
         "title": "Der Plan entsteht neben dem Chat",
-        "body": "Markenanalyse, mehrere Konzepte und Creator von 5 Plattformen. Verfeinere mit Anweisungen („mutiger“, „finde 5 Micro-Creator“) oder mit einem Daumen.",
-        "mock": [
-          "Konzepte: 3",
-          "Creator im Plan: 24",
-          "Runde 2 fertig"
-        ]
+        "body": "Markenanalyse, mehrere Konzepte und Creator von 5 Plattformen. Verfeinere mit Anweisungen („mutiger“, „finde 5 Micro-Creator“) oder mit einem Daumen."
       },
       {
         "tag": "03 · Kundenfreigabe",
         "title": "Dein Kunde gibt per Link frei",
-        "body": "Eine Seite mit Logo und Farben deiner Agentur, ohne Konto. Der Kunde gibt 👍/👎 und Kommentare; der Agent arbeitet sie in die nächste Runde ein. Preise nur, wenn du willst.",
-        "mock": [
-          "Kunde: 👍 5 · 👎 1",
-          "Kommentare: 2",
-          "Übernommen in Runde 3"
-        ]
+        "body": "Eine Seite mit Logo und Farben deiner Agentur, ohne Konto. Der Kunde gibt 👍/👎 und Kommentare; der Agent arbeitet sie in die nächste Runde ein. Preise nur, wenn du willst."
       },
       {
         "tag": "04 · Umsetzung",
         "title": "Verhandlung, Produktion und Ergebnisse",
-        "body": "Der Agent kontaktiert Creator, verhandelt in deinen Grenzen, bereitet Verträge und Briefings vor, prüft Inhalte und verfolgt Ergebnisse. Verträge, Zahlungen und alles außerhalb der Grenzen gehen an einen Menschen.",
-        "mock": [
-          "Gespräche: 18 · vereinbart: 7",
-          "Wartet auf dich: 2",
-          "ROAS: 3,4×"
-        ]
+        "body": "Der Agent kontaktiert Creator, verhandelt in deinen Grenzen, bereitet Verträge und Briefings vor, prüft Inhalte und verfolgt Ergebnisse. Verträge, Zahlungen und alles außerhalb der Grenzen gehen an einen Menschen."
       }
     ]
   },
   "features": {
     "eyebrow": "Funktionen",
-    "title": "Gebaut für Agenturen mit vielen Kunden gleichzeitig.",
+    "title": "Alles, was eine Kampagne braucht",
     "items": [
       {
         "title": "Du bestimmst, wie viel der Agent allein macht",
@@ -144,7 +124,7 @@
   },
   "email": {
     "eyebrow": "Gespräche mit Creatorn",
-    "title": "Sobald der Plan steht, schreibt der Agent die Creator selbst an.",
+    "title": "Der Agent schreibt den Creatorn für dich",
     "subtitle": "Jede E-Mail bezieht sich auf einen konkreten Beitrag. Fahre über die markierte Zeile, um zu sehen, woher der Agent sie hat.",
     "to": "An",
     "toValue": "ola@example-creator.com",
@@ -163,7 +143,7 @@
   },
   "pricing": {
     "eyebrow": "Preise",
-    "title": "Du zahlst für deine Marke oder die Zahl deiner Kunden, nicht pro Nutzer.",
+    "title": "Einfache Preise, ohne Kosten pro Person",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
     "yearlyBadge": "2 Monate gratis",
@@ -224,11 +204,15 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Fragen, die Agenturen uns stellen",
+    "title": "Häufige Fragen",
     "items": [
       {
         "q": "Braucht mein Kunde ein Konto?",
         "a": "Nein. Du schickst ihm einen Link zum Plan in den Farben deiner Agentur. Er bewertet Kampagnen und Creator per Daumen und hinterlässt Kommentare. Du kannst den Link jederzeit abschalten, und Preise erscheinen nur, wenn du es willst."
+      },
+      {
+        "q": "Brauche ich eine Agentur oder ein Influencer-Team?",
+        "a": "Nein. Eine Marke oder ein Shop führt die Kampagnen selbst: Der Agent findet Creator, schreibt ihnen und behält die Verträge im Blick, und du gibst die wichtigen Entscheidungen frei, auch vom Handy. Agenturen nutzen Nabloki für viele Kunden gleichzeitig."
       },
       {
         "q": "Was sieht der Kunde und was nicht?",
@@ -253,21 +237,21 @@
     ]
   },
   "cta": {
-    "title": "Gib die Arbeit an den Agenten. Behalte die Entscheidungen.",
-    "subtitle": "Unsere ersten Agenturen begleiten wir persönlich. Hinterlass deine Daten, und wir schicken eine Einladung.",
-    "email": "Geschäftliche E-Mail",
-    "emailPlaceholder": "du@agentur.de",
-    "brand": "Agentur",
-    "brandPlaceholder": "z. B. Wave Studio",
+    "title": "Gib die Arbeit an den Agenten ab",
+    "subtitle": "Unsere ersten Unternehmen begleiten wir persönlich. Hinterlasst eure Kontaktdaten, und wir melden uns mit einer Einladung.",
+    "email": "E-Mail",
+    "emailPlaceholder": "du@firma.de",
+    "brand": "Unternehmen",
+    "brandPlaceholder": "z. B. Lumi Skin",
     "role": "Wer bist du?",
     "roles": {
-      "brand": "D2C-Marke",
+      "brand": "Marke oder Shop",
       "agency": "Agentur",
       "other": "Andere"
     },
     "submit": "Zugang anfragen",
     "submitting": "Wird gespeichert…",
-    "success": "Danke! Wir melden uns mit einer Einladung für deine Agentur.",
+    "success": "Danke! Wir melden uns mit einer Einladung.",
     "errorEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuch es gleich noch einmal.",
     "consent": "Wir nutzen deine E-Mail nur, um dich zu Nabloki zu kontaktieren. Abmelden mit einem Klick.",
@@ -276,7 +260,7 @@
     "signupAgency": "Konto für eine Agentur"
   },
   "footer": {
-    "tagline": "Der KI-Agent für Influencer-Marketing für Agenturen.",
+    "tagline": "Der KI-Agent für Influencer-Marketing für Marken, Shops und Agenturen.",
     "rights": "Alle Rechte vorbehalten.",
     "privacy": "Datenschutz",
     "contact": "Kontakt",

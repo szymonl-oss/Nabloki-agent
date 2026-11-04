@@ -19,22 +19,26 @@ function LangLinks({ pathname }: { pathname: string }) {
   const router = useRouter();
   // A small menu instead of a row of buttons, so more languages fit on a phone later.
   return (
-    <label className="relative inline-flex items-center rounded-full border border-line font-mono text-xs">
+    // Closed it shows just "PL ▾"; the list shows the full names.
+    <label className="relative inline-flex h-8 items-center rounded-full border border-line text-sm text-muted transition-colors hover:border-line-strong hover:text-fg">
       <span className="sr-only">{t("language")}</span>
+      <span aria-hidden className="pointer-events-none pl-3 pr-1 font-medium">
+        {current.toUpperCase()}
+      </span>
+      <svg aria-hidden viewBox="0 0 12 12" width={10} height={10} className="pointer-events-none mr-2.5 text-subtle" fill="none" stroke="currentColor" strokeWidth={1.6}>
+        <path d="M3 4.5 6 7.5 9 4.5" />
+      </svg>
       <select
         value={current}
         onChange={(e) => router.replace(pathname, { locale: e.target.value })}
-        className="appearance-none rounded-full bg-transparent py-1 pr-6 pl-2.5 uppercase text-fg outline-none focus-visible:ring-2 focus-visible:ring-violet"
+        className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent text-transparent outline-none focus-visible:ring-2 focus-visible:ring-violet"
       >
         {routing.locales.map((locale) => (
-          <option key={locale} value={locale} className="bg-bg normal-case text-fg">
-            {locale.toUpperCase()} · {NAMES[locale] ?? locale}
+          <option key={locale} value={locale} className="bg-bg text-fg">
+            {NAMES[locale] ?? locale}
           </option>
         ))}
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-2 text-subtle">
-        ▾
-      </span>
     </label>
   );
 }

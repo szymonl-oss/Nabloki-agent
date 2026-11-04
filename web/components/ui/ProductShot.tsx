@@ -1,8 +1,15 @@
 import Image from "next/image";
 
 /**
+ * Bump when the screenshots are retaken: a new folder means a new address, so no cache
+ * (the browser's or the image optimizer's) keeps showing the old pictures.
+ */
+export const SCREENS_VERSION = 2;
+export const screenSrc = (locale: string, name: string) => `/screens/${SCREENS_VERSION}/${locale}/${name}.webp`;
+
+/**
  * A real screenshot of the app in a light browser frame. The pictures are made from demo
- * data by scripts/seed-screens.ts and live in public/screens/<locale>/.
+ * data by scripts/seed-screens.ts and live in public/screens/<version>/<locale>/.
  */
 export function ProductShot({
   src,
