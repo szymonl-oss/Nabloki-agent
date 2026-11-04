@@ -448,7 +448,18 @@
       "retry": "Resume where it stopped"
     },
     "notFound": "We couldn't find this campaign.",
-    "newRun": "New brand"
+    "newRun": "New brand",
+    "push": {
+      "title": "Decisions on your phone",
+      "hint": "A notification with “Approve” and “Don’t send” buttons, without opening the app.",
+      "onHint": "On for this device. Important things arrive as notifications.",
+      "ios": "On iPhone: tap Share → “Add to Home Screen”, open Nabloki from the icon and turn it on here.",
+      "denied": "Notifications are blocked for this site in the browser settings.",
+      "unsupported": "This browser doesn’t support notifications.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "later": "Later"
+    }
   },
   "outreach": {
     "title": "Conversations with creators",

@@ -77,7 +77,8 @@ const plain = (text: string) => ({ type: "plain_text", text: text.slice(0, 75), 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Decisions that can be taken from Slack: what they do is short enough to read there. */
-const SLACK_KINDS: Decision["kind"][] = ["message", "agreement", "content"];
+/** Decisions simple enough to take outside the app (Slack, phone notifications). */
+export const SLACK_KINDS: Decision["kind"][] = ["message", "agreement", "content"];
 
 /** A decision as Slack blocks: the text, the agent's recommendation and what each button does. */
 function decisionBlocks(run: Pick<Run, "id" | "locale">, d: Decision, open: Block): Block[] {

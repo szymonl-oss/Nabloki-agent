@@ -6,6 +6,7 @@ import { freshClientFeedback, type Run } from "./agent/schemas";
 import { siteUrl } from "./site";
 import { slackBlocks } from "./integrations/slack";
 import { decisionsFor, type Decision } from "./decisions";
+import { pushDecisions } from "./push";
 
 export type Attention = {
   key: string;
@@ -114,8 +115,12 @@ export async function targetsFor(workspaceId: string | undefined): Promise<Targe
 /** Sends one digest of new items to the agency's Slack/email (or the installation's). Returns true if anything was sent. */
 export async function notify(run: Run, items: Attention[], path = "/app/inbox") {
   if (!items.length) return false;
+  // Phones first: each decision with its own buttons (independent of Slack and email).
+  const decided = new Map(decisionsFor(run, { locale: run.locale }).map((d) => [d.key, d]));
+  const forPhone = items.map((i) => i.decision ?? decided.get(i.key)).filter((d): d is Decision => Boolean(d));
+  const pushed = await pushDecisions(run.workspaceId, run.locale, forPhone).catch(() => 0);
   const targets = await targetsFor(run.workspaceId);
-  if (!targets.slack && !(targets.email && mailerConfigured())) return false;
+  if (!targets.slack && !(targets.email && mailerConfigured())) return pushed > 0;
   const pl = run.locale === "pl";
   const link = `${siteUrl}/${run.locale}${path}`;
   const title = pl
@@ -135,6 +140,7 @@ export const asAttention = (d: Decision, prefix = ""): Attention => ({ key: d.ke
 
 /** The morning review: every decision not announced yet, across the account's campaigns, in one message. */
 export async function notifyDigest(workspaceId: string, locale: "pl" | "en", title: string, lines: string[], items: Attention[]) {
+  await pushDecisions(workspaceId, locale, items.map((i) => i.decision).filter((d): d is Decision => Boolean(d))).catch(() => 0);
   const targets = await targetsFor(workspaceId);
   if (!targets.slack && !(targets.email && mailerConfigured())) return false;
   const blocks = targets.slackApp && items[0]?.decision ? slackBlocks({ id: items[0].decision.runId, locale }, title, items, (p) => `${siteUrl}/${locale}${p}`) : undefined;

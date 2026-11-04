@@ -39,6 +39,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       type: "website",
     },
     twitter: { card: "summary_large_image" },
+    // Added to the phone's home screen it opens like an app (iPhone needs this for notifications).
+    appleWebApp: { capable: true, title: "Nabloki", statusBarStyle: "black-translucent" },
+    icons: { apple: "/icon-192.png" },
   };
 }
 

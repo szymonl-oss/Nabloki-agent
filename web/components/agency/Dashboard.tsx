@@ -12,6 +12,7 @@ import { CheckIcon, PlusIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 import { DemoGuide } from "./DemoGuide";
 import { GettingStarted } from "./GettingStarted";
+import { PhonePush } from "@/components/app/PhonePush";
 import { NewClientForm } from "./NewClientForm";
 
 const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -126,6 +127,8 @@ export function Dashboard() {
           )}
         </section>
       ) : null}
+
+      {!empty && day && day.waiting.count > 0 ? <PhonePush variant="card" /> : null}
 
       {!empty && day ? <WorkCard work={day.work} canEdit={role === "owner"} onChange={(n) => setBudget(n)} /> : null}
 

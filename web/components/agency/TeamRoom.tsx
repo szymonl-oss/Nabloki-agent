@@ -1,5 +1,6 @@
 "use client";
 
+import { PhonePush } from "@/components/app/PhonePush";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
@@ -396,6 +397,9 @@ export function TeamRoom() {
       <ApprovalsSection key={JSON.stringify(workspace?.approvals ?? null)} members={members} />
       <ConversionsSection />
       <HabitsSection />
+      <section className="card p-5 sm:p-6">
+        <PhonePush variant="row" />
+      </section>
 
       {role === "owner" ? <DangerZone /> : null}
 

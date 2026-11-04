@@ -448,7 +448,18 @@
       "retry": "Wznów od miejsca przerwania"
     },
     "notFound": "Nie znaleziono tej kampanii.",
-    "newRun": "Nowa marka"
+    "newRun": "Nowa marka",
+    "push": {
+      "title": "Decyzje na telefonie",
+      "hint": "Powiadomienie z przyciskami „Zatwierdź” i „Nie wysyłaj”, bez otwierania aplikacji.",
+      "onHint": "Włączone na tym urządzeniu. Ważne sprawy przyjdą jako powiadomienia.",
+      "ios": "Na iPhonie: kliknij Udostępnij → „Do ekranu początkowego”, otwórz Nabloki z ikony i włącz tutaj.",
+      "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki dla tej strony.",
+      "unsupported": "Ta przeglądarka nie obsługuje powiadomień.",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "later": "Później"
+    }
   },
   "outreach": {
     "title": "Rozmowy z twórcami",
