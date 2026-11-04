@@ -18,6 +18,8 @@ const schema = z.object({
   url: z.string().trim().min(3).max(500).transform(normalizeInputUrl).refine(isPublicUrl, "invalid_url").optional(),
   brief: z.string().trim().max(4000).default(""),
   locale: contentLocale(),
+  /** The interface language as sent (e.g. "de"): the plan is written in it. */
+  ui: z.enum(["pl", "en", "de", "es", "fr", "it", "pt", "nl"]).optional(),
   /** The brief came from the chat prompt: start the conversation with it. */
   fromPrompt: z.boolean().default(false),
 });
@@ -34,7 +36,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || (!parsed.data.clientId && !parsed.data.url)) return Response.json({ error: "invalid_url" }, { status: 400 });
-  const { clientId, url, brief, locale, fromPrompt } = parsed.data;
+  const { clientId, url, brief, locale, fromPrompt, ui } = parsed.data;
 
   const access = clientId ? await requireClient(request, clientId) : await requireWorkspace(request);
   if (access instanceof Response) return access;
@@ -57,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   const fullBrief = [client.brief, brief].filter(Boolean).join("\n\n");
-  const run = await createNewRun({ url: own ? client.url : (url ?? client.url), brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id });
+  const run = await createNewRun({ url: own ? client.url : (url ?? client.url), brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id, writeIn: ui });
   if (fromPrompt && brief) {
     const ack =
       locale === "pl"

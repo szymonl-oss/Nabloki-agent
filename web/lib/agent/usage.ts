@@ -56,10 +56,13 @@ export type MonthUsage = {
   byModel: Record<string, number>;
 };
 
-const scope = new AsyncLocalStorage<{ workspaceId: string | null }>();
+const scope = new AsyncLocalStorage<{ workspaceId: string | null; language?: string | null }>();
 
 /** Everything the AI does inside `fn` is counted for this company. */
-export const withUsageScope = <T>(workspaceId: string | null | undefined, fn: () => Promise<T>) => scope.run({ workspaceId: workspaceId ?? null }, fn);
+export const withUsageScope = <T>(workspaceId: string | null | undefined, fn: () => Promise<T>, language?: string | null) => scope.run({ workspaceId: workspaceId ?? null, language: language ?? null }, fn);
+
+/** The person's interface language for what the AI writes in this piece of work (e.g. "de"), if set. */
+export const writingLanguage = () => scope.getStore()?.language ?? null;
 
 export const monthKey = (d = new Date()) => d.toISOString().slice(0, 7);
 const key = (workspaceId: string | null, month: string) => `${workspaceId ?? "none"}:${month}`;

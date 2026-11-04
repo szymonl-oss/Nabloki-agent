@@ -37,6 +37,7 @@ export async function createNewRun(input: {
   ownerId?: string;
   workspaceId?: string;
   clientId?: string;
+  writeIn?: string;
 }) {
   const now = new Date().toISOString();
   const run: Run = {
@@ -45,6 +46,7 @@ export async function createNewRun(input: {
     workspaceId: input.workspaceId,
     clientId: input.clientId,
     locale: input.locale,
+    ...(input.writeIn && input.writeIn !== input.locale ? { writeIn: input.writeIn } : {}),
     demo: isDemoMode(),
     createdAt: now,
     updatedAt: now,
@@ -96,7 +98,7 @@ function toCreator(v: VerifiedCreator, campaignId: string, round: number): Creat
 export async function fillGaps(runId: string) {
   // The AI's cost of this work is counted for the run's company.
   const owner = await getRun(runId);
-  return withUsageScope(owner?.workspaceId, () => fillGapsCounted(runId));
+  return withUsageScope(owner?.workspaceId, () => fillGapsCounted(runId), owner?.writeIn);
 }
 
 async function fillGapsCounted(runId: string) {
@@ -268,7 +270,7 @@ export class RoundError extends Error {}
 export async function prepareRound(runId: string, req: RoundRequest): Promise<() => Promise<void>> {
   const work = await prepareRoundCounted(runId, req);
   const owner = await getRun(runId);
-  return () => withUsageScope(owner?.workspaceId, work);
+  return () => withUsageScope(owner?.workspaceId, work, owner?.writeIn);
 }
 
 async function prepareRoundCounted(runId: string, req: RoundRequest): Promise<() => Promise<void>> {

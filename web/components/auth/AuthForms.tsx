@@ -116,8 +116,8 @@ export function RegisterForm() {
     setBusy(true);
     setError(null);
     const body = self
-      ? { name: f.name, email: f.email, password: f.password, invite: null, kind, company: f.company || null, url: kind === "brand" ? f.url || null : null, locale }
-      : { name: f.name, email: f.email, password: f.password, invite: f.invite || null, locale };
+      ? { name: f.name, email: f.email, password: f.password, invite: null, kind, company: f.company || null, url: kind === "brand" ? f.url || null : null, locale, ui: locale }
+      : { name: f.name, email: f.email, password: f.password, invite: f.invite || null, locale, ui: locale };
     const r = await post("/api/auth/register", body);
     if (r.ok) {
       router.push(`/${locale}/app`);

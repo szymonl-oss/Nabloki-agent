@@ -183,6 +183,8 @@ export type Run = {
   workspaceId?: string;
   clientId?: string;
   locale: "pl" | "en";
+  /** The person's interface language (e.g. "de"): the AI writes the plan in it. */
+  writeIn?: string;
   demo: boolean;
   createdAt: string;
   updatedAt: string;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contentLocale } from "@/lib/locale";
+import { contentLocale, uiLocaleOf } from "@/lib/locale";
 import { AuthError, createSession, register, sendVerification, sessionCookie, toPublic, tooManyAttempts } from "@/lib/auth";
 import { clientIp, isPublicUrl, normalizeInputUrl, rateLimit } from "@/lib/guard";
 import { reportError } from "@/lib/monitoring";
@@ -20,6 +20,8 @@ const schema = z.object({
     .transform((v) => (v ? normalizeInputUrl(v) : null))
     .refine((v) => v === null || isPublicUrl(v), "invalid_url"),
   locale: contentLocale(),
+  /** The interface language as chosen (e.g. "de"): the confirmation email comes in it. */
+  ui: z.string().max(8).optional(),
 });
 
 export async function POST(request: Request) {
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
   try {
     const user = await register(parsed.data);
     const needsVerification = user.emailVerifiedAt === null;
-    if (needsVerification) await sendVerification(user, parsed.data.locale).catch((err) => reportError(err, { where: "verification email" }));
+    if (needsVerification) await sendVerification(user, parsed.data.ui ? uiLocaleOf(parsed.data.ui) : parsed.data.locale).catch((err) => reportError(err, { where: "verification email" }));
     const raw = await createSession(user);
     return Response.json({ user: toPublic(user), needsVerification }, { status: 201, headers: { "Set-Cookie": sessionCookie(raw) } });
   } catch (err) {

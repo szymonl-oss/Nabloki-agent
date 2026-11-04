@@ -23,6 +23,15 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
 - **STRIPE_SECRET_KEY** i **STRIPE_WEBHOOK_SECRET**: płatności za plany. Na pilotaż niepotrzebne.
 - **NABLOKI_MODEL_LIGHT**: tańszy model do prostych zadań. Domyślnie `claude-haiku-5-5`; można ustawić `claude-sonnet-5-5` albo główny model, jeśli jakość prostych zadań będzie za słaba.
 
+## Języki
+Strona główna, panel twórcy i strona dla klienta są już w 8 językach. Resztę aplikacji przetłumaczy AI jednym poleceniem, gdy klucz AI będzie ustawiony:
+
+```bash
+npm run translate
+```
+
+Polecenie tłumaczy tylko to, czego brakuje albo co zmieniło się po angielsku, i pilnuje miejsc na liczby i imiona. Tekst, który nie przejdzie kontroli, zostaje po angielsku i jest wypisany na liście. Koszt: kilka dolarów za wszystkie języki. Agent pisze plany kampanii w języku, w którym ktoś używa aplikacji, a mail z potwierdzeniem konta przychodzi w tym języku.
+
 ## Przebieg pilotażu
 1. Wybierz 2–3 różne firmy: sklep internetowy, restaurację albo salon, agencję.
 2. Każdej ustaw w panelu limit kosztów AI, np. 50 USD na miesiąc.

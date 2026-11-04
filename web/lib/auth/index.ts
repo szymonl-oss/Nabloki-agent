@@ -273,18 +273,23 @@ export async function verifyEmail(raw: string) {
 }
 
 /** Sends the confirmation link (open sign-up). */
-export async function sendVerification(user: Pick<User, "email" | "name">, locale: "pl" | "en") {
+/** The confirmation email, in the person's interface language (the first thing they get from us). */
+const VERIFY_TEXT: Record<string, { subject: string; body: (name: string, hours: number, link: string) => string }> = {
+  pl: { subject: "Potwierdź adres e-mail w Nabloki", body: (n, h, l) => `Cześć ${n}!\n\nPotwierdź adres, żeby agent mógł zacząć pracę (link działa ${h} godziny):\n\n${l}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.` },
+  en: { subject: "Confirm your email for Nabloki", body: (n, h, l) => `Hi ${n}!\n\nConfirm your address so the agent can start working (the link works for ${h} hours):\n\n${l}\n\nIf you didn't sign up, ignore this email.` },
+  de: { subject: "Bestätige deine E-Mail-Adresse für Nabloki", body: (n, h, l) => `Hallo ${n}!\n\nBestätige deine Adresse, damit der Agent loslegen kann (der Link gilt ${h} Stunden):\n\n${l}\n\nWenn du dich nicht angemeldet hast, ignoriere diese E-Mail einfach.` },
+  es: { subject: "Confirma tu correo para Nabloki", body: (n, h, l) => `¡Hola, ${n}!\n\nConfirma tu dirección para que el agente pueda empezar a trabajar (el enlace es válido durante ${h} horas):\n\n${l}\n\nSi no te has registrado, ignora este correo.` },
+  fr: { subject: "Confirmez votre adresse e-mail pour Nabloki", body: (n, h, l) => `Bonjour ${n},\n\nConfirmez votre adresse pour que l’agent puisse commencer à travailler (le lien est valable ${h} heures) :\n\n${l}\n\nSi vous ne vous êtes pas inscrit, ignorez cet e-mail.` },
+  it: { subject: "Conferma la tua email per Nabloki", body: (n, h, l) => `Ciao ${n}!\n\nConferma il tuo indirizzo così l’agente può iniziare a lavorare (il link vale ${h} ore):\n\n${l}\n\nSe non ti sei registrato tu, ignora questa email.` },
+  pt: { subject: "Confirme o seu e-mail na Nabloki", body: (n, h, l) => `Olá, ${n}!\n\nConfirme o seu endereço para que o agente possa começar a trabalhar (a ligação é válida durante ${h} horas):\n\n${l}\n\nSe não foi você que criou a conta, ignore este e-mail.` },
+  nl: { subject: "Bevestig je e-mailadres voor Nabloki", body: (n, h, l) => `Hoi ${n}!\n\nBevestig je adres zodat de agent aan de slag kan (de link is ${h} uur geldig):\n\n${l}\n\nHeb je je niet aangemeld? Negeer dan deze e-mail.` },
+};
+
+export async function sendVerification(user: Pick<User, "email" | "name">, locale: string) {
   const { sendMail } = await import("../outreach/mailer");
-  const link = verificationLink(await createVerification(user), locale);
-  const pl = locale === "pl";
-  await sendMail({
-    to: user.email,
-    fromName: "Nabloki",
-    subject: pl ? "Potwierdź adres e-mail w Nabloki" : "Confirm your email for Nabloki",
-    text: pl
-      ? `Cześć ${user.name}!\n\nPotwierdź adres, żeby agent mógł zacząć pracę (link działa ${VERIFY_HOURS} godziny):\n\n${link}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.`
-      : `Hi ${user.name}!\n\nConfirm your address so the agent can start working (the link works for ${VERIFY_HOURS} hours):\n\n${link}\n\nIf you didn't sign up, ignore this email.`,
-  });
+  const text = VERIFY_TEXT[locale] ?? VERIFY_TEXT.en;
+  const link = verificationLink(await createVerification(user), VERIFY_TEXT[locale] ? locale : "en");
+  await sendMail({ to: user.email, fromName: "Nabloki", subject: text.subject, text: text.body(user.name, VERIFY_HOURS, link) });
 }
 
 // ---- Brute-force protection (per IP + email, in memory) ----

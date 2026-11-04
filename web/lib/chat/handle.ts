@@ -21,7 +21,7 @@ export function chatMessage(role: ChatMessage["role"], text: string, cards?: Cha
 /** Answers the latest message, then starts any work the tools queued (new rounds…). */
 export async function handleChat(runId: string, origin?: string) {
   const owner = await getRun(runId);
-  return withUsageScope(owner?.workspaceId, () => handleChatCounted(runId, origin));
+  return withUsageScope(owner?.workspaceId, () => handleChatCounted(runId, origin), owner?.writeIn);
 }
 
 async function handleChatCounted(runId: string, origin?: string) {

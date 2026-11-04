@@ -149,7 +149,7 @@ function VerifyBanner() {
   const locale = useLocale();
   const [state, setState] = useState<"idle" | "sent" | "error">("idle");
   async function resend() {
-    const res = await fetch("/api/auth/verify/resend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) }).catch(() => null);
+    const res = await fetch("/api/auth/verify/resend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale, ui: locale }) }).catch(() => null);
     setState(res?.ok ? "sent" : "error");
   }
   return (

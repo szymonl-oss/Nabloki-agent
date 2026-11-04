@@ -28,7 +28,7 @@ export function PromptBox({ clientId, clientName, onStarted }: { clientId: strin
     const res = await fetch("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientId, brief: prompt, locale, fromPrompt: true }),
+      body: JSON.stringify({ clientId, brief: prompt, locale, ui: locale, fromPrompt: true }),
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
     if (res.ok && data.id) {

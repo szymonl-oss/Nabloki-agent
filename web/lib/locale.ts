@@ -10,3 +10,8 @@ export const contentLocale = (fallback: "pl" | "en" = "pl") =>
     .max(8)
     .optional()
     .transform((v): "pl" | "en" => (v === undefined ? fallback : v.toLowerCase().startsWith("pl") ? "pl" : "en"));
+
+export const UI_LOCALES = ["pl", "en", "de", "es", "fr", "it", "pt", "nl"] as const;
+export type UiLocale = (typeof UI_LOCALES)[number];
+/** The interface language exactly as chosen (one of ours), for links and first emails. */
+export const uiLocaleOf = (v: string | null | undefined): UiLocale => (UI_LOCALES as readonly string[]).find((l) => v?.toLowerCase().startsWith(l)) as UiLocale | undefined ?? "en";
