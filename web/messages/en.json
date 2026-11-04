@@ -1057,7 +1057,9 @@
       "errors": {
         "invalid_credentials": "Wrong email or password.",
         "too_many_attempts": "Too many attempts. Try again in a few minutes.",
-        "generic": "Couldn't sign in. Please try again."
+        "generic": "Couldn't sign in. Please try again.",
+        "database_missing": "The app has no database, so it can’t save accounts. In Vercel: Storage → Neon → connect it to the project, then Redeploy.",
+        "admin_not_registered": "This account doesn’t exist yet. Create the first admin account on the sign-up page (link below), then sign in."
       }
     },
     "register": {
@@ -1081,7 +1083,9 @@
         "too_many_attempts": "Too many attempts. Try again later.",
         "generic": "Couldn't create the account.",
         "invalid_url": "Check the website address.",
-        "url_required": "Enter your website or shop address."
+        "url_required": "Enter your website or shop address.",
+        "database_missing": "The app has no database, so it can’t save the account. In Vercel: Storage → Neon → connect it to the project, then Redeploy.",
+        "admin_email_missing": "Sign-up is by invitation only and no admin address is set. Set ADMIN_EMAIL in the server settings and Redeploy, then sign up with that address."
       },
       "kind": "Who are you?",
       "kinds": {

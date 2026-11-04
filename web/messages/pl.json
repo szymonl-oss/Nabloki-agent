@@ -1057,7 +1057,9 @@
       "errors": {
         "invalid_credentials": "Nieprawidłowy e-mail lub hasło.",
         "too_many_attempts": "Za dużo prób. Spróbuj ponownie za kilkanaście minut.",
-        "generic": "Nie udało się zalogować. Spróbuj ponownie."
+        "generic": "Nie udało się zalogować. Spróbuj ponownie.",
+        "database_missing": "Aplikacja nie ma bazy danych, więc nie zapisuje kont. W Vercelu: Storage → Neon → podłącz do projektu, potem Redeploy.",
+        "admin_not_registered": "Tego konta jeszcze nie ma. Pierwsze konto administratora załóż na stronie rejestracji (link niżej), potem się zaloguj."
       }
     },
     "register": {
@@ -1081,7 +1083,9 @@
         "too_many_attempts": "Za dużo prób. Spróbuj ponownie później.",
         "generic": "Nie udało się założyć konta.",
         "invalid_url": "Sprawdź adres strony.",
-        "url_required": "Podaj adres strony lub sklepu."
+        "url_required": "Podaj adres strony lub sklepu.",
+        "database_missing": "Aplikacja nie ma bazy danych, więc nie zapisze konta. W Vercelu: Storage → Neon → podłącz do projektu, potem Redeploy.",
+        "admin_email_missing": "Rejestracja jest tylko z zaproszenia, a adres administratora nie jest ustawiony. Ustaw ADMIN_EMAIL w ustawieniach serwera i zrób Redeploy, potem załóż konto na ten adres."
       },
       "kind": "Kim jesteś?",
       "kinds": {

@@ -49,7 +49,7 @@ export function LoginForm() {
       return;
     }
     setBusy(false);
-    setError(["invalid_credentials", "too_many_attempts"].includes(r.error ?? "") ? r.error : "generic");
+    setError(["invalid_credentials", "too_many_attempts", "database_missing", "admin_not_registered"].includes(r.error ?? "") ? r.error : "generic");
   }
 
   return (
@@ -91,7 +91,7 @@ export function RegisterForm() {
   const [open, setOpen] = useState<boolean | null>(null);
   const [kind, setKind] = useState<"brand" | "agency">(params.get("kind") === "agency" ? "agency" : "brand");
   const [hasInvite, setHasInvite] = useState(Boolean(params.get("invite")));
-  const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "invalid_url", "url_required", "too_many_attempts"];
+  const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "invalid_url", "url_required", "too_many_attempts", "database_missing", "admin_email_missing"];
 
   useEffect(() => {
     let alive = true;

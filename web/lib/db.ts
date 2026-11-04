@@ -19,6 +19,12 @@ export function ensureTable(key: string, create: (sql: postgres.Sql) => Promise<
 
 const ready: Record<string, Promise<unknown>> = {};
 
+/**
+ * On Vercel the files a server writes don't last, so without a database nothing is saved:
+ * sign-up and sign-in say so plainly instead of failing in confusing ways.
+ */
+export const storageProblem = () => (process.env.VERCEL && !process.env.DATABASE_URL?.trim() ? ("database_missing" as const) : null);
+
 export const dataDir = () => process.env.NABLOKI_DATA_DIR || `${process.cwd()}/.data`;
 
 /**

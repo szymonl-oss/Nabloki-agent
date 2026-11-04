@@ -1,3 +1,4 @@
+import { storageProblem } from "@/lib/db";
 import { z } from "zod";
 import { contentLocale, uiLocaleOf } from "@/lib/locale";
 import { AuthError, createSession, register, sendVerification, sessionCookie, toPublic, tooManyAttempts } from "@/lib/auth";
@@ -25,6 +26,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  const problem = storageProblem();
+  if (problem) return Response.json({ error: problem }, { status: 503 });
   const ip = clientIp(request);
   if (tooManyAttempts(`register:${ip}`, 10)) return Response.json({ error: "too_many_attempts" }, { status: 429 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -38,7 +41,11 @@ export async function POST(request: Request) {
     const raw = await createSession(user);
     return Response.json({ user: toPublic(user), needsVerification }, { status: 201, headers: { "Set-Cookie": sessionCookie(raw) } });
   } catch (err) {
-    if (err instanceof AuthError) return Response.json({ error: err.message }, { status: 400 });
+    if (err instanceof AuthError) {
+      // No invitation and no ADMIN_EMAIL set: nobody can make the first account yet.
+      const setup = err.message === "invite_invalid" && !parsed.data.invite && !process.env.ADMIN_EMAIL?.trim();
+      return Response.json({ error: setup ? "admin_email_missing" : err.message }, { status: 400 });
+    }
     throw err;
   }
 }
