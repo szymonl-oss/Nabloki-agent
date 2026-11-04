@@ -20,6 +20,7 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
 - **DEEPGRAM_API_KEY**: agent słyszy, co twórca mówi w filmie. Bez tego sprawdza tylko obraz i opis.
 - **ERROR_WEBHOOK_URL**: wiadomość (np. na Slacku), gdy coś przestanie działać.
 - **NABLOKI_AI_BUDGET_USD**: domyślny miesięczny limit kosztów AI na firmę. W panelu można go zmienić dla każdej firmy osobno.
+- **BACKUP_S3_ENDPOINT**, **BACKUP_S3_BUCKET**, **BACKUP_S3_ACCESS_KEY**, **BACKUP_S3_SECRET_KEY**: codzienna zaszyfrowana kopia danych na Twoim dysku w chmurze (np. Cloudflare R2). Szczegóły w `bezpieczenstwo.md`.
 - **STRIPE_SECRET_KEY** i **STRIPE_WEBHOOK_SECRET**: płatności za plany. Na pilotaż niepotrzebne.
 - **NABLOKI_MODEL_LIGHT**: tańszy model do prostych zadań. Domyślnie `claude-haiku-5-5`; można ustawić `claude-sonnet-5-5` albo główny model, jeśli jakość prostych zadań będzie za słaba.
 
