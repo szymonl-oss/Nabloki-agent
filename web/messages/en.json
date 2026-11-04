@@ -1291,7 +1291,7 @@
     "dashboard": {
       "eyebrow": "Agency dashboard",
       "title": "Today",
-      "subtitle": "What waits for you, what the agent did and where the campaigns are.",
+      "subtitle": "What the campaigns brought, what waits for you and what the agent did.",
       "decisions": "To decide",
       "noDecisions": "Nothing is waiting. The agent is handling the rest.",
       "needsYou": "{count, plural, one {# item} other {# items}}",
@@ -1332,7 +1332,17 @@
         "open": "Transfer list"
       },
       "aiWarn": "{pct}% of the monthly AI cost limit is used. Past it, new research waits; conversations already under way continue.",
-      "aiOver": "The monthly AI cost limit is used up ({pct}%). New campaigns and creators wait until next month or a new limit; conversations already under way continue."
+      "aiOver": "The monthly AI cost limit is used up ({pct}%). New campaigns and creators wait until next month or a new limit; conversations already under way continue.",
+      "effect": {
+        "title": "What the campaigns brought",
+        "revenue": "Sales",
+        "orders": "Orders",
+        "signups": "Sign-ups and bookings",
+        "views": "Views",
+        "spent": "Spent on creators",
+        "published": "Published",
+        "soon": "The first results show here once creators publish. The agent collects the numbers itself."
+      }
     },
     "newClient": {
       "title": "New client",
@@ -1700,6 +1710,10 @@
           "title": "Connect a mailbox",
           "hint": "The agent writes to creators from the client's address"
         }
+      },
+      "brandHints": {
+        "mailbox": "The agent writes to creators from your address. Without it: from the shared Nabloki domain",
+        "team": "Colleagues see the same campaigns and decisions"
       }
     },
     "integrations": {

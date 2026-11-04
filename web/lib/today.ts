@@ -4,6 +4,8 @@ import type { Run } from "./agent/schemas";
 import { capacity } from "./capacity";
 import { decisionsFor, estimateMinutes, payment } from "./decisions";
 import type { Workspace } from "./workspace";
+import { convert } from "./markets";
+import { buildReport } from "./results/policy";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -71,6 +73,56 @@ export function campaignProgress(run: Run, locale: "pl" | "en") {
   return { step: 2, sentence: pl ? `Rozmowy: ${inTalks} twórców w rozmowach, ${agreed} dogadanych.` : `Conversations: ${inTalks} creators in talks, ${agreed} agreed.` };
 }
 
+const forms = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+
+/** What a campaign brought, by what it is measured on, in one sentence; null before anything is known. */
+export function campaignEffect(run: Run, locale: "pl" | "en") {
+  if (!run.outreach) return null;
+  const r = buildReport(run);
+  const x = r.totals;
+  if (!x.published && !x.clicks && !x.conversions) return null;
+  const pl = locale === "pl";
+  const money = (n: number) => new Intl.NumberFormat(pl ? "pl-PL" : "en-GB", { style: "currency", currency: r.currency, maximumFractionDigits: 0 }).format(n);
+  const count = (n: number) => new Intl.NumberFormat(pl ? "pl-PL" : "en-GB", { notation: n >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
+  const spent = x.cost ? (pl ? ` za ${money(x.cost)}` : ` for ${money(x.cost)}`) : "";
+  const best = r.creators[0]?.creatorName;
+  const bestPart = best && r.creators.length > 1 ? (pl ? ` Najlepiej: ${best}.` : ` Best: ${best}.`) : "";
+  let main: string;
+  if (r.goal === "signups") {
+    const per = x.costPerConversion ? (pl ? ` (${money(x.costPerConversion)} za każdy)` : ` (${money(x.costPerConversion)} each)`) : "";
+    main = pl
+      ? `${x.conversions} ${forms(x.conversions, "zapis", "zapisy", "zapisów")} z linków twórców${spent}${per}, ${count(x.clicks)} ${forms(x.clicks, "kliknięcie", "kliknięcia", "kliknięć")}.`
+      : `${x.conversions} sign-up${x.conversions === 1 ? "" : "s"} from creator links${spent}${per}, ${count(x.clicks)} click${x.clicks === 1 ? "" : "s"}.`;
+  } else if (r.goal === "reach" || (!x.orders && !x.revenue)) {
+    const per = x.cpm ? (pl ? ` (${money(x.cpm)} za 1000 osób)` : ` (${money(x.cpm)} per 1,000 people)`) : "";
+    main = pl ? `${count(x.views)} wyświetleń${spent}${per}.` : `${count(x.views)} views${spent}${per}.`;
+  } else {
+    const roas = x.roas ? (pl ? `, zwrot ×${x.roas.toFixed(1).replace(".", ",")}` : `, return ×${x.roas.toFixed(1)}`) : "";
+    main = pl
+      ? `${x.orders} ${forms(x.orders, "zamówienie", "zamówienia", "zamówień")}, ${money(x.revenue)} sprzedaży${spent}${roas}.`
+      : `${x.orders} order${x.orders === 1 ? "" : "s"}, ${money(x.revenue)} in sales${spent}${roas}.`;
+  }
+  return main + bestPart;
+}
+
+/** All campaigns together, in the first campaign currency: what was spent and what came of it. */
+export function effectTotals(runs: Run[]) {
+  const reports = runs.filter((r) => r.outreach).map(buildReport).filter((r) => r.totals.published || r.totals.clicks || r.totals.conversions);
+  if (!reports.length) return null;
+  const currency = reports[0].currency;
+  const into = (n: number, from: string) => (from === currency ? n : (convert(n, from, currency) ?? 0));
+  const t = { currency, spent: 0, revenue: 0, orders: 0, signups: 0, views: 0, published: 0 };
+  for (const r of reports) {
+    t.spent += into(r.totals.cost, r.currency);
+    t.revenue += into(r.totals.revenue, r.currency);
+    t.orders += r.totals.orders;
+    t.signups += r.totals.conversions;
+    t.views += r.totals.views;
+    t.published += r.totals.published;
+  }
+  return t;
+}
+
 /**
  * The guided demo: five steps that show the whole product in a few minutes. Each step is
  * done when the campaign data says so, and links to where it happens.
@@ -105,12 +157,15 @@ export function today(runs: Run[], clientNames: Map<string, string>, locale: "pl
     work: capacity(runs, opts.workspace ?? null, now),
     toPay: toPay(runs),
     guide: opts.demo || runs.some((r) => r.demo) ? demoGuide(runs, opts.ownPage ?? null) : null,
+    // The effect first: what the campaigns brought, before what they need.
+    effect: effectTotals(runs),
     campaigns: runs.map((r) => ({
       id: r.id,
       name: r.campaigns.find((c) => !c.archived)?.name ?? r.brand?.name ?? r.input.url,
       client: r.clientId ? (clientNames.get(r.clientId) ?? null) : null,
       working: r.outreach ? !r.outreach.paused : false,
       ...campaignProgress(r, locale),
+      effect: campaignEffect(r, locale),
     })),
   };
 }

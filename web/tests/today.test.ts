@@ -8,7 +8,8 @@ import { createSession, register, SESSION_COOKIE } from "@/lib/auth";
 import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
 import { getRun, updateRun } from "@/lib/store";
-import { agentDidLines, campaignProgress, demoGuide } from "@/lib/today";
+import { agentDidLines, campaignEffect, campaignProgress, demoGuide, effectTotals } from "@/lib/today";
+import type { Production } from "@/lib/production/schemas";
 
 beforeEach(async () => {
   process.env.NABLOKI_DATA_DIR = await mkdtemp(path.join(tmpdir(), "nabloki-today-"));
@@ -45,5 +46,34 @@ describe("Today", () => {
     // The guided demo knows where the person is: planned and handed over, next approve the first emails.
     expect(day.guide.next).toBe("approve");
     expect(demoGuide([(await getRun(run.id))!], null).steps.map((s) => s.done)).toEqual([true, true, false, false, false]);
+  });
+
+  it("the effect first: what the campaigns brought and what it cost, in one sentence", async () => {
+    const boss = await register({ email: "boss@agency.pl", password: "correct horse battery", name: "Boss", invite: null });
+    const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl", workspaceId: boss.workspaceId! });
+    await fillGaps(created.id);
+    let run = (await getRun(created.id))!;
+    await startOutreach(run.id, run.creators.slice(0, 2).map((c) => c.id), defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
+    run = (await getRun(run.id))!;
+    expect(campaignEffect(run, "pl")).toBeNull();
+    expect(effectTotals([run])).toBeNull();
+
+    const shop = (orders: number, revenue: number) => ({ at: new Date().toISOString(), source: "shopify" as const, views: null, likes: null, comments: null, orders, revenue, currency: "PLN" });
+    const views = (n: number) => ({ at: new Date().toISOString(), source: "instagram" as const, views: n, likes: null, comments: null, orders: null, revenue: null, currency: null });
+    await updateRun(run.id, (r) => {
+      r.outreach!.deals.forEach((d, i) => {
+        d.status = "agreed";
+        d.agreedRate = { amount: i ? 1000 : 2000, currency: "PLN" } as typeof d.agreedRate;
+        d.production = { stage: "published", results: { publishedAt: new Date().toISOString(), snapshots: [views(i ? 20_000 : 60_000), shop(i ? 10 : 32, i ? 2000 : 6400)], checkpointsDone: [], statsRequestedAt: null, invoice: { status: "not_needed", amount: null, currency: null }, rating: null, nextOfferDrafted: false } } as unknown as Production;
+      });
+    });
+    run = (await getRun(run.id))!;
+    expect(campaignEffect(run, "pl")).toMatch(/^42 zamówienia, 8\s?400\szł sprzedaży za 3\s?000\szł, zwrot ×2,8\. Najlepiej: /);
+    expect(effectTotals([run])).toMatchObject({ currency: "PLN", spent: 3000, revenue: 8400, orders: 42, views: 80_000, published: 2 });
+
+    const cookie = `${SESSION_COOKIE}=${await createSession(boss)}`;
+    const day = await (await todayRoute(new Request("http://localhost/api/today?locale=pl", { headers: { cookie } }))).json();
+    expect(day.effect).toMatchObject({ orders: 42 });
+    expect(day.campaigns[0].effect).toMatch(/^42 zamówienia/);
   });
 });

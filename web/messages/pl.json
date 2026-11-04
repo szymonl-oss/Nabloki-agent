@@ -1291,7 +1291,7 @@
     "dashboard": {
       "eyebrow": "Pulpit agencji",
       "title": "Dziś",
-      "subtitle": "Co czeka na Ciebie, co agent zrobił i gdzie są kampanie.",
+      "subtitle": "Co dały kampanie, co czeka na Ciebie i co zrobił agent.",
       "decisions": "Do decyzji",
       "noDecisions": "Nic nie czeka. Agent zajmuje się resztą.",
       "needsYou": "{count, plural, one {# sprawa} few {# sprawy} other {# spraw}}",
@@ -1332,7 +1332,17 @@
         "open": "Lista przelewów"
       },
       "aiWarn": "Wykorzystano {pct}% miesięcznego limitu kosztów AI. Po przekroczeniu nowe wyszukiwania poczekają, a trwające rozmowy pójdą dalej.",
-      "aiOver": "Miesięczny limit kosztów AI jest wykorzystany ({pct}%). Nowe kampanie i nowi twórcy czekają do przyszłego miesiąca albo do zmiany limitu; trwające rozmowy idą dalej."
+      "aiOver": "Miesięczny limit kosztów AI jest wykorzystany ({pct}%). Nowe kampanie i nowi twórcy czekają do przyszłego miesiąca albo do zmiany limitu; trwające rozmowy idą dalej.",
+      "effect": {
+        "title": "Efekt kampanii",
+        "revenue": "Sprzedaż",
+        "orders": "Zamówienia",
+        "signups": "Zapisy i rezerwacje",
+        "views": "Wyświetlenia",
+        "spent": "Wydane na twórców",
+        "published": "Publikacje",
+        "soon": "Pierwsze wyniki pojawią się tu, gdy twórcy opublikują treści. Agent sam zbierze liczby."
+      }
     },
     "newClient": {
       "title": "Nowy klient",
@@ -1700,6 +1710,10 @@
           "title": "Podłącz skrzynkę",
           "hint": "Agent pisze do twórców z adresu klienta"
         }
+      },
+      "brandHints": {
+        "mailbox": "Agent pisze do twórców z Twojego adresu. Bez tego: ze wspólnej domeny Nabloki",
+        "team": "Współpracownicy widzą te same kampanie i decyzje"
       }
     },
     "integrations": {

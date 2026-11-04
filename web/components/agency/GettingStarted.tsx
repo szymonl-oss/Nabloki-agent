@@ -6,14 +6,19 @@ import { CheckIcon } from "@/components/ui/icons";
 import { useAgency } from "./AgencyContext";
 
 const ITEMS = ["brand", "client", "mailbox", "campaign", "share", "team"] as const;
+/** A brand has no client page or agency look to set up: its own campaign, mailbox and team. */
+const BRAND_ITEMS = ["campaign", "mailbox", "team"] as const;
 
-/** First steps for a new agency, ticked off from what it has actually done. */
+/** First steps for a new account, ticked off from what it has actually done. */
 export function GettingStarted() {
   const t = useTranslations("agency.gettingStarted");
-  const { onboarding, role, clients, reload } = useAgency();
+  const { onboarding, role, clients, reload, workspace } = useAgency();
   if (!onboarding || role !== "owner" || onboarding.hidden) return null;
-  const done = ITEMS.filter((k) => onboarding[k]).length;
-  if (done === ITEMS.length) return null;
+  const brand = workspace?.kind === "brand";
+  const items: readonly (typeof ITEMS)[number][] = brand ? BRAND_ITEMS : ITEMS;
+  const hint = (k: (typeof ITEMS)[number]) => (brand && k !== "campaign" ? t(`brandHints.${k as "mailbox" | "team"}`) : t(`items.${k}.hint`));
+  const done = items.filter((k) => onboarding[k]).length;
+  if (done === items.length) return null;
 
   const firstClient = clients?.[0];
   const href: Record<(typeof ITEMS)[number], string> = {
@@ -41,17 +46,17 @@ export function GettingStarted() {
           <h2 id="getting-started" className="text-lg font-semibold tracking-tight">
             {t("title")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t("progress", { done, total: ITEMS.length })}</p>
+          <p className="mt-1 text-sm text-muted">{t("progress", { done, total: items.length })}</p>
         </div>
         <button type="button" onClick={hide} className="text-sm text-subtle hover:text-fg">
           {t("hide")}
         </button>
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
-        <div className="h-full rounded-full bg-[image:var(--accent-gradient)] transition-[width] duration-700" style={{ width: `${(done / ITEMS.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-[image:var(--accent-gradient)] transition-[width] duration-700" style={{ width: `${(done / items.length) * 100}%` }} />
       </div>
       <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {ITEMS.map((k) => {
+        {items.map((k) => {
           const ok = onboarding[k];
           return (
             <li key={k}>
@@ -64,7 +69,7 @@ export function GettingStarted() {
                 </span>
                 <span>
                   <span className={`block font-medium ${ok ? "line-through decoration-white/20" : "text-fg"}`}>{t(`items.${k}.title`)}</span>
-                  <span className="mt-0.5 block text-xs text-subtle">{t(`items.${k}.hint`)}</span>
+                  <span className="mt-0.5 block text-xs text-subtle">{hint(k)}</span>
                 </span>
               </Link>
             </li>

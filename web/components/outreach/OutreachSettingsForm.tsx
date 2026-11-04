@@ -31,6 +31,7 @@ function Label({ text, hint, children }: { text: string; hint?: string; children
 /** Visit times the creators choose from: needed before a visit campaign can start. */
 export function SlotsField({ value, onChange }: { value: OutreachSettings; onChange: (s: OutreachSettings) => void }) {
   const t = useTranslations("outreach.setup");
+  const locale = useLocale();
   const [slot, setSlot] = useState("");
   const slots = value.slots ?? [];
   const set = (v: string[]) => onChange({ ...value, slots: v });
@@ -55,7 +56,7 @@ export function SlotsField({ value, onChange }: { value: OutreachSettings; onCha
         <ul className="flex flex-wrap gap-2">
           {slots.map((x) => (
             <li key={x} className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-sm">
-              {new Date(x).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              {new Date(x).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
               <button type="button" onClick={() => set(slots.filter((y) => y !== x))} aria-label={t("removeSlot")} className="text-subtle hover:text-coral">
                 ×
               </button>

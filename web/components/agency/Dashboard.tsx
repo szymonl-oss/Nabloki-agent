@@ -83,6 +83,8 @@ export function Dashboard() {
 
       {day?.guide ? <DemoGuide guide={day.guide} /> : null}
 
+      {!empty && day ? <EffectCard day={day} /> : null}
+
       {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
 
       {!empty ? (
@@ -190,6 +192,7 @@ export function Dashboard() {
                       <span key={n} className={`h-1 flex-1 rounded-full ${n <= c.step ? "bg-violet" : "bg-white/[0.08]"}`} />
                     ))}
                   </div>
+                  {c.effect ? <p className="text-sm text-success">{c.effect}</p> : null}
                   <p className="text-sm text-muted">{c.sentence}</p>
                 </Link>
               </li>
@@ -277,6 +280,63 @@ function WorkCard({ work, canEdit, onChange }: { work: Today["work"]; canEdit: b
         {work.creatorWaitHours !== null ? <li className={work.creatorWaitHours > 24 ? "text-coral" : ""}>{t("wait", { h: work.creatorWaitHours })}</li> : null}
       </ul>
       {over ? <p className="rounded-xl border border-coral/30 bg-coral/[0.06] px-3 py-2 text-sm">{t("over")}</p> : null}
+    </section>
+  );
+}
+
+/** The effect first: what the campaigns brought and what it cost, before what waits. */
+function EffectCard({ day }: { day: Today }) {
+  const t = useTranslations("agency.dashboard.effect");
+  const locale = useLocale();
+  const e = day.effect;
+  const started = day.campaigns.some((c) => c.step > 1);
+  if (!e && !started) return null;
+  const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: e!.currency, maximumFractionDigits: 0 }).format(n);
+  const count = (n: number) => new Intl.NumberFormat(locale, { notation: n >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
+  // Up to three results, then always what it cost.
+  const tiles: [string, string][] = e
+    ? [
+        ...([
+          e.revenue ? [t("revenue"), money(e.revenue)] : null,
+          e.orders ? [t("orders"), count(e.orders)] : null,
+          e.signups ? [t("signups"), count(e.signups)] : null,
+          e.views ? [t("views"), count(e.views)] : null,
+          [t("published"), count(e.published)],
+        ].filter(Boolean) as [string, string][]).slice(0, 3),
+        [t("spent"), e.spent ? money(e.spent) : "—"],
+      ]
+    : [];
+  const lines = day.campaigns.filter((c) => c.effect);
+  return (
+    <section aria-labelledby="effect-title" className="card flex flex-col gap-4 p-5 sm:p-6">
+      <h2 id="effect-title" className="eyebrow text-[11px]">
+        {t("title")}
+      </h2>
+      {e ? (
+        <>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {tiles.map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-line bg-bg/40 px-4 py-3">
+                <dt className="text-xs text-subtle">{label}</dt>
+                <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {lines.length > 1 ? (
+            <ul className="flex flex-col gap-1.5 text-sm text-muted">
+              {lines.map((c) => (
+                <li key={c.id}>
+                  <span className="text-fg">{c.name}:</span> {c.effect}
+                </li>
+              ))}
+            </ul>
+          ) : lines[0] ? (
+            <p className="text-sm text-muted">{lines[0].effect}</p>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-muted">{t("soon")}</p>
+      )}
     </section>
   );
 }
