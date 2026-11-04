@@ -1,6 +1,7 @@
 // Stage 4: after publication. Collects results, handles the invoice, rates the
 // collaboration and proposes a long-term one to the best creators.
 import { collabOf, months, publishes } from "../collabTypes";
+import { requiredDocs } from "../payees";
 import { videoComments, videoStatsFromUrl, youtubeEnabled } from "../agent/youtube";
 import { analyzeComments, demoComments, type CommentsAnalysis } from "./comments";
 import { composeBody, gate } from "../outreach/policy";
@@ -298,6 +299,15 @@ export async function resultsInbound(runId: string, dealId: string, analysis: { 
     if (run && deal?.production?.results?.invoice.status === "requested") {
       const file = await invoiceFile(dealId);
       reading = await readInvoice({ text: inbound, file: file && file.type !== "text/plain" ? file : null, currency: deal.agreedRate?.currency ?? run.outreach!.settings.currency, useModel: !run.demo });
+      // The demo creator fills in their billing details along with the invoice, as a real one does in the hub.
+      if (run.demo && !deal.payee) {
+        const country = (run.brand?.market?.country ?? "PL").toUpperCase();
+        const at = now().toISOString();
+        const docs = Object.fromEntries(requiredDocs(country, { form: "individual", country }).map((x) => [x.kind, { at, value: "demo" }]));
+        await withDeal(runId, dealId, (d) => {
+          d.payee ??= { form: "individual", legalName: d.creatorName.replace(/\s*\(demo\)/i, ""), country, docs };
+        });
+      }
       const who = deal.email ?? deal.creatorId;
       const before = run.workspaceId ? await lastPayee(run.workspaceId, who) : null;
       if (before && reading.account) reading.previousAccount = before.account;

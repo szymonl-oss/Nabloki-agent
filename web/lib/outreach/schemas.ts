@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Payee } from "../payees";
 import { CREATOR_TIERS } from "../agent/schemas";
 import { productionSettingsSchema, type Production } from "../production/schemas";
 
@@ -189,6 +190,10 @@ export type Deal = {
   notes?: DealNote[];
   /** Waiting for a free slot in the person's day (lib/capacity): no email yet. */
   waitingForSlot?: boolean;
+  /** Who is paid (a private person or a company) and the tax papers handed in (lib/payees). */
+  payee?: Payee | null;
+  /** The creator's manager or agency, when they answer for the creator (replies go to them). */
+  manager?: { name: string | null; email: string; rateCard: { format: string; amount: number; currency: string }[]; byWords?: boolean } | null;
   /** This creator's own tracked link (lib/tracking): clicks and conversions counted per creator. */
   tracking?: { code: string; clicks: number; conversions: number; value: number; byType: Record<string, number> } | null;
 };
@@ -234,6 +239,7 @@ export type OutreachEvent = {
     | "delivered"
     | "visit_booked"
     | "cycle_started"
+    | "manager_replied"
     | "access_sent"
     | "brief_sent"
     | "draft_received"

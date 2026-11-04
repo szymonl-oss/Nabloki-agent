@@ -776,7 +776,8 @@
           "delivered": "Parcel delivered: {detail}",
           "visit_booked": "Visit time chosen: {detail}",
           "access_sent": "Access sent: {detail}",
-          "cycle_started": "Next month of the collaboration: {detail}"
+          "cycle_started": "Next month of the collaboration: {detail}",
+          "manager_replied": "The creator's manager or agency replied: {detail}"
         }
       },
       "team": {
@@ -2400,7 +2401,8 @@
       "invalid_input": "Please check what you entered.",
       "rate_limited": "Too many attempts. Try again in a moment.",
       "slot_taken": "That time is already taken. Please pick another.",
-      "booking_locked": "The time is already in the agreement. Message us if it needs to change."
+      "booking_locked": "The time is already in the agreement. Message us if it needs to change.",
+      "invalid_vat": "That EU VAT number doesn't look right (e.g. DE123456789)."
     },
     "footer": "This link is just for you: please don't forward it. Your data is processed by {agency}.",
     "privacy": "Privacy policy",
@@ -2415,7 +2417,24 @@
       "locked": "This time is in the agreement. Message us if it needs to change."
     },
     "introVisit": "Everything for your collaboration with {brand} ({campaign}) in one place: visit time, agreement, draft, post link, stats and invoice. No digging through emails.",
-    "introOther": "Everything for your collaboration with {brand} ({campaign}) in one place: agreement, draft, post link, stats and invoice. No digging through emails."
+    "introOther": "Everything for your collaboration with {brand} ({campaign}) in one place: agreement, draft, post link, stats and invoice. No digging through emails.",
+    "billing": {
+      "title": "Billing details",
+      "hint": "Who we pay and which papers we need before paying. It depends on your country and whether you have a company.",
+      "form": "Form",
+      "forms": {
+        "individual": "Private person",
+        "company": "Company"
+      },
+      "personName": "Full name",
+      "companyName": "Company name",
+      "country": "Country (2 letters)",
+      "taxId": "Company number (tax id)",
+      "vatId": "EU VAT number (if you have one)",
+      "save": "Save details",
+      "change": "Change",
+      "send": "Send"
+    }
   },
   "audiences": {
     "eyebrow": "Who it's for",

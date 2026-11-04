@@ -1,4 +1,5 @@
 // Stage 3: from "agreed" to "published". Runs inside the negotiator's tick.
+import { payeeClauses } from "../payees";
 import { afterApproval, collabClauses, collabIssues, collabOf, needsDraft, publishes } from "../collabTypes";
 import type { Run } from "../agent/schemas";
 import { composeBody, gate } from "../outreach/policy";
@@ -215,7 +216,8 @@ export async function productionStep(runId: string) {
         disclosure: ctx.production.disclosureTags.join(", "),
       });
       // Regulated industries: the creator confirms their age and their audience's, and the required text.
-      const clauses = [...collabClauses(ctx.settings, deal.language), ...contractClauses(campaignRules(run), deal.language)];
+      const payer = ctx.brand.market?.country ?? "US";
+      const clauses = [...collabClauses(ctx.settings, deal.language), ...(deal.agreedRate || collabOf(ctx.settings) === "affiliate" ? payeeClauses(payer, deal.payee, deal.language) : []), ...contractClauses(campaignRules(run), deal.language)];
       const heading = deal.language === "pl" ? "Postanowienia dodatkowe:" : "Additional terms:";
       const contractText = clauses.length ? `${text}\n\n${heading}\n${clauses.map((c, i) => `${String.fromCharCode(97 + i)}) ${c}`).join("\n")}` : text;
       await withDeal(runId, deal.id, (d, out) => {

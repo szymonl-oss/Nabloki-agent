@@ -408,7 +408,8 @@
       "invalid_input": "Revisa lo que has escrito.",
       "rate_limited": "Demasiados intentos. Inténtalo en un momento.",
       "slot_taken": "Esa hora ya está ocupada. Elige otra.",
-      "booking_locked": "La hora ya figura en el contrato. Escríbenos si hay que cambiarla."
+      "booking_locked": "La hora ya figura en el contrato. Escríbenos si hay que cambiarla.",
+      "invalid_vat": "Ese número de IVA no parece correcto (p. ej. ES12345678A)."
     },
     "footer": "Este enlace es solo para ti: no lo reenvíes. Tus datos los trata {agency}.",
     "privacy": "Política de privacidad",
@@ -423,7 +424,24 @@
       "locked": "Esta hora está en el contrato. Escríbenos si hay que cambiarla."
     },
     "introVisit": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: hora de la visita, contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails.",
-    "introOther": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails."
+    "introOther": "Todo lo de tu colaboración con {brand} ({campaign}) en un solo lugar: contrato, borrador, enlace a la publicación, estadísticas y factura. Sin buscar emails.",
+    "billing": {
+      "title": "Datos de facturación",
+      "hint": "A quién pagamos y qué documentos necesitamos antes del pago. Depende de tu país y de si tienes empresa.",
+      "form": "Forma",
+      "forms": {
+        "individual": "Persona física",
+        "company": "Empresa"
+      },
+      "personName": "Nombre y apellidos",
+      "companyName": "Nombre de la empresa",
+      "country": "País (2 letras)",
+      "taxId": "Número fiscal (NIF/CIF)",
+      "vatId": "Número de IVA intracomunitario (si lo tienes)",
+      "save": "Guardar datos",
+      "change": "Cambiar",
+      "send": "Enviar"
+    }
   },
   "share": {
     "title": "Propuesta de campaña",

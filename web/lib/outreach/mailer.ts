@@ -23,7 +23,19 @@ export type InboundMail = {
   inReplyTo: string | null;
   references: string[];
   date: string;
+  /** PDF or image attachments (an invoice, a media kit), small ones only. */
+  attachments?: MailAttachment[];
 };
+
+export type MailAttachment = { name: string; type: string; data: string };
+
+/** The attachments worth reading: PDFs and images up to 4 MB, at most three. */
+export function usefulAttachments(list: { filename?: string; contentType: string; content: Buffer; size?: number }[] | undefined): MailAttachment[] {
+  return (list ?? [])
+    .filter((a) => ["application/pdf", "image/png", "image/jpeg"].includes(a.contentType) && a.content.length <= 4 * 1024 * 1024)
+    .slice(0, 3)
+    .map((a) => ({ name: (a.filename ?? "file").slice(0, 120), type: a.contentType, data: a.content.toString("base64") }));
+}
 
 /** A mailbox to send from and read replies in: a password (app password) or an OAuth access token. */
 export type MailAccount = {
@@ -127,6 +139,7 @@ export async function fetchInbound(since: Date, fromAddresses: string[], account
           inReplyTo: parsed.inReplyTo ?? null,
           references: Array.isArray(refs) ? refs : refs ? [refs] : [],
           date: (parsed.date ?? new Date()).toISOString(),
+          attachments: usefulAttachments(parsed.attachments),
         });
       }
     }

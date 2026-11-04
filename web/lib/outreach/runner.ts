@@ -1,4 +1,6 @@
 import type { Emit } from "../agent/engine";
+import { fromManager, rateCardFromFile, rateCardFromText } from "../managers";
+import type { MailAttachment } from "./mailer";
 import type { Run } from "../agent/schemas";
 import { openSlots } from "../rewards";
 import { categoriesOf, rulesFor } from "../rules";
@@ -368,7 +370,8 @@ async function sendDue(runId: string) {
           if ((await suppressedAddresses()).has(deal.email.toLowerCase())) throw new Error("address_bounced");
         }
         ({ messageId } = await send({
-          to: deal.email,
+          // A manager answering for the creator gets our replies; the creator's own address otherwise.
+          to: deal.manager?.email || deal.email,
           fromName: o.settings.senderName,
           subject: message.subject,
           text: message.body,
@@ -412,7 +415,7 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
   const open = o.deals.filter((d) => d.email && ["contacted", "replied", "agreed", "needs_you", "ready"].includes(d.status));
   if (!open.length) return;
 
-  type Incoming = { deal: Deal; text: string; subject: string; messageId: string | null; date: string };
+  type Incoming = { deal: Deal; text: string; subject: string; messageId: string | null; date: string; from?: string; attachments?: MailAttachment[] };
   const incoming: Incoming[] = [];
 
   if (run.demo) {
@@ -434,7 +437,8 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
     const seen = new Set(o.deals.flatMap((d) => d.messages.map((m) => m.messageId)).filter((x): x is string => Boolean(x)));
     // The managed mailbox gets replies by webhook (queued per campaign); others are read over IMAP.
     const mails: (InboundMail & { dealId?: string | null })[] = await mailboxFor(run)
-      .then((account) => (account?.managed ? takeInbound(runId, seen) : fetch(since, open.map((d) => d.email!), account)))
+      // Managers who answer for a creator write from their own address: read theirs too.
+      .then((account) => (account?.managed ? takeInbound(runId, seen) : fetch(since, [...new Set(open.flatMap((d) => [d.email!, d.manager?.email].filter((x): x is string => Boolean(x))))], account)))
       .catch((err) => {
         console.error("fetchInbound failed", err);
         return [];
@@ -444,8 +448,8 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
       if (mail.messageId) seen.add(mail.messageId);
       const ours = (id: string | null) => id && open.find((d) => d.messages.some((m) => m.messageId === id));
       const deal =
-        open.find((d) => d.id === mail.dealId) || ours(mail.inReplyTo) || mail.references.map(ours).find(Boolean) || open.find((d) => d.email === mail.from);
-      if (deal) incoming.push({ deal, text: mail.text, subject: mail.subject, messageId: mail.messageId, date: mail.date });
+        open.find((d) => d.id === mail.dealId) || ours(mail.inReplyTo) || mail.references.map(ours).find(Boolean) || open.find((d) => d.email === mail.from || d.manager?.email === mail.from);
+      if (deal) incoming.push({ deal, text: mail.text, subject: mail.subject, messageId: mail.messageId, date: mail.date, from: mail.from, attachments: mail.attachments });
     }
   }
 
@@ -463,6 +467,25 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
       });
       pushEvent(out, { kind: "reply", dealId: d.id, detail: d.creatorName });
     });
+
+    // A manager or agency answering for the creator: from now on we write to them, and read their rates.
+    const answeredFor = inc.deal.manager ? null : fromManager({ from: inc.from, creatorEmail: inc.deal.email, text: inc.text });
+    if (answeredFor) {
+      const currency = run.outreach!.settings.currency;
+      let rateCard = rateCardFromText(inc.text, currency);
+      const kit = inc.attachments?.find((a) => a.type === "application/pdf" || a.type.startsWith("image/"));
+      if (!rateCard.length && kit && !run.demo) rateCard = await rateCardFromFile(kit).catch(() => []);
+      const email = inc.from && inc.from !== inc.deal.email ? inc.from : (inc.deal.email ?? "");
+      await withDeal(runId, inc.deal.id, (d, out) => {
+        d.manager = { name: null, email, rateCard, byWords: answeredFor.byWords };
+        pushEvent(out, { kind: "manager_replied", dealId: d.id, detail: `${d.creatorName}: ${email}` });
+      });
+    }
+    // An invoice attached to the email is read like one uploaded in the hub.
+    const attached = inc.attachments?.find((a) => a.type === "application/pdf" || a.type.startsWith("image/"));
+    if (attached && inc.deal.production?.results?.invoice.status === "requested") {
+      await kvSet("portalFiles", `${inc.deal.id}:invoice`, { name: attached.name, type: attached.type, data: attached.data, at: now().toISOString() });
+    }
 
     const fresh = (await getRun(runId))!;
     const deal = fresh.outreach!.deals.find((d) => d.id === inc.deal.id)!;

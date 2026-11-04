@@ -12,6 +12,7 @@ import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
 import { formatAccount, invoiceFlags } from "../invoices/check";
 import { campaignRules } from "../rules";
+import { missingDocs } from "../payees";
 import { collabIssues, collabOf, publishes, type Collab } from "../collabTypes";
 import { foreign, translationOf } from "../translated";
 import { usualChoice, type Habits } from "./usual";
@@ -98,6 +99,12 @@ const money = (amount: number, currency: string, locale: string, cents = false) 
     return `${amount} ${currency}`;
   }
 };
+/** Before paying: the creator's billing details and the tax papers the two countries need (lib/payees). */
+export function billingFlags(run: Run, d: Deal, pl: boolean) {
+  if (!d.payee) return [pl ? "Twórca nie podał jeszcze danych do rozliczenia (osoba prywatna czy firma, kraj) w swoim panelu." : "The creator hasn't given their billing details yet (private person or company, country) in their hub."];
+  return missingDocs(run.brand?.market?.country ?? "US", d.payee).map((doc) => (pl ? `Brakuje: ${doc.label.pl}. ${doc.why.pl}` : `Missing: ${doc.label.en}. ${doc.why.en}`));
+}
+
 /** One transfer for an invoice waiting to be paid: who, how much, where to, with what reference. */
 export function payment(run: Run, d: Deal) {
   const inv = d.production?.results?.invoice;
@@ -114,7 +121,7 @@ export function payment(run: Run, d: Deal) {
     account: r ? formatAccount(r) || null : null,
     number: r?.number ?? null,
     reference: [r?.number ? (run.locale === "pl" ? `Faktura ${r.number}` : `Invoice ${r.number}`) : null, campaign].filter(Boolean).join(", ").slice(0, 140) || d.creatorName,
-    flags: invoiceFlags(r, d.agreedRate ?? null, run.locale === "pl"),
+    flags: [...invoiceFlags(r, d.agreedRate ?? null, run.locale === "pl"), ...billingFlags(run, d, run.locale === "pl")],
     receivedAt: [...(run.outreach?.events ?? [])].reverse().find((e) => e.kind === "invoice_received" && e.dealId === d.id)?.at ?? null,
   };
 }
@@ -702,7 +709,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
       const inv = p.results?.invoice;
       const agreed = d.agreedRate;
       const reading = inv?.reading ?? null;
-      const flags = reading ? invoiceFlags(reading, agreed, pl) : inv?.amount && agreed && inv.amount !== agreed.amount ? [pl ? "Kwota na fakturze różni się od uzgodnionej stawki" : "The invoice amount differs from the agreed fee"] : [];
+      const flags = [...(reading ? invoiceFlags(reading, agreed, pl) : inv?.amount && agreed && inv.amount !== agreed.amount ? [pl ? "Kwota na fakturze różni się od uzgodnionej stawki" : "The invoice amount differs from the agreed fee"] : []), ...billingFlags(run, d, pl)];
       const differs = Boolean(inv?.amount && agreed && inv.amount !== agreed.amount);
       const pay = payment(run, d);
       out.push({
@@ -879,6 +886,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
   out.push(...settingsProposals(run, o));
   applyHabits(out, o.habits, pl);
   withTranslations(run, out, pl);
+  withManager(run, out, pl);
   return sort(out);
 }
 
@@ -1189,6 +1197,22 @@ function withTranslations(run: Run, list: Decision[], pl: boolean) {
     const inbound = [...d.messages].reverse().find((x) => x.direction === "in");
     const said = inbound ? translationOf(inbound) : null;
     if (said) item.sources = [...item.sources, { label: pl ? `Ostatnia wiadomość twórcy, przetłumaczona z ${lang}` : `The creator's last message, translated from ${lang}`, text: quote(said) }];
+  }
+}
+
+/** A manager or agency answers for the creator: the card says who writes, where replies go, and their rates. */
+function withManager(run: Run, list: Decision[], pl: boolean) {
+  for (const item of list) {
+    const d = item.dealId ? run.outreach?.deals.find((x) => x.id === item.dealId) : null;
+    if (!d?.manager || !["escalation", "agreement", "message"].includes(item.kind)) continue;
+    const m = d.manager;
+    // What each option says it does: our replies now go to that address.
+    if (d.email && m.email !== d.email) for (const o of item.options) o.effects = o.effects.map((e) => e.split(d.email!).join(m.email));
+    item.facts = [
+      ...item.facts,
+      { label: pl ? "Kto odpisuje" : "Who replies", value: m.byWords ? (pl ? `Manager lub agencja twórcy (${m.email}); odpowiedzi idą do nich` : `The creator's manager or agency (${m.email}); replies go to them`) : pl ? `Twórca z innego adresu (${m.email}); odpowiedzi idą na ten adres` : `The creator from another address (${m.email}); replies go there` },
+      ...m.rateCard.slice(0, 4).map((r) => ({ label: pl ? `Cennik: ${r.format}` : `Rate card: ${r.format}`, value: money(r.amount, r.currency, pl ? "pl" : "en"), warn: r.currency === run.outreach!.settings.currency && d.tier in run.outreach!.settings.rateLimits && r.amount > run.outreach!.settings.rateLimits[d.tier] })),
+    ];
   }
 }
 

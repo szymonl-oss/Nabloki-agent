@@ -408,7 +408,8 @@
       "invalid_input": "Bitte prüf deine Eingaben.",
       "rate_limited": "Zu viele Versuche. Versuch es gleich noch einmal.",
       "slot_taken": "Dieser Termin ist schon vergeben. Bitte wähle einen anderen.",
-      "booking_locked": "Der Termin steht schon im Vertrag. Schreib uns, wenn er sich ändern muss."
+      "booking_locked": "Der Termin steht schon im Vertrag. Schreib uns, wenn er sich ändern muss.",
+      "invalid_vat": "Diese USt-IdNr. sieht nicht richtig aus (z. B. DE123456789)."
     },
     "footer": "Dieser Link ist nur für dich: Bitte nicht weiterleiten. Deine Daten verarbeitet {agency}.",
     "privacy": "Datenschutzerklärung",
@@ -423,7 +424,24 @@
       "locked": "Der Termin steht im Vertrag. Schreib uns, wenn er sich ändern muss."
     },
     "introVisit": "Alles zu deiner Zusammenarbeit mit {brand} ({campaign}) an einem Ort: Termin, Vertrag, Entwurf, Link zum Beitrag, Statistiken und Rechnung. Ohne E-Mails zu durchsuchen.",
-    "introOther": "Alles zu deiner Zusammenarbeit mit {brand} ({campaign}) an einem Ort: Vertrag, Entwurf, Link zum Beitrag, Statistiken und Rechnung. Ohne E-Mails zu durchsuchen."
+    "introOther": "Alles zu deiner Zusammenarbeit mit {brand} ({campaign}) an einem Ort: Vertrag, Entwurf, Link zum Beitrag, Statistiken und Rechnung. Ohne E-Mails zu durchsuchen.",
+    "billing": {
+      "title": "Abrechnungsdaten",
+      "hint": "Wen wir bezahlen und welche Unterlagen wir vor der Zahlung brauchen. Das hängt von deinem Land ab und davon, ob du ein Unternehmen hast.",
+      "form": "Form",
+      "forms": {
+        "individual": "Privatperson",
+        "company": "Unternehmen"
+      },
+      "personName": "Vor- und Nachname",
+      "companyName": "Firmenname",
+      "country": "Land (2 Buchstaben)",
+      "taxId": "Steuernummer / Handelsregisternummer",
+      "vatId": "USt-IdNr. (falls vorhanden)",
+      "save": "Daten speichern",
+      "change": "Ändern",
+      "send": "Senden"
+    }
   },
   "share": {
     "title": "Kampagnenvorschlag",

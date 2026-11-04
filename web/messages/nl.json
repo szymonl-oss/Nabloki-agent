@@ -408,7 +408,8 @@
       "invalid_input": "Controleer wat je hebt ingevuld.",
       "rate_limited": "Te veel pogingen. Probeer het zo opnieuw.",
       "slot_taken": "Die tijd is al bezet. Kies een andere.",
-      "booking_locked": "De tijd staat al in het contract. Stuur ons een bericht als hij moet veranderen."
+      "booking_locked": "De tijd staat al in het contract. Stuur ons een bericht als hij moet veranderen.",
+      "invalid_vat": "Dat btw-nummer lijkt niet te kloppen (bijv. NL123456789B01)."
     },
     "footer": "Deze link is alleen voor jou: stuur hem niet door. Je gegevens worden verwerkt door {agency}.",
     "privacy": "Privacybeleid",
@@ -423,7 +424,24 @@
       "locked": "Deze tijd staat in het contract. Stuur ons een bericht als hij moet veranderen."
     },
     "introVisit": "Alles over je samenwerking met {brand} ({campaign}) op één plek: bezoektijd, contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken.",
-    "introOther": "Alles over je samenwerking met {brand} ({campaign}) op één plek: contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken."
+    "introOther": "Alles over je samenwerking met {brand} ({campaign}) op één plek: contract, concept, link naar de post, statistieken en factuur. Zonder in je mail te zoeken.",
+    "billing": {
+      "title": "Factuurgegevens",
+      "hint": "Wie we betalen en welke documenten we vóór de betaling nodig hebben. Dat hangt af van je land en of je een bedrijf hebt.",
+      "form": "Vorm",
+      "forms": {
+        "individual": "Particulier",
+        "company": "Bedrijf"
+      },
+      "personName": "Volledige naam",
+      "companyName": "Bedrijfsnaam",
+      "country": "Land (2 letters)",
+      "taxId": "KvK- of fiscaal nummer",
+      "vatId": "Btw-nummer (als je dat hebt)",
+      "save": "Gegevens opslaan",
+      "change": "Wijzigen",
+      "send": "Versturen"
+    }
   },
   "share": {
     "title": "Campagnevoorstel",

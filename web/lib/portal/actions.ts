@@ -1,6 +1,7 @@
 // What a creator can do in their portal. Each step is checked against where the
 // collaboration is, recorded in the conversation for the agency, and then handled
 // by the same producer logic as an email, minus the guessing.
+import { vatIdLooksValid } from "../payees";
 import { z } from "zod";
 import { freeSlots, slotLabel } from "../rewards";
 import { kvGet, kvSet } from "../kv";
@@ -29,6 +30,20 @@ export const portalActionSchema = z.discriminatedUnion("type", [
     file: z.object({ name: z.string().trim().min(1).max(120), type: z.enum(FILE_TYPES), data: z.string().max(Math.ceil((MAX_FILE_BYTES * 4) / 3) + 4) }).nullable().default(null),
   }),
   z.object({ type: z.literal("message"), text: z.string().trim().min(1).max(3000) }),
+  z.object({
+    type: z.literal("payee"),
+    form: z.enum(["individual", "company"]),
+    legalName: z.string().trim().min(2).max(200),
+    country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
+    taxId: z.string().trim().max(40).nullable().default(null),
+    vatId: z.string().trim().max(20).nullable().default(null),
+  }),
+  z.object({
+    type: z.literal("payee_doc"),
+    kind: z.enum(["w9", "w8ben", "w8bene", "vat_id", "tax_residence", "pl_tax_data", "company_id"]),
+    value: z.string().trim().max(300).nullable().default(null),
+    file: z.object({ name: z.string().trim().min(1).max(120), type: z.enum(FILE_TYPES), data: z.string().max(Math.ceil((MAX_FILE_BYTES * 4) / 3) + 4) }).nullable().default(null),
+  }),
 ]);
 export type PortalAction = z.infer<typeof portalActionSchema>;
 
@@ -71,7 +86,10 @@ function check(deal: Deal, a: PortalAction) {
     case "invoice":
       return p.results?.invoice.status === "requested" ? null : "not_now";
     case "message":
+    case "payee":
       return null;
+    case "payee_doc":
+      return deal.payee ? null : "not_now";
   }
 }
 
@@ -93,6 +111,10 @@ function summary(a: PortalAction, pl: boolean) {
       return [pl ? "Faktura przesłana." : "Invoice sent.", a.file ? `${pl ? "Plik" : "File"}: ${a.file.name}` : "", a.note ?? ""].filter(Boolean).join("\n");
     case "message":
       return a.text;
+    case "payee":
+      return `${pl ? "Dane do rozliczenia" : "Billing details"}: ${a.legalName} (${a.form === "company" ? (pl ? "firma" : "company") : pl ? "osoba prywatna" : "private person"}, ${a.country})${a.taxId ? `, ${a.taxId}` : ""}${a.vatId ? `, VAT ${a.vatId}` : ""}`;
+    case "payee_doc":
+      return `${pl ? "Dokument do rozliczenia" : "Billing document"}: ${a.kind}${a.file ? ` (${a.file.name})` : ""}`;
   }
 }
 
@@ -106,6 +128,25 @@ export async function portalAction(record: PortalRecord, a: PortalAction) {
   if (blocked) throw new PortalError(blocked);
   // Only a time we offered and nobody else took.
   if (a.type === "book" && !freeSlots(run.outreach!.settings, run.outreach!.deals, deal.id).includes(a.slot)) throw new PortalError("slot_taken");
+
+  // Billing details and tax papers: kept on the collaboration; files never leave the agency's storage.
+  if (a.type === "payee" || a.type === "payee_doc") {
+    if (a.type === "payee_doc" && a.kind === "vat_id" && a.value && !vatIdLooksValid(a.value)) throw new PortalError("invalid_vat");
+    if (a.type === "payee_doc" && !a.value && !a.file) throw new PortalError("invalid_input");
+    if (a.type === "payee_doc" && a.file) {
+      const size = Buffer.from(a.file.data, "base64").length;
+      if (!size || size > MAX_FILE_BYTES) throw new PortalError("file_too_large");
+      await kvSet("portalFiles", `${deal.id}:doc:${a.kind}`, { name: a.file.name, type: a.file.type, data: a.file.data, at: now().toISOString() });
+    }
+    const text = summary(a, deal.language === "pl");
+    await withDeal(run.id, deal.id, (d) => {
+      const at = now().toISOString();
+      if (a.type === "payee") d.payee = { form: a.form, legalName: a.legalName, country: a.country, taxId: a.taxId, vatId: a.vatId, docs: { ...(d.payee?.docs ?? {}), ...(a.taxId && a.form === "company" ? { company_id: { at, value: a.taxId } } : {}), ...(a.vatId ? { vat_id: { at, value: a.vatId } } : {}) } };
+      else if (d.payee) d.payee.docs[a.kind] = { at, value: a.value, fileName: a.file?.name ?? null };
+      d.messages.push(newMessage({ direction: "in", kind: "portal", subject: "", body: text, status: "received", sendAt: null, sentAt: at }));
+    });
+    return (await getRun(run.id))!;
+  }
 
   let file: { name: string; type: string; size: number; at: string } | null = null;
   if (a.type === "invoice" && a.file) {

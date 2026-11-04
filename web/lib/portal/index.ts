@@ -2,6 +2,7 @@
 // post, stats and invoice in one place instead of scattered emails. The link is
 // `${dealId}.${hmac}`; we store only a nonce, so a leaked database alone can't
 // rebuild links, and a new nonce turns the old link off.
+import { requiredDocs } from "../payees";
 import { collabOf, needsDraft } from "../collabTypes";
 import { freeSlots, rewardOf } from "../rewards";
 import { trackedUrl } from "../tracking";
@@ -107,6 +108,12 @@ export type PortalView = {
   address: string | null;
   /** The address can't change once the parcel is on its way. */
   addressLocked: boolean;
+  /** Billing: shown when the creator is paid; the papers the brand needs before paying. */
+  billing: {
+    payee: { form: "individual" | "company"; legalName: string; country: string; taxId: string | null; vatId: string | null } | null;
+    defaultCountry: string;
+    docs: { kind: string; label: string; why: string; file: boolean; done: boolean }[];
+  } | null;
   /** The kind of collaboration: UGC has no publication, an event has no draft. */
   collab: "post" | "ugc" | "ambassador" | "affiliate" | "event" | "giveaway";
   /** What the creator gets: decides the first step (address, visit time, nothing). */
@@ -169,6 +176,13 @@ export function portalView(run: Run, deal: Deal, workspace: Workspace | null): P
     addressLocked: Boolean(p && p.shipping.status !== "waiting_address"),
     reward: rewardOf(o.settings),
     collab: collabOf(o.settings),
+    billing: deal.agreedRate || collabOf(o.settings) === "affiliate"
+      ? {
+          payee: deal.payee ? { form: deal.payee.form, legalName: deal.payee.legalName, country: deal.payee.country, taxId: deal.payee.taxId ?? null, vatId: deal.payee.vatId ?? null } : null,
+          defaultCountry: (run.creators.find((c) => c.id === deal.creatorId)?.country ?? run.brand?.market?.country ?? "").toUpperCase().slice(0, 2),
+          docs: requiredDocs(run.brand?.market?.country ?? "US", deal.payee).map((d) => ({ kind: d.kind, label: deal.language === "pl" ? d.label.pl : d.label.en, why: deal.language === "pl" ? d.why.pl : d.why.en, file: d.file, done: Boolean(deal.payee?.docs[d.kind]) })),
+        }
+      : null,
     slots: freeSlots(o.settings, o.deals, deal.id),
     booking: p?.booking?.slot ?? null,
     bookingLocked: Boolean(p?.contract),

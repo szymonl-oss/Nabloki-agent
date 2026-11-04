@@ -408,7 +408,8 @@
       "invalid_input": "Vérifie ce que tu as saisi.",
       "rate_limited": "Trop de tentatives. Réessaie dans un instant.",
       "slot_taken": "Cet horaire est déjà pris. Choisis-en un autre.",
-      "booking_locked": "L'horaire figure déjà dans le contrat. Écris-nous s'il doit changer."
+      "booking_locked": "L'horaire figure déjà dans le contrat. Écris-nous s'il doit changer.",
+      "invalid_vat": "Ce numéro de TVA ne semble pas correct (par ex. FR12345678901)."
     },
     "footer": "Ce lien est rien que pour toi : merci de ne pas le transférer. Tes données sont traitées par {agency}.",
     "privacy": "Politique de confidentialité",
@@ -423,7 +424,24 @@
       "locked": "Cet horaire figure dans le contrat. Écris-nous s'il doit changer."
     },
     "introVisit": "Tout ce qui concerne ta collaboration avec {brand} ({campaign}) au même endroit : horaire de visite, contrat, brouillon, lien vers la publication, statistiques et facture. Sans fouiller dans tes emails.",
-    "introOther": "Tout ce qui concerne ta collaboration avec {brand} ({campaign}) au même endroit : contrat, brouillon, lien vers la publication, statistiques et facture. Sans fouiller dans tes emails."
+    "introOther": "Tout ce qui concerne ta collaboration avec {brand} ({campaign}) au même endroit : contrat, brouillon, lien vers la publication, statistiques et facture. Sans fouiller dans tes emails.",
+    "billing": {
+      "title": "Informations de facturation",
+      "hint": "Qui nous payons et quels documents il nous faut avant le paiement. Cela dépend de ton pays et de si tu as une entreprise.",
+      "form": "Forme",
+      "forms": {
+        "individual": "Particulier",
+        "company": "Entreprise"
+      },
+      "personName": "Nom et prénom",
+      "companyName": "Nom de l'entreprise",
+      "country": "Pays (2 lettres)",
+      "taxId": "Numéro d'entreprise (SIREN, numéro fiscal)",
+      "vatId": "Numéro de TVA intracommunautaire (si tu en as un)",
+      "save": "Enregistrer",
+      "change": "Modifier",
+      "send": "Envoyer"
+    }
   },
   "share": {
     "title": "Proposition de campagne",

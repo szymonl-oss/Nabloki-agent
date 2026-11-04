@@ -233,6 +233,129 @@ function StatsForm({ send }: { send: Send }) {
   );
 }
 
+/** Who the brand pays, and the papers it needs before paying (by both countries). */
+function BillingStep({ billing, send }: { billing: NonNullable<PortalView["billing"]>; send: Send }) {
+  const t = useTranslations("portal.billing");
+  const p = billing.payee;
+  const [form, setForm] = useState<"individual" | "company">(p?.form ?? "individual");
+  const [legalName, setLegalName] = useState(p?.legalName ?? "");
+  const [country, setCountry] = useState(p?.country ?? billing.defaultCountry);
+  const [taxId, setTaxId] = useState(p?.taxId ?? "");
+  const [vatId, setVatId] = useState(p?.vatId ?? "");
+  const [editing, setEditing] = useState(!p);
+  const { busy, submit, status } = useSubmit(send);
+  const docs = useSubmit(send);
+  const [values, setValues] = useState<Record<string, string>>({});
+
+  async function upload(kind: string, file: File) {
+    if (file.size > MAX_FILE) return;
+    const data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    await docs.submit({ type: "payee_doc", kind, value: null, file: { name: file.name, type: file.type, data } });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {editing ? (
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await submit({ type: "payee", form, legalName, country, taxId: taxId.trim() || null, vatId: vatId.trim() || null })) setEditing(false);
+          }}
+        >
+          <div role="radiogroup" aria-label={t("form")} className="flex flex-wrap gap-2">
+            {(["individual", "company"] as const).map((f) => (
+              <label key={f} className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${form === f ? "border-violet bg-violet/10" : "border-line"}`}>
+                <input type="radio" name="form" checked={form === f} onChange={() => setForm(f)} className="accent-[var(--violet)]" />
+                {t(`forms.${f}`)}
+              </label>
+            ))}
+          </div>
+          <label className="flex flex-col gap-1.5 text-sm text-muted">
+            {t(form === "company" ? "companyName" : "personName")}
+            <input required minLength={2} maxLength={200} value={legalName} onChange={(e) => setLegalName(e.target.value)} className={`${field} h-11`} />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="flex flex-col gap-1.5 text-sm text-muted">
+              {t("country")}
+              <input required maxLength={2} value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} placeholder="PL, DE, US…" className={`${field} h-11 uppercase`} />
+            </label>
+            {form === "company" ? (
+              <>
+                <label className="flex flex-col gap-1.5 text-sm text-muted">
+                  {t("taxId")}
+                  <input maxLength={40} value={taxId} onChange={(e) => setTaxId(e.target.value)} className={`${field} h-11`} />
+                </label>
+                <label className="flex flex-col gap-1.5 text-sm text-muted">
+                  {t("vatId")}
+                  <input maxLength={20} value={vatId} onChange={(e) => setVatId(e.target.value)} placeholder="DE123456789" className={`${field} h-11`} />
+                </label>
+              </>
+            ) : null}
+          </div>
+          {status}
+          <button type="submit" disabled={busy || legalName.trim().length < 2 || country.length !== 2} className={`${primary} self-start`}>
+            {t("save")}
+          </button>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-bg/60 px-3 py-2 text-sm">
+          <span>
+            {p!.legalName} · {t(`forms.${p!.form}`)} · {p!.country}
+            {p!.taxId ? ` · ${p!.taxId}` : ""}
+          </span>
+          <button type="button" onClick={() => setEditing(true)} className="text-violet underline underline-offset-4">
+            {t("change")}
+          </button>
+        </div>
+      )}
+      {p && billing.docs.length ? (
+        <ul className="flex flex-col gap-2">
+          {billing.docs.map((d) => (
+            <li key={d.kind} className="flex flex-col gap-2 rounded-xl border border-line px-3 py-2 text-sm">
+              <p className="font-medium">
+                {d.done ? "✓ " : ""}
+                {d.label}
+              </p>
+              <p className="text-muted">{d.why}</p>
+              {!d.done ? (
+                d.file ? (
+                  <input
+                    type="file"
+                    accept="application/pdf,image/png,image/jpeg"
+                    aria-label={d.label}
+                    onChange={(e) => e.target.files?.[0] && upload(d.kind, e.target.files[0])}
+                    className="text-sm file:mr-3 file:h-9 file:rounded-full file:border file:border-line-strong file:bg-transparent file:px-4 file:text-fg"
+                  />
+                ) : (
+                  <form
+                    className="flex flex-wrap gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      docs.submit({ type: "payee_doc", kind: d.kind, value: values[d.kind] ?? "", file: null });
+                    }}
+                  >
+                    <input aria-label={d.label} value={values[d.kind] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [d.kind]: e.target.value }))} maxLength={300} className={`${field} h-10 max-w-72`} />
+                    <button type="submit" disabled={docs.busy || !(values[d.kind] ?? "").trim()} className={primary}>
+                      {t("send")}
+                    </button>
+                  </form>
+                )
+              ) : null}
+            </li>
+          ))}
+          {docs.status}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function InvoiceForm({ send }: { send: Send }) {
   const t = useTranslations("portal.invoice");
   const [file, setFile] = useState<File | null>(null);
@@ -496,6 +619,13 @@ export function PortalRoom({ token }: { token: string }) {
               <p className="text-sm text-muted">{t(view.collab === "event" ? "publish.laterEvent" : "publish.later")}</p>
             )}
           </Step>
+          ) : null}
+
+          {view.billing ? (
+            <Step n={++n} title={t("billing.title")} state={view.billing.payee && view.billing.docs.every((d) => d.done) ? "done" : "you"}>
+              <p className="text-sm text-muted">{t("billing.hint")}</p>
+              <BillingStep billing={view.billing} send={send} />
+            </Step>
           ) : null}
 
           {view.results && view.collab !== "ugc" ? (

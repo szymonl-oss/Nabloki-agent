@@ -408,7 +408,8 @@
       "invalid_input": "Controlla i dati inseriti.",
       "rate_limited": "Troppi tentativi. Riprova tra poco.",
       "slot_taken": "Questo orario è già occupato. Scegline un altro.",
-      "booking_locked": "L'orario è già nel contratto. Scrivici se va cambiato."
+      "booking_locked": "L'orario è già nel contratto. Scrivici se va cambiato.",
+      "invalid_vat": "Questa partita IVA non sembra corretta (ad es. IT12345678901)."
     },
     "footer": "Questo link è solo per te: non inoltrarlo. I tuoi dati sono trattati da {agency}.",
     "privacy": "Informativa sulla privacy",
@@ -423,7 +424,24 @@
       "locked": "Questo orario è nel contratto. Scrivici se va cambiato."
     },
     "introVisit": "Tutto sulla tua collaborazione con {brand} ({campaign}) in un unico posto: orario della visita, contratto, bozza, link al post, statistiche e fattura. Senza cercare tra le email.",
-    "introOther": "Tutto sulla tua collaborazione con {brand} ({campaign}) in un unico posto: contratto, bozza, link al post, statistiche e fattura. Senza cercare tra le email."
+    "introOther": "Tutto sulla tua collaborazione con {brand} ({campaign}) in un unico posto: contratto, bozza, link al post, statistiche e fattura. Senza cercare tra le email.",
+    "billing": {
+      "title": "Dati di fatturazione",
+      "hint": "Chi paghiamo e quali documenti ci servono prima del pagamento. Dipende dal tuo paese e dal fatto che tu abbia un'azienda.",
+      "form": "Forma",
+      "forms": {
+        "individual": "Persona fisica",
+        "company": "Azienda"
+      },
+      "personName": "Nome e cognome",
+      "companyName": "Ragione sociale",
+      "country": "Paese (2 lettere)",
+      "taxId": "Codice fiscale / partita IVA",
+      "vatId": "Partita IVA UE (se ce l'hai)",
+      "save": "Salva i dati",
+      "change": "Modifica",
+      "send": "Invia"
+    }
   },
   "share": {
     "title": "Proposta di campagna",

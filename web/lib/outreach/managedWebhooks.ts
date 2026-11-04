@@ -1,6 +1,7 @@
 // Webhooks from the managed mailbox's provider: replies (JSON or raw MIME) and
 // bounces/complaints. Authenticated with MANAGED_INBOUND_SECRET in a header, the URL
 // (?key=) or Basic auth, so it fits most providers without code changes.
+import { usefulAttachments } from "./mailer";
 import { timingSafeEqual } from "node:crypto";
 import { simpleParser, type AddressObject } from "mailparser";
 import { notifyWorkspace } from "../notify";
@@ -69,6 +70,7 @@ export async function parseInbound(request: Request): Promise<{ to: string[]; ma
       inReplyTo: parsed.inReplyTo ?? null,
       references: Array.isArray(refs) ? refs : refs ? [refs] : [],
       date: (parsed.date ?? new Date()).toISOString(),
+      attachments: usefulAttachments(parsed.attachments),
     },
   };
 }

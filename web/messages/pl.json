@@ -776,7 +776,8 @@
           "delivered": "Paczka doręczona: {detail}",
           "visit_booked": "Wybrany termin wizyty: {detail}",
           "access_sent": "Wysłano dostęp: {detail}",
-          "cycle_started": "Kolejny miesiąc współpracy: {detail}"
+          "cycle_started": "Kolejny miesiąc współpracy: {detail}",
+          "manager_replied": "Odpisał manager lub agencja twórcy: {detail}"
         }
       },
       "team": {
@@ -2400,7 +2401,8 @@
       "invalid_input": "Sprawdź wpisane dane.",
       "rate_limited": "Za dużo prób. Spróbuj za chwilę.",
       "slot_taken": "Ten termin jest już zajęty. Wybierz inny.",
-      "booking_locked": "Termin jest już w umowie. Napisz do nas, jeśli trzeba go zmienić."
+      "booking_locked": "Termin jest już w umowie. Napisz do nas, jeśli trzeba go zmienić.",
+      "invalid_vat": "Ten numer VAT UE wygląda na niepoprawny (np. DE123456789)."
     },
     "footer": "Ten link jest tylko dla Ciebie: nie przekazuj go dalej. Dane przetwarza {agency}.",
     "privacy": "Polityka prywatności",
@@ -2415,7 +2417,24 @@
       "locked": "Termin jest już w umowie. W razie zmian napisz do nas."
     },
     "introVisit": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): termin wizyty, umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili.",
-    "introOther": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili."
+    "introOther": "Tu załatwisz wszystko przy współpracy z marką {brand} ({campaign}): umowę, szkic, link do publikacji, statystyki i fakturę. Bez szukania maili.",
+    "billing": {
+      "title": "Dane do rozliczenia",
+      "hint": "Komu płacimy i jakich dokumentów potrzebujemy przed wypłatą. Zależy to od Twojego kraju i od tego, czy masz firmę.",
+      "form": "Forma",
+      "forms": {
+        "individual": "Osoba prywatna",
+        "company": "Firma"
+      },
+      "personName": "Imię i nazwisko",
+      "companyName": "Nazwa firmy",
+      "country": "Kraj (2 litery)",
+      "taxId": "Numer firmy (NIP, numer podatkowy)",
+      "vatId": "Numer VAT UE (jeśli masz)",
+      "save": "Zapisz dane",
+      "change": "Zmień",
+      "send": "Wyślij"
+    }
   },
   "audiences": {
     "eyebrow": "Dla kogo",

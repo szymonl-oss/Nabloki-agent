@@ -105,6 +105,7 @@ describe("IMAP reading (real mailparser)", () => {
         inReplyTo: "<out-1@brand.pl>",
         references: ["<out-0@brand.pl>", "<out-1@brand.pl>"],
         date: "2026-10-29T10:00:00.000Z",
+        attachments: [],
       },
     ]);
   });
