@@ -43,7 +43,10 @@ export function jevAccess(): { url: string; key: string; model: string } | null 
   const url = process.env.JEV_API_URL?.trim();
   const direct = process.env.TYPESAFE_API_KEY?.trim();
   if (direct) return { url: url || "https://api.typesafe.ai/v1/systemone", key: direct, model: process.env.JEV_MODEL?.trim() || "jev-latest" };
-  const gateway = process.env.AI_GATEWAY_API_KEY?.trim();
+  // On Vercel the project's own token works with the AI Gateway, no key needed; it's used only
+  // when Jev was asked for (NABLOKI_JEV), so a deploy doesn't start paying for it on its own.
+  const asked = ["shadow", "on", "1"].includes(process.env.NABLOKI_JEV?.trim().toLowerCase() ?? "");
+  const gateway = process.env.AI_GATEWAY_API_KEY?.trim() || (asked ? process.env.VERCEL_OIDC_TOKEN?.trim() : undefined);
   if (gateway) return { url: url || "https://ai-gateway.vercel.sh/typesafe/v1/systemone", key: gateway, model: process.env.JEV_MODEL?.trim() || "typesafe-ai/jev" };
   return null;
 }

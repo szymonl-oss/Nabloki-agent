@@ -88,6 +88,15 @@ describe("Jev client", () => {
     expect(jevMode()).toBe("on");
     process.env.NABLOKI_JEV = "off";
     expect(jevMode()).toBe("off");
+
+    // On Vercel: the project's token, but only when Jev was asked for.
+    delete process.env.AI_GATEWAY_API_KEY;
+    process.env.VERCEL_OIDC_TOKEN = "oidc";
+    delete process.env.NABLOKI_JEV;
+    expect(jevMode()).toBe("off");
+    process.env.NABLOKI_JEV = "shadow";
+    expect(jevMode()).toBe("shadow");
+    delete process.env.VERCEL_OIDC_TOKEN;
   });
 });
 
