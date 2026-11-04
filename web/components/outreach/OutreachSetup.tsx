@@ -3,17 +3,19 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import type { Run } from "@/lib/agent/schemas";
-import { defaultSettings } from "@/lib/outreach/policy";
+import { budgetFromBrief, defaultSettings, fitLimits } from "@/lib/outreach/policy";
+import { convert } from "@/lib/markets";
 import { outreachSettingsSchema, type OutreachSettings } from "@/lib/outreach/schemas";
 import { buttonClass } from "@/components/ui/Button";
 import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { OutreachSettingsForm, SlotsField } from "./OutreachSettingsForm";
 import { IndustryRules } from "./IndustryRules";
 import { categoriesOf, rulesFor } from "@/lib/rules";
-import { goalOf, openSlots, rewardOf } from "@/lib/rewards";
+import { goalOf, openSlots, proposeSlots, rewardOf } from "@/lib/rewards";
 
 /** How many creators the agent picks on its own when the person hasn't voted yet. */
 const AUTO_PICK = 5;
+const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase() + s.slice(1);
 const VISIBLE = 6;
 const PRESETS = {
   always: { first: "approve", followUp: "approve", reply: "approve" },
@@ -35,14 +37,20 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
   const [selected, setSelected] = useState<Set<string>>(() => new Set((autoPicked ? candidates.slice(0, AUTO_PICK) : liked).map((c) => c.id)));
   const [showAll, setShowAll] = useState(false);
   const [editing, setEditing] = useState(false);
-  // The client's saved limits come first; otherwise sensible defaults for the brand.
-  const [settings, setSettings] = useState<OutreachSettings>(() =>
-    defaults ?? defaultSettings({
-      brand: run.brand!,
-      currency: run.campaigns.find((c) => !c.archived)?.budget.currency ?? (run.locale === "pl" ? "PLN" : "EUR"),
-      locale: run.locale,
-    }),
-  );
+  // The client's saved limits come first; otherwise defaults that fit the business and the budget
+  // the person wrote ("budget 5000 zł") or, failing that, the plan's smallest budget.
+  const [start0] = useState(() => {
+    const currency = run.campaigns.find((c) => !c.archived)?.budget.currency ?? (run.locale === "pl" ? "PLN" : "EUR");
+    const active = run.campaigns.filter((c) => !c.archived && c.vote !== "down");
+    const budget = budgetFromBrief(run.input.brief ?? "") ?? (active.length ? { amount: Math.min(...active.map((c) => c.budget.small)), currency } : null);
+    const creators = selected.size || AUTO_PICK;
+    const total = budget ? (budget.currency ? (convert(budget.amount, budget.currency, currency) ?? budget.amount) : budget.amount) : null;
+    const base = defaultSettings({ brand: run.brand!, currency, locale: run.locale, budget, creators });
+    const settings = rewardOf(base) === "visit" ? { ...base, slots: proposeSlots(creators) } : base;
+    return { settings, perCreator: total ? total / creators : null };
+  });
+  const [settings, setSettings] = useState<OutreachSettings>(() => defaults ?? start0.settings);
+  const slotsProposed = !defaults && rewardOf(start0.settings) === "visit";
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // Without the client's own limits, start from what the agency (or the market) usually pays,
@@ -55,7 +63,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { limits: OutreachSettings["rateLimits"] | null } | null) => {
         if (!alive || !d?.limits) return;
-        setSettings((s) => ({ ...s, rateLimits: d.limits! }));
+        setSettings((s) => ({ ...s, rateLimits: fitLimits(d.limits!, { reward: rewardOf(s), perCreator: start0.perCreator, currency: s.currency }) }));
         setSuggested(true);
       })
       .catch(() => {});
@@ -108,9 +116,17 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
 
   const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: settings.currency, maximumFractionDigits: 0 }).format(n);
   const preset = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find((k) => (["first", "followUp", "reply"] as const).every((r) => PRESETS[k][r] === settings.autonomy[r]));
+  function feeLine() {
+    const values = Object.values(settings.rateLimits);
+    const high = Math.max(...values);
+    if (high === 0) return t("setup.sumNoFee", { reward: lowerFirst(t(`setup.rewards.${rewardOf(settings)}`)) });
+    if (values.every((v) => v === high) && start0.perCreator) return t("setup.sumFeeBudget", { amount: money(high), n: selected.size || AUTO_PICK });
+    return t("setup.sumFee", { low: money(settings.rateLimits.nano), high: money(high) });
+  }
   const summary = [
-    [t("setup.q1"), t("setup.sumFee", { low: money(settings.rateLimits.nano), high: money(Math.max(...Object.values(settings.rateLimits))) })],
-    [t("setup.q2"), `${t(`setup.offers.${settings.offer}`)} · ${t(`setup.rewards.${rewardOf(settings)}`)}`],
+    [t("setup.q1"), feeLine()],
+    // A dinner or a ticket for nothing else is simply "a visit": the offer type would only add noise.
+    [t("setup.q2"), settings.offer === "gifting" && rewardOf(settings) !== "product" ? t(`setup.rewards.${rewardOf(settings)}`) : `${t(`setup.offers.${settings.offer}`)} · ${t(`setup.rewards.${rewardOf(settings)}`)}`],
     [t("setup.goalQ"), t(`setup.goals.${goalOf(settings)}`)],
     [t("setup.q3"), preset ? t(`setup.presets.${preset}.label`) : t("setup.presets.custom")],
   ] as const;
@@ -184,8 +200,9 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
             </div>
           ))}
         </dl>
-        {needsSlots && !editing ? (
-          <div className="mt-4 rounded-2xl border border-violet/50 bg-violet/5 p-4">
+        {rewardOf(settings) === "visit" && !editing ? (
+          <div className={`mt-4 rounded-2xl border p-4 ${needsSlots ? "border-violet/50 bg-violet/5" : "border-line bg-bg/40"}`}>
+            {slotsProposed && !needsSlots ? <p className="mb-3 text-sm text-muted">{t("setup.slotsProposed")}</p> : null}
             <SlotsField value={settings} onChange={setSettings} />
           </div>
         ) : null}

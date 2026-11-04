@@ -628,7 +628,10 @@
       "sumFee": "up to {low} for small accounts, up to {high} for large ones",
       "change": "Change settings",
       "hideSettings": "Hide settings",
-      "needsSlots": "Add at least one visit time above, then click “Start”."
+      "needsSlots": "Add at least one visit time above, then click “Start”.",
+      "sumNoFee": "no fee: the creator gets {reward}. If they ask for money, the agent asks you",
+      "sumFeeBudget": "up to {amount} per creator: your budget split between {n} people",
+      "slotsProposed": "The agent suggested evenings in the coming weeks. Remove the ones that don't suit you, or add your own."
     },
     "board": {
       "working": "The agent is working",

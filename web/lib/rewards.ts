@@ -50,6 +50,25 @@ export const slotLabel = fmtSlot;
 /** The offered visit times still in the future, soonest first. */
 export const openSlots = (s: Pick<OutreachSettings, "slots">, now = Date.now()) => [...(s.slots ?? [])].filter((x) => Date.parse(x) > now).sort();
 
+/**
+ * Visit times the agent suggests so a visit campaign can start at once: weekday evenings
+ * (Tue–Thu, 18:00 local) from three days on, one per creator and a spare. The person removes
+ * the ones that don't suit before starting.
+ */
+export function proposeSlots(count: number, now = new Date()) {
+  const want = Math.min(8, Math.max(2, count + 1));
+  const out: string[] = [];
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3, 18, 0);
+  while (out.length < want) {
+    if ([2, 3, 4].includes(d.getDay())) {
+      const p = (n: number) => String(n).padStart(2, "0");
+      out.push(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T18:00`);
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
 /** Offered times nobody else has booked yet (one creator per time, like one chair at a salon). */
 export function freeSlots(s: Pick<OutreachSettings, "slots">, deals: { id: string; production?: Production }[], forDealId: string | null, now = Date.now()) {
   const taken = new Set(deals.filter((d) => d.id !== forDealId).map((d) => d.production?.booking?.slot).filter(Boolean));

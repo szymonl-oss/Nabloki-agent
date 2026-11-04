@@ -1,6 +1,6 @@
 // The rules the agent can't talk its way around: limits, autonomy, opt-outs and
 // the legal footer are enforced here in code, not in the prompt.
-import { suggestedFor } from "../rewards";
+import { suggestedFor, type Reward } from "../rewards";
 import { moneyIn, ownText } from "./guard";
 import { convert, homeCountry, marketOf, roundMoney, type EmailLaw } from "../markets";
 import type { BrandProfile } from "../agent/schemas";
@@ -13,28 +13,82 @@ export const MAX_FOLLOW_UPS = 2;
 // Default fee limits on the Polish market (PLN); other markets scale by their fee level (lib/markets).
 const BASE_LIMITS_PLN: Record<Tier, number> = { nano: 600, micro: 3000, mid: 8000, macro: 25000 };
 
-export function defaultSettings(input: { brand: BrandProfile; currency: string; locale: "pl" | "en" }): OutreachSettings {
+/** Rewards that are the whole payment: a dinner, access, a ticket. A fee only if the person agrees. */
+const BARTER: Reward[] = ["visit", "event", "digital"];
+
+/**
+ * The fee limits the agent works within: none for a barter (a creator asking for money goes to
+ * the person), and never above an even share of the campaign budget.
+ */
+export function fitLimits(limits: OutreachSettings["rateLimits"], opts: { reward: Reward; perCreator?: number | null; currency: string }): OutreachSettings["rateLimits"] {
+  if (BARTER.includes(opts.reward)) return { nano: 0, micro: 0, mid: 0, macro: 0 };
+  const cap = opts.perCreator && opts.perCreator > 0 ? roundMoney(opts.perCreator, opts.currency) : Infinity;
+  return Object.fromEntries((Object.keys(limits) as Tier[]).map((t) => [t, Math.min(limits[t], cap)])) as OutreachSettings["rateLimits"];
+}
+
+const CURRENCY_WORDS: [RegExp, string][] = [
+  [/^(zł|zl|pln|złotych)/i, "PLN"],
+  [/^(€|eur|euro)/i, "EUR"],
+  [/^(\$|usd|dolar|dollar)/i, "USD"],
+  [/^(£|gbp|pound|funt)/i, "GBP"],
+  [/^(chf)/i, "CHF"],
+  [/^(czk|kč)/i, "CZK"],
+];
+
+/** "budżet 5000 zł", "5 tys. zł", "$2,000", "budget 3k": the campaign budget the person wrote, if any. */
+export function budgetFromBrief(text: string): { amount: number; currency: string | null } | null {
+  const re = /([$€£])?\s?(\d{1,3}(?:[ \u00a0.,]\d{3})+|\d+(?:[.,]\d+)?)\s?(tys\.?|tysięcy|k\b|thousand)?\s?(zł|zl|pln|złotych|eur|euro|€|usd|dolarów|dollars?|gbp|£|chf|czk|kč)?/gi;
+  for (const m of text.matchAll(re)) {
+    const [, pre, num, thousands, post] = m;
+    const near = /bud[żz]et|budget/i.test(text.slice(Math.max(0, m.index - 25), m.index));
+    const word = pre ?? post;
+    if (!word && !near) continue;
+    const grouped = /[ \u00a0.,]\d{3}$/.test(num) && !/[.,]\d{1,2}$/.test(num);
+    let amount = Number(grouped ? num.replace(/[ \u00a0.,]/g, "") : num.replace(",", "."));
+    if (thousands) amount *= 1000;
+    if (!Number.isFinite(amount) || amount < 50) continue;
+    const currency = word ? (CURRENCY_WORDS.find(([w]) => w.test(word))?.[1] ?? null) : null;
+    return { amount, currency };
+  }
+  return null;
+}
+
+export function defaultSettings(input: {
+  brand: BrandProfile;
+  currency: string;
+  locale: "pl" | "en";
+  /** The whole campaign budget and how many creators share it: keeps each fee within an even share. */
+  budget?: { amount: number; currency: string | null } | null;
+  creators?: number;
+}): OutreachSettings {
   const market = marketOf(input.brand.market?.country ?? homeCountry(input.currency));
   const pl = marketOf("PL").feeFactor;
   const round = (n: number) => {
     const local = convert((n * market.feeFactor) / pl, "PLN", input.currency) ?? convert(n, "PLN", "USD") ?? n;
     return roundMoney(local, input.currency);
   };
+  // The agent's guess from what the business is (a parcel, a visit, access…); the person confirms it.
+  const suggested = suggestedFor({ businessType: input.brand.businessType ?? "physical_product" });
+  const total = input.budget ? (input.budget.currency ? convert(input.budget.amount, input.budget.currency, input.currency) : input.budget.amount) : null;
+  const perCreator = total && input.creators ? total / input.creators : null;
   return {
     brandName: input.brand.name,
     senderName: input.locale === "pl" ? `Zespół ${input.brand.name}` : `The ${input.brand.name} team`,
     signature: "",
-    offer: "mixed",
+    // A dinner or a ticket is the payment itself; a parcel usually comes with a fee.
+    offer: BARTER.includes(suggested.reward) ? "gifting" : suggested.reward === "cash" ? "paid" : "mixed",
     offerNotes: "",
-    // The agent's guess from what the business is (a parcel, a visit, access…); the person confirms it.
-    ...suggestedFor({ businessType: input.brand.businessType ?? "physical_product" }),
+    ...suggested,
     currency: input.currency,
-    rateLimits: {
-      nano: round(BASE_LIMITS_PLN.nano),
-      micro: round(BASE_LIMITS_PLN.micro),
-      mid: round(BASE_LIMITS_PLN.mid),
-      macro: round(BASE_LIMITS_PLN.macro),
-    },
+    rateLimits: fitLimits(
+      {
+        nano: round(BASE_LIMITS_PLN.nano),
+        micro: round(BASE_LIMITS_PLN.micro),
+        mid: round(BASE_LIMITS_PLN.mid),
+        macro: round(BASE_LIMITS_PLN.macro),
+      },
+      { reward: suggested.reward, perCreator, currency: input.currency },
+    ),
     dailyLimit: 25,
     vetoHours: 2,
     followUpDays: [3, 7],
