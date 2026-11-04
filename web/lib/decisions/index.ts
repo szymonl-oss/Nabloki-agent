@@ -10,6 +10,14 @@ import { MAX_FOLLOW_UPS } from "../outreach/policy";
 import type { Autonomy, Deal, Message, OutreachSettings, Tier } from "../outreach/schemas";
 import { checkContent, fillTemplate } from "../production/policy";
 import { buildReport } from "../results/policy";
+import { clock } from "../video/clock";
+
+const VIDEO_REASON: Record<string, [string, string]> = {
+  unsupported_site: ["to link do serwisu społecznościowego, którego nie da się pobrać", "it's a social media link that can't be downloaded"],
+  too_large: ["plik jest za duży", "the file is too large"],
+  not_video: ["pod linkiem nie ma filmu", "there's no video behind the link"],
+  cant_download: ["nie udało się pobrać pliku", "the file couldn't be downloaded"],
+};
 import { formatAccount, invoiceFlags } from "../invoices/check";
 import { campaignRules } from "../rules";
 import { missingDocs } from "../payees";
@@ -669,6 +677,13 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         kind: "content",
         title: pl ? `Szkic do oceny: ${d.creatorName}` : `Draft to review: ${d.creatorName}`,
         summary: (() => {
+          const v = review?.video;
+          if (v?.watched) {
+            const seen = pl ? (v.heard ? "obejrzał i wysłuchał film" : "obejrzał film (bez dźwięku)") : v.heard ? "watched and listened to the video" : "watched the video (no sound)";
+            const look = v.findings.map((f) => `${clock(f.at)} ${f.issue.replace(/\.$/, "")}`).join("; ");
+            return pl ? `Film od ${d.creatorName}: agent ${seen}. ${look ? `Sprawdź: ${look}.` : "Nie znalazł problemów, ale nie był pewien oceny."}` : `Video from ${d.creatorName}: the agent ${seen}. ${look ? `Check: ${look}.` : "It found no problems but wasn't sure."}`;
+          }
+          if (v) return pl ? `Film od ${d.creatorName}: agent nie mógł go obejrzeć (${VIDEO_REASON[v.reason ?? ""]?.[0] ?? "nie udało się pobrać"}). Obejrzyj go sam.` : `Video from ${d.creatorName}: the agent couldn't watch it (${VIDEO_REASON[v.reason ?? ""]?.[1] ?? "couldn't download it"}). Please watch it yourself.`;
           const missing = contentChecklist(run, d, submission, pl).filter((f) => f.warn).map((f) => f.label.toLowerCase());
           return pl
             ? `Szkic od ${d.creatorName}: ${missing.length ? `do sprawdzenia: ${missing.join(", ")}` : "kontrole w kodzie przeszły, agent nie był pewien oceny"}.`
@@ -678,7 +693,18 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         bodyLabel: pl ? "Szkic twórcy" : "The creator's draft",
         highlights: highlightsIn(submission),
         facts: contentChecklist(run, d, submission, pl),
-        sources: p.brief ? [{ label: pl ? "Brief wysłany twórcy" : "Brief sent to the creator", text: quote(p.brief.text, 600) }] : [],
+        sources: [
+          ...(review?.video?.watched
+            ? [
+                {
+                  label: pl ? "Co agent zobaczył w filmie" : "What the agent saw in the video",
+                  text: [review.video.summary ?? "", ...review.video.findings.map((f) => `${clock(f.at)}: ${f.issue}`), review.video.heard ? "" : pl ? "Dźwięku nie sprawdzono (brak usługi zamiany mowy na tekst)." : "The sound wasn't checked (no speech-to-text service)."].filter(Boolean).join("\n"),
+                  url: review.video.url,
+                },
+              ]
+            : []),
+          ...(p.brief ? [{ label: pl ? "Brief wysłany twórcy" : "Brief sent to the creator", text: quote(p.brief.text, 600) }] : []),
+        ],
         flags: review?.issues ?? [],
         recommendation: review?.issues.length ? { text: pl ? `Agent nie był pewien: ${review.issues.join(" ")}` : `The agent wasn't sure: ${review.issues.join(" ")}`, option: "changes" } : null,
         options: [

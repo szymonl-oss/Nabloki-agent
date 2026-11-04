@@ -7,6 +7,7 @@ import { kvGet, kvSet } from "../kv";
 
 /** What a call was for: picks the model (lib/agent/llm) and shows where the money goes. */
 export type Task =
+  | "video"
   | "brand"
   | "campaigns"
   | "creators"

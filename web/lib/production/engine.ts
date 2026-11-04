@@ -2,7 +2,8 @@ import { runParseStep } from "../agent/llm";
 import { collabPrompt } from "../collabTypes";
 import type { BrandProfile, Campaign, Creator } from "../agent/schemas";
 import { draftSchema, type Deal, type OutreachSettings } from "../outreach/schemas";
-import { contentReviewSchema, productionReplySchema, type ContentReviewResult, type ProductionReply, type ProductionSettings } from "./schemas";
+import { contentReviewSchema, productionReplySchema, videoReviewSchema, type ContentReviewResult, type ProductionReply, type ProductionSettings, type VideoReviewResult } from "./schemas";
+import { clock, type Frame, type Spoken } from "../video";
 import { faqContext, styleContext } from "../outreach/engine";
 import { rulesPrompt, settingsRules } from "../rules";
 import { detailsAsk, goalOf, rewardOf, rewardText } from "../rewards";
@@ -22,7 +23,10 @@ export interface ProductionEngine {
   brief(ctx: ProductionContext & { discountCode: string | null; trackedLink?: string | null; accessCode?: string | null; draftDue: string; publishDue: string }): Promise<string>;
   analyzeReply(ctx: ProductionContext & { inbound: string }): Promise<ProductionReply>;
   reviewContent(ctx: ProductionContext & { submission: string; brief: string; codeIssues: string[] }): Promise<ContentReviewResult>;
+  reviewVideo(ctx: ProductionContext & VideoInput): Promise<VideoReviewResult>;
 }
+
+export type VideoInput = { brief: string; caption: string; frames: Frame[]; transcript: Spoken[] | null; duration: number; discountCode: string | null; requiredTags: string[]; requiredLines: string[] };
 
 const LANG: Record<string, string> = { pl: "Polish", en: "English" };
 
@@ -120,6 +124,34 @@ Automatic checks already found: ${ctx.codeIssues.length ? ctx.codeIssues.join(" 
 Approve if it fits the brief, is clearly labelled as an ad and makes no claims the brand must avoid. Ask for changes (specific and kind) if something must be fixed. Escalate if you can't judge it (e.g. only a link you can't see, or something sensitive). Respect the creator's style; don't ask for changes that are only taste.`,
     });
   },
+  async reviewVideo(ctx) {
+    const said = ctx.transcript ? ctx.transcript.map((x) => `[${clock(x.at)}] ${x.text}`).join("\n") || "(nothing said)" : null;
+    return runParseStep({
+      task: "video",
+      system: system(ctx),
+      effort: "medium",
+      schema: videoReviewSchema,
+      images: ctx.frames.map((f) => ({ label: `Frame at ${clock(f.at)} (${f.at}s)`, data: f.data })),
+      prompt: `These are ${ctx.frames.length} frames from ${ctx.creator.name}'s video draft (${Math.round(ctx.duration)} s long), evenly spaced.
+
+Brief:
+${ctx.brief}
+
+Caption or message sent with it:
+"""
+${ctx.caption}
+"""
+
+${said ? `What is said, with times:\n"""\n${said}\n"""` : "The sound could not be checked: judge only what is visible and the caption, and say in the summary that the sound wasn't checked."}
+
+Check, with the moment for each problem:
+- the ad label (${ctx.requiredTags.join(", ") || "a clear ad / paid partnership label"}) is visible on screen, said, or in the caption;
+- ${ctx.discountCode ? `the discount code ${ctx.discountCode} is shown or said;` : "there is no discount code to check;"}
+- required lines: ${ctx.requiredLines.join("; ") || "none"};
+- no claims the brand must avoid, nothing unsafe or off-brief.
+Frames are samples: don't report something as missing only because it isn't in a frame if the words or caption cover it. Approve if all is fine; ask for changes (kind, concrete, with times) if something must be fixed; escalate if you can't judge it.`,
+    });
+  },
 };
 
 // ---- Demo ----
@@ -176,6 +208,25 @@ export const demoProductionEngine: ProductionEngine = {
       feedback: ok
         ? t(ctx.deal.language, "Wygląda świetnie, zatwierdzamy! Możesz publikować zgodnie z planem.", "Looks great, approved! Go ahead and publish as planned.")
         : t(ctx.deal.language, "Dzięki, super materiał! Dodaj jeszcze proszę to, co poniżej, i będzie gotowe.", "Thanks, great work! Please add the points below and it's ready."),
+    };
+  },
+  async reviewVideo(ctx) {
+    // The demo "sees" the label and code when the caption has them.
+    const tag = ctx.requiredTags.find((x) => ctx.caption.toLowerCase().includes(x.toLowerCase())) ?? null;
+    const code = ctx.discountCode ? ctx.caption.includes(ctx.discountCode) : null;
+    const findings = [
+      ...(tag ? [] : [{ at: ctx.frames[0]?.at ?? 0, issue: t(ctx.locale, "Brak oznaczenia reklamy na początku filmu.", "No ad label at the start of the video.") }]),
+      ...(code === false ? [{ at: ctx.frames.at(-1)?.at ?? 0, issue: t(ctx.locale, `Nie widać ani nie słychać kodu ${ctx.discountCode}.`, `The code ${ctx.discountCode} isn't shown or said.`) }] : []),
+    ];
+    return {
+      verdict: findings.length ? "changes" : "approve",
+      findings,
+      disclosureSeen: Boolean(tag),
+      codeSeen: code,
+      summary: t(ctx.locale, "Krótki film z produktem w codziennej rutynie (demo).", "A short video with the product in a daily routine (demo)."),
+      feedback: findings.length
+        ? t(ctx.deal.language, "Dzięki, świetny film! Dodaj proszę jeszcze to, co poniżej, i będzie gotowe.", "Thanks, great video! Please add the points below and it's ready.")
+        : t(ctx.deal.language, "Film wygląda świetnie, zatwierdzamy!", "The video looks great, approved!"),
     };
   },
 };

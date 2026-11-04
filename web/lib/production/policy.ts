@@ -58,19 +58,21 @@ export function checkContent(input: {
   locale: "pl" | "en";
   /** Industry rules (lib/rules): required disclaimers and forbidden claims. */
   rules?: Rule[];
+  /** What the agent saw or heard in the video itself, so the caption needn't repeat it. */
+  seen?: { disclosure?: boolean; code?: boolean };
 }): ContentCheck {
   const text = input.submission.toLowerCase();
   const pl = input.locale === "pl";
   const issues: string[] = [];
   // A link alone can't be checked automatically; the model and the person look at it.
   const isLinkOnly = /^\s*https?:\/\/\S+\s*$/.test(input.submission);
-  if (isLinkOnly) return { issues: [], blocking: false };
+  if (isLinkOnly && !input.seen) return { issues: [], blocking: false };
 
   const tags = input.settings.disclosureTags.map((t) => t.toLowerCase());
-  if (tags.length && !tags.some((t) => text.includes(t))) {
+  if (tags.length && !input.seen?.disclosure && !tags.some((t) => text.includes(t))) {
     issues.push(pl ? `Brak oznaczenia reklamy (${input.settings.disclosureTags.join(" lub ")}).` : `Missing ad disclosure (${input.settings.disclosureTags.join(" or ")}).`);
   }
-  if (input.discountCode && !text.includes(input.discountCode.toLowerCase())) {
+  if (input.discountCode && !input.seen?.code && !text.includes(input.discountCode.toLowerCase())) {
     issues.push(pl ? `Brak kodu rabatowego ${input.discountCode}.` : `Missing discount code ${input.discountCode}.`);
   }
   for (const m of input.settings.mustMention) {

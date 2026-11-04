@@ -12,6 +12,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The video check runs the bundled ffmpeg binary; keep the package (and its binary) as is.
+  serverExternalPackages: ["ffmpeg-static"],
+  outputFileTracingIncludes: { "/api/**": ["./node_modules/ffmpeg-static/ffmpeg"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

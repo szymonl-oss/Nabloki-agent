@@ -20,6 +20,8 @@ import { createDiscountCode, createSeedingDraftOrder } from "./shopify";
 import { resultsInbound } from "../results/runner";
 import { clientApprovalRequired, sendToClient } from "./clientReview";
 import { portalFooterFor } from "../portal";
+import { clock, videoLinkIn, watchVideo } from "../video";
+import type { ContentReview } from "./schemas";
 
 const MAX_CHANGE_ROUNDS = 2;
 
@@ -373,13 +375,45 @@ export async function applyProductionReply(runId: string, dealId: string, analys
 
   if (analysis.kind === "draft_submission" && analysis.submission) {
     const ugc = !publishes(ctx.settings);
-    const check = checkContent({ submission: analysis.submission, settings: ugc ? { ...ctx.production, disclosureTags: [] } : ctx.production, discountCode: ugc ? null : (p.discount?.code ?? null), avoid: ctx.brand.avoid, locale: run.locale, rules: campaignRules(run) });
-    check.issues.push(...collabIssues(analysis.submission, ctx.settings, run.locale === "pl"));
-    check.blocking = check.issues.length > 0;
-    const model = await engine
+    const discountCode = ugc ? null : (p.discount?.code ?? null);
+    const checkSettings = ugc ? { ...ctx.production, disclosureTags: [] } : ctx.production;
+    const rules = campaignRules(run);
+    const codeCheck = (seen?: { disclosure?: boolean; code?: boolean }) => {
+      const c = checkContent({ submission: analysis.submission!, settings: checkSettings, discountCode, avoid: ctx.brand.avoid, locale: run.locale, rules, seen });
+      c.issues.push(...collabIssues(analysis.submission!, ctx.settings, run.locale === "pl"));
+      c.blocking = c.issues.length > 0;
+      return c;
+    };
+    // A video draft: the agent watches it (frames, and the words when transcription is set up).
+    const link = videoLinkIn(analysis.submission);
+    const watched = link ? await watchVideo(link, deal.language).catch(() => null) : null;
+    let video: ContentReview["video"] = link ? { url: link, watched: false, heard: false, reason: watched && !watched.ok ? watched.reason : "cant_download", findings: [] } : null;
+    let check = codeCheck();
+    let model: { verdict: "approve" | "changes" | "escalate"; issues: string[]; feedback: string } | null = null;
+    if (watched?.ok) {
+      const vr = await engine
+        .reviewVideo({ ...ctx, brief: p.brief?.text ?? "", caption: analysis.submission, frames: watched.frames, transcript: watched.transcript, duration: watched.duration, discountCode, requiredTags: checkSettings.disclosureTags, requiredLines: rules.flatMap((r) => r.disclaimers) })
+        .catch(() => null);
+      if (vr) {
+        video = { url: watched.url, watched: true, heard: Boolean(watched.transcript), summary: vr.summary, findings: vr.findings };
+        // The watched video answers the label and code questions (with the moment), so the caption
+        // isn't checked for them again; whatever the model says, a missing one is never approved.
+        check = codeCheck({ disclosure: true, code: true });
+        const pl = run.locale === "pl";
+        const said = (re: RegExp) => vr.findings.some((f) => re.test(f.issue));
+        const missing = [
+          ...(!vr.disclosureSeen && checkSettings.disclosureTags.length && !said(/oznacz|reklam|label|disclos|#ad\b|sponsor/i) ? [pl ? `Brak oznaczenia reklamy (${checkSettings.disclosureTags.join(" lub ")}).` : `Missing ad disclosure (${checkSettings.disclosureTags.join(" or ")}).`] : []),
+          ...(discountCode && vr.codeSeen === false && !said(/kod|code/i) ? [pl ? `Brak kodu rabatowego ${discountCode}.` : `Missing discount code ${discountCode}.`] : []),
+        ];
+        model = { verdict: missing.length && vr.verdict === "approve" ? "changes" : vr.verdict, issues: [...vr.findings.map((f) => `${clock(f.at)}: ${f.issue}`), ...missing], feedback: vr.feedback };
+      }
+    }
+    model ??= await engine
       .reviewContent({ ...ctx, submission: analysis.submission, brief: p.brief?.text ?? "", codeIssues: check.issues })
       .catch(() => ({ verdict: "escalate" as const, issues: [], feedback: "" }));
     let review = mergeReview(model, check, run.locale);
+    // A video nobody could watch is never approved by the agent: a person looks at it.
+    if (video && !video.watched && review.verdict === "approve") review = { ...review, verdict: "escalate" };
     // After two rounds of changes a person decides, so the creator isn't stuck in a loop.
     if (review.verdict === "changes" && p.reviews.filter((r) => r.verdict === "changes").length >= MAX_CHANGE_ROUNDS) {
       review = { ...review, verdict: "escalate" };
@@ -388,7 +422,7 @@ export async function applyProductionReply(runId: string, dealId: string, analys
     const footer = review.verdict === "changes" ? await portalFooterFor(run, deal) : null;
     await withDeal(runId, dealId, (d, out) => {
       const pp = d.production!;
-      pp.reviews.push({ id: crypto.randomUUID().slice(0, 8), at: now().toISOString(), submission: analysis.submission!, ...review });
+      pp.reviews.push({ id: crypto.randomUUID().slice(0, 8), at: now().toISOString(), submission: analysis.submission!, ...review, video });
       pushEvent(out, { kind: "draft_received", dealId: d.id, detail: d.creatorName });
       if (review.verdict === "escalate") {
         pp.task = { kind: "review_content", note: review.issues.join(" ") };

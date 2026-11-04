@@ -16,6 +16,7 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
 
 ## Warto
 - **APIDIRECT_API_KEY** i **YOUTUBE_API_KEY**: prawdziwe liczby twórców zamiast szacunków.
+- **DEEPGRAM_API_KEY**: agent słyszy, co twórca mówi w filmie. Bez tego sprawdza tylko obraz i opis.
 - **ERROR_WEBHOOK_URL**: wiadomość (np. na Slacku), gdy coś przestanie działać.
 - **NABLOKI_AI_BUDGET_USD**: domyślny miesięczny limit kosztów AI na firmę. W panelu można go zmienić dla każdej firmy osobno.
 - **STRIPE_SECRET_KEY** i **STRIPE_WEBHOOK_SECRET**: płatności za plany. Na pilotaż niepotrzebne.

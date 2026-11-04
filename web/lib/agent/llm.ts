@@ -138,8 +138,19 @@ export async function runParseStep<S extends z.ZodType>(input: {
   schema: S;
   effort: Effort;
   task?: Task;
+  /** Pictures to look at (video frames), each with a short label such as its time. */
+  images?: { label: string; data: string; mediaType?: "image/jpeg" | "image/png" }[];
 }): Promise<z.infer<S>> {
   let response;
+  const content = input.images?.length
+    ? [
+        ...input.images.flatMap((im) => [
+          { type: "text" as const, text: im.label },
+          { type: "image" as const, source: { type: "base64" as const, media_type: im.mediaType ?? ("image/jpeg" as const), data: im.data } },
+        ]),
+        { type: "text" as const, text: input.prompt },
+      ]
+    : input.prompt;
   const model = modelFor(input.task);
   try {
     response = await anthropic().beta.messages.parse({
@@ -149,7 +160,7 @@ export async function runParseStep<S extends z.ZodType>(input: {
       output_config: { effort: input.effort, format: betaZodOutputFormat(input.schema) },
       cache_control: { type: "ephemeral" },
       ...fallbackFor(model),
-      messages: [{ role: "user", content: input.prompt }],
+      messages: [{ role: "user", content }],
     });
   } catch (err) {
     if (err instanceof Anthropic.APIError) throw new AgentError("api", `${err.status}: ${err.message}`);

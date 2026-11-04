@@ -29,6 +29,8 @@ export type ContentReview = {
   verdict: "approve" | "changes" | "escalate";
   issues: string[];
   feedback: string;
+  /** A video draft the agent watched (frames, and the words when transcription is set up). */
+  video?: { url: string; watched: boolean; heard: boolean; reason?: string; summary?: string; findings: { at: number; issue: string }[] } | null;
 };
 
 export type Production = {
@@ -113,3 +115,14 @@ export const contentReviewSchema = z.object({
   feedback: z.string().describe("Friendly message to the creator: thanks and, if needed, concrete changes"),
 });
 export type ContentReviewResult = z.infer<typeof contentReviewSchema>;
+
+/** What the agent saw and heard in a video draft, with the moments a person should look at. */
+export const videoReviewSchema = z.object({
+  verdict: z.enum(["approve", "changes", "escalate"]),
+  findings: z.array(z.object({ at: z.number().describe("Seconds from the start"), issue: z.string() })).describe("Each problem with the moment it is seen or said"),
+  disclosureSeen: z.boolean().describe("An ad label (e.g. #reklama, #ad, 'paid partnership') is visible or said"),
+  codeSeen: z.boolean().nullable().describe("The discount code is visible or said; null when there is no code"),
+  summary: z.string().describe("One sentence for the brand: what the video shows"),
+  feedback: z.string().describe("Friendly message to the creator: thanks and, if needed, concrete changes with the times"),
+});
+export type VideoReviewResult = z.infer<typeof videoReviewSchema>;
