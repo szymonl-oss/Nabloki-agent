@@ -4,6 +4,7 @@ import { billingEnabled } from "@/lib/billing";
 import { getSql } from "@/lib/db";
 import { apiDirectEnabled } from "@/lib/agent/apidirect";
 import { jevMode } from "@/lib/agent/jev";
+import { aiConfigured, configuredProviders } from "@/lib/agent/providers";
 import { managedMailEnabled } from "@/lib/outreach/managed";
 import { mailerConfigured } from "@/lib/outreach/mailer";
 
@@ -24,7 +25,9 @@ export async function GET() {
   const body = {
     ok: database !== "error",
     database,
-    agent: process.env.ANTHROPIC_API_KEY && process.env.NABLOKI_DEMO !== "1" ? "live" : "demo",
+    agent: aiConfigured() && process.env.NABLOKI_DEMO !== "1" ? "live" : "demo",
+    // Which AI providers have a key, in the order they're tried (never the keys).
+    ai: configuredProviders(),
     jev: jevMode(),
     secrets: secretsEnabled(),
     billing: billingEnabled(),

@@ -12,7 +12,7 @@ Regulamin i polityka prywatności są w aplikacji (`/pl/terms`, `/pl/privacy`) i
 ## 2. Decyzje, które musi podjąć prawnik
 1. **Rola Nabloki wobec danych twórców.** Dziś zakładamy, że Nabloki przetwarza je na zlecenie firmy (marki albo agencji), a administratorem jest firma. Czy to się zgadza także wtedy, gdy marka pisze ze wspólnej domeny Nabloki?
 2. **Podstawa pierwszego maila do twórcy.** Dziś to prawnie uzasadniony interes, z adresem wziętym z publicznego profilu, informacją o źródle i wypisem w każdym mailu. Czy to wystarcza w Polsce i w krajach, do których piszemy? Dotyczy zwłaszcza Niemiec (UWG) i Kanady (CASL).
-3. **Przekazywanie danych do USA** (Anthropic, Deepgram, TypeSafe AI, dostawcy powiadomień): standardowe klauzule umowne UE albo ramy Data Privacy Framework, osobno dla każdego dostawcy.
+3. **Przekazywanie danych do USA i do pośredników** (Anthropic, kie.ai, Deepgram, TypeSafe AI, dostawcy powiadomień). Dla kie.ai trzeba ustalić siedzibę, miejsce przetwarzania i warunki przechowywania danych.: standardowe klauzule umowne UE albo ramy Data Privacy Framework, osobno dla każdego dostawcy.
 4. **Nagrania głosu twórców.** Zamiana mowy na tekst przy sprawdzaniu filmów: czy potrzebna jest osobna informacja w umowie z twórcą?
 5. **AI Act (przejrzystość).** Czy maile pisane przez agenta muszą mówić, że przygotowała je AI? Dziś każdą wiadomość zatwierdza człowiek, chyba że firma wybierze inaczej.
 6. **Oznaczanie reklam.** Agent wymaga od twórcy oznaczenia #reklama albo #ad. Czy to wystarcza wobec wytycznych UOKiK i przepisów innych krajów?
@@ -38,5 +38,5 @@ Regulamin i polityka prywatności są w aplikacji (`/pl/terms`, `/pl/privacy`) i
 ## 4. Przed startem
 - [ ] Uzupełnione dane spółki we wszystkich trzech dokumentach.
 - [ ] Prawnik zatwierdził politykę, regulamin i umowę powierzenia, a czerwona informacja „wersja robocza” jest zdjęta (tekst `legal.*.draft` w `messages/pl.json` i `en.json`).
-- [ ] Podpisane umowy powierzenia z dostawcami: hosting, Anthropic, API Direct, Deepgram, TypeSafe AI (jeśli włączony), dysk na kopie, poczta.
+- [ ] Podpisane umowy powierzenia z dostawcami: hosting, Anthropic, kie.ai (jeśli włączony), API Direct, Deepgram, TypeSafe AI (jeśli włączony), dysk na kopie, poczta.
 - [ ] Rejestr czynności przetwarzania prowadzony przez spółkę.

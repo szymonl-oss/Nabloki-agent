@@ -1,3 +1,4 @@
+import { aiConfigured } from "./providers";
 import { campaignsCard } from "../chat/choices";
 import { chatMessage } from "../chat/message";
 import { randomUUID } from "node:crypto";
@@ -21,7 +22,7 @@ export const MORE_CREATORS = 5;
 export const NEW_CAMPAIGNS_ON_MORE = 2;
 const MAX_EVENTS = 200;
 
-export const isDemoMode = () => process.env.NABLOKI_DEMO === "1" || !process.env.ANTHROPIC_API_KEY;
+export const isDemoMode = () => process.env.NABLOKI_DEMO === "1" || !aiConfigured();
 
 let engineOverride: Engine | null = null;
 /** Tests can swap the engine. */
@@ -460,9 +461,27 @@ async function askQuestions(runId: string) {
   }
 }
 
+/**
+ * Interrupted work (the server stopped mid-step, e.g. at the 5-minute limit on Vercel) is picked
+ * up once by itself from the last saved step: done steps are skipped. A second interruption within
+ * 30 minutes stays an error, for the person to retry or report.
+ */
+export async function resumeInterrupted(before: Run, after: Run): Promise<{ run: Run; resume: boolean }> {
+  if (before === after || after.error !== "interrupted") return { run: after, resume: false };
+  const last = before.autoResumedAt ? Date.parse(before.autoResumedAt) : 0;
+  if (Date.now() - last < 30 * 60 * 1000) return { run: after, resume: false };
+  const run = await updateRun(before.id, (r) => {
+    r.autoResumedAt = new Date().toISOString();
+    r.status = before.status;
+    r.error = null;
+  });
+  return { run, resume: true };
+}
+
 /** Marks runs that stopped mid-way (e.g. server restart) as failed so they can be retried. */
 export function staleCheck(run: Run) {
-  const STALE_MS = 15 * 60 * 1000;
+  // On Vercel a function lives at most 5 minutes (maxDuration 300), so after 6 nothing is coming.
+  const STALE_MS = (process.env.VERCEL ? 6 : 15) * 60 * 1000;
   if (isRunning(run.status) && Date.now() - new Date(run.updatedAt).getTime() > STALE_MS) {
     return updateRun(run.id, (r) => {
       r.status = "error";

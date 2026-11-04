@@ -28,6 +28,11 @@ const PRICES: Record<string, { input: number; output: number; cacheRead: number;
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  // Claude through kie.ai (lib/agent/providers): about 40% of Anthropic's price (kie.ai/pricing).
+  // kie.ai lists no cache prices, so cached input is counted as plain input.
+  "kie:claude-opus-5-5": { input: 1.6, output: 8, cacheRead: 1.6, cacheWrite: 1.6 },
+  "kie:claude-sonnet-5-5": { input: 0.8, output: 4, cacheRead: 0.8, cacheWrite: 0.8 },
+  "kie:claude-haiku-5-5": { input: 0.06, output: 0.3, cacheRead: 0.06, cacheWrite: 0.06 },
   // Jev (TypeSafe AI, lib/agent/jev): input only, output is free.
   "typesafe-jev": { input: 0.042, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
@@ -42,7 +47,7 @@ export type Usage = {
 };
 
 export function costOf(model: string, u: Usage) {
-  const p = PRICES[model] ?? PRICES["claude-opus-5-5"];
+  const p = PRICES[model] ?? PRICES[model.startsWith("kie:") ? "kie:claude-opus-5-5" : "claude-opus-5-5"];
   const m = (n: number | null | undefined, price: number) => ((n ?? 0) / 1e6) * price;
   return m(u.input_tokens, p.input) + m(u.output_tokens, p.output) + m(u.cache_read_input_tokens, p.cacheRead) + m(u.cache_creation_input_tokens, p.cacheWrite) + (u.server_tool_use?.web_search_requests ?? 0) * WEB_SEARCH_USD;
 }

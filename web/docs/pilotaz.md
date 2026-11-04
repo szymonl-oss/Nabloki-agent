@@ -3,7 +3,11 @@
 Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) pokazuje w sekcji „Zdrowie systemu”, co jest już podłączone. Klucze wpisujesz w ustawieniach środowiska serwera, **nigdy na czacie ani w kodzie**. Panel pokazuje tylko, czy ustawienie jest, nigdy jego wartości.
 
 ## Wymagane
-1. **ANTHROPIC_API_KEY**: klucz AI. Bez niego działa tylko wersja pokazowa.
+1. **KIE_API_KEY** i/lub **ANTHROPIC_API_KEY**: klucz AI. Bez żadnego działa tylko wersja pokazowa.
+   - kie.ai (kie.ai/api-key) daje te same modele Claude za ok. 40% ceny i idzie pierwsze.
+   - Anthropic (console.anthropic.com) to zapas. Gdy kie.ai czegoś nie obsłuży, np. wyszukiwania w sieci, albo ma awarię, agent sam przełącza się na Anthropic.
+   - W panelu właściciela, w wierszu „Dostawca AI”, widać, co poszło przez Anthropic.
+   - Polecamy oba klucze, z limitami wydatków ustawionymi u obu dostawców.
 2. **NABLOKI_SECRET_KEY**: długi, losowy ciąg znaków. Szyfruje hasła do skrzynek, sklepów i kurierów. Nie zmieniaj go później, bo zapisane hasła przestaną działać.
 3. **DATABASE_URL**: baza Postgres. Bez niej dane leżą w plikach i znikną przy przenosinach serwera.
 4. **NEXT_PUBLIC_SITE_URL**: adres aplikacji, np. `https://app.nabloki.com`. Od niego zależą linki w mailach.

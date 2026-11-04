@@ -1285,6 +1285,20 @@
             "opt_out": "unsubscribe",
             "other": "other"
           }
+        },
+        "ai": {
+          "title": "AI provider",
+          "withSpare": "kie.ai (cheaper), and Anthropic when kie.ai can't do something or is down.",
+          "kieOnly": "kie.ai only, no spare. When kie.ai can't do something, that step fails (add ANTHROPIC_API_KEY).",
+          "noGaps": "kie.ai handled everything the agent asked for in the last day.",
+          "gap": "{what}: goes through Anthropic, kie.ai couldn't do it (checked again tomorrow).",
+          "need": {
+            "web": "web search and reading pages",
+            "tools": "the agent's tools",
+            "format": "structured answers",
+            "images": "looking at images and video frames",
+            "documents": "reading PDFs"
+          }
         }
       }
     },
@@ -2472,7 +2486,7 @@
         {
           "h": "Processors and security",
           "p": [
-            "We use: [hosting and database provider], Anthropic (the agent’s AI model, including analysis of video frames), API Direct (public social media data), Deepgram (speech-to-text for videos, if enabled), TypeSafe AI (sorting creators' replies and a second check of emails, if enabled), browser notification services (Google, Apple, Mozilla – only the notification content), [backup storage provider] (encrypted backups), Stripe (payments), as well as mail services and shops connected by the agency.",
+            "We use: [hosting and database provider], Anthropic (the agent’s AI model, including analysis of video frames), kie.ai (an intermediary for access to the same AI model, if enabled), API Direct (public social media data), Deepgram (speech-to-text for videos, if enabled), TypeSafe AI (sorting creators' replies and a second check of emails, if enabled), browser notification services (Google, Apple, Mozilla – only the notification content), [backup storage provider] (encrypted backups), Stripe (payments), as well as mail services and shops connected by the agency.",
             "Some providers (e.g. Anthropic, Deepgram, TypeSafe AI) are based in the US. Data is transferred under the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. [To be confirmed by a lawyer for each provider.]",
             "Data is encrypted in transit, integration passwords and tokens are encrypted at rest, and only people from the agency have access."
           ]

@@ -199,6 +199,8 @@ export type Run = {
   input: { url: string; brief: string };
   status: RunStatus;
   error: string | null;
+  /** When the app last picked up interrupted work by itself (at most once in 30 minutes). */
+  autoResumedAt?: string | null;
   round: number;
   brand: BrandProfile | null;
   /** Campaigns still to be generated in the current round. */

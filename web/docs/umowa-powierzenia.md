@@ -66,6 +66,7 @@ a
 |---|---|---|
 | [dostawca hostingu i bazy danych] | serwery i baza danych | [UE] |
 | Anthropic PBC | model AI agenta (analiza, pisanie, sprawdzanie treści i klatek filmów) | USA |
+| kie.ai (jeśli włączony) | pośrednik w dostępie do modelu AI agenta (te same zadania co Anthropic) | [do uzupełnienia] |
 | API Direct | publiczne dane profili i postów z mediów społecznościowych | [do uzupełnienia] |
 | Deepgram, Inc. | zamiana mowy z filmów na tekst (jeśli włączona) | USA |
 | TypeSafe AI (bezpośrednio albo przez Vercel AI Gateway; jeśli włączony) | sortowanie odpowiedzi twórców i druga kontrola maili przed wysłaniem | USA |

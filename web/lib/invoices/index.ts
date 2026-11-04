@@ -4,7 +4,8 @@
 // Nabloki never moves money.
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { anthropic, countUsage, modelFor } from "../agent/llm";
+import { countUsage, modelFor } from "../agent/llm";
+import { pricedModel, withProvider } from "../agent/providers";
 import { kvGet, kvSet } from "../kv";
 import { readInvoiceText, type InvoiceReading } from "./check";
 
@@ -29,14 +30,18 @@ async function readWithModel(file: { type: string; data: string }) {
     file.type === "application/pdf"
       ? ({ type: "document", source: { type: "base64", media_type: "application/pdf", data: file.data } } as const)
       : ({ type: "image", source: { type: "base64", media_type: file.type as "image/png" | "image/jpeg", data: file.data } } as const);
-  const res = await anthropic().beta.messages.parse({
+  let provider = "anthropic" as "anthropic" | "kie";
+  const res = await withProvider(["format", "documents"], (client, p) => {
+    provider = p;
+    return client.beta.messages.parse({
     model: modelFor("read_invoice"),
     max_tokens: 2000,
     system: "You read invoices and bills. Copy values exactly as printed; never guess. If a value is not on the document, return null.",
     output_config: { effort: "low", format: betaZodOutputFormat(readingSchema) },
     messages: [{ role: "user", content: [doc, { type: "text", text: "Read this invoice: total to pay, currency, bank account, seller and invoice number." }] }],
   });
-  await countUsage(res.model, res.usage, "read_invoice");
+  });
+  await countUsage(pricedModel(provider, provider === "kie" ? modelFor("read_invoice") : res.model), res.usage, "read_invoice");
   if (!res.parsed_output) throw new Error("no_result");
   return res.parsed_output;
 }

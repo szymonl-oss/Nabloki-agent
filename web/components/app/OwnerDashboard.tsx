@@ -205,6 +205,7 @@ export function OwnerDashboard() {
           ))}
         </ul>
         <BackupRow />
+        <ProviderRow ai={health.ai} />
         <JevRow jev={health.jev} />
         <h3 className="mt-2 font-medium">{t("errors", { n: health.errorsToday })}</h3>
         {health.errors.length ? (
@@ -238,6 +239,30 @@ export function OwnerDashboard() {
           <p className="text-sm text-subtle">{t("noAbuse")}</p>
         )}
       </Section>
+    </div>
+  );
+}
+
+/** Which AI providers are set, and what kie.ai couldn't do (handed to Anthropic for a day). */
+function ProviderRow({ ai }: { ai: Overview["health"]["ai"] }) {
+  const t = useTranslations("auth.admin.owner.ai");
+  if (!ai.providers.includes("kie")) return null;
+  const gaps = Object.keys(ai.kieGaps) as (keyof typeof ai.kieGaps)[];
+  return (
+    <div className="flex flex-col gap-1 rounded-2xl border border-line px-4 py-3 text-sm">
+      <p>
+        <span className="font-medium">{t("title")}: </span>
+        {t(ai.providers.includes("anthropic") ? "withSpare" : "kieOnly")}
+      </p>
+      {gaps.length ? (
+        <ul className="text-muted">
+          {gaps.map((g) => (
+            <li key={g}>{t("gap", { what: t(`need.${g}`) })}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted">{t("noGaps")}</p>
+      )}
     </div>
   );
 }

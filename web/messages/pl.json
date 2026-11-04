@@ -1285,6 +1285,20 @@
             "opt_out": "wypis",
             "other": "inne"
           }
+        },
+        "ai": {
+          "title": "Dostawca AI",
+          "withSpare": "kie.ai (taniej), a gdy czegoś nie obsłuży albo ma awarię, Anthropic.",
+          "kieOnly": "tylko kie.ai, bez zapasu. Gdy kie.ai czegoś nie obsłuży, ten krok się nie uda (dodaj ANTHROPIC_API_KEY).",
+          "noGaps": "kie.ai obsługuje wszystko, o co agent prosił w ostatniej dobie.",
+          "gap": "{what}: idzie przez Anthropic, bo kie.ai tego nie obsłużyło (sprawdzimy znów jutro).",
+          "need": {
+            "web": "wyszukiwanie i czytanie stron",
+            "tools": "narzędzia agenta",
+            "format": "odpowiedzi w stałym formacie",
+            "images": "oglądanie obrazów i klatek filmów",
+            "documents": "czytanie PDF-ów"
+          }
         }
       }
     },
@@ -2472,7 +2486,7 @@
         {
           "h": "Podmioty przetwarzające i bezpieczeństwo",
           "p": [
-            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta, w tym analiza klatek filmów), API Direct (publiczne dane z mediów społecznościowych), Deepgram (zamiana mowy z filmów na tekst, jeśli włączona), TypeSafe AI (sortowanie odpowiedzi twórców i druga kontrola maili, jeśli włączona), dostawcy usług powiadomień przeglądarek (Google, Apple, Mozilla – tylko treść powiadomienia), [dostawca przechowywania kopii zapasowych] (zaszyfrowane kopie danych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta, w tym analiza klatek filmów), kie.ai (pośrednik w dostępie do tego samego modelu AI, jeśli włączony), API Direct (publiczne dane z mediów społecznościowych), Deepgram (zamiana mowy z filmów na tekst, jeśli włączona), TypeSafe AI (sortowanie odpowiedzi twórców i druga kontrola maili, jeśli włączona), dostawcy usług powiadomień przeglądarek (Google, Apple, Mozilla – tylko treść powiadomienia), [dostawca przechowywania kopii zapasowych] (zaszyfrowane kopie danych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
             "Część dostawców (np. Anthropic, Deepgram, TypeSafe AI) ma siedzibę w USA. Przekazanie danych odbywa się na podstawie standardowych klauzul umownych UE lub ram EU–US Data Privacy Framework. [Do potwierdzenia przez prawnika dla każdego dostawcy.]",
             "Dane są szyfrowane w transmisji, hasła i tokeny integracji szyfrowane w spoczynku, dostęp mają wyłącznie osoby z danej agencji."
           ]

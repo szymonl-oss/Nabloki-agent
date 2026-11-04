@@ -5,6 +5,7 @@ import type { BetaMessage, BetaToolUnion } from "@anthropic-ai/sdk/resources/bet
 import type { BetaRunnableTool } from "@anthropic-ai/sdk/lib/tools/BetaRunnableTool";
 import type { z } from "zod";
 import { AgentError, type Emit } from "./engine";
+import { pricedModel, setClientOverride, withProvider, type Need, type Provider } from "./providers";
 import { recordUsage, type Task, type Usage } from "./usage";
 
 export const MODEL = "claude-opus-5-5";
@@ -25,12 +26,12 @@ const fallbackFor = (model: string) => (/opus|sonnet|fable/.test(model) ? { beta
 /** For calls made outside runSubmitStep/runParseStep (reading files): counted the same way. */
 export const countUsage = (model: string, usage: Usage | null | undefined, task: Task) => recordUsage(model, usage, task);
 
-let client: Anthropic | null = null;
-export const anthropic = () => (client ??= new Anthropic());
-
 export function setAnthropicClientForTests(c: Anthropic | null) {
-  client = c;
+  setClientOverride(c);
 }
+
+/** Server tools (web search, web fetch) among a step's tools: kie.ai may not offer them. */
+const usesWeb = (tools: SubmitStep<z.ZodType>["tools"]) => (tools ?? []).some((t) => "type" in t && typeof t.type === "string" && /^web_(search|fetch)_/.test(t.type));
 
 /** Turns tool calls in a model turn into progress events for the UI. */
 async function emitToolEvents(message: BetaMessage, submitName: string, emit: Emit) {
@@ -82,47 +83,48 @@ export async function runSubmitStep<S extends z.ZodType>(step: SubmitStep<S>): P
         ? ""
         : `\n\nIMPORTANT: you must finish by calling the ${submit.name} tool with your result. Do not answer in plain text.`;
 
-    let runner;
+    const needs: Need[] = usesWeb(step.tools) ? ["tools", "web"] : ["tools"];
+    let outcome: { result: z.infer<S> } | { last: BetaMessage | null };
     try {
-      // Streaming: research turns with web search can run for minutes, and the SDK
-      // refuses long non-streaming requests. (Without eager input streaming, so the
-      // strict submit schema keeps being enforced server-side.)
-      runner = anthropic().beta.messages.toolRunner({
-        stream: true,
-        model,
-        max_tokens: 32000,
-        system: step.system,
-        output_config: { effort: step.effort },
-        // The system prompt and tools repeat on every turn of the loop: cache them.
-        cache_control: { type: "ephemeral" },
-        ...fallbackFor(model),
-        tools: [...(step.tools ?? []), submitTool],
-        tool_choice: { type: "auto" },
-        max_iterations: step.maxIterations ?? 12,
-        messages: [{ role: "user", content: step.prompt + reminder }],
-      });
-    } catch (err) {
-      throw new AgentError("api", String(err));
-    }
-
-    let last: BetaMessage | null = null;
-    try {
-      for await (const stream of runner) {
-        const message = await stream.finalMessage();
-        last = message;
-        await recordUsage(message.model ?? model, message.usage, step.task ?? "other");
-        await emitToolEvents(message, submit.name, step.emit);
-        for (const block of message.content) {
-          if (block.type !== "tool_use" || block.name !== submit.name) continue;
-          const parsed = submit.schema.safeParse(block.input);
-          if (parsed.success) return parsed.data;
+      outcome = await withProvider(needs, async (client, provider) => {
+        // Streaming: research turns with web search can run for minutes, and the SDK
+        // refuses long non-streaming requests. (Without eager input streaming, so the
+        // strict submit schema keeps being enforced server-side.)
+        const runner = client.beta.messages.toolRunner({
+          stream: true,
+          model,
+          max_tokens: 32000,
+          system: step.system,
+          output_config: { effort: step.effort },
+          // The system prompt and tools repeat on every turn of the loop: cache them.
+          cache_control: { type: "ephemeral" },
+          ...(provider === "anthropic" ? fallbackFor(model) : {}),
+          tools: [...(step.tools ?? []), submitTool],
+          tool_choice: { type: "auto" },
+          max_iterations: step.maxIterations ?? 12,
+          messages: [{ role: "user", content: step.prompt + reminder }],
+        });
+        let last: BetaMessage | null = null;
+        for await (const stream of runner) {
+          const message = await stream.finalMessage();
+          last = message;
+          await recordUsage(pricedModel(provider, provider === "kie" ? model : (message.model ?? model)), message.usage, step.task ?? "other");
+          await emitToolEvents(message, submit.name, step.emit);
+          for (const block of message.content) {
+            if (block.type !== "tool_use" || block.name !== submit.name) continue;
+            const parsed = submit.schema.safeParse(block.input);
+            if (parsed.success) return { result: parsed.data as z.infer<S> };
+          }
         }
-      }
+        return { last };
+      });
     } catch (err) {
       if (err instanceof Anthropic.APIError) throw new AgentError("api", `${err.status}: ${err.message}`);
       if (err instanceof Anthropic.AnthropicError) throw new AgentError("api", err.message);
       throw err;
     }
+    if ("result" in outcome) return outcome.result;
+    const last = outcome.last;
 
     if (last?.stop_reason === "refusal") throw new AgentError("refusal");
     if (last?.stop_reason === "max_tokens") throw new AgentError("max_tokens");
@@ -152,22 +154,26 @@ export async function runParseStep<S extends z.ZodType>(input: {
       ]
     : input.prompt;
   const model = modelFor(input.task);
+  let provider = "anthropic" as Provider;
   try {
-    response = await anthropic().beta.messages.parse({
-      model,
-      max_tokens: 16000,
-      system: input.system,
-      output_config: { effort: input.effort, format: betaZodOutputFormat(input.schema) },
-      cache_control: { type: "ephemeral" },
-      ...fallbackFor(model),
-      messages: [{ role: "user", content }],
+    response = await withProvider(input.images?.length ? ["format", "images"] : ["format"], (client, p) => {
+      provider = p;
+      return client.beta.messages.parse({
+        model,
+        max_tokens: 16000,
+        system: input.system,
+        output_config: { effort: input.effort, format: betaZodOutputFormat(input.schema) },
+        cache_control: { type: "ephemeral" },
+        ...(p === "anthropic" ? fallbackFor(model) : {}),
+        messages: [{ role: "user", content }],
+      });
     });
   } catch (err) {
     if (err instanceof Anthropic.APIError) throw new AgentError("api", `${err.status}: ${err.message}`);
     if (err instanceof Anthropic.AnthropicError) throw new AgentError("api", err.message);
     throw err;
   }
-  await recordUsage(response.model ?? model, response.usage, input.task ?? "other");
+  await recordUsage(pricedModel(provider, provider === "kie" ? model : (response.model ?? model)), response.usage, input.task ?? "other");
   if (response.stop_reason === "refusal") throw new AgentError("refusal");
   if (response.stop_reason === "max_tokens") throw new AgentError("max_tokens");
   if (!response.parsed_output) throw new AgentError("no_result");

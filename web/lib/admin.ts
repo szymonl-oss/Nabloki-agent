@@ -5,6 +5,7 @@
 import { socialUsage } from "./agent/apidirect";
 import type { Run } from "./agent/schemas";
 import { jevMode, jevStats, TRUST_MIN, TRUST_SHARE } from "./agent/jev";
+import { configuredProviders, kieGaps } from "./agent/providers";
 import { budgetState, usageFor } from "./agent/usage";
 import { listUsers } from "./auth";
 import { kvList } from "./kv";
@@ -116,6 +117,8 @@ export async function ownerOverview(now = Date.now()) {
       errorsToday: errors.filter((e) => now - Date.parse(e.at) < DAY).length,
       // The second model (Jev): how often it agreed with Claude, per kind of reply.
       jev: { mode: jevMode(), stats: await jevStats(), trustShare: TRUST_SHARE, trustMin: TRUST_MIN },
+      // Which AI providers are set, and what kie.ai handed over to Anthropic in the last day.
+      ai: { providers: configuredProviders(), kieGaps: await kieGaps() },
     },
     abuse: {
       unverified: rows.filter((r) => !r.verified).map((r) => ({ id: r.id, name: r.name, owner: r.owner, createdAt: r.createdAt })),
