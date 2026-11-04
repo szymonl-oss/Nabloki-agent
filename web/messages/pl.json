@@ -1267,6 +1267,24 @@
           "last": "ostatnia automatyczna kopia: {when}.",
           "failed": "ostatnia próba nie udała się ({when}): {error}",
           "download": "Pobierz kopię teraz"
+        },
+        "jev": {
+          "title": "Druga kontrola (Jev)",
+          "modeShadow": "tryb próbny: Jev ocenia odpowiedzi twórców obok Claude'a, ale niczego nie rozstrzyga.",
+          "modeOn": "włączony: proste odpowiedzi (urlop, „później”, „nie”, wypis), w których Jev się sprawdził, rozstrzyga bez Claude'a.",
+          "noData": "Jeszcze nie ma odpowiedzi twórców do porównania.",
+          "summary": "Zgodność z Claude'em przy odpowiedziach, w których Jev był pewny. Jev przejmuje rodzaj odpowiedzi od {share}% zgodności przy co najmniej {min} przykładach. Rozstrzygnięte przez Jev: {settled}. Sprawdzone maile: {checked}, z wątpliwościami: {flagged}.",
+          "class": {
+            "interested": "zainteresowanie",
+            "question": "pytanie",
+            "rate_proposal": "stawka",
+            "accepted": "zgoda",
+            "declined": "odmowa",
+            "later": "później",
+            "out_of_office": "urlop",
+            "opt_out": "wypis",
+            "other": "inne"
+          }
         }
       }
     },
@@ -2454,8 +2472,8 @@
         {
           "h": "Podmioty przetwarzające i bezpieczeństwo",
           "p": [
-            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta, w tym analiza klatek filmów), API Direct (publiczne dane z mediów społecznościowych), Deepgram (zamiana mowy z filmów na tekst, jeśli włączona), dostawcy usług powiadomień przeglądarek (Google, Apple, Mozilla – tylko treść powiadomienia), [dostawca przechowywania kopii zapasowych] (zaszyfrowane kopie danych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
-            "Część dostawców (np. Anthropic, Deepgram) ma siedzibę w USA. Przekazanie danych odbywa się na podstawie standardowych klauzul umownych UE lub ram EU–US Data Privacy Framework. [Do potwierdzenia przez prawnika dla każdego dostawcy.]",
+            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta, w tym analiza klatek filmów), API Direct (publiczne dane z mediów społecznościowych), Deepgram (zamiana mowy z filmów na tekst, jeśli włączona), TypeSafe AI (sortowanie odpowiedzi twórców i druga kontrola maili, jeśli włączona), dostawcy usług powiadomień przeglądarek (Google, Apple, Mozilla – tylko treść powiadomienia), [dostawca przechowywania kopii zapasowych] (zaszyfrowane kopie danych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Część dostawców (np. Anthropic, Deepgram, TypeSafe AI) ma siedzibę w USA. Przekazanie danych odbywa się na podstawie standardowych klauzul umownych UE lub ram EU–US Data Privacy Framework. [Do potwierdzenia przez prawnika dla każdego dostawcy.]",
             "Dane są szyfrowane w transmisji, hasła i tokeny integracji szyfrowane w spoczynku, dostęp mają wyłącznie osoby z danej agencji."
           ]
         },

@@ -1267,6 +1267,24 @@
           "last": "last automatic backup: {when}.",
           "failed": "the last attempt failed ({when}): {error}",
           "download": "Download a backup now"
+        },
+        "jev": {
+          "title": "Second check (Jev)",
+          "modeShadow": "trial mode: Jev reads creators' replies alongside Claude but decides nothing.",
+          "modeOn": "on: simple replies (holiday, “later”, “no”, unsubscribe) where Jev has proven itself are settled without Claude.",
+          "noData": "No creator replies to compare yet.",
+          "summary": "Agreement with Claude on replies Jev was sure about. Jev takes over a kind of reply from {share}% agreement on at least {min} examples. Settled by Jev: {settled}. Emails checked: {checked}, with doubts: {flagged}.",
+          "class": {
+            "interested": "interested",
+            "question": "question",
+            "rate_proposal": "fee",
+            "accepted": "agreed",
+            "declined": "declined",
+            "later": "later",
+            "out_of_office": "holiday",
+            "opt_out": "unsubscribe",
+            "other": "other"
+          }
         }
       }
     },
@@ -2454,8 +2472,8 @@
         {
           "h": "Processors and security",
           "p": [
-            "We use: [hosting and database provider], Anthropic (the agent’s AI model, including analysis of video frames), API Direct (public social media data), Deepgram (speech-to-text for videos, if enabled), browser notification services (Google, Apple, Mozilla – only the notification content), [backup storage provider] (encrypted backups), Stripe (payments), as well as mail services and shops connected by the agency.",
-            "Some providers (e.g. Anthropic, Deepgram) are based in the US. Data is transferred under the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. [To be confirmed by a lawyer for each provider.]",
+            "We use: [hosting and database provider], Anthropic (the agent’s AI model, including analysis of video frames), API Direct (public social media data), Deepgram (speech-to-text for videos, if enabled), TypeSafe AI (sorting creators' replies and a second check of emails, if enabled), browser notification services (Google, Apple, Mozilla – only the notification content), [backup storage provider] (encrypted backups), Stripe (payments), as well as mail services and shops connected by the agency.",
+            "Some providers (e.g. Anthropic, Deepgram, TypeSafe AI) are based in the US. Data is transferred under the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. [To be confirmed by a lawyer for each provider.]",
             "Data is encrypted in transit, integration passwords and tokens are encrypted at rest, and only people from the agency have access."
           ]
         },

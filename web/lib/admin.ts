@@ -4,6 +4,7 @@
 // existing admin actions (suspend, AI limit).
 import { socialUsage } from "./agent/apidirect";
 import type { Run } from "./agent/schemas";
+import { jevMode, jevStats, TRUST_MIN, TRUST_SHARE } from "./agent/jev";
 import { budgetState, usageFor } from "./agent/usage";
 import { listUsers } from "./auth";
 import { kvList } from "./kv";
@@ -109,7 +110,13 @@ export async function ownerOverview(now = Date.now()) {
       optedOut: sum((r) => r.quality.optedOut),
       problems: problems.slice(0, 30),
     },
-    health: { readiness: readiness(), errors: recentErrors, errorsToday: errors.filter((e) => now - Date.parse(e.at) < DAY).length },
+    health: {
+      readiness: readiness(),
+      errors: recentErrors,
+      errorsToday: errors.filter((e) => now - Date.parse(e.at) < DAY).length,
+      // The second model (Jev): how often it agreed with Claude, per kind of reply.
+      jev: { mode: jevMode(), stats: await jevStats(), trustShare: TRUST_SHARE, trustMin: TRUST_MIN },
+    },
     abuse: {
       unverified: rows.filter((r) => !r.verified).map((r) => ({ id: r.id, name: r.name, owner: r.owner, createdAt: r.createdAt })),
       // Many emails in a day from an account on a trial, or many creators asking not to be written to.

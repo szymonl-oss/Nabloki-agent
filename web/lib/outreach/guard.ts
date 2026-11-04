@@ -9,7 +9,7 @@ import { rulesIssues, settingsRules } from "../rules";
 import type { Deal, Message, OutreachSettings } from "./schemas";
 
 export type GuardFlag = {
-  kind: "amount" | "gift_amount" | "currency" | "commitment" | "address" | "link" | "contact" | "other_creator" | "placeholder" | "empty" | "claim";
+  kind: "amount" | "gift_amount" | "currency" | "commitment" | "address" | "link" | "contact" | "other_creator" | "placeholder" | "empty" | "claim" | "doubt";
   /** The words that raised it, as they appear in the message. */
   detail: string;
 };
@@ -111,7 +111,7 @@ function allowed(ctx: GuardContext) {
 }
 
 /** The part of the message the agent wrote: the person's signature and the fixed footers are theirs. */
-function agentText(body: string, settings: OutreachSettings) {
+export function agentText(body: string, settings: OutreachSettings) {
   let text = body;
   const signature = settings.signature.trim() || `${settings.senderName}\n${settings.brandName}`;
   text = text.replace(signature, "");
@@ -195,9 +195,22 @@ export function describeFlags(flags: GuardFlag[], locale: "pl" | "en") {
     placeholder: ["Niewypełnione miejsce w tekście", "An unfilled placeholder"],
     empty: ["Pusta wiadomość", "Empty message"],
     claim: ["Treść niedozwolona w Twojej branży", "Content not allowed in your industry"],
+    doubt: ["Druga kontrola ma wątpliwości", "The second check has doubts"],
     address: ["Prawo w kraju twórcy wymaga adresu pocztowego nadawcy w mailu (uzupełnij w Zaawansowanych)", "The creator's country requires the sender's postal address in the email (add it under Advanced)"],
   };
   return flags.map((f) => `${label[f.kind][pl ? 0 : 1]}${f.detail ? `: ${f.detail}` : ""}`);
+}
+
+/** Why the second check (Jev, lib/outreach/sieve) held an email, for the person. */
+export function doubtText(reason: "beyond" | "tone", locale: "pl" | "en") {
+  const pl = locale === "pl";
+  return reason === "beyond"
+    ? pl
+      ? "mail może obiecywać coś ponad Twoją ofertę (stawka, termin, prawa do treści)"
+      : "the email may promise something beyond your offer (fee, deadline, content rights)"
+    : pl
+      ? "ton maila może być nieodpowiedni"
+      : "the tone of the email may be inappropriate";
 }
 
 // ---- What a person should see at a glance ----

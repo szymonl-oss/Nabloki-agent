@@ -68,6 +68,7 @@ a
 | Anthropic PBC | model AI agenta (analiza, pisanie, sprawdzanie treści i klatek filmów) | USA |
 | API Direct | publiczne dane profili i postów z mediów społecznościowych | [do uzupełnienia] |
 | Deepgram, Inc. | zamiana mowy z filmów na tekst (jeśli włączona) | USA |
+| TypeSafe AI (bezpośrednio albo przez Vercel AI Gateway; jeśli włączony) | sortowanie odpowiedzi twórców i druga kontrola maili przed wysłaniem | USA |
 | [dostawca przechowywania kopii] | zaszyfrowane kopie zapasowe | [UE] |
 | [dostawca poczty] | wysyłka i odbiór maili do twórców | [do uzupełnienia] |
 | Stripe | płatności za usługę (dane rozliczeniowe Administratora) | USA/UE |

@@ -205,6 +205,7 @@ export function OwnerDashboard() {
           ))}
         </ul>
         <BackupRow />
+        <JevRow jev={health.jev} />
         <h3 className="mt-2 font-medium">{t("errors", { n: health.errorsToday })}</h3>
         {health.errors.length ? (
           <ul className="card divide-y divide-line text-sm">
@@ -237,6 +238,39 @@ export function OwnerDashboard() {
           <p className="text-sm text-subtle">{t("noAbuse")}</p>
         )}
       </Section>
+    </div>
+  );
+}
+
+/** The second model (Jev): its mode and how often it agreed with Claude, per kind of reply. */
+function JevRow({ jev }: { jev: Overview["health"]["jev"] }) {
+  const t = useTranslations("auth.admin.owner.jev");
+  if (jev.mode === "off") return null;
+  const rows = Object.entries(jev.stats.replies).sort((a, b) => b[1].total - a[1].total);
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-line px-4 py-3 text-sm">
+      <p>
+        <span className="font-medium">{t("title")}: </span>
+        {t(jev.mode === "on" ? "modeOn" : "modeShadow")}
+      </p>
+      {rows.length ? (
+        <ul className="flex flex-wrap gap-2">
+          {rows.map(([cls, r]) => {
+            const ok = r.total >= jev.trustMin && r.agree / r.total >= jev.trustShare;
+            return (
+              <li key={cls} className={`rounded-full border px-3 py-1 text-xs ${ok ? "border-success/40" : "border-line"}`}>
+                {t(`class.${cls}` as "class.other")}: {r.agree}/{r.total}
+                {ok ? " ✓" : ""}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-muted">{t("noData")}</p>
+      )}
+      <p className="text-xs text-subtle">
+        {t("summary", { settled: jev.stats.settled, checked: jev.stats.guard.checked, flagged: jev.stats.guard.flagged, share: Math.round(jev.trustShare * 100), min: jev.trustMin })}
+      </p>
     </div>
   );
 }

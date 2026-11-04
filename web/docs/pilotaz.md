@@ -21,6 +21,10 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
 - **APIDIRECT_API_KEY** i **YOUTUBE_API_KEY**: prawdziwe liczby twórców zamiast szacunków.
 - **VAPID_PUBLIC_KEY** i **VAPID_PRIVATE_KEY**: decyzje na telefonie (powiadomienia z przyciskami). Klucze wygenerujesz poleceniem `npx web-push generate-vapid-keys`; nie są tajne wobec Ciebie, ale prywatny trzymaj tylko w ustawieniach serwera.
 - **DEEPGRAM_API_KEY**: agent słyszy, co twórca mówi w filmie. Bez tego sprawdza tylko obraz i opis.
+- **AI_GATEWAY_API_KEY** (albo **TYPESAFE_API_KEY**): druga kontrola Jev.
+  - Na start działa w trybie próbnym: ocenia odpowiedzi twórców obok Claude'a i niczego nie rozstrzyga.
+  - Zgodność z Claude'em widać w panelu właściciela, w sekcji „Zdrowie systemu”.
+  - Gdy jakiś rodzaj odpowiedzi ma co najmniej 95% zgodności przy co najmniej 30 przykładach, ustaw `NABLOKI_JEV=on`. Wtedy Jev sam rozstrzyga proste odpowiedzi (urlop, „później”, „nie”, wypis) i wstrzymuje wątpliwe maile do Twojej decyzji.
 - **ERROR_WEBHOOK_URL**: wiadomość (np. na Slacku), gdy coś przestanie działać.
 - **NABLOKI_AI_BUDGET_USD**: domyślny miesięczny limit kosztów AI na firmę. W panelu można go zmienić dla każdej firmy osobno.
 - **BACKUP_S3_ENDPOINT**, **BACKUP_S3_BUCKET**, **BACKUP_S3_ACCESS_KEY**, **BACKUP_S3_SECRET_KEY**: codzienna zaszyfrowana kopia danych na Twoim dysku w chmurze (np. Cloudflare R2). Szczegóły w `bezpieczenstwo.md`.

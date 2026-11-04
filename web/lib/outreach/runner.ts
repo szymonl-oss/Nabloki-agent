@@ -22,7 +22,8 @@ import { withExclusiveLock } from "../db";
 import { reportError } from "../monitoring";
 import { hasMailbox, mailboxFor } from "../integrations/accounts";
 import { fetchInbound, sendMail, type InboundMail, type MailAccount } from "./mailer";
-import { checkOutbound, describeFlags } from "./guard";
+import { agentText, checkOutbound, describeFlags, doubtText } from "./guard";
+import { recordAgreement, settledAnalysis, sieveEmail, sieveReply } from "./sieve";
 import { proposeReplacements } from "./replacements";
 import { notifyUrgent } from "../decisions/digest";
 import { translatePending } from "../translate";
@@ -337,6 +338,11 @@ async function sendDue(runId: string) {
     // needs a person's eye waits for them, with the reasons. A person's decision is final.
     if (!message.approvedBy) {
       const flags = checkOutbound(message, { run, deal, settings: o.settings });
+      // Only when the code checks found nothing: Jev can add a doubt, never remove one.
+      if (!flags.length) {
+        const doubt = await sieveEmail(agentText(message.body, o.settings), o.settings, { demo: run.demo }).catch(() => null);
+        if (doubt) flags.push({ kind: "doubt", detail: doubtText(doubt, run.locale) });
+      }
       if (flags.length) {
         await withDeal(runId, deal.id, (d, out) => {
           const m = d.messages.find((x) => x.id === message.id);
@@ -507,9 +513,16 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
     if (!ctx) continue;
 
     let analysis;
+    // Jev first: a simple reply it's sure about (and trusted with) needs no Claude call.
+    const sieve = await sieveReply(inc.text, { demo: fresh.demo }).catch(() => ({ pick: null, settle: false }));
     try {
-      benchmarks ??= await benchmarksFor(fresh.workspaceId, fresh.outreach!.settings.currency).catch(() => null);
-      analysis = await engine.analyzeReply({ ...ctx, inbound: inc.text, benchmark: benchmarks ? rateHint(benchmarks, deal.tier) : null });
+      if (sieve.settle && sieve.pick) {
+        analysis = settledAnalysis(sieve.pick.cls, inc.text);
+      } else {
+        benchmarks ??= await benchmarksFor(fresh.workspaceId, fresh.outreach!.settings.currency).catch(() => null);
+        analysis = await engine.analyzeReply({ ...ctx, inbound: inc.text, benchmark: benchmarks ? rateHint(benchmarks, deal.tier) : null });
+        await recordAgreement(sieve.pick, analysis.classification);
+      }
     } catch (err) {
       console.error("analyzeReply failed", err);
       analysis = {

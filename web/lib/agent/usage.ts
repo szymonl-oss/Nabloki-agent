@@ -28,6 +28,8 @@ const PRICES: Record<string, { input: number; output: number; cacheRead: number;
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  // Jev (TypeSafe AI, lib/agent/jev): input only, output is free.
+  "typesafe-jev": { input: 0.042, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
 const WEB_SEARCH_USD = 10 / 1000;
 
