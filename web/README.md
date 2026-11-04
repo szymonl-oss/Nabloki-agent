@@ -7,19 +7,54 @@ Next.js 16 (App Router), Tailwind CSS 4, Motion, next-intl (PL/EN) i `@anthropic
 - `/pl/app/<id>`: pokój kampanii: dziennik agenta, „tak rozumiem Twoją markę”, kampanie, twórcy, 👍/👎, pytania i kolejne rundy
 - `/pl/app/<id>/outreach`: Negocjator i Producent: ramy, okno weta, „Do Twojej decyzji”, rozmowy z twórcami, postęp produkcji, wyłącznik
 
-## Uruchomienie (Windows PowerShell)
+## Uruchomienie lokalne
 
-Każdą komendę wpisz osobno:
+Potrzebujesz Node.js 22 (LTS) z nodejs.org i Gita z git-scm.com (`node -v` pokazuje `v22…`). Każdą komendę wpisz osobno.
 
+```bash
+git clone https://github.com/szymonl-oss/nabloki-agent.git
 ```
+
+```bash
+cd nabloki-agent/web
+```
+
+```bash
 npm install
 ```
 
+Plik ustawień zostaje tylko na Twoim komputerze (git go pomija). Windows PowerShell:
+
+```bash
+Copy-Item .env.example .env.local
 ```
+
+Mac lub Linux:
+
+```bash
+cp .env.example .env.local
+```
+
+W `.env.local` uzupełnij:
+
+- `ADMIN_EMAIL=` Twój e-mail: na ten adres założysz pierwsze konto bez zaproszenia.
+- `NABLOKI_SECRET_KEY=` dowolny ciąg co najmniej 16 losowych znaków (szyfruje hasła do skrzynek i kopie danych; nie zmieniaj go później).
+- `ANTHROPIC_API_KEY` zostaw pusty, a działa **wersja pokazowa**: fikcyjna marka i twórcy, którzy sami odpowiadają.
+- Opcjonalnie `NABLOKI_DEMO_DAY_MS=4000` i `NABLOKI_DEMO_HOUR_MS=300`: w wersji pokazowej doba trwa 4 sekundy, więc całą ścieżkę (rozmowy, umowa, film, wyniki) zobaczysz w kilka minut.
+
+```bash
 npm run dev
 ```
 
-Otwórz `http://localhost:3000`. **Bez klucza API aplikacja działa w trybie demo** (fikcyjna marka i twórcy), żeby dało się przeklikać cały proces.
+Otwórz `http://localhost:3000/pl/register` i załóż konto na adres z `ADMIN_EMAIL`. To konto agencji: dodaj klienta (nazwa i strona), opisz kampanię w czacie i klikaj odpowiedzi.
+
+- Zatrzymanie: `Ctrl+C`. Dane są w folderze `web/.data`; usunięcie go czyści wszystko.
+- Prawdziwa AI: wpisz `ANTHROPIC_API_KEY` (console.anthropic.com) i limit `NABLOKI_AI_BUDGET_USD=20` w `.env.local`, potem zrestartuj `npm run dev`. Klucz trzymaj tylko w tym pliku.
+- Konto marki (zamiast agencji) wymaga otwartej rejestracji `NABLOKI_OPEN_SIGNUP=1` i skrzynki `SMTP_*` do maili z potwierdzeniem.
+- Jak na serwerze: `npm run build`, potem `npm run start`.
+- Lokalnie nie zadziałają powiadomienia na telefon (wymagają https), logowanie skrzynek przez Google i Microsoft (wymaga ich aplikacji) i płatności Stripe (na pilotaż niepotrzebne).
+
+Pełna lista ustawień z opisami: `web/.env.example`. Uruchomienie z prawdziwymi firmami: `web/docs/pilotaz.md`.
 
 ## Konta i logowanie
 
@@ -40,7 +75,7 @@ Hasła są hashowane (scrypt), sesja trwa 30 dni (ciasteczko `httpOnly`), a logo
 
 ## Negocjator (etap 2)
 
-W pokoju kampanii oznacz 👍 twórców i kliknij „Przekaż do Negocjatora”. Ustal ramy (oferta, maksymalne stawki, limit maili, okno weta, ile agent może sam) i uruchom. Agent:
+W pokoju kampanii wybierz kampanie (w czacie albo w „Podglądzie”) i kliknij „Zacznij z najlepszymi twórcami”. Ustal ramy (oferta, maksymalne stawki, limit maili, okno weta, ile agent może sam) i uruchom. Agent:
 
 1. szuka publicznego e-maila twórcy (tylko opublikowanego, ze źródłem; bez zgadywania). Bez e-maila przygotowuje wiadomość do wysłania ręcznie (DM),
 2. pisze pierwszy mail z nawiązaniem do posta, ze stopką RODO i opcją „STOP”,
