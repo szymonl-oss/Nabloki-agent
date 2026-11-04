@@ -12,7 +12,10 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
    - **albo jedna skrzynka:** `SMTP_*` i `IMAP_*`.
 
    Firmy mogą też podłączyć własne skrzynki w „Integracjach”.
-6. **CRON_SECRET** i wywołanie `/api/cron` co kilka minut, żeby agent pracował, gdy nikt nie ma otwartej aplikacji.
+6. **CRON_SECRET**: zegar agenta, żeby pracował, gdy nikt nie ma otwartej aplikacji.
+   - Na Vercelu Hobby (darmowym) zegar działa raz dziennie, bo tak jest ustawione w `vercel.json`. Gdy aplikacja jest otwarta, agent i tak pracuje na bieżąco.
+   - Na pilotaż ustaw darmowy zewnętrzny zegar, np. cron-job.org. Niech co 5 minut wywołuje `https://twoj-adres/api/outreach/cron` z nagłówkiem `Authorization: Bearer <CRON_SECRET>`. Druga opcja to plan Pro na Vercelu: wtedy w `vercel.json` ustaw `*/5 * * * *`.
+   - Plan Hobby jest według regulaminu Vercela do użytku niekomercyjnego. Do pracy z prawdziwymi klientami potrzebny jest Pro.
 
 ## Warto
 - **APIDIRECT_API_KEY** i **YOUTUBE_API_KEY**: prawdziwe liczby twórców zamiast szacunków.

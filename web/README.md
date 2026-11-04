@@ -87,7 +87,7 @@ W trybie demo twórcy odpowiadają automatycznie, a doba trwa ok. 20 sekund.
 
 **Prawdziwa skrzynka:** w `.env.local` ustaw `SMTP_HOST`, `SMTP_USER` i `SMTP_PASS`. Dla Gmaila to `smtp.gmail.com` i hasło aplikacji (Konto Google → Bezpieczeństwo → Hasła aplikacji). Najlepiej użyć osobnego adresu, np. `collabs@twojamarka.pl`, z ustawionymi SPF/DKIM/DMARC.
 
-**Praca w tle:** `npm run start` (lub `npm run dev`) uruchamia Negocjatora co 15 s także wtedy, gdy strona jest zamknięta. Na hostingu serverless (Vercel) ustaw `CRON_SECRET` i wywołuj co minutę `GET /api/outreach/cron` z nagłówkiem `Authorization: Bearer <CRON_SECRET>`.
+**Praca w tle:** `npm run start` (lub `npm run dev`) uruchamia agenta co 15 s także wtedy, gdy strona jest zamknięta. Na Vercelu ustaw `CRON_SECRET`. Na planie Hobby `vercel.json` uruchamia agenta raz dziennie. Częściej zrobi to zewnętrzny zegar (np. cron-job.org) wywołujący co 5 minut `GET /api/outreach/cron` z nagłówkiem `Authorization: Bearer <CRON_SECRET>` albo plan Pro z `*/5 * * * *` w `vercel.json`.
 
 ## Producent (etap 3)
 
