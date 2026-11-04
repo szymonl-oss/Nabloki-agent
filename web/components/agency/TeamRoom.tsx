@@ -1,6 +1,7 @@
 "use client";
 
 import { PhonePush } from "@/components/app/PhonePush";
+import { AwayMode } from "./AwayMode";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
@@ -400,6 +401,7 @@ export function TeamRoom() {
       <section className="card p-5 sm:p-6">
         <PhonePush variant="row" />
       </section>
+      <AwayMode variant="settings" />
 
       {role === "owner" ? <DangerZone /> : null}
 

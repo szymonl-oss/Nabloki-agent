@@ -522,7 +522,8 @@
         "trial_limit": "On the trial a brand can talk to at most 20 creators. Choose a plan to add more.",
         "slots_missing": "Add at least one future visit time in question 2 so creators have something to pick.",
         "category_banned": "This campaign can't start: advertising in this industry is banned in this market (details above).",
-        "rules_not_confirmed": "Confirm the rules for your industry (above) to start."
+        "rules_not_confirmed": "Confirm the rules for your industry (above) to start.",
+        "client_approval_missing": "The client hasn’t approved any creator yet. Send them the plan link (the “Client” tab)."
       },
       "typicalAgency": "Usually for you: {amount}",
       "typicalMarket": "Market: about {amount}",
@@ -642,7 +643,9 @@
       "needsSlots": "Add at least one visit time above, then click “Start”.",
       "sumNoFee": "no fee: the creator gets {reward}. If they ask for money, the agent asks you",
       "sumFeeBudget": "up to {amount} per creator: your budget split between {n} people",
-      "slotsProposed": "The agent suggested evenings in the coming weeks. Remove the ones that don't suit you, or add your own."
+      "slotsProposed": "The agent suggested evenings in the coming weeks. Remove the ones that don't suit you, or add your own.",
+      "clientApproved": "The client approved {n} of {total} creators. The agent writes only to them.",
+      "waitsForClient": "waiting for the client"
     },
     "board": {
       "working": "The agent is working",
@@ -1353,6 +1356,17 @@
         "spent": "Spent on creators",
         "published": "Published",
         "soon": "The first results show here once creators publish. The agent collects the numbers itself."
+      },
+      "weekly": {
+        "title": "Weekly client reports",
+        "ready": "Reports ready: {n}",
+        "campaigns": "campaigns: {n}",
+        "what": "Each client gets a short email: where the campaign is, what it brought, and a link to the results (without your fees). Replies come to you.",
+        "send": "Send all ({n})",
+        "sending": "Sending…",
+        "sent": "Reports sent: {n}. The next ones will be ready in a week.",
+        "noMailer": "Sending email has to be set up first (admin panel).",
+        "error": "Couldn’t send. Please try again."
       }
     },
     "newClient": {
@@ -1424,7 +1438,12 @@
       "contentApproval": "The client approves content before it goes live",
       "contentApprovalHint": "Approved creator drafts go to the client first (on their link). The creator hears back only after the client decides, and the client's notes go through you.",
       "eyebrowBrand": "Your brand",
-      "settingsDefaultBrand": "Fees, limits and when the agent asks you, used for your campaigns."
+      "settingsDefaultBrand": "Fees, limits and when the agent asks you, used for your campaigns.",
+      "creatorApproval": "The client approves creators",
+      "creatorApprovalHint": "The agent writes only to creators the client gave 👍 on the plan page. The others wait.",
+      "reportEmail": "Client address for weekly reports",
+      "reportEmailHint": "Every week we prepare a short report with a link to the results. You send it with one click from Today.",
+      "reportEmailInvalid": "That doesn’t look like an email address."
     },
     "team": {
       "title": "Team",
@@ -2195,6 +2214,15 @@
       "errors": {
         "plan_limit": "Your plan covers one brand. A larger plan (Studio, Agency, Network) runs several brands in one account: \"Plan & billing\"."
       }
+    },
+    "away": {
+      "title": "Away mode",
+      "hint": "The agent starts no new conversations and sends no reminders to creators. It still prepares replies to creators; they wait for you.",
+      "until": "Until",
+      "turnOn": "Turn on",
+      "onUntil": "On until {until}.",
+      "back": "I’m back",
+      "banner": "Away until {until}: the agent starts no new conversations and sends no reminders."
     }
   },
   "share": {

@@ -202,7 +202,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
             ) : tab === "deals" ? (
               run.outreach || run.brand ? (
                 <div className="pb-8">
-                  <OutreachRoom ctl={ctl} clientSettings={client?.settings} />
+                  <OutreachRoom ctl={ctl} clientSettings={client?.settings} clientApproval={!isBrand && Boolean(client?.requireClientCreatorApproval)} />
                 </div>
               ) : (
                 <EmptyState icon="⏳" title={t("empty.dealsTitle")} text={t("dealsLater")} />

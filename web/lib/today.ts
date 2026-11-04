@@ -76,7 +76,8 @@ export function campaignProgress(run: Run, locale: "pl" | "en") {
 const forms = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 
 /** What a campaign brought, by what it is measured on, in one sentence; null before anything is known. */
-export function campaignEffect(run: Run, locale: "pl" | "en") {
+export function campaignEffect(run: Run, locale: "pl" | "en", opts: { cost?: boolean } = {}) {
+  const withCost = opts.cost !== false;
   if (!run.outreach) return null;
   const r = buildReport(run);
   const x = r.totals;
@@ -84,20 +85,21 @@ export function campaignEffect(run: Run, locale: "pl" | "en") {
   const pl = locale === "pl";
   const money = (n: number) => new Intl.NumberFormat(pl ? "pl-PL" : "en-GB", { style: "currency", currency: r.currency, maximumFractionDigits: 0 }).format(n);
   const count = (n: number) => new Intl.NumberFormat(pl ? "pl-PL" : "en-GB", { notation: n >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n);
-  const spent = x.cost ? (pl ? ` za ${money(x.cost)}` : ` for ${money(x.cost)}`) : "";
+  // The agency's client never sees what creators were paid (like prices on the share page).
+  const spent = x.cost && withCost ? (pl ? ` za ${money(x.cost)}` : ` for ${money(x.cost)}`) : "";
   const best = r.creators[0]?.creatorName;
   const bestPart = best && r.creators.length > 1 ? (pl ? ` Najlepiej: ${best}.` : ` Best: ${best}.`) : "";
   let main: string;
   if (r.goal === "signups") {
-    const per = x.costPerConversion ? (pl ? ` (${money(x.costPerConversion)} za każdy)` : ` (${money(x.costPerConversion)} each)`) : "";
+    const per = x.costPerConversion && withCost ? (pl ? ` (${money(x.costPerConversion)} za każdy)` : ` (${money(x.costPerConversion)} each)`) : "";
     main = pl
       ? `${x.conversions} ${forms(x.conversions, "zapis", "zapisy", "zapisów")} z linków twórców${spent}${per}, ${count(x.clicks)} ${forms(x.clicks, "kliknięcie", "kliknięcia", "kliknięć")}.`
       : `${x.conversions} sign-up${x.conversions === 1 ? "" : "s"} from creator links${spent}${per}, ${count(x.clicks)} click${x.clicks === 1 ? "" : "s"}.`;
   } else if (r.goal === "reach" || (!x.orders && !x.revenue)) {
-    const per = x.cpm ? (pl ? ` (${money(x.cpm)} za 1000 osób)` : ` (${money(x.cpm)} per 1,000 people)`) : "";
+    const per = x.cpm && withCost ? (pl ? ` (${money(x.cpm)} za 1000 osób)` : ` (${money(x.cpm)} per 1,000 people)`) : "";
     main = pl ? `${count(x.views)} wyświetleń${spent}${per}.` : `${count(x.views)} views${spent}${per}.`;
   } else {
-    const roas = x.roas ? (pl ? `, zwrot ×${x.roas.toFixed(1).replace(".", ",")}` : `, return ×${x.roas.toFixed(1)}`) : "";
+    const roas = x.roas && withCost ? (pl ? `, zwrot ×${x.roas.toFixed(1).replace(".", ",")}` : `, return ×${x.roas.toFixed(1)}`) : "";
     main = pl
       ? `${x.orders} ${forms(x.orders, "zamówienie", "zamówienia", "zamówień")}, ${money(x.revenue)} sprzedaży${spent}${roas}.`
       : `${x.orders} order${x.orders === 1 ? "" : "s"}, ${money(x.revenue)} in sales${spent}${roas}.`;

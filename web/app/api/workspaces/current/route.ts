@@ -37,6 +37,8 @@ const schema = z.object({
       spend: z.object({ above: z.number().min(0).max(10_000_000), currency: z.string().trim().toUpperCase().length(3), by: z.email().max(254) }).nullable(),
     })
     .optional(),
+  /** Holiday: no new conversations or reminders until the end of this day (null: back at work). */
+  away: z.object({ until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).nullable().optional(),
   /** Minutes a day for Nabloki: the agent paces new conversations to fit. */
   timeBudgetMin: z.number().int().min(5).max(480).optional(),
   /** The account's time zone, detected in the browser. */
@@ -74,8 +76,10 @@ export async function PATCH(request: Request) {
           if (r.outreach) r.outreach.settings.approvals = fields.approvals;
         });
   }
+  const { away, ...rest } = fields;
   const workspace = await updateWorkspace(ws.workspace.id, {
-    ...fields,
+    ...rest,
+    ...(away !== undefined ? { away: away ? { until: away.until, since: now } : null } : {}),
     ...(onboarded ? { onboardedAt: now } : {}),
     ...(hideChecklist ? { checklistHiddenAt: now } : {}),
   });

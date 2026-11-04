@@ -522,7 +522,8 @@
         "trial_limit": "W okresie próbnym marka może prowadzić rozmowy z maks. 20 twórcami. Wybierz plan, żeby dodać więcej.",
         "slots_missing": "Dodaj w pytaniu 2 co najmniej jeden przyszły termin wizyty, żeby twórcy mieli z czego wybrać.",
         "category_banned": "Tej kampanii nie da się uruchomić: reklama w tej branży jest zakazana na tym rynku (szczegóły wyżej).",
-        "rules_not_confirmed": "Potwierdź zasady dla Twojej branży (wyżej), żeby zacząć."
+        "rules_not_confirmed": "Potwierdź zasady dla Twojej branży (wyżej), żeby zacząć.",
+        "client_approval_missing": "Klient nie zaakceptował jeszcze żadnego twórcy. Wyślij mu link do planu (zakładka „Klient”)."
       },
       "typicalAgency": "Typowo u Was: {amount}",
       "typicalMarket": "Rynek: ok. {amount}",
@@ -642,7 +643,9 @@
       "needsSlots": "Dodaj wyżej co najmniej jeden termin wizyty, a potem kliknij „Zacznij”.",
       "sumNoFee": "bez wynagrodzenia: twórca dostaje {reward}. Gdy poprosi o pieniądze, agent zapyta Ciebie",
       "sumFeeBudget": "do {amount} na twórcę: Twój budżet podzielony na {n} osób",
-      "slotsProposed": "Agent zaproponował wieczory w najbliższych tygodniach. Usuń te, które Ci nie pasują, albo dodaj własne."
+      "slotsProposed": "Agent zaproponował wieczory w najbliższych tygodniach. Usuń te, które Ci nie pasują, albo dodaj własne.",
+      "clientApproved": "Klient zaakceptował {n} z {total} twórców. Agent napisze tylko do nich.",
+      "waitsForClient": "czeka na klienta"
     },
     "board": {
       "working": "Agent pracuje",
@@ -1353,6 +1356,17 @@
         "spent": "Wydane na twórców",
         "published": "Publikacje",
         "soon": "Pierwsze wyniki pojawią się tu, gdy twórcy opublikują treści. Agent sam zbierze liczby."
+      },
+      "weekly": {
+        "title": "Raporty tygodniowe dla klientów",
+        "ready": "Gotowe raporty: {n}",
+        "campaigns": "kampanie: {n}",
+        "what": "Każdy klient dostanie krótki mail: gdzie jest kampania, co przyniosła i link do wyników (bez Twoich stawek). Odpowiedzi trafią do Ciebie.",
+        "send": "Wyślij wszystkie ({n})",
+        "sending": "Wysyłam…",
+        "sent": "Wysłano raporty: {n}. Następne będą gotowe za tydzień.",
+        "noMailer": "Najpierw trzeba ustawić wysyłkę maili (panel administratora).",
+        "error": "Nie udało się wysłać. Spróbuj ponownie."
       }
     },
     "newClient": {
@@ -1424,7 +1438,12 @@
       "contentApproval": "Klient akceptuje treści przed publikacją",
       "contentApprovalHint": "Zatwierdzone szkice twórców trafią najpierw do klienta (na jego link). Twórca dostanie odpowiedź dopiero po decyzji klienta, a uwagi klienta przejdą przez Ciebie.",
       "eyebrowBrand": "Twoja marka",
-      "settingsDefaultBrand": "Stawki, limity i to, kiedy agent pyta o zdanie, z których startują Twoje kampanie."
+      "settingsDefaultBrand": "Stawki, limity i to, kiedy agent pyta o zdanie, z których startują Twoje kampanie.",
+      "creatorApproval": "Klient zatwierdza twórców",
+      "creatorApprovalHint": "Agent napisze tylko do twórców, którym klient dał 👍 na stronie planu. Pozostali czekają.",
+      "reportEmail": "Adres klienta do raportów tygodniowych",
+      "reportEmailHint": "Co tydzień przygotujemy krótki raport z linkiem do wyników. Wyślesz go jednym kliknięciem z ekranu „Dziś”.",
+      "reportEmailInvalid": "To nie wygląda na adres e-mail."
     },
     "team": {
       "title": "Zespół",
@@ -2195,6 +2214,15 @@
       "errors": {
         "plan_limit": "Twój plan obejmuje jedną markę. Większy plan (Studio, Agency, Network) pozwala prowadzić kilka marek w jednym koncie: „Plan i płatności”."
       }
+    },
+    "away": {
+      "title": "Tryb urlopowy",
+      "hint": "Agent nie zacznie nowych rozmów i nie wyśle przypomnień do twórców. Odpowiedzi twórców przygotuje jak zwykle i poczekają na Ciebie.",
+      "until": "Do",
+      "turnOn": "Włącz",
+      "onUntil": "Włączony do {until}.",
+      "back": "Wracam do pracy",
+      "banner": "Tryb urlopowy do {until}: agent nie zaczyna nowych rozmów i nie wysyła przypomnień."
     }
   },
   "share": {

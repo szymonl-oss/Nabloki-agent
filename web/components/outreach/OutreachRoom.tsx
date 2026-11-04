@@ -10,7 +10,7 @@ import { OutreachSetup } from "./OutreachSetup";
 const NUDGE_MS = 5000;
 export const outreachActive = (r: Run) => Boolean(r.outreach && !r.outreach.paused);
 
-export function OutreachRoom({ ctl, clientSettings }: { ctl: RunControl; clientSettings?: OutreachSettings | null }) {
+export function OutreachRoom({ ctl, clientSettings, clientApproval = false }: { ctl: RunControl; clientSettings?: OutreachSettings | null; clientApproval?: boolean }) {
   const { run, restartPolling } = ctl;
   const runId = run.id;
   const isActive = outreachActive(run);
@@ -43,5 +43,5 @@ export function OutreachRoom({ ctl, clientSettings }: { ctl: RunControl; clientS
   }, [runId, restartPolling]);
 
   if (run.outreach) return <OutreachBoard run={run} act={act} refresh={refresh} />;
-  return <OutreachSetup run={run} defaults={clientSettings} onStarted={restartPolling} />;
+  return <OutreachSetup run={run} defaults={clientSettings} clientApproval={clientApproval} onStarted={restartPolling} />;
 }

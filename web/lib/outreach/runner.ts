@@ -14,7 +14,7 @@ import { brandMemory, isOptedOut } from "../agent/memory";
 import { apiDirectEnabled, socialProfile, type SocialPlatform } from "../agent/apidirect";
 import { claudeOutreachEngine, demoInbound, demoOutreachEngine, type DealContext, type OutreachEngine } from "./engine";
 import { accessForWorkspace, BRAND_TRIAL } from "../billing";
-import { getWorkspace, workspaceKind } from "../workspace";
+import { getClient, getWorkspace, isAway, workspaceKind } from "../workspace";
 import { capacity } from "../capacity";
 import { marketOf } from "../markets";
 import { kvGet, kvSet } from "../kv";
@@ -85,6 +85,11 @@ export async function startOutreach(runId: string, creatorIds: string[], request
     // What the brand analysis found can't be unticked to get around a ban (a keyword guess can).
     if (rulesFor([...chosen, ...(run.brand.regulated ?? [])], ...market).some((r) => r.banned)) throw new OutreachError("category_banned");
     if (rules.length && !settings.rules?.confirmedAt) throw new OutreachError("rules_not_confirmed");
+  }
+  // The agency's client approves creators first: only those with the client's 👍 are contacted.
+  if (run.clientId && (await getClient(run.clientId))?.requireClientCreatorApproval) {
+    const approved = new Set(run.creators.filter((c) => c.clientFeedback?.vote === "up").map((c) => c.id));
+    if (creatorIds.some((id) => !approved.has(id))) throw new OutreachError("client_approval_missing");
   }
   const plan = await accessForWorkspace(run.workspaceId);
   if (plan.readOnly) throw new OutreachError(plan.reason === "unverified" ? "unverified" : "read_only");
@@ -214,6 +219,8 @@ type Slots = { day: string; used: Record<string, number> };
 async function startSlots(run: Run, want: number) {
   if (!run.workspaceId || !want) return want;
   const [ws, runs] = await Promise.all([getWorkspace(run.workspaceId), listRunsByWorkspace(run.workspaceId)]);
+  // On holiday nobody would answer: new conversations wait until the person is back.
+  if (isAway(ws)) return 0;
   const cap = capacity(runs, ws);
   const day = now().toISOString().slice(0, 10);
   const rec = (await kvGet<Slots>("contactSlots", run.workspaceId)) ?? { day, used: {} };
@@ -546,6 +553,8 @@ async function readReplies(runId: string, engine: OutreachEngine, scale: { day: 
 async function followUps(runId: string, engine: OutreachEngine, scale: { day: number; hour: number }) {
   const run = (await getRun(runId))!;
   const o = run.outreach!;
+  // No reminders to creators while the person is away (they'd reply to no one).
+  if (run.workspaceId && isAway(await getWorkspace(run.workspaceId))) return;
   for (const deal of o.deals) {
     if (noResponseDue(deal, scale.day)) {
       await withDeal(runId, deal.id, (d, out) => {

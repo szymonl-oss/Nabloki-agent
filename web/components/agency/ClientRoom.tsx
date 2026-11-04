@@ -254,6 +254,53 @@ export function ClientRoom({ clientId }: { clientId: string }) {
       </label>
       )}
 
+      {brand ? null : (
+        <label className="card flex cursor-pointer items-start gap-3 p-5 sm:p-6">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-[var(--violet)]"
+            checked={Boolean(client.requireClientCreatorApproval)}
+            onChange={async (e) => {
+              const res = await fetch(`/api/clients/${client.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requireClientCreatorApproval: e.target.checked }) });
+              if (res.ok) {
+                setClient(((await res.json()) as { client: Client }).client);
+                toast(t("saved"));
+              }
+            }}
+          />
+          <span>
+            <span className="block font-medium">{t("creatorApproval")}</span>
+            <span className="mt-1 block text-sm text-muted">{t("creatorApprovalHint")}</span>
+          </span>
+        </label>
+      )}
+
+      {brand ? null : (
+        <form
+          className="card flex flex-col gap-2 p-5 sm:p-6"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const value = String(new FormData(e.currentTarget).get("reportEmail") ?? "").trim();
+            const res = await fetch(`/api/clients/${client.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reportEmail: value || null }) });
+            if (res.ok) {
+              setClient(((await res.json()) as { client: Client }).client);
+              toast(t("saved"));
+            } else toast(t("reportEmailInvalid"));
+          }}
+        >
+          <label htmlFor="report-email" className="font-medium">
+            {t("reportEmail")}
+          </label>
+          <p className="text-sm text-muted">{t("reportEmailHint")}</p>
+          <div className="flex flex-wrap gap-2">
+            <input id="report-email" name="reportEmail" type="email" defaultValue={client.reportEmail ?? ""} placeholder="marketing@klient.pl" className={`${fieldClass} h-11 min-w-0 flex-1`} />
+            <button type="submit" className={buttonClass("secondary", "h-11 px-4 text-sm")}>
+              {t("save")}
+            </button>
+          </div>
+        </form>
+      )}
+
       <ClientSettings key={client.id} client={client} onSaved={(c) => (setClient(c), reload())} />
 
       <Integrations clientId={client.id} />

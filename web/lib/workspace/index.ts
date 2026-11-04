@@ -32,10 +32,14 @@ export type Workspace = {
   approvals?: { contract?: string | null; spend?: { above: number; currency: string; by: string } | null };
   /** Monthly AI cost limit in $ set by the platform admin (else NABLOKI_AI_BUDGET_USD; 0 = none). */
   aiBudgetUsd?: number | null;
+  /** Away until this day: the agent starts no new conversations and sends no reminders. */
+  away?: { until: string; since: string } | null;
 };
 
 export type WorkspaceKind = "brand" | "agency";
 export const workspaceKind = (ws: Pick<Workspace, "kind"> | null | undefined): WorkspaceKind => ws?.kind ?? "agency";
+/** Whether the account is on holiday right now (until the end of the chosen day). */
+export const isAway = (ws: Pick<Workspace, "away"> | null | undefined, now = Date.now()) => Boolean(ws?.away && now < Date.parse(`${ws.away.until}T23:59:59`));
 
 export type Client = {
   id: string;
@@ -47,6 +51,11 @@ export type Client = {
   settings: OutreachSettings | null;
   /** Approved creator drafts go to the client (share link) before the creator hears back. */
   requireClientContentApproval?: boolean;
+  /** The client approves creators (👍 on the share page) before the agent writes to them. */
+  requireClientCreatorApproval?: boolean;
+  /** Where the weekly report goes, and when it last went. */
+  reportEmail?: string | null;
+  lastWeeklyReportAt?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -73,7 +82,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals" | "aiBudgetUsd">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals" | "aiBudgetUsd" | "away">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;
@@ -104,7 +113,7 @@ export async function listClients(workspaceId: string) {
   return (await kvList<Client>("clients")).filter((c) => c.workspaceId === workspaceId).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings" | "requireClientContentApproval">>) {
+export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings" | "requireClientContentApproval" | "requireClientCreatorApproval" | "reportEmail" | "lastWeeklyReportAt">>) {
   const c = await getClient(clientId);
   if (!c) return null;
   const next = { ...c, ...patch, updatedAt: new Date().toISOString() };

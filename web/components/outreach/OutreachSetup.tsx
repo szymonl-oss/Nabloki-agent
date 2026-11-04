@@ -23,7 +23,7 @@ const PRESETS = {
   exceptions: { first: "veto", followUp: "auto", reply: "veto" },
 } as const;
 
-export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults?: OutreachSettings | null; onStarted: (run: Run) => void }) {
+export function OutreachSetup({ run, defaults, clientApproval = false, onStarted }: { run: Run; defaults?: OutreachSettings | null; clientApproval?: boolean; onStarted: (run: Run) => void }) {
   const t = useTranslations("outreach");
   const locale = useLocale();
   // Liked creators first, then the best fits; nobody the person turned down.
@@ -32,9 +32,14 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     [run],
   );
   const liked = candidates.filter((c) => c.vote === "up");
+  // The agency's client decides who is contacted: only creators with the client's 👍.
+  const clientOk = (c: (typeof candidates)[number]) => !clientApproval || c.clientFeedback?.vote === "up";
+  const approvedCount = candidates.filter((c) => c.clientFeedback?.vote === "up").length;
   // Without votes the agent picks the best fits itself, so starting needs no homework.
-  const autoPicked = liked.length === 0;
-  const [selected, setSelected] = useState<Set<string>>(() => new Set((autoPicked ? candidates.slice(0, AUTO_PICK) : liked).map((c) => c.id)));
+  const autoPicked = liked.length === 0 && !clientApproval;
+  const [selected, setSelected] = useState<Set<string>>(() =>
+    new Set((clientApproval ? candidates.filter((c) => c.clientFeedback?.vote === "up") : autoPicked ? candidates.slice(0, AUTO_PICK) : liked).map((c) => c.id)),
+  );
   const [showAll, setShowAll] = useState(false);
   const [editing, setEditing] = useState(false);
   // The client's saved limits come first; otherwise defaults that fit the business and the budget
@@ -110,7 +115,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
     else {
       // Something only the settings can fix: open them.
       if (data.error === "slots_missing") setEditing(true);
-      setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing", "category_banned", "rules_not_confirmed"].includes(data.error ?? "") ? data.error : "generic"}`));
+      setError(t(`setup.errors.${["mailbox_not_configured", "read_only", "unverified", "trial_limit", "slots_missing", "category_banned", "rules_not_confirmed", "client_approval_missing"].includes(data.error ?? "") ? data.error : "generic"}`));
     }
   }
 
@@ -148,13 +153,18 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
           <p className="mt-3 text-muted">{t("setup.noLiked")}</p>
         ) : (
           <>
-            {autoPicked ? <p className="mt-2 text-sm text-muted">{t("setup.picked", { n: selected.size })}</p> : null}
+            {clientApproval ? (
+              <p className="mt-2 text-sm text-muted">{t("setup.clientApproved", { n: approvedCount, total: candidates.length })}</p>
+            ) : autoPicked ? (
+              <p className="mt-2 text-sm text-muted">{t("setup.picked", { n: selected.size })}</p>
+            ) : null}
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {shown.map((c) => (
                 <li key={c.id}>
                   <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-bg/40 px-4 py-3 hover:border-line-strong">
                     <input
                       type="checkbox"
+                      disabled={!clientOk(c)}
                       checked={selected.has(c.id)}
                       onChange={(e) => {
                         const next = new Set(selected);
@@ -165,7 +175,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
                       className="size-4 accent-[#8b5cf6]"
                     />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                    <span className="font-mono text-xs text-subtle">{t("setup.fit", { n: Math.round(c.fitScore) })}</span>
+                    {clientOk(c) ? <span className="font-mono text-xs text-subtle">{t("setup.fit", { n: Math.round(c.fitScore) })}</span> : <span className="text-xs text-subtle">{t("setup.waitsForClient")}</span>}
                     <span className="flex gap-1.5 text-muted">
                       {c.profiles.map((p) => (
                         <PlatformIcon key={p.url} platform={p.platform} size={14} />
@@ -220,7 +230,7 @@ export function OutreachSetup({ run, defaults, onStarted }: { run: Run; defaults
         <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null || needsSlots} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
           {busy ? t("setup.starting") : t("setup.start")}
         </button>
-        {rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : needsSlots ? <p className="text-sm text-muted">{t("setup.needsSlots")}</p> : null}
+        {clientApproval && selected.size === 0 ? <p className="text-sm text-muted">{t("setup.errors.client_approval_missing")}</p> : rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : needsSlots ? <p className="text-sm text-muted">{t("setup.needsSlots")}</p> : null}
         {error ? (
           <p role="alert" className="text-sm text-coral">
             {error}

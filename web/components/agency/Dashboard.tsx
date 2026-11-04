@@ -13,6 +13,8 @@ import { useAgency } from "./AgencyContext";
 import { DemoGuide } from "./DemoGuide";
 import { GettingStarted } from "./GettingStarted";
 import { PhonePush } from "@/components/app/PhonePush";
+import { AwayMode } from "./AwayMode";
+import { WeeklyReports } from "./WeeklyReports";
 import { NewClientForm } from "./NewClientForm";
 
 const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -84,6 +86,8 @@ export function Dashboard() {
 
       {day?.guide ? <DemoGuide guide={day.guide} /> : null}
 
+      {!empty ? <AwayMode variant="banner" /> : null}
+
       {!empty && day ? <EffectCard day={day} /> : null}
 
       {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
@@ -133,6 +137,8 @@ export function Dashboard() {
       {!empty && day ? <WorkCard work={day.work} canEdit={role === "owner"} onChange={(n) => setBudget(n)} /> : null}
 
       {!empty && day?.toPay.count ? <ToPayLine toPay={day.toPay} /> : null}
+
+      {!empty && !brand ? <WeeklyReports /> : null}
 
       {/* The company's monthly AI limit: a warning at 80%, and what stops at 100%. */}
       {day?.ai ? (

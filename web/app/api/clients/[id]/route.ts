@@ -20,6 +20,8 @@ const schema = z.object({
   brief: z.string().trim().max(4000).optional(),
   settings: outreachSettingsSchema.nullable().optional(),
   requireClientContentApproval: z.boolean().optional(),
+  requireClientCreatorApproval: z.boolean().optional(),
+  reportEmail: z.email().max(254).nullable().optional(),
 });
 
 export async function PATCH(request: Request, { params }: RouteContext<"/api/clients/[id]">) {
