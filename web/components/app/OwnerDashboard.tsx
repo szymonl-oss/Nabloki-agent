@@ -94,7 +94,7 @@ export function OwnerDashboard() {
       <Section id="o-money" title={t("money")} hint={t("moneyHint")}>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Tile label={t("tiles.revenue")} value={usd(money.revenueUsd)} />
-          <Tile label={t("tiles.aiCost")} value={usd(money.aiCostUsd)} />
+          <Tile label={t("tiles.aiCost")} value={usd(money.aiCostUsd)} hint={money.dataCostUsd ? t("tiles.dataCost", { cost: usd(money.dataCostUsd) }) : undefined} />
           <Tile label={t("tiles.margin")} value={pct(money.marginShare)} warn={money.marginShare !== null && money.marginShare < 0.8} hint={t("tiles.marginHint")} />
         </dl>
         {Object.keys(money.byTask).length ? (

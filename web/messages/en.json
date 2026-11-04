@@ -1147,7 +1147,8 @@
           "editedHint": "of {sent} sent",
           "held": "Held by the check",
           "failed": "Emails that didn't arrive",
-          "optedOut": "Creators who want no emails"
+          "optedOut": "Creators who want no emails",
+          "dataCost": "plus creator data: {cost}"
         },
         "money": "Money",
         "moneyHint": "List-price revenue from paying plans (in USD) against the AI cost. The cost split by kind of work.",

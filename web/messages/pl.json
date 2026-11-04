@@ -1147,7 +1147,8 @@
           "editedHint": "z {sent} wysłanych",
           "held": "Zatrzymane przez kontrolę",
           "failed": "Maile, które nie doszły",
-          "optedOut": "Twórcy, którzy nie chcą maili"
+          "optedOut": "Twórcy, którzy nie chcą maili",
+          "dataCost": "plus dane twórców: {cost}"
         },
         "money": "Pieniądze",
         "moneyHint": "Przychód według cennika z płacących planów (w USD) wobec kosztu AI. Koszt rozbity na rodzaje pracy.",

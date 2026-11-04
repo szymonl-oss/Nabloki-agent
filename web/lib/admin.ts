@@ -2,6 +2,7 @@
 // against what the AI costs), every company with its pilot numbers, how well the agent
 // works, the health of the system and signs of abuse. Read-only; changes go through the
 // existing admin actions (suspend, AI limit).
+import { socialUsage } from "./agent/apidirect";
 import type { Run } from "./agent/schemas";
 import { budgetState, usageFor } from "./agent/usage";
 import { listUsers } from "./auth";
@@ -48,6 +49,8 @@ export async function ownerOverview(now = Date.now()) {
       const owner = users.find((u) => u.workspaceId === ws.id && u.workspaceRole === "owner");
       const ai = await budgetState(ws);
       const usage = await usageFor(ws.id);
+      // Creator data (API Direct) is a cost too: it counts against the margin.
+      const data = (await socialUsage(ws.id)).costUsd;
       const revenue = monthlyRevenueUsd(ws);
       const q = quality(runs);
       const lastTick = runs.map((r) => r.outreach?.lastTickAt).filter((x): x is string => Boolean(x)).sort().at(-1) ?? null;
@@ -68,7 +71,8 @@ export async function ownerOverview(now = Date.now()) {
         quality: q,
         ai: { used: usage.costUsd, limit: ai.limit, warn: ai.warn, over: ai.over, byTask: usage.byTask, ownLimit: ws.aiBudgetUsd ?? null },
         revenueUsd: revenue,
-        marginShare: revenue > 0 ? (revenue - usage.costUsd) / revenue : null,
+        dataCostUsd: data,
+        marginShare: revenue > 0 ? (revenue - usage.costUsd - data) / revenue : null,
         problems: problems.filter((p) => p.workspaceId === ws.id).length,
         lastTickAt: lastTick,
         sentToday,
@@ -79,6 +83,7 @@ export async function ownerOverview(now = Date.now()) {
 
   const revenue = rows.reduce((n, r) => n + r.revenueUsd, 0);
   const aiCost = rows.reduce((n, r) => n + r.ai.used, 0) + (await usageFor(null)).costUsd;
+  const dataCost = rows.reduce((n, r) => n + r.dataCostUsd, 0);
   const byTask: Record<string, number> = {};
   for (const r of rows) for (const [k, v] of Object.entries(r.ai.byTask)) byTask[k] = (byTask[k] ?? 0) + (v ?? 0);
   const sum = (f: (r: (typeof rows)[number]) => number) => rows.reduce((n, r) => n + f(r), 0);
@@ -95,7 +100,7 @@ export async function ownerOverview(now = Date.now()) {
       agreed: sum((r) => r.pilot.agreed),
       published: sum((r) => r.pilot.published),
     },
-    money: { revenueUsd: revenue, aiCostUsd: aiCost, marginShare: revenue > 0 ? (revenue - aiCost) / revenue : null, byTask },
+    money: { revenueUsd: revenue, aiCostUsd: aiCost, dataCostUsd: dataCost, marginShare: revenue > 0 ? (revenue - aiCost - dataCost) / revenue : null, byTask },
     quality: {
       sent: sum((r) => r.quality.sent),
       editedShare: sum((r) => r.quality.sent) ? sum((r) => r.quality.editedShare * r.quality.sent) / sum((r) => r.quality.sent) : 0,

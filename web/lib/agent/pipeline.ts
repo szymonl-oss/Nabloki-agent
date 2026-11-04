@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
+import type { BrandProfile } from "./schemas";
+import { kvGet, kvSet } from "../kv";
 import { budgetState } from "./usage";
 import { getWorkspace } from "../workspace";
 import { withUsageScope } from "./usage";
@@ -109,7 +112,11 @@ async function fillGapsCounted(runId: string) {
         r.error = null;
       });
       await emit({ kind: "analyze_start", detail: run.input.url });
-      const brand = await engine.analyzeBrand({ locale: run.locale, url: run.input.url, brief: run.input.brief }, emit);
+      // The same brand, link and brief analysed in the last two weeks: reuse it instead of paying again.
+      const cacheKey = createHash("sha256").update(JSON.stringify([run.workspaceId ?? "", run.input.url, run.input.brief, run.locale])).digest("hex").slice(0, 32);
+      const cached = run.demo ? null : await kvGet<{ at: number; brand: BrandProfile }>("brandCache", cacheKey);
+      const brand = cached && Date.now() - cached.at < 14 * 86_400_000 ? cached.brand : await engine.analyzeBrand({ locale: run.locale, url: run.input.url, brief: run.input.brief }, emit);
+      if (!run.demo && !cached) await kvSet("brandCache", cacheKey, { at: Date.now(), brand });
       run = await updateRun(runId, (r) => {
         r.brand = brand;
       });

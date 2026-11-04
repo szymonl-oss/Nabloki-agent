@@ -6,7 +6,8 @@ import { GET as overviewRoute } from "@/app/api/admin/overview/route";
 import { GET as readinessRoute } from "@/app/api/admin/readiness/route";
 import { POST as feedbackRoute } from "@/app/api/feedback/route";
 import { ownerOverview } from "@/lib/admin";
-import { createNewRun, fillGaps, prepareRound } from "@/lib/agent/pipeline";
+import { createNewRun, fillGaps, prepareRound, setEngineForTests } from "@/lib/agent/pipeline";
+import { demoEngine } from "@/lib/agent/demo-engine";
 import { budgetState, costOf, flushUsage, recordUsage, withUsageScope } from "@/lib/agent/usage";
 import { modelFor } from "@/lib/agent/llm";
 import { createInvite, createSession, register, SESSION_COOKIE } from "@/lib/auth";
@@ -136,3 +137,29 @@ describe("the pilot in numbers and the owner's panel", () => {
     expect(o.totals).toMatchObject({ companies: 1, paying: 1, contacted: 2, replied: 1 });
   });
 });
+
+describe("results that repeat aren't paid for twice", () => {
+  afterEach(() => setEngineForTests(null));
+  it("the same brand, link and brief analysed within two weeks is reused", async () => {
+    let analyses = 0;
+    setEngineForTests({ ...demoEngine, analyzeBrand: async (input, emit) => (analyses++, demoEngine.analyzeBrand(input, emit)) });
+    const { admin } = await owner();
+    for (let i = 0; i < 2; i++) {
+      const created = await createNewRun({ url: "https://lumi.pl", brief: "Kampania jesienna", locale: "pl", workspaceId: admin.workspaceId! });
+      await updateRun(created.id, (r) => {
+        r.demo = false;
+      });
+      await fillGaps(created.id);
+      expect((await getRun(created.id))!.brand?.name).toBeTruthy();
+    }
+    expect(analyses).toBe(1);
+    // Another brief is another analysis.
+    const other = await createNewRun({ url: "https://lumi.pl", brief: "Inny brief", locale: "pl", workspaceId: admin.workspaceId! });
+    await updateRun(other.id, (r) => {
+      r.demo = false;
+    });
+    await fillGaps(other.id);
+    expect(analyses).toBe(2);
+  });
+});
+
