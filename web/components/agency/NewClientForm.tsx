@@ -20,9 +20,14 @@ export function NewClientForm({
   onCreated?: (client: Client) => void;
   initialUrl?: string;
 }) {
-  const t = useTranslations("agency.newClient");
+  // A company adding another of its brands sees "brand" wording; an agency adds a client.
+  const tc = useTranslations("agency.newClient");
+  const { workspace } = useAgency();
+  const tb = useTranslations("agency.newBrand");
+  const t = (key: string) => (workspace?.kind === "brand" && tb.has(key) ? tb(key) : tc(key as never));
   const router = useRouter();
   const { reload } = useAgency();
+
   const [name, setName] = useState("");
   const [url, setUrl] = useState(initialUrl);
   const [brief, setBrief] = useState("");

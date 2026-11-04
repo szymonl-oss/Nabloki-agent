@@ -13,6 +13,7 @@ import { buildReport } from "../results/policy";
 import { formatAccount, invoiceFlags } from "../invoices/check";
 import { campaignRules } from "../rules";
 import { missingDocs } from "../payees";
+import { contractApprover, spendApprover, stillWaitingFor } from "../approvals";
 import { collabIssues, collabOf, publishes, type Collab } from "../collabTypes";
 import { foreign, translationOf } from "../translated";
 import { usualChoice, type Habits } from "./usual";
@@ -887,6 +888,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
   applyHabits(out, o.habits, pl);
   withTranslations(run, out, pl);
   withManager(run, out, pl);
+  withApprovals(run, out, pl);
   return sort(out);
 }
 
@@ -1213,6 +1215,37 @@ function withManager(run: Run, list: Decision[], pl: boolean) {
       { label: pl ? "Kto odpisuje" : "Who replies", value: m.byWords ? (pl ? `Manager lub agencja twórcy (${m.email}); odpowiedzi idą do nich` : `The creator's manager or agency (${m.email}); replies go to them`) : pl ? `Twórca z innego adresu (${m.email}); odpowiedzi idą na ten adres` : `The creator from another address (${m.email}); replies go there` },
       ...m.rateCard.slice(0, 4).map((r) => ({ label: pl ? `Cennik: ${r.format}` : `Rate card: ${r.format}`, value: money(r.amount, r.currency, pl ? "pl" : "en"), warn: r.currency === run.outreach!.settings.currency && d.tier in run.outreach!.settings.rateLimits && r.amount > run.outreach!.settings.rateLimits[d.tier] })),
     ];
+  }
+}
+
+/**
+ * Larger companies: an agreement or terms above an amount also need a named person. The card
+ * says who approved, who's left, and what a click does for someone who isn't that person.
+ */
+function withApprovals(run: Run, list: Decision[], pl: boolean) {
+  const s = run.outreach?.settings;
+  if (!s?.approvals) return;
+  for (const item of list) {
+    const d = item.dealId ? run.outreach!.deals.find((x) => x.id === item.dealId) : null;
+    if (!d) continue;
+    const contract = item.kind === "contract";
+    const terms = item.kind === "agreement" || (item.kind === "escalation" && item.options.some((o) => o.actions.some((a) => a.action === "resolve" && "agreed" in a && a.agreed)));
+    const required = contract ? contractApprover(s) : terms ? spendApprover(s, d) : null;
+    if (!required) continue;
+    const done = (contract ? d.production?.contract?.approvals : d.termsApprovals) ?? [];
+    const waiting = stillWaitingFor(required, done);
+    const who = pl ? (contract ? "dział prawny / prawnik" : "przełożony (kwota powyżej limitu)") : contract ? "legal" : "manager (amount above the limit)";
+    item.facts = [
+      ...item.facts,
+      { label: pl ? "Zgody" : "Approvals", value: [...done.map((a) => `✓ ${a.by}`), waiting ? `${pl ? "czeka" : "waiting"}: ${waiting} (${who})` : ""].filter(Boolean).join(" · "), warn: Boolean(waiting) },
+    ];
+    if (!waiting) continue;
+    item.flags = [...item.flags, pl ? `Potrzebna też zgoda: ${waiting} (${who}).` : `Also needs approval from ${waiting} (${who}).`];
+    item.batch = null;
+    for (const o of item.options) {
+      const approves = o.actions.some((a) => a.action === (contract ? "approve_contract" : "resolve") && (contract || ("agreed" in a && a.agreed)));
+      if (approves) o.effects = [pl ? `Jeśli nie jesteś ${waiting}: zapiszemy Twoją zgodę, a ${contract ? "umowa wyjdzie" : "odpowiedź wyjdzie"} po zgodzie ${waiting}.` : `If you aren't ${waiting}: we record your approval; the ${contract ? "agreement" : "reply"} goes out once ${waiting} approves.`, ...o.effects];
+    }
   }
 }
 

@@ -1,4 +1,5 @@
 // What the supervising person can do. Every action is applied to the stored run.
+import { contractApprover, spendApprover, stillWaitingFor } from "../approvals";
 import { afterApproval } from "../collabTypes";
 import { randomUUID } from "node:crypto";
 import type { Run } from "../agent/schemas";
@@ -252,6 +253,15 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
         if (q) o.settings.faq = [{ q, a: text.slice(0, 1500) }, ...(o.settings.faq ?? []).filter((f) => f.q !== q)].slice(0, 30);
       }
       if (!deal.email) throw new ActionError("no_email");
+      // Terms above the amount set by the company also need the designated manager: other people's clicks are recorded first.
+      if (a.agreed) {
+        const waiting = stillWaitingFor(spendApprover(o.settings, deal), deal.termsApprovals, actor);
+        if (waiting) {
+          if (actor && !(deal.termsApprovals ?? []).some((x) => x.by === actor)) deal.termsApprovals = [...(deal.termsApprovals ?? []), { by: actor, at: nowIso }];
+          push(o, { kind: "approval_recorded", dealId: deal.id, detail: `${deal.creatorName}: ${waiting}`, by: actor });
+          return;
+        }
+      }
       const lastInbound = [...deal.messages].reverse().find((m) => m.direction === "in" && m.messageId);
       const lastSubject = lastInbound?.subject ?? deal.messages.find((m) => m.kind === "first")?.subject ?? "";
       // The text the agent proposed (its reply, or one of the ready variants) against what the person sends.
@@ -290,6 +300,13 @@ function apply(r: Run, a: OutreachAction, actor?: string, opts: { clientApproval
       const p = deal?.production;
       if (!deal || !p?.contract || p.contract.status !== "draft") throw new ActionError("no_contract");
       if (a.text?.trim()) p.contract.text = a.text.trim();
+      // The legal team (or whoever the company named) must also approve: until they do, a click is recorded only.
+      const waiting = stillWaitingFor(contractApprover(o.settings), p.contract.approvals, actor);
+      if (waiting) {
+        if (actor && !(p.contract.approvals ?? []).some((x) => x.by === actor)) p.contract.approvals = [...(p.contract.approvals ?? []), { by: actor, at: nowIso }];
+        push(o, { kind: "approval_recorded", dealId: deal.id, detail: `${deal.creatorName}: ${waiting}`, by: actor });
+        return;
+      }
       const pl = deal.language === "pl";
       const intro = pl
         ? "Przesyłam umowę do naszej współpracy. Jeśli wszystko się zgadza, odpisz proszę jednym słowem: AKCEPTUJĘ (albo zaakceptuj ją w swoim panelu współpracy, link poniżej)."

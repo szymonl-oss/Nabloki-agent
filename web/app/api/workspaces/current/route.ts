@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { listUsers } from "@/lib/auth";
+import { listRunsByWorkspace, updateRun } from "@/lib/store";
 import { requireWorkspace } from "@/lib/auth/access";
 import { SESSION_COOKIE } from "@/lib/auth";
 import { deleteWorkspaceData } from "@/lib/privacy/workspace";
@@ -28,6 +30,13 @@ const schema = z.object({
   onboarded: z.literal(true).optional(),
   /** Hide the "getting started" list. */
   hideChecklist: z.literal(true).optional(),
+  /** Who else approves agreements and large fees (members of this account). */
+  approvals: z
+    .object({
+      contract: z.email().max(254).nullable(),
+      spend: z.object({ above: z.number().min(0).max(10_000_000), currency: z.string().trim().toUpperCase().length(3), by: z.email().max(254) }).nullable(),
+    })
+    .optional(),
   /** Minutes a day for Nabloki: the agent paces new conversations to fit. */
   timeBudgetMin: z.number().int().min(5).max(480).optional(),
   /** The account's time zone, detected in the browser. */
@@ -54,6 +63,17 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
   const { onboarded, hideChecklist, ...fields } = parsed.data;
   const now = new Date().toISOString();
+  // Approvers must be people in this account; every campaign follows the new rules at once.
+  if (fields.approvals) {
+    const members = new Set((await listUsers()).filter((u) => u.workspaceId === ws.workspace.id).map((u) => u.email.toLowerCase()));
+    const named = [fields.approvals.contract, fields.approvals.spend?.by].filter((x): x is string => Boolean(x));
+    if (named.some((e) => !members.has(e.toLowerCase()))) return Response.json({ error: "not_a_member" }, { status: 400 });
+    for (const run of await listRunsByWorkspace(ws.workspace.id))
+      if (run.outreach)
+        await updateRun(run.id, (r) => {
+          if (r.outreach) r.outreach.settings.approvals = fields.approvals;
+        });
+  }
   const workspace = await updateWorkspace(ws.workspace.id, {
     ...fields,
     ...(onboarded ? { onboardedAt: now } : {}),

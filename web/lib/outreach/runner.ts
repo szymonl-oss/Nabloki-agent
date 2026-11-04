@@ -67,9 +67,12 @@ function dealContext(run: Run, deal: Deal): DealContext | null {
 
 export class OutreachError extends Error {}
 
-export async function startOutreach(runId: string, creatorIds: string[], settings: OutreachSettings) {
+export async function startOutreach(runId: string, creatorIds: string[], requested: OutreachSettings) {
   const run = await getRun(runId);
   if (!run) throw new OutreachError("not_found");
+  // Who else approves comes from the company's settings, never from the request.
+  const company = run.workspaceId ? await getWorkspace(run.workspaceId) : null;
+  const settings: OutreachSettings = { ...requested, approvals: company?.approvals ?? undefined };
   if (!run.demo && !mailOverride && !(await hasMailbox(run))) throw new OutreachError("mailbox_not_configured");
   // A visit needs times to choose from, before any creator hears from us.
   if (settings.reward === "visit" && !openSlots(settings).length) throw new OutreachError("slots_missing");

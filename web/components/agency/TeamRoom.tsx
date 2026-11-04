@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
@@ -231,6 +232,107 @@ function DangerZone() {
   );
 }
 
+/** A company with several brands: each has its own campaigns, settings and integrations. */
+function BrandsSection() {
+  const t = useTranslations("agency.team.brands");
+  const { clients } = useAgency();
+  return (
+    <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="brands-title">
+      <h2 id="brands-title" className="text-lg font-semibold tracking-tight">
+        {t("title")}
+      </h2>
+      <p className="text-sm text-muted">{t("hint")}</p>
+      <ul className="flex flex-wrap gap-2">
+        {(clients ?? []).map((c) => (
+          <li key={c.id}>
+            <Link href={`/app/c/${c.id}`} className="rounded-full border border-line px-3 py-1.5 text-sm hover:border-line-strong">
+              {c.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/app?new=1" className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}>
+        {t("add")}
+      </Link>
+    </section>
+  );
+}
+
+/** Larger companies: who else approves agreements (legal) and terms above an amount (a manager). */
+function ApprovalsSection({ members }: { members: Member[] | null }) {
+  const t = useTranslations("agency.team.approvals");
+  const toast = useToast();
+  const { workspace, role, reload } = useAgency();
+  const current = workspace?.approvals;
+  const [contract, setContract] = useState(current?.contract ?? "");
+  const [spendBy, setSpendBy] = useState(current?.spend?.by ?? "");
+  const [above, setAbove] = useState(String(current?.spend?.above ?? ""));
+  const [currency, setCurrency] = useState(current?.spend?.currency ?? "EUR");
+  const [busy, setBusy] = useState(false);
+  const owner = role === "owner";
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const approvals = { contract: contract || null, spend: spendBy && Number(above) > 0 ? { above: Number(above), currency, by: spendBy } : null };
+    const res = await fetch("/api/workspaces/current", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approvals }) }).catch(() => null);
+    setBusy(false);
+    if (res?.ok) {
+      toast(t("saved"));
+      reload();
+    } else toast(t("error"), "error");
+  }
+
+  const select = `${fieldClass} h-11`;
+  const people = members ?? [];
+  return (
+    <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="approvals-title">
+      <div>
+        <h2 id="approvals-title" className="text-lg font-semibold tracking-tight">
+          {t("title")}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t("hint")}</p>
+      </div>
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm text-muted">{t("contract")}</span>
+          <select disabled={!owner} value={contract} onChange={(e) => setContract(e.target.value)} className={select}>
+            <option value="">{t("nobody")}</option>
+            {people.map((m) => (
+              <option key={m.email} value={m.email}>
+                {m.name} ({m.email})
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm text-muted">{t("spend")}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <input disabled={!owner} type="number" min={0} inputMode="numeric" aria-label={t("above")} placeholder={t("above")} value={above} onChange={(e) => setAbove(e.target.value)} className={`${fieldClass} h-11 w-32`} />
+            <input disabled={!owner} aria-label={t("currency")} maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className={`${fieldClass} h-11 w-20 uppercase`} />
+            <select disabled={!owner} aria-label={t("spendBy")} value={spendBy} onChange={(e) => setSpendBy(e.target.value)} className={`${select} min-w-48 flex-1`}>
+              <option value="">{t("nobody")}</option>
+              {people.map((m) => (
+                <option key={m.email} value={m.email}>
+                  {m.name} ({m.email})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="text-xs text-subtle">{t("how")}</p>
+        {owner ? (
+          <button type="submit" disabled={busy} className={buttonClass("primary", "self-start disabled:opacity-60")}>
+            {t("save")}
+          </button>
+        ) : (
+          <p className="text-xs text-subtle">{t("ownerOnly")}</p>
+        )}
+      </form>
+    </section>
+  );
+}
+
 export function TeamRoom() {
   const t = useTranslations("agency.team");
   const toast = useToast();
@@ -289,6 +391,9 @@ export function TeamRoom() {
 
       <Integrations clientId={null} />
 
+      {workspace?.kind === "brand" ? <BrandsSection /> : null}
+      {/* Remounts when the saved rules arrive, so the form starts from them. */}
+      <ApprovalsSection key={JSON.stringify(workspace?.approvals ?? null)} members={members} />
       <ConversionsSection />
       <HabitsSection />
 

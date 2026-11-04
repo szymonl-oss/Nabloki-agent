@@ -52,6 +52,17 @@ export const outreachSettingsSchema = z.object({
   giveawayPrize: z.string().trim().max(300).optional(),
   /** Ads from the creator's account (partnership ads, Spark Ads) for this many days; 0 or missing: none. */
   whitelistDays: z.number().int().min(0).max(365).optional(),
+  /**
+   * Who else must approve (copied from the company's settings): agreements by a lawyer or the
+   * legal team, fees above an amount by a manager. The designated person's click sends it;
+   * anyone else's click is recorded as a first approval.
+   */
+  approvals: z
+    .object({
+      contract: z.email().max(254).nullable().optional(),
+      spend: z.object({ above: z.number().min(0), currency: z.string().length(3), by: z.email().max(254) }).nullable().optional(),
+    })
+    .optional(),
   /** Where the tracked links lead (sign-up, booking, app store page); defaults to the brand's site. */
   landingUrl: z.string().trim().max(500).optional(),
   offerNotes: z.string().trim().max(1500).describe("What we offer and on what terms"),
@@ -190,6 +201,8 @@ export type Deal = {
   notes?: DealNote[];
   /** Waiting for a free slot in the person's day (lib/capacity): no email yet. */
   waitingForSlot?: boolean;
+  /** People who already approved the agreed terms, while a designated approver (a manager) still has to. */
+  termsApprovals?: { by: string; at: string }[];
   /** Who is paid (a private person or a company) and the tax papers handed in (lib/payees). */
   payee?: Payee | null;
   /** The creator's manager or agency, when they answer for the creator (replies go to them). */
@@ -240,6 +253,7 @@ export type OutreachEvent = {
     | "visit_booked"
     | "cycle_started"
     | "manager_replied"
+    | "approval_recorded"
     | "access_sent"
     | "brief_sent"
     | "draft_received"

@@ -777,7 +777,8 @@
           "visit_booked": "Visit time chosen: {detail}",
           "access_sent": "Access sent: {detail}",
           "cycle_started": "Next month of the collaboration: {detail}",
-          "manager_replied": "The creator's manager or agency replied: {detail}"
+          "manager_replied": "The creator's manager or agency replied: {detail}",
+          "approval_recorded": "Approval recorded; still waiting for: {detail}"
         }
       },
       "team": {
@@ -1171,7 +1172,9 @@
       "settings": "Settings",
       "more": "More",
       "inboxList": "Decision list",
-      "payments": "To pay"
+      "payments": "To pay",
+      "brands": "Brands",
+      "newBrand": "Add a brand"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1343,6 +1346,26 @@
         "import": "Add sign-ups",
         "imported": "Added: {added} · unknown codes: {unknown} · repeated: {duplicate}",
         "error": "Something went wrong. Please try again."
+      },
+      "approvals": {
+        "title": "Approvals in the team",
+        "hint": "In a larger company some decisions need a particular person. Their click sends it; anyone else's click is recorded as a first approval, and the card shows who's still needed.",
+        "contract": "Agreements are also approved by (e.g. legal)",
+        "spend": "Fees above an amount are also approved by (e.g. a manager)",
+        "above": "Amount",
+        "currency": "Currency",
+        "spendBy": "Who",
+        "nobody": "Nobody extra",
+        "how": "Applies to every campaign at once. The person must be in the team.",
+        "save": "Save",
+        "saved": "Approval rules saved",
+        "error": "Something went wrong. Check the people are in the team.",
+        "ownerOnly": "Only the account owner can change this."
+      },
+      "brands": {
+        "title": "Brands",
+        "hint": "A company can run several brands in one account: each has its own campaigns, settings, integrations and standing brief. The Brand plan has one brand; a larger plan gives more.",
+        "add": "Add a brand"
       }
     },
     "workspace": {
@@ -2017,6 +2040,16 @@
       "marked": "Recorded as paid: {n}",
       "partly": "Recorded {done}, skipped {skipped} (they changed in the meantime)",
       "error": "Something went wrong. Refresh and try again."
+    },
+    "newBrand": {
+      "title": "New brand",
+      "subtitle": "Another brand of your company. It has its own campaigns, settings, integrations and standing brief.",
+      "name": "Brand name",
+      "namePlaceholder": "e.g. Lumi Kids",
+      "submit": "Add the brand",
+      "errors": {
+        "plan_limit": "Your plan covers one brand. A larger plan (Studio, Agency, Network) runs several brands in one account: \"Plan & billing\"."
+      }
     }
   },
   "share": {

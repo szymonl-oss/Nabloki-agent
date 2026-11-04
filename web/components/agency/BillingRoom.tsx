@@ -57,12 +57,11 @@ export function BillingRoom() {
   const [interval, setInterval_] = useState<"month" | "year">("month");
   const [busy, setBusy] = useState<string | null>(null);
   const plans = tp.raw("plans") as { name: string; description: string; features: string[] }[];
-  // A brand sees the Brand plan; an agency the three agency plans.
+  // A company sees the Brand plan first, then the larger plans for several brands; an agency the three agency plans.
   const { workspace } = useAgency();
+  const agencyOffers = PLANS.map((plan, i) => ({ plan, monthly: pricing[locale].monthly[i], copy: plans[i] }));
   const offers: { plan: string; monthly: number; copy: PlanCopy }[] =
-    workspace?.kind === "brand"
-      ? [{ plan: "brand", monthly: brandPricing[locale].monthly, copy: tp.raw("brandPlan") as PlanCopy }]
-      : PLANS.map((plan, i) => ({ plan, monthly: pricing[locale].monthly[i], copy: plans[i] }));
+    workspace?.kind === "brand" ? [{ plan: "brand", monthly: brandPricing[locale].monthly, copy: tp.raw("brandPlan") as PlanCopy }, ...agencyOffers] : agencyOffers;
 
   useEffect(() => {
     let alive = true;
@@ -139,7 +138,7 @@ export function BillingRoom() {
             ))}
           </div>
 
-          <div className={`grid grid-cols-1 gap-4 ${offers.length > 1 ? "lg:grid-cols-3" : "max-w-md"}`}>
+          <div className={`grid grid-cols-1 gap-4 ${offers.length > 3 ? "sm:grid-cols-2 xl:grid-cols-4" : offers.length > 1 ? "lg:grid-cols-3" : "max-w-md"}`}>
             {offers.map(({ plan, monthly, copy }) => {
               const current = data.billing!.plan === plan && data.billing!.status !== "canceled";
               const available = data.prices?.[plan]?.[interval];

@@ -28,6 +28,8 @@ export type Workspace = {
   timeBudgetMin?: number;
   /** IANA time zone (e.g. "America/New_York"): the morning review comes at 7:00 local time. */
   timeZone?: string;
+  /** Who else approves: agreements (e.g. the legal team), fees above an amount (e.g. a manager). Copied to every campaign. */
+  approvals?: { contract?: string | null; spend?: { above: number; currency: string; by: string } | null };
 };
 
 export type WorkspaceKind = "brand" | "agency";
@@ -69,7 +71,7 @@ export const getWorkspace = (wsId: string) => kvGet<Workspace>("workspaces", wsI
 
 export async function updateWorkspace(
   wsId: string,
-  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone">>,
+  patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals">>,
 ) {
   const ws = await getWorkspace(wsId);
   if (!ws) return null;

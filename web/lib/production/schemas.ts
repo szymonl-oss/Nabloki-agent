@@ -35,7 +35,8 @@ export type Production = {
   stage: ProductionStage;
   address: string | null;
   postingDate: string | null;
-  contract: { text: string; status: "draft" | "approved" | "sent" | "accepted" } | null;
+  /** `approvals`: who already approved the draft while a designated approver (legal) still has to. */
+  contract: { text: string; status: "draft" | "approved" | "sent" | "accepted"; approvals?: { by: string; at: string }[] } | null;
   shipping: Shipping;
   discount: { code: string; percent: number; source: "shopify" | "local" } | null;
   brief: { text: string; sentAt: string | null } | null;

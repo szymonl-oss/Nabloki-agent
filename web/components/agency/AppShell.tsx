@@ -24,9 +24,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const me = useMe();
   const { workspace, clients, access, role } = useAgency();
-  // A brand is its own only client: no client list, its page is "Campaigns".
+  // A company with one brand: no list, its page is "Campaigns". With several brands, a list of brands.
   const brand = workspace?.kind === "brand";
-  const own = brand ? clients?.[0] : undefined;
+  const multi = brand && (clients?.length ?? 0) > 1;
+  const own = brand && !multi ? clients?.[0] : undefined;
   const decisions = (clients ?? []).reduce((n, c) => n + c.needsYou, 0);
 
   async function logout() {
@@ -82,11 +83,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </details>
       </div>
 
-      {brand ? null : (
+      {brand && !multi ? null : (
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between px-3">
-          <p className="eyebrow text-[10px]">{t("clients")}</p>
-          <Link href="/app?new=1" onClick={onNavigate} aria-label={t("newClient")} title={t("newClient")} className="grid size-7 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-fg">
+          <p className="eyebrow text-[10px]">{t(brand ? "brands" : "clients")}</p>
+          <Link href="/app?new=1" onClick={onNavigate} aria-label={t(brand ? "newBrand" : "newClient")} title={t(brand ? "newBrand" : "newClient")} className="grid size-7 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-fg">
             <PlusIcon width={15} height={15} />
           </Link>
         </div>

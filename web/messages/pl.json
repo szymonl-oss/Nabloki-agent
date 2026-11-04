@@ -777,7 +777,8 @@
           "visit_booked": "Wybrany termin wizyty: {detail}",
           "access_sent": "Wysłano dostęp: {detail}",
           "cycle_started": "Kolejny miesiąc współpracy: {detail}",
-          "manager_replied": "Odpisał manager lub agencja twórcy: {detail}"
+          "manager_replied": "Odpisał manager lub agencja twórcy: {detail}",
+          "approval_recorded": "Zapisano zgodę; czeka jeszcze na: {detail}"
         }
       },
       "team": {
@@ -1171,7 +1172,9 @@
       "settings": "Ustawienia",
       "more": "Więcej",
       "inboxList": "Lista decyzji",
-      "payments": "Do zapłaty"
+      "payments": "Do zapłaty",
+      "brands": "Marki",
+      "newBrand": "Dodaj markę"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1343,6 +1346,26 @@
         "import": "Dodaj zapisy",
         "imported": "Dodano: {added} · nieznane kody: {unknown} · powtórzone: {duplicate}",
         "error": "Nie udało się. Spróbuj ponownie."
+      },
+      "approvals": {
+        "title": "Zatwierdzenia w zespole",
+        "hint": "W większej firmie część decyzji wymaga konkretnej osoby. Jej kliknięcie wysyła; kliknięcie kogoś innego zapisuje się jako pierwsza zgoda, a karta pokazuje, na kogo jeszcze czeka.",
+        "contract": "Umowy zatwierdza też (np. dział prawny)",
+        "spend": "Stawki powyżej kwoty zatwierdza też (np. przełożony)",
+        "above": "Kwota",
+        "currency": "Waluta",
+        "spendBy": "Kto",
+        "nobody": "Nikt dodatkowy",
+        "how": "Dotyczy wszystkich kampanii od razu. Osoba musi być w zespole.",
+        "save": "Zapisz",
+        "saved": "Zapisano zasady zatwierdzeń",
+        "error": "Nie udało się. Sprawdź, czy osoby są w zespole.",
+        "ownerOnly": "Zmienić to może właściciel konta."
+      },
+      "brands": {
+        "title": "Marki",
+        "hint": "Firma może prowadzić kilka marek w jednym koncie: każda ma własne kampanie, ustawienia, integracje i stały brief. Na planie Brand jest jedna marka; więcej marek daje większy plan.",
+        "add": "Dodaj markę"
       }
     },
     "workspace": {
@@ -2017,6 +2040,16 @@
       "marked": "Zapisano jako zapłacone: {n}",
       "partly": "Zapisano {done}, pominięto {skipped} (zmieniły się w międzyczasie)",
       "error": "Nie udało się. Odśwież i spróbuj ponownie."
+    },
+    "newBrand": {
+      "title": "Nowa marka",
+      "subtitle": "Kolejna marka Twojej firmy. Ma własne kampanie, ustawienia, integracje i stały brief.",
+      "name": "Nazwa marki",
+      "namePlaceholder": "np. Lumi Kids",
+      "submit": "Dodaj markę",
+      "errors": {
+        "plan_limit": "Twój plan obejmuje jedną markę. Większy plan (Studio, Agency, Network) pozwala prowadzić kilka marek w jednym koncie: „Plan i płatności”."
+      }
     }
   },
   "share": {

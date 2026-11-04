@@ -77,8 +77,9 @@ export async function accessForWorkspace(workspaceId: string | undefined | null)
   // account, or before a self-registered owner has confirmed their email.
   if (ws?.suspendedAt) return { ...access, readOnly: true, daysLeft: null, reason: "suspended" };
   if (ws?.unverified) return { ...access, readOnly: true, daysLeft: null, reason: "unverified" };
-  // A brand is its own single client, whatever the plan.
-  if (ws?.kind === "brand") return { ...access, clientLimit: 1 };
+  // A company account has one brand on the Brand plan (and on its trial); a larger plan
+  // (Studio, Agency, Network) lets one company run several brands in one account.
+  if (ws?.kind === "brand" && !(AGENCY_PLANS as readonly string[]).includes(access.plan)) return { ...access, clientLimit: 1 };
   return access;
 }
 

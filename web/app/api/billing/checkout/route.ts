@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
   // A brand buys the Brand plan; an agency one of the agency plans.
-  const allowed: readonly string[] = workspaceKind(ws.workspace) === "brand" ? ["brand"] : AGENCY_PLANS;
+  // A company with several brands can take a larger plan (more brands in one account).
+  const allowed: readonly string[] = workspaceKind(ws.workspace) === "brand" ? ["brand", ...AGENCY_PLANS] : AGENCY_PLANS;
   if (!allowed.includes(parsed.data.plan)) return Response.json({ error: "invalid_input" }, { status: 400 });
   const price = priceFor(parsed.data.plan, parsed.data.interval);
   if (!price) return Response.json({ error: "price_not_configured" }, { status: 409 });
