@@ -51,6 +51,13 @@ function chatTools(ctx: ToolContext) {
       }),
       run: (input) => tools.update_limits(ctx, input),
     }),
+    betaZodTool({
+      name: "ask_choice",
+      description:
+        "Ask the agency one short clarifying question with 2-5 answers to click (an 'Other' field is added automatically). Use it only when the instruction is ambiguous and a wrong guess would waste work, e.g. which campaign, how many creators. Don't ask what you can find out with get_status. After asking, end your reply; their pick comes back as the next message.",
+      inputSchema: z.object({ question: z.string().max(200), options: z.array(z.string().max(120)).min(2).max(5) }),
+      run: (input) => tools.ask_choice(ctx, input),
+    }),
     betaZodTool({ name: "pause", description: "Pause all sending to creators.", inputSchema: z.object({}), run: () => tools.pause(ctx) }),
     betaZodTool({ name: "resume", description: "Resume sending.", inputSchema: z.object({}), run: () => tools.resume(ctx) }),
     betaZodTool({

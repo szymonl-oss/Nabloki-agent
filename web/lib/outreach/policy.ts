@@ -60,6 +60,9 @@ export function defaultSettings(input: {
   /** The whole campaign budget and how many creators share it: keeps each fee within an even share. */
   budget?: { amount: number; currency: string | null } | null;
   creators?: number;
+  /** What the person answered in the chat, over the agent's guess from the business type. */
+  reward?: Reward;
+  goal?: import("../rewards").Goal;
 }): OutreachSettings {
   const market = marketOf(input.brand.market?.country ?? homeCountry(input.currency));
   const pl = marketOf("PL").feeFactor;
@@ -68,7 +71,8 @@ export function defaultSettings(input: {
     return roundMoney(local, input.currency);
   };
   // The agent's guess from what the business is (a parcel, a visit, access…); the person confirms it.
-  const suggested = suggestedFor({ businessType: input.brand.businessType ?? "physical_product" });
+  const guess = suggestedFor({ businessType: input.brand.businessType ?? "physical_product" });
+  const suggested = { reward: input.reward ?? guess.reward, goal: input.goal ?? guess.goal };
   const total = input.budget ? (input.budget.currency ? convert(input.budget.amount, input.budget.currency, input.currency) : input.budget.amount) : null;
   const perCreator = total && input.creators ? total / input.creators : null;
   return {

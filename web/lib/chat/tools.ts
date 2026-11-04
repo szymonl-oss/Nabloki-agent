@@ -211,6 +211,14 @@ const rawTools = {
     return t(ctx, "Ramy zaktualizowane.", "Limits updated.");
   },
 
+  /** A clarifying question with answers to click; the person's pick comes back as their next message. */
+  async ask_choice(ctx: ToolContext, input: { question: string; options: string[] }) {
+    const options = [...new Set(input.options.map((o) => o.trim()).filter(Boolean))].slice(0, 5);
+    if (options.length < 2) return t(ctx, "Potrzebuję co najmniej dwóch odpowiedzi do wyboru.", "I need at least two answers to choose from.");
+    ctx.cards.push({ kind: "choice", id: `ask:${Date.now().toString(36)}`, target: "chat", title: input.question.slice(0, 200), options: options.map((label, i) => ({ id: String(i + 1), label: label.slice(0, 120) })), other: true, skip: false });
+    return t(ctx, "Pytanie z odpowiedziami do kliknięcia jest pod Twoją odpowiedzią.", "The question with answers to click is under your reply.");
+  },
+
   async pause(ctx: ToolContext) {
     try {
       await applyAction(ctx.runId, { action: "pause" });
@@ -388,6 +396,7 @@ const STEP_LABELS: { [K in keyof Tools]: (input: Parameters<Tools[K]>[1]) => [pl
   vote: (i) => [`Oznaczam: ${i.name}`, `Marking: ${i.name}`],
   hand_over: () => ["Przekazuję twórców do rozmów", "Starting conversations with creators"],
   update_limits: () => ["Zmieniam ramy negocjacji", "Updating negotiation limits"],
+  ask_choice: () => ["Dopytuję", "Asking to clarify"],
   pause: () => ["Wstrzymuję wysyłkę", "Pausing sending"],
   resume: () => ["Wznawiam wysyłkę", "Resuming sending"],
   client_update: () => ["Piszę aktualizację dla klienta", "Writing the client update"],

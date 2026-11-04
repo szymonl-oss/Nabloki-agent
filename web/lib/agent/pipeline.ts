@@ -1,3 +1,5 @@
+import { campaignsCard } from "../chat/choices";
+import { chatMessage } from "../chat/message";
 import { randomUUID } from "node:crypto";
 import { createHash } from "node:crypto";
 import type { BrandProfile } from "./schemas";
@@ -157,6 +159,9 @@ async function fillGapsCounted(runId: string) {
           });
         }
         r.pendingCampaigns = 0;
+        // In the chat too: the proposed campaigns as answers to tick (the same votes as in the preview).
+        const ask = drafts.length ? campaignsCard(r.campaigns, r.round, r.locale) : null;
+        if (ask) r.chat = [...(r.chat ?? []), chatMessage("agent", ask.text, [ask.card])].slice(-200);
       });
       await emit({ kind: "campaigns_done", count: drafts.length });
     }

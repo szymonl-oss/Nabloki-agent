@@ -183,6 +183,8 @@ export type Run = {
   workspaceId?: string;
   clientId?: string;
   locale: "pl" | "en";
+  /** Answers to the starting questions in the chat (budget, reward, goal). */
+  kickoff?: import("../kickoff").Kickoff;
   /** The person's interface language (e.g. "de"): the AI writes the plan in it. */
   writeIn?: string;
   demo: boolean;

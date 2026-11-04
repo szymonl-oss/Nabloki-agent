@@ -45,6 +45,12 @@ export async function demoReply(run: Run, ctx: ToolContext): Promise<string> {
   if (moreCreators) {
     const named = run.campaigns.filter((c) => !c.archived).find((c) => text.toLowerCase().includes(c.name.toLowerCase()));
     if (named) return tools.add_creators(ctx, { campaign: named.id, count: Number(moreCreators[2] ?? 5), criteria: text });
+    // Several campaigns and none named: ask which one, with answers to click.
+    const active = run.campaigns.filter((c) => !c.archived);
+    if (active.length > 1 && !run.outreach && !has(text, /wszystk|every|all/)) {
+      await tools.ask_choice(ctx, { question: say("Do której kampanii dobrać twórców?", "Which campaign should I find creators for?"), options: [...active.slice(0, 4).map((c) => `${say("Więcej twórców do", "More creators for")} ${c.name}`), say("Więcej twórców do wszystkich kampanii", "More creators for all campaigns")] });
+      return say("Do której kampanii? Kliknij odpowiedź poniżej.", "Which campaign? Click an answer below.");
+    }
     await tools.refine_plan(ctx, { instruction: text, scope: "creators" });
     return say("Dobieram nowych twórców do wszystkich kampanii. Polubieni zostają.", "Finding new creators for every campaign. Liked ones stay.");
   }

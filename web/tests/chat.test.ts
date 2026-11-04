@@ -56,7 +56,9 @@ describe("demo chat", () => {
   it("records what the agent did, step by step, and clears the live steps after the reply", async () => {
     const run = await readyRun();
     const after = await say(run.id, "bardziej odważne kampanie");
-    const reply = after.chat!.at(-1)!;
+    // The reply to the instruction (the new round then adds its campaigns to pick from).
+    const reply = after.chat!.filter((m) => m.role === "agent" && m.steps).at(-1)!;
+    expect(after.chat!.at(-1)!.cards?.[0]).toMatchObject({ kind: "choice", target: "campaigns" });
     expect(reply.steps).toEqual(["Czytam polecenie", "Przebudowuję kampanie"]);
     expect(after.chatActivity).toBeNull();
   });
@@ -100,7 +102,7 @@ describe("demo chat", () => {
 
 describe("chat tools", () => {
   it("never approves anything itself: there is no tool for agreements, payments or sending", () => {
-    expect(Object.keys(tools).sort()).toEqual(["add_creators", "apply_client_feedback", "client_report", "client_update", "find_creator", "forecast", "get_status", "hand_over", "pause", "refine_plan", "resume", "share_link", "update_limits", "vote"]);
+    expect(Object.keys(tools).sort()).toEqual(["add_creators", "apply_client_feedback", "ask_choice", "client_report", "client_update", "find_creator", "forecast", "get_status", "hand_over", "pause", "refine_plan", "resume", "share_link", "update_limits", "vote"]);
   });
 
   it("only a person's own words can give the agent more room; tightening is always allowed", async () => {

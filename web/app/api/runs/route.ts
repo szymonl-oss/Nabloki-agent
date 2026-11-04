@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { budgetState } from "@/lib/agent/usage";
 import { z } from "zod";
 import { contentLocale } from "@/lib/locale";
+import { kickoffQuestions } from "@/lib/kickoff";
 import { createNewRun, fillGaps, isDemoMode } from "@/lib/agent/pipeline";
 import { requireClient, requireWorkspace } from "@/lib/auth/access";
 import { accessForWorkspace, BRAND_TRIAL } from "@/lib/billing";
@@ -61,12 +62,20 @@ export async function POST(request: Request) {
   const fullBrief = [client.brief, brief].filter(Boolean).join("\n\n");
   const run = await createNewRun({ url: own ? client.url : (url ?? client.url), brief: fullBrief, locale, ownerId: user.id, workspaceId: workspace.id, clientId: client.id, writeIn: ui });
   if (fromPrompt && brief) {
-    const ack =
-      locale === "pl"
-        ? `Zaczynam: analizuję ${client.name}, potem przygotuję kampanie i dobiorę twórców. Plan pojawia się w „Podglądzie” na bieżąco. Gdy będzie gotowy, wybiorę najlepszych twórców, a Ty klikniesz „Zacznij”. Możesz w każdej chwili napisać, co zmienić.`
-        : `On it: analysing ${client.name}, then I'll design campaigns and find creators. The plan fills in under “Preview” as I go. When it's ready I'll pick the best creators and you click “Start”. Tell me anytime what to change.`;
+    // Only what the brief doesn't say yet, as answers to click; the plan keeps building meanwhile.
+    const currency = client.settings?.currency ?? (locale === "pl" ? "PLN" : "EUR");
+    const questions = kickoffQuestions(fullBrief, currency, locale);
+    const pl = locale === "pl";
+    const ask = questions.length
+      ? pl
+        ? ` Zanim skończę, ${questions.length === 1 ? "jedno szybkie pytanie" : `${questions.length} szybkie pytania`}. Kliknij odpowiedź albo pomiń, wtedy ustawię to sam.`
+        : ` Before I finish, ${questions.length === 1 ? "one quick question" : `${questions.length} quick questions`}. Click an answer or skip it and I'll decide.`
+      : "";
+    const ack = pl
+      ? `Zaczynam: analizuję ${client.name}, potem zaproponuję kampanie i dobiorę twórców. Plan pojawia się na bieżąco w „Podglądzie”.${ask}`
+      : `On it: analysing ${client.name}, then I'll propose campaigns and find creators. The plan fills in under “Preview” as I go.${ask}`;
     await updateRun(run.id, (r) => {
-      r.chat = [chatMessage("user", brief), chatMessage("agent", ack)];
+      r.chat = [chatMessage("user", brief), chatMessage("agent", ack, questions)];
     });
   }
   after(() => fillGaps(run.id));

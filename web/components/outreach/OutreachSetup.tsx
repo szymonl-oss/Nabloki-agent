@@ -12,6 +12,7 @@ import { OutreachSettingsForm, SlotsField } from "./OutreachSettingsForm";
 import { IndustryRules } from "./IndustryRules";
 import { categoriesOf, rulesFor } from "@/lib/rules";
 import { goalOf, openSlots, proposeSlots, rewardOf } from "@/lib/rewards";
+import { kickoffSettings } from "@/lib/kickoff";
 
 /** How many creators the agent picks on its own when the person hasn't voted yet. */
 const AUTO_PICK = 5;
@@ -47,10 +48,12 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
   const [start0] = useState(() => {
     const currency = run.campaigns.find((c) => !c.archived)?.budget.currency ?? (run.locale === "pl" ? "PLN" : "EUR");
     const active = run.campaigns.filter((c) => !c.archived && c.vote !== "down");
-    const budget = budgetFromBrief(run.input.brief ?? "") ?? (active.length ? { amount: Math.min(...active.map((c) => c.budget.small)), currency } : null);
+    // The person's answers in the chat first, then the brief, then the plan's smallest budget.
+    const kick = kickoffSettings(run);
+    const budget = kick.budget !== undefined ? kick.budget : (budgetFromBrief(run.input.brief ?? "") ?? (active.length ? { amount: Math.min(...active.map((c) => c.budget.small)), currency } : null));
     const creators = selected.size || AUTO_PICK;
     const total = budget ? (budget.currency ? (convert(budget.amount, budget.currency, currency) ?? budget.amount) : budget.amount) : null;
-    const base = defaultSettings({ brand: run.brand!, currency, locale: run.locale, budget, creators });
+    const base = defaultSettings({ brand: run.brand!, currency, locale: run.locale, budget, creators, reward: kick.reward, goal: kick.goal });
     const settings = rewardOf(base) === "visit" ? { ...base, slots: proposeSlots(creators) } : base;
     return { settings, perCreator: total ? total / creators : null };
   });

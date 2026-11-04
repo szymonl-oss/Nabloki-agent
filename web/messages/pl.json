@@ -1595,7 +1595,16 @@
         }
       },
       "working": "Agent pracuje",
-      "didSteps": "Co zrobił agent ({count, plural, one {# krok} few {# kroki} other {# kroków}})"
+      "didSteps": "Co zrobił agent ({count, plural, one {# krok} few {# kroki} other {# kroków}})",
+      "choice": {
+        "suggested": "polecam",
+        "done": "Gotowe ({n})",
+        "other": "Inne…",
+        "otherPlaceholder": "Napisz własną odpowiedź",
+        "otherCampaigns": "np. bardziej z humorem, mniej edukacji",
+        "skip": "Pomiń, ustaw sam",
+        "send": "Wyślij"
+      }
     },
     "clientTab": {
       "eyebrow": "Akceptacja przez klienta",

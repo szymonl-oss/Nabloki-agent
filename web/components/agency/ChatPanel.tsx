@@ -9,11 +9,12 @@ import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
+import { ChoiceCard, type ChoiceBody } from "./ChoiceCard";
 
 type CardState = "busy" | "done" | "stale";
 
 const cardKey = (c: ChatCard) =>
-  c.kind === "approve_message" ? `m:${c.messageId}` : "dealId" in c ? `${c.kind}:${c.dealId}` : `${c.kind}:${c.title}`;
+  c.kind === "choice" ? `choice:${c.id}` : c.kind === "approve_message" ? `m:${c.messageId}` : "dealId" in c ? `${c.kind}:${c.dealId}` : `${c.kind}:${c.title}`;
 
 function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: CardState; onAct: (body: Record<string, unknown>) => void; onOpenDeals: () => void }) {
   const t = useTranslations("agency.chat.cards");
@@ -284,6 +285,22 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
     if (res?.ok) restartPolling((await res.json()) as Run);
   }
 
+  /** An answer clicked on a question card: saved at once; a chat question also gets the agent's reply. */
+  async function answer(messageId: string, cardId: string, target: string, body: ChoiceBody) {
+    const res = await fetch(`/api/runs/${run.id}/answer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messageId, cardId, ...body }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      toast(t(res?.status === 409 ? "errors.busy" : "errors.generic"), "error");
+      return false;
+    }
+    if (target !== "kickoff") onSent();
+    restartPolling((await res.json()) as Run);
+    return true;
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -299,7 +316,13 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
           {messages.map((m) => (
             <Bubble key={m.id} m={m} fresh={!history.has(m.id)}>
               {m.cards?.length
-                ? m.cards.map((c) => <Card key={cardKey(c)} card={c} state={cards[cardKey(c)]} onAct={(body) => act(c, body)} onOpenDeals={onOpenDeals} />)
+                ? m.cards.map((c) =>
+                    c.kind === "choice" ? (
+                      <ChoiceCard key={`${m.id}:${c.id}`} card={c} run={run} disabled={c.target === "chat" && busy} onAnswer={(body) => answer(m.id, c.id, c.target, body)} />
+                    ) : (
+                      <Card key={cardKey(c)} card={c} state={cards[cardKey(c)]} onAct={(body) => act(c, body)} onOpenDeals={onOpenDeals} />
+                    ),
+                  )
                 : null}
             </Bubble>
           ))}

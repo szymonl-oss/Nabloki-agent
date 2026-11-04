@@ -1595,7 +1595,16 @@
         }
       },
       "working": "Agent at work",
-      "didSteps": "What the agent did ({count, plural, one {# step} other {# steps}})"
+      "didSteps": "What the agent did ({count, plural, one {# step} other {# steps}})",
+      "choice": {
+        "suggested": "suggested",
+        "done": "Done ({n})",
+        "other": "Other…",
+        "otherPlaceholder": "Write your own answer",
+        "otherCampaigns": "e.g. more humour, less education",
+        "skip": "Skip, decide for me",
+        "send": "Send"
+      }
     },
     "clientTab": {
       "eyebrow": "Client approval",
