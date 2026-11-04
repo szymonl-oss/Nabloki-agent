@@ -161,6 +161,7 @@ function campaignPool(locale: Locale): CampaignDraft[] {
 
 type PoolCreator = { name: string; niche: [string, string]; tier: CreatorDraft["tier"]; platforms: Platform[]; followers: number };
 
+const HANDLE_SUFFIXES = ["", " Daily", " Studio", " Lab", " Vlog", " Talks", " Home", " Club", " Notes", " Life", " Corner", " Story"];
 const FIRST_NAMES = ["Ola", "Kasia", "Marta", "Ewa", "Zuza", "Basia", "Marek", "Natalia", "Pola", "Bartek", "Roksana", "Gosia", "Wiki", "Lena", "Ania", "Dorota", "Ela", "Sara", "Weronika", "Tomek"];
 
 const NICHES: { label: string; niche: [string, string]; platforms: Platform[] }[] = [
@@ -219,7 +220,8 @@ function creatorPoolFor(brandName: string): PoolCreator[] {
         const n = niches[i % niches.length];
         const tier = TIERS[i % TIERS.length];
         return {
-          name: `${FIRST_NAMES[i % FIRST_NAMES.length]} ${n.label} ${Math.floor(i / FIRST_NAMES.length) + 1} (demo)`,
+          // Natural-looking names, still unique (first name × round of suffixes); the run is marked "demo" elsewhere.
+          name: `${FIRST_NAMES[i % FIRST_NAMES.length]} ${n.label}${HANDLE_SUFFIXES[Math.floor(i / FIRST_NAMES.length) % HANDLE_SUFFIXES.length]}`,
           niche: n.niche,
           tier: tier.tier,
           platforms: n.platforms,
@@ -302,7 +304,9 @@ export const demoEngine: Engine = {
   },
 
   async findCreators(ctx, emit) {
-    const pool = creatorPoolFor(ctx.brand.name).filter((c) => !ctx.exclude.some((e) => e.toLowerCase().includes(c.name.toLowerCase())));
+    // The same name exactly ("Ola Skincare" isn't "Ola Skincare Daily"); URLs never equal a name.
+    const excluded = new Set(ctx.exclude.map((e) => e.trim().toLowerCase()));
+    const pool = creatorPoolFor(ctx.brand.name).filter((c) => !excluded.has(c.name.toLowerCase()));
     // Campaigns run in parallel, so each one starts in its own slice of the pool.
     const index = Math.max(0, campaignPool(ctx.locale).findIndex((c) => c.name === ctx.campaign.name));
     const offset = Math.min(index * 12, Math.max(0, pool.length - ctx.count));

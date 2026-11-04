@@ -39,7 +39,7 @@
     "rows": [
       {
         "dashboard": "A strategy for a new client takes a week",
-        "agent": "A campaign plan from a prompt in minutes, refined in the chat"
+        "agent": "A campaign plan from a few sentences in minutes, refined in the chat"
       },
       {
         "dashboard": "A junior scrolls through hundreds of profiles",
@@ -50,22 +50,22 @@
         "agent": "A link in your colours: the client clicks 👍/👎, the agent updates the plan"
       },
       {
-        "dashboard": "Outreach and follow-ups in a spreadsheet",
+        "dashboard": "Creator emails and reminders in a spreadsheet",
         "agent": "The agent writes, replies and negotiates within the limits you set"
       },
       {
         "dashboard": "A report stitched together at month end",
-        "agent": "Results, discount codes and ROAS tracked as they happen"
+        "agent": "Results, discount codes and return on ad spend tracked as they happen"
       }
     ]
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "From prompt to report. You supervise, the agent works.",
+    "title": "From a campaign brief to the report. The agent works, you decide.",
     "subtitle": "Every client has its own brief, limits and campaigns. The agent only stops where a person should decide.",
     "steps": [
       {
-        "tag": "01 · Prompt",
+        "tag": "01 · Brief",
         "title": "Describe the campaign in your own words",
         "body": "\"Black Friday, €10k, TikTok + IG, micro creators.\" The agent knows the client's standing brief and history, so you don't repeat yourself.",
         "mock": [
@@ -101,7 +101,7 @@
         "mock": [
           "Conversations: 18 · agreed: 7",
           "Waiting for you: 2",
-          "ROAS: 3.4×"
+          "Return on ad spend: 3.4×"
         ]
       }
     ]
@@ -136,17 +136,17 @@
         "body": "Every client has a standing brief, negotiation limits and campaign history. The agent remembers what each client liked, and the whole team sees the same work."
       },
       {
-        "title": "From prompt to report",
-        "body": "One place for the whole process, for every client. The dashboard shows only what's waiting for your decision."
+        "title": "From brief to report",
+        "body": "One place for each client's whole campaign. The Today screen shows only what's waiting for your decision."
       }
     ],
     "digestLabel": "Who does the work",
     "digestSample": [
-      "Strategist: brand analysis, campaign concepts and creators from 5 platforms.",
-      "Chat conductor: turns your instructions into plan changes.",
-      "Negotiator: outreach, follow-ups and negotiation within your ranges.",
-      "Producer: contract, product, discount code, brief and content checks.",
-      "Analyst: results after 1, 7 and 30 days, sales from codes and ROAS."
+      "Plan: brand analysis, campaign ideas and creators from 5 platforms.",
+      "Chat: your instructions change the plan right away.",
+      "Conversations: first emails, reminders and negotiation within your ranges.",
+      "Delivery: contract, product shipping, discount code, guidelines and content checks.",
+      "Results: after 1, 7 and 30 days, sales from codes and return on ad spend."
     ]
   },
   "email": {
@@ -186,7 +186,7 @@
         "features": [
           "Up to 5 clients",
           "Chat + live preview",
-          "Strategist, Negotiator, Producer and Results",
+          "All of the agent's work: plan, conversations, delivery and results",
           "Approval link for clients",
           "Unlimited team members"
         ]
@@ -219,7 +219,7 @@
       "description": "For a company or shop running its own campaigns.",
       "features": [
         "Your brand and its campaigns",
-        "Strategist, Negotiator, Producer and Results",
+        "All of the agent's work: plan, conversations, delivery and results",
         "Verified creator numbers (Instagram, TikTok, YouTube)",
         "Collaboration hub for creators",
         "Your whole team at no extra cost"

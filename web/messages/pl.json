@@ -39,7 +39,7 @@
     "rows": [
       {
         "dashboard": "Strategia dla nowego klienta zajmuje tydzień",
-        "agent": "Plan kampanii z promptu w kilka minut, poprawiany w czacie"
+        "agent": "Plan kampanii z kilku zdań opisu w kilka minut, poprawiany w czacie"
       },
       {
         "dashboard": "Junior przegląda setki profili w bazie",
@@ -50,24 +50,24 @@
         "agent": "Link w barwach agencji: klient klika 👍/👎, agent poprawia plan"
       },
       {
-        "dashboard": "Outreach i follow-upy w arkuszu",
+        "dashboard": "Maile do twórców i przypomnienia w arkuszu",
         "agent": "Agent pisze, odpowiada i negocjuje w ramach, które ustalicie"
       },
       {
         "dashboard": "Raport sklejany ręcznie na koniec miesiąca",
-        "agent": "Wyniki, kody rabatowe i ROAS liczone na bieżąco"
+        "agent": "Wyniki, kody rabatowe i zwrot z reklamy liczone na bieżąco"
       }
     ]
   },
   "how": {
     "eyebrow": "Jak to działa",
-    "title": "Od promptu do raportu. Wy czuwacie, agent pracuje.",
-    "subtitle": "Każdy klient ma swój brief, ramy i kampanie. Agent zatrzymuje się tylko tam, gdzie decyzja należy do człowieka.",
+    "title": "Od opisu kampanii do raportu. Agent pracuje, Ty decydujesz.",
+    "subtitle": "Każdy klient ma swój opis, limity i kampanie. Agent zatrzymuje się tylko tam, gdzie decyzja należy do człowieka.",
     "steps": [
       {
-        "tag": "01 · Prompt",
+        "tag": "01 · Opis",
         "title": "Opisujecie kampanię swoimi słowami",
-        "body": "„Black Friday, 40 tys., TikTok + IG, mikrotwórcy.” Agent zna stały brief klienta i jego historię, więc nie trzeba go powtarzać.",
+        "body": "„Black Friday, 40 tys., TikTok + IG, mniejsi twórcy.” Agent pamięta, czym zajmuje się klient i co już robił, więc nie trzeba tego powtarzać.",
         "mock": [
           "Klient: Lumi Skin",
           "Budżet: 40 tys. zł",
@@ -101,7 +101,7 @@
         "mock": [
           "Rozmowy: 18 · dogadane: 7",
           "Do Waszej decyzji: 2",
-          "ROAS: 3,4×"
+          "Zwrot z reklamy: 3,4×"
         ]
       }
     ]
@@ -133,20 +133,20 @@
       },
       {
         "title": "Klienci, zespół i pamięć",
-        "body": "Każdy klient ma stały brief, ramy negocjacji i historię kampanii. Agent pamięta, co klient lubił, a cały zespół widzi te same sprawy."
+        "body": "Każdy klient ma stały opis, limity stawek i historię kampanii. Agent pamięta, co klient lubił, a cały zespół widzi te same sprawy."
       },
       {
-        "title": "Od promptu do raportu",
-        "body": "Jedno miejsce na cały proces dla każdego klienta. Pulpit pokazuje tylko to, co czeka na Waszą decyzję."
+        "title": "Od opisu do raportu",
+        "body": "Jedno miejsce na całą kampanię każdego klienta. Ekran „Dziś” pokazuje tylko to, co czeka na Waszą decyzję."
       }
     ],
     "digestLabel": "Kto robi robotę",
     "digestSample": [
-      "Strateg: analiza marki, koncepcje kampanii i twórcy z 5 platform.",
-      "Dyrygent czatu: zamienia polecenia w zmiany planu.",
-      "Negocjator: kontakt, follow-upy i negocjacje w Waszych widełkach.",
-      "Producent: umowa, produkt, kod rabatowy, brief i kontrola treści.",
-      "Analityk: wyniki po 1, 7 i 30 dniach, sprzedaż z kodów i ROAS."
+      "Plan: analiza marki, pomysły na kampanie i twórcy z 5 platform.",
+      "Czat: Twoje polecenia od razu zmieniają plan.",
+      "Rozmowy: pierwszy mail, przypomnienia i negocjacje w Waszych widełkach.",
+      "Realizacja: umowa, wysyłka produktu, kod rabatowy, wytyczne i sprawdzenie treści.",
+      "Wyniki: po 1, 7 i 30 dniach, sprzedaż z kodów i zwrot z reklamy."
     ]
   },
   "email": {
@@ -186,7 +186,7 @@
         "features": [
           "Do 5 klientów",
           "Czat + podgląd na żywo",
-          "Strateg, Negocjator, Producent i Wyniki",
+          "Cała praca agenta: plan, rozmowy, realizacja i wyniki",
           "Link do akceptacji dla klienta",
           "Nielimitowany zespół"
         ]
@@ -219,7 +219,7 @@
       "description": "Dla firmy lub sklepu, który prowadzi własne kampanie.",
       "features": [
         "Twoja marka i jej kampanie",
-        "Strateg, Negocjator, Producent i Wyniki",
+        "Cała praca agenta: plan, rozmowy, realizacja i wyniki",
         "Sprawdzone liczby twórców (Instagram, TikTok, YouTube)",
         "Panel współpracy dla twórców",
         "Cały zespół bez dopłat"
@@ -255,7 +255,7 @@
       },
       {
         "q": "Czym to się różni od Modash albo HypeAuditor?",
-        "a": "To bazy danych z dashboardem: dostajecie listę do przejrzenia. Nabloki robi pracę: od planu i doboru twórców, przez akceptację klienta i negocjacje, po wyniki. Wy zostajecie przy decyzjach."
+        "a": "To bazy danych z wyszukiwarką: dostajecie listę do przejrzenia. Nabloki wykonuje pracę: od planu i doboru twórców, przez akceptację klienta i negocjacje, po wyniki. Wy zostajecie przy decyzjach."
       }
     ]
   },
@@ -1784,7 +1784,7 @@
         },
         "campaign": {
           "title": "Pierwsza kampania",
-          "hint": "Opisz ją w polu promptu"
+          "hint": "Opisz ją w czacie, w kilku zdaniach"
         },
         "share": {
           "title": "Link dla klienta",

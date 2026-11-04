@@ -82,7 +82,7 @@ describe("Today", () => {
     const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl", workspaceId: boss.workspaceId! });
     await fillGaps(created.id);
     const run = (await getRun(created.id))!;
-    await startOutreach(run.id, run.creators.slice(0, 2).map((c) => c.id), defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
+    await startOutreach(run.id, run.creators.filter((c) => c.name.length % 5 !== 0).slice(0, 2).map((c) => c.id), defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
     await tick(run.id);
     await updateRun(run.id, (r) => {
       r.outreach!.deals[0].production = { stage: "published", task: { kind: "review_content", note: "" } } as unknown as Production;

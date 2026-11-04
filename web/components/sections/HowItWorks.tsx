@@ -52,14 +52,14 @@ function StepText({
   onActive: (i: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-45% 0px -45% 0px" });
+  const inView = useInView(ref, { margin: "-40% 0px -40% 0px" });
 
   useEffect(() => {
     if (inView) onActive(index);
   }, [inView, index, onActive]);
 
   return (
-    <div ref={ref} className="flex flex-col justify-center gap-4 lg:min-h-[70vh]">
+    <div ref={ref} className="flex flex-col justify-center gap-4 lg:min-h-[44vh]">
       <span className="eyebrow">{step.tag}</span>
       <h3 className="display text-balance text-[clamp(28px,3.6vw,44px)]">{step.title}</h3>
       <p className="max-w-md text-pretty text-lg text-muted">{step.body}</p>
