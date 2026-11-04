@@ -76,4 +76,20 @@ describe("Today", () => {
     expect(day.effect).toMatchObject({ orders: 42 });
     expect(day.campaigns[0].effect).toMatch(/^42 zamówienia/);
   });
+
+  it("one broken conversation doesn't take the whole screen down", async () => {
+    const boss = await register({ email: "boss@agency.pl", password: "correct horse battery", name: "Boss", invite: null });
+    const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl", workspaceId: boss.workspaceId! });
+    await fillGaps(created.id);
+    let run = (await getRun(created.id))!;
+    await startOutreach(run.id, run.creators.slice(0, 2).map((c) => c.id), defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
+    await tick(run.id);
+    await updateRun(run.id, (r) => {
+      r.outreach!.deals[0].production = { stage: "published", task: { kind: "review_content", note: "" } } as unknown as Production;
+    });
+    const cookie = `${SESSION_COOKIE}=${await createSession(boss)}`;
+    const res = await todayRoute(new Request("http://localhost/api/today?locale=pl", { headers: { cookie } }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).waiting.count).toBeGreaterThan(0);
+  });
 });

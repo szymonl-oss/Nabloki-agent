@@ -500,7 +500,8 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
   const s = o2.settings;
   const lastEvent = (dealId: string) => [...o2.events].reverse().find((e) => e.dealId === dealId)?.at ?? run.createdAt;
 
-  for (const d of o2.deals) {
+  // One broken conversation never hides the others: its cards are skipped and reported.
+  const dealDecisions = (d: Deal) => {
     const { creator, info: who } = creatorOf(run, d);
     const base = { key: "", runId: run.id, dealId: d.id, creator: who, href: href(d.id), since: lastEvent(d.id) };
     const inbound = lastInbound(d);
@@ -651,11 +652,11 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
     // Production steps only a person takes.
     const p = d.production;
     const task = p?.task;
-    if (!p || !task) continue;
+    if (!p || !task) return;
     const key = `task:${d.id}:${task.kind}:${p.reviews.length}`;
     if (task.kind === "approve_contract" && p.contract) {
       out.push(contractDecision(run, d, { ...base, key }, pl));
-      continue;
+      return;
     }
     if (task.kind === "review_content") {
       const review = p.reviews.at(-1);
@@ -704,7 +705,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         urgent: true,
         batch: null,
       });
-      continue;
+      return;
     }
     if (task.kind === "pay_invoice") {
       const inv = p.results?.invoice;
@@ -748,7 +749,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         habitLabel: pl ? "Faktura do zapłaty" : "Invoice to pay",
         batch: flags.length ? null : "payments",
       });
-      continue;
+      return;
     }
     if (task.kind === "ship_label" && p.shipping.quote) {
       const q = p.shipping.quote;
@@ -797,7 +798,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         habitLabel: pl ? "Nadanie paczki" : "Shipping a parcel",
         batch: null,
       });
-      continue;
+      return;
     }
     if (task.kind === "ship_manually") {
       out.push({
@@ -828,7 +829,7 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
         urgent: true,
         batch: null,
       });
-      continue;
+      return;
     }
     // Anything else the agent couldn't handle: a message to check, a missed deadline, worrying comments.
     const labels: Record<string, [string, string]> = {
@@ -880,6 +881,13 @@ export function decisionsFor(run: Run, o: DecisionOptions): Decision[] {
       urgent: true,
       batch: null,
     });
+  };
+  for (const d of o2.deals) {
+    try {
+      dealDecisions(d);
+    } catch (e) {
+      console.error("[nabloki] decisions skipped for a conversation", run.id, d.id, e instanceof Error ? e.message : e);
+    }
   }
   out.push(...replacementDecisions(run, o));
   const next = nextSteps(run, o);
