@@ -6,7 +6,6 @@ import { isDemoMode } from "../agent/pipeline";
 import { getRun, updateRun } from "../store";
 import { claudeReply } from "./orchestrator";
 import { demoReply } from "./demo";
-import type { ChatMessage } from "./schemas";
 import { recordStep, type ToolContext } from "./tools";
 
 // Demo: the steps take a moment, like the real agent, so the live progress is visible.

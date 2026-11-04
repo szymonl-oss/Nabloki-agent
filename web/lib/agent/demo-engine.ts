@@ -321,10 +321,10 @@ export const demoEngine: Engine = {
     return {
       pattern: t(l, "Odrzucone propozycje opierały się głównie na pielęgnacji i edukacji. Być może szukasz innego kierunku.", "The rejected ideas leaned on skincare education. You may be after a different direction."),
       questions: [
-        { question: t(l, "Jaki jest najważniejszy cel tej kampanii: sprzedaż, rozpoznawalność czy wejście w nową grupę?", "What's the main goal of this campaign: sales, awareness or reaching a new group?"), hint: t(l, "np. „sprzedaż zestawów przed świętami”", 'e.g. "sell gift sets before Christmas"') },
-        { question: t(l, "Z jakimi twórcami NIE chcesz się kojarzyć?", "Which creators do you NOT want to be associated with?"), hint: t(l, "np. „bez celebrytów i treści sponsorowanych co drugi post”", 'e.g. "no celebrities, no one with an ad every other post"') },
-        { question: t(l, "Podaj 1–2 konta twórców, których lubisz, nawet spoza branży.", "Name 1-2 creators you like, even outside your category."), hint: null },
-        { question: t(l, "Jaki budżet na całą kampanię jest realny?", "What's a realistic budget for the whole campaign?"), hint: t(l, "np. „do 20 tys. zł”", 'e.g. "up to £4k"') },
+        { question: t(l, "Jaki jest najważniejszy cel tej kampanii: sprzedaż, rozpoznawalność czy wejście w nową grupę?", "What's the main goal of this campaign: sales, awareness or reaching a new group?"), hint: t(l, "np. „sprzedaż zestawów przed świętami”", 'e.g. "sell gift sets before Christmas"'), options: l === "pl" ? ["Sprzedaż", "Rozpoznawalność marki", "Nowa grupa klientów"] : ["Sales", "Brand awareness", "A new customer group"] },
+        { question: t(l, "Z jakimi twórcami NIE chcesz się kojarzyć?", "Which creators do you NOT want to be associated with?"), hint: t(l, "np. „bez celebrytów i treści sponsorowanych co drugi post”", 'e.g. "no celebrities, no one with an ad every other post"'), options: l === "pl" ? ["Bez celebrytów", "Bez kont z reklamą co drugi post", "Bez kontrowersji"] : ["No celebrities", "No one with an ad every other post", "No controversy"] },
+        { question: t(l, "Jakich twórców szukamy?", "What kind of creators are we after?"), hint: null, options: l === "pl" ? ["Mniejsze konta, bliżej odbiorców", "Eksperci (np. dermatolodzy)", "Lifestyle, szerszy zasięg"] : ["Smaller accounts, closer to their audience", "Experts (e.g. dermatologists)", "Lifestyle, wider reach"] },
+        { question: t(l, "Jaki budżet na całą kampanię jest realny?", "What's a realistic budget for the whole campaign?"), hint: t(l, "np. „do 20 tys. zł”", 'e.g. "up to £4k"'), options: l === "pl" ? ["do 5 tys. zł", "5–20 tys. zł", "ponad 20 tys. zł"] : ["up to €1,500", "€1,500–5,000", "over €5,000"] },
       ],
     };
   },

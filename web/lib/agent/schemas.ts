@@ -107,7 +107,13 @@ export const submitCreatorsSchema = z.object({ creators: z.array(creatorDraftSch
 
 export const questionsSchema = z.object({
   pattern: z.string().describe("What the rejected items have in common, in one sentence"),
-  questions: z.array(z.object({ question: z.string(), hint: z.string().nullable() })),
+  questions: z.array(
+    z.object({
+      question: z.string(),
+      hint: z.string().nullable(),
+      options: z.array(z.string()).describe("2-4 short likely answers to click; the person can also write their own"),
+    }),
+  ),
 });
 export type QuestionsResult = z.infer<typeof questionsSchema>;
 
@@ -199,7 +205,7 @@ export type Run = {
   pendingCampaigns: number;
   campaigns: Campaign[];
   creators: Creator[];
-  questions: { pattern: string; items: { id: string; question: string; hint: string | null }[] } | null;
+  questions: { pattern: string; items: { id: string; question: string; hint: string | null; options?: string[] }[] } | null;
   guidance: Guidance[];
   events: AgentEvent[];
   /** Stage 2: the negotiator, once the brand hands creators over. */

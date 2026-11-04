@@ -434,7 +434,8 @@
       "title": "Pomóż mi trafić następnym razem",
       "answerPlaceholder": "Twoja odpowiedź",
       "submit": "Wyślij i przebuduj",
-      "needOne": "Odpowiedz na co najmniej jedno pytanie."
+      "needOne": "Odpowiedz na co najmniej jedno pytanie.",
+      "otherPlaceholder": "Inne: napisz własną odpowiedź"
     },
     "error": {
       "codes": {
@@ -638,14 +639,19 @@
       "showAll": "Pokaż wszystkich ({n})",
       "summaryTitle": "Ustawienia rozmów",
       "sumFee": "do {low} przy małych kontach, do {high} przy dużych",
-      "change": "Zmień ustawienia",
-      "hideSettings": "Zwiń ustawienia",
+      "change": "Więcej ustawień",
+      "hideSettings": "Zwiń więcej ustawień",
       "needsSlots": "Dodaj wyżej co najmniej jeden termin wizyty, a potem kliknij „Zacznij”.",
       "sumNoFee": "bez wynagrodzenia: twórca dostaje {reward}. Gdy poprosi o pieniądze, agent zapyta Ciebie",
       "sumFeeBudget": "do {amount} na twórcę: Twój budżet podzielony na {n} osób",
       "slotsProposed": "Agent zaproponował wieczory w najbliższych tygodniach. Usuń te, które Ci nie pasują, albo dodaj własne.",
       "clientApproved": "Klient zaakceptował {n} z {total} twórców. Agent napisze tylko do nich.",
-      "waitsForClient": "czeka na klienta"
+      "waitsForClient": "czeka na klienta",
+      "noFee": "Bez wynagrodzenia",
+      "upTo": "do {amount}",
+      "marketFee": "Według rynku",
+      "close": "Gotowe",
+      "changeOne": "Zmień"
     },
     "board": {
       "working": "Agent pracuje",

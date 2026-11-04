@@ -18,7 +18,9 @@ function budgetSteps(currency: string): number[] {
   if (["CZK", "HUF", "JPY", "INR", "SEK", "NOK", "DKK"].includes(currency)) return currency === "CZK" ? [12000, 30000, 90000] : [5000, 15000, 50000];
   return [500, 1500, 5000];
 }
-const short = (n: number, pl: boolean) => (n >= 1000 ? `${(n / 1000).toLocaleString(pl ? "pl-PL" : "en-GB")} ${pl ? "tys." : "k"}` : String(n));
+const short = (n: number, pl: boolean) => (n >= 1000 ? `${(n / 1000).toLocaleString(pl ? "pl-PL" : "en-GB")}${pl ? " tys." : "k"}` : String(n));
+/** "2–5 tys.", "500–1.5k": one unit for the whole range when both ends are in thousands. */
+const range = (a: number, b: number, pl: boolean) => (pl && a >= 1000 ? `${(a / 1000).toLocaleString("pl-PL")}–${short(b, pl)}` : `${short(a, pl)}–${short(b, pl)}`);
 
 const REWARD_LABEL: Record<Reward, [string, string]> = {
   product: ["Produkt w paczce", "A product by post"],
@@ -46,8 +48,8 @@ export function kickoffQuestions(brief: string, currency: string, locale: "pl" |
       title: pl ? "Jaki budżet na całą kampanię?" : "What's the budget for the whole campaign?",
       options: [
         { id: `max:${a}`, label: pl ? `do ${short(a, pl)} ${cur}` : `up to ${short(a, pl)} ${cur}` },
-        { id: `max:${b}`, label: `${short(a, pl)}–${short(b, pl)} ${cur}` },
-        { id: `max:${c}`, label: `${short(b, pl)}–${short(c, pl)} ${cur}` },
+        { id: `max:${b}`, label: `${range(a, b, pl)} ${cur}` },
+        { id: `max:${c}`, label: `${range(b, c, pl)} ${cur}` },
         { id: "open", label: pl ? `ponad ${short(c, pl)} ${cur}` : `over ${short(c, pl)} ${cur}` },
       ],
       other: true,

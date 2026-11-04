@@ -41,23 +41,47 @@ export function QuestionsPanel({
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
         {questions.items.map((q, i) => (
-          <label key={q.id} className="flex flex-col gap-2">
+          <div key={q.id} className="flex flex-col gap-2">
             <span className="text-[17px] font-medium">
               <span className="mr-2 font-mono text-subtle">{i + 1}.</span>
               {q.question}
             </span>
+            {q.options?.length ? (
+              <span className="flex flex-wrap gap-2" role="radiogroup" aria-label={q.question}>
+                {q.options.map((o, n) => {
+                  const on = answers[q.id] === o;
+                  return (
+                    <button
+                      key={o}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        setAnswers((a) => ({ ...a, [q.id]: on ? "" : o }));
+                        setError(false);
+                      }}
+                      className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${on ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+                    >
+                      <span className="mr-1.5 font-mono text-xs text-subtle">{n + 1}.</span>
+                      {o}
+                    </button>
+                  );
+                })}
+              </span>
+            ) : null}
             <textarea
-              rows={2}
+              aria-label={q.question}
+              rows={q.options?.length ? 1 : 2}
               maxLength={1000}
               value={answers[q.id] ?? ""}
               onChange={(e) => {
                 setAnswers((a) => ({ ...a, [q.id]: e.target.value }));
                 setError(false);
               }}
-              placeholder={q.hint ?? t("answerPlaceholder")}
+              placeholder={q.options?.length ? t("otherPlaceholder") : (q.hint ?? t("answerPlaceholder"))}
               className="w-full rounded-2xl border border-line-strong bg-bg/70 px-4 py-3 text-fg placeholder:text-subtle outline-none focus:border-violet focus:ring-4 focus:ring-violet/20"
             />
-          </label>
+          </div>
         ))}
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>

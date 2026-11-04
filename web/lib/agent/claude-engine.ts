@@ -277,7 +277,7 @@ ${json(ctx.dislikedCampaigns.map((d) => ({ name: d.item.name, label: d.item.labe
 Rejected creators:
 ${json(ctx.dislikedCreators.map((d) => ({ name: d.item.name, niche: d.item.niche, tier: d.item.tier, reason: d.reason })))}${guidanceBlock(ctx.guidance)}
 
-Find the pattern in what was rejected and ask 3-5 short, specific questions whose answers would let us get it right next time. Don't ask about things the profile or the brand's answers already settle. For each question give an optional hint with example answers.`,
+Find the pattern in what was rejected and ask 3-5 short, specific questions whose answers would let us get it right next time. Don't ask about things the profile or the brand's answers already settle. For each question give 2-4 short likely answers the person can click (they can still write their own), and an optional hint.`,
     });
   },
 };

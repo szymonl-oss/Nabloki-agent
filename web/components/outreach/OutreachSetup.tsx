@@ -11,7 +11,7 @@ import { PlatformIcon } from "@/components/app/PlatformIcon";
 import { OutreachSettingsForm, SlotsField } from "./OutreachSettingsForm";
 import { IndustryRules } from "./IndustryRules";
 import { categoriesOf, rulesFor } from "@/lib/rules";
-import { goalOf, openSlots, proposeSlots, rewardOf } from "@/lib/rewards";
+import { GOALS, goalOf, openSlots, proposeSlots, REWARDS, rewardOf } from "@/lib/rewards";
 import { kickoffSettings } from "@/lib/kickoff";
 
 /** How many creators the agent picks on its own when the person hasn't voted yet. */
@@ -43,6 +43,7 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
   );
   const [showAll, setShowAll] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [row, setRow] = useState<"fee" | "reward" | "goal" | "approve" | null>(null);
   // The client's saved limits come first; otherwise defaults that fit the business and the budget
   // the person wrote ("budget 5000 zł") or, failing that, the plan's smallest budget.
   const [start0] = useState(() => {
@@ -132,12 +133,67 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
     return t("setup.sumFee", { low: money(settings.rateLimits.nano), high: money(high) });
   }
   const summary = [
-    [t("setup.q1"), feeLine()],
+    ["fee", t("setup.q1"), feeLine()],
     // A dinner or a ticket for nothing else is simply "a visit": the offer type would only add noise.
-    [t("setup.q2"), settings.offer === "gifting" && rewardOf(settings) !== "product" ? t(`setup.rewards.${rewardOf(settings)}`) : `${t(`setup.offers.${settings.offer}`)} · ${t(`setup.rewards.${rewardOf(settings)}`)}`],
-    [t("setup.goalQ"), t(`setup.goals.${goalOf(settings)}`)],
-    [t("setup.q3"), preset ? t(`setup.presets.${preset}.label`) : t("setup.presets.custom")],
+    ["reward", t("setup.q2"), settings.offer === "gifting" && rewardOf(settings) !== "product" ? t(`setup.rewards.${rewardOf(settings)}`) : `${t(`setup.offers.${settings.offer}`)} · ${t(`setup.rewards.${rewardOf(settings)}`)}`],
+    ["goal", t("setup.goalQ"), t(`setup.goals.${goalOf(settings)}`)],
+    ["approve", t("setup.q3"), preset ? t(`setup.presets.${preset}.label`) : t("setup.presets.custom")],
   ] as const;
+
+  // Changing one line in place: answers to click instead of the full form.
+  const market = defaultSettings({ brand: run.brand!, currency: settings.currency, locale: run.locale }).rateLimits;
+  const feeSteps = settings.currency === "PLN" ? [300, 600, 1000, 2000] : [75, 150, 250, 500];
+  const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm transition-colors ${on ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`;
+  const maxFee = Math.max(...Object.values(settings.rateLimits));
+  const setFee = (cap: number | null) =>
+    setSettings((s) => ({ ...s, rateLimits: cap === 0 ? { nano: 0, micro: 0, mid: 0, macro: 0 } : fitLimits(market, { reward: "product", perCreator: cap, currency: s.currency }) }));
+  const setReward = (reward: (typeof REWARDS)[number]) =>
+    setSettings((s) => {
+      const barter = reward === "visit" || reward === "event" || reward === "digital";
+      const wasZero = Object.values(s.rateLimits).every((v) => v === 0);
+      return {
+        ...s,
+        reward,
+        offer: barter ? "gifting" : reward === "cash" ? "paid" : "mixed",
+        rateLimits: barter ? { nano: 0, micro: 0, mid: 0, macro: 0 } : wasZero ? market : s.rateLimits,
+        ...(reward === "visit" && !openSlots(s).length ? { slots: proposeSlots(selected.size || AUTO_PICK) } : {}),
+      };
+    });
+  function choices(key: (typeof summary)[number][0]) {
+    if (key === "fee")
+      return (
+        <>
+          <button type="button" className={chip(maxFee === 0)} onClick={() => setFee(0)}>
+            {t("setup.noFee")}
+          </button>
+          {feeSteps.map((n) => (
+            <button key={n} type="button" className={chip(maxFee === n)} onClick={() => setFee(n)}>
+              {t("setup.upTo", { amount: money(n) })}
+            </button>
+          ))}
+          <button type="button" className={chip(Object.keys(market).every((k) => settings.rateLimits[k as keyof typeof market] === market[k as keyof typeof market]))} onClick={() => setFee(null)}>
+            {t("setup.marketFee")}
+          </button>
+        </>
+      );
+    if (key === "reward")
+      return REWARDS.map((r) => (
+        <button key={r} type="button" className={chip(rewardOf(settings) === r)} onClick={() => setReward(r)}>
+          {t(`setup.rewards.${r}`)}
+        </button>
+      ));
+    if (key === "goal")
+      return GOALS.map((g) => (
+        <button key={g} type="button" className={chip(goalOf(settings) === g)} onClick={() => setSettings((s) => ({ ...s, goal: g }))}>
+          {t(`setup.goals.${g}`)}
+        </button>
+      ));
+    return (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((k) => (
+      <button key={k} type="button" className={chip(preset === k)} onClick={() => setSettings((s) => ({ ...s, autonomy: { ...PRESETS[k] } }))}>
+        {t(`setup.presets.${k}.label`)}
+      </button>
+    ));
+  }
   const shown = showAll ? candidates : candidates.slice(0, Math.max(VISIBLE, selected.size));
 
   return (
@@ -206,10 +262,20 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
         </h2>
         {suggested || defaults ? <p className="mt-2 text-sm text-muted">{t("setup.suggested")}</p> : null}
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-          {summary.map(([q, a]) => (
-            <div key={q} className="rounded-2xl border border-line bg-bg/40 px-4 py-3">
-              <dt className="text-xs text-subtle">{q}</dt>
+          {summary.map(([key, q, a]) => (
+            <div key={key} className={`rounded-2xl border bg-bg/40 px-4 py-3 ${row === key ? "border-violet/60 sm:col-span-2" : "border-line"}`}>
+              <dt className="flex items-center justify-between gap-2 text-xs text-subtle">
+                {q}
+                <button type="button" aria-expanded={row === key} onClick={() => setRow(row === key ? null : key)} className="shrink-0 text-xs text-muted underline-offset-4 hover:text-fg hover:underline">
+                  {row === key ? t("setup.close") : t("setup.changeOne")}
+                </button>
+              </dt>
               <dd className="mt-1 text-[15px]">{a}</dd>
+              {row === key ? (
+                <dd className="mt-3 flex flex-wrap gap-2" role="group" aria-label={q}>
+                  {choices(key)}
+                </dd>
+              ) : null}
             </div>
           ))}
         </dl>

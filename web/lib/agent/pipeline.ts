@@ -446,7 +446,7 @@ async function askQuestions(runId: string) {
     await updateRun(runId, (r) => {
       r.questions = {
         pattern: result.pattern,
-        items: result.questions.slice(0, 5).map((q) => ({ id: shortId(), question: q.question, hint: q.hint })),
+        items: result.questions.slice(0, 5).map((q) => ({ id: shortId(), question: q.question, hint: q.hint, options: (q.options ?? []).map((o) => o.trim()).filter(Boolean).slice(0, 4) })),
       };
       r.status = "questions";
     });
