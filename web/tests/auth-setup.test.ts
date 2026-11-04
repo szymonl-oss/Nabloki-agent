@@ -26,6 +26,11 @@ describe("first sign-in on a new server says what's missing", () => {
     expect(await r1.json()).toEqual({ error: "database_missing" });
     const r2 = await post(login, { email: "owner@nabloki.test", password: "x" });
     expect(await r2.json()).toEqual({ error: "database_missing" });
+    // A database named the way some Vercel integrations name it counts too.
+    const { storageProblem } = await import("@/lib/db");
+    process.env.POSTGRES_URL = "postgres://u@db.example/x";
+    expect(storageProblem()).toBeNull();
+    delete process.env.POSTGRES_URL;
   });
 
   it("the admin's address without an account is told to sign up first; other addresses get the usual message", async () => {
