@@ -17,7 +17,7 @@ function LangLinks({ pathname }: { pathname: string }) {
   const t = useTranslations("nav");
   const current = useLocale();
   const router = useRouter();
-  // Eight languages: a small menu instead of a row of buttons, so it fits on a phone.
+  // A small menu instead of a row of buttons, so more languages fit on a phone later.
   return (
     <label className="relative inline-flex items-center rounded-full border border-line font-mono text-xs">
       <span className="sr-only">{t("language")}</span>

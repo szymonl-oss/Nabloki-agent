@@ -1,8 +1,10 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  // Texts not yet translated into a language fall back to English (i18n/request.ts).
-  locales: ["pl", "en", "de", "es", "fr", "it", "pt", "nl"],
+  // Polish and English for now. German, Spanish, French, Italian, Portuguese and Dutch are
+  // ready in messages/ (landing, creator hub, client page; the rest via `npm run translate`):
+  // add them here to switch them on.
+  locales: ["pl", "en"],
   defaultLocale: "pl",
 });
 

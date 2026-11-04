@@ -25,13 +25,9 @@ Panel właściciela (`/app/admin`, widoczny tylko dla administratora platformy) 
 - **NABLOKI_MODEL_LIGHT**: tańszy model do prostych zadań. Domyślnie `claude-haiku-5-5`; można ustawić `claude-sonnet-5-5` albo główny model, jeśli jakość prostych zadań będzie za słaba.
 
 ## Języki
-Strona główna, panel twórcy i strona dla klienta są już w 8 językach. Resztę aplikacji przetłumaczy AI jednym poleceniem, gdy klucz AI będzie ustawiony:
+Na razie aplikacja jest po polsku i po angielsku. Twórcy z innych krajów dostają maile w swoim języku (pisze je agent), a ich panel i strona dla klienta otwierają się po angielsku.
 
-```bash
-npm run translate
-```
-
-Polecenie tłumaczy tylko to, czego brakuje albo co zmieniło się po angielsku, i pilnuje miejsc na liczby i imiona. Tekst, który nie przejdzie kontroli, zostaje po angielsku i jest wypisany na liście. Koszt: kilka dolarów za wszystkie języki. Agent pisze plany kampanii w języku, w którym ktoś używa aplikacji, a mail z potwierdzeniem konta przychodzi w tym języku.
+Pozostałe języki (niemiecki, hiszpański, francuski, włoski, portugalski, niderlandzki) są przygotowane i wyłączone. Żeby je włączyć: dopisz je w `i18n/routing.ts` i w `lib/locale.ts`, a resztę tekstów przetłumacz poleceniem `npm run translate` (potrzebny klucz AI, koszt kilka dolarów).
 
 ## Przebieg pilotażu
 1. Wybierz 2–3 różne firmy: sklep internetowy, restaurację albo salon, agencję.

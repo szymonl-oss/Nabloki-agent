@@ -19,7 +19,7 @@ const schema = z.object({
   brief: z.string().trim().max(4000).default(""),
   locale: contentLocale(),
   /** The interface language as sent (e.g. "de"): the plan is written in it. */
-  ui: z.enum(["pl", "en", "de", "es", "fr", "it", "pt", "nl"]).optional(),
+  ui: z.enum(["pl", "en"]).optional(),
   /** The brief came from the chat prompt: start the conversation with it. */
   fromPrompt: z.boolean().default(false),
 });

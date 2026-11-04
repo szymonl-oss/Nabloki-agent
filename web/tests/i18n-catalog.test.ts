@@ -31,9 +31,9 @@ describe("translating the interface", () => {
     expect(todo(en, de, { "a.title": fingerprint("Hello {name}") }).map(([k]) => k)).not.toContain("a.title");
   });
 
-  it("the interface language is kept as chosen for emails and links", () => {
-    expect(uiLocaleOf("de")).toBe("de");
-    expect(uiLocaleOf("pt-PT")).toBe("pt");
-    expect(uiLocaleOf("ja")).toBe("en");
+  it("only the switched-on interface languages are used for emails and links (others get English)", () => {
+    expect(uiLocaleOf("pl")).toBe("pl");
+    expect(uiLocaleOf("en-GB")).toBe("en");
+    expect(uiLocaleOf("de")).toBe("en");
   });
 });
