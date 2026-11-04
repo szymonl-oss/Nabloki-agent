@@ -1250,7 +1250,14 @@
         "noAbuse": "Nothing worrying.",
         "abuseUnverified": "{name} ({owner}) hasn't confirmed their email since {date}.",
         "abuseHeavy": "{name}: {n} emails today without a paid plan.",
-        "abuseOptOut": "{name}: {pct}% of creators asked not to be written to."
+        "abuseOptOut": "{name}: {pct}% of creators asked not to be written to.",
+        "backup": {
+          "title": "Backups",
+          "manualOnly": "automatic backups aren’t set up (see “Daily backups” above).",
+          "last": "last automatic backup: {when}.",
+          "failed": "the last attempt failed ({when}): {error}",
+          "download": "Download a backup now"
+        }
       }
     },
     "runs": {
@@ -2379,7 +2386,7 @@
   "legal": {
     "privacy": {
       "title": "Privacy policy",
-      "updated": "Version of October 2026",
+      "updated": "Version of November 2026",
       "draft": "Draft for legal review before commercial launch. Fill in the details in square brackets.",
       "sections": [
         {
@@ -2395,14 +2402,18 @@
           "p": [
             "Accounts: name, email, password (stored only as a hash), login sessions.",
             "Agency data: clients, briefs, campaigns, settings, connected mailboxes and stores (passwords and tokens encrypted).",
-            "Creator data: public profiles and statistics, publicly listed business emails, correspondence about collaborations and, once agreed, what's needed to deliver it (shipping address, contract, post results)."
+            "Creator data: public profiles and statistics, publicly listed business emails, correspondence about collaborations and, once agreed, what's needed to deliver it (shipping address, contract, post results).",
+            "Videos from creators: when a creator sends a link to a video draft, the agent downloads the file, takes a few frames and (if the service is enabled) turns speech into text to check the ad label, the code and claims. The file and frames are deleted right after the check; only the result remains (e.g. “0:12: no ad label”).",
+            "A history of follower counts of creators’ public profiles, to warn about sudden suspicious jumps.",
+            "Phone notifications: if someone turns them on, we store their browser’s technical notification address (no phone number)."
           ]
         },
         {
           "h": "Where creator data comes from and legal basis",
           "p": [
             "The agent only uses publicly available information (creators' sites, social profiles, the official YouTube API, and public profile and post data from Instagram, TikTok and YouTube fetched through API Direct). The basis is the legitimate interest of the agency and its client in starting a marketing collaboration (Art. 6(1)(f) GDPR).",
-            "Every first message says where the address came from and offers an opt-out, which is honoured automatically and permanently."
+            "Every first message says where the address came from and offers an opt-out, which is honoured automatically and permanently.",
+            "Weekly reports an agency sends to its clients contain a campaign summary and a results link without creators’ fees."
           ]
         },
         {
@@ -2410,7 +2421,8 @@
           "p": [
             "Data about creators who were never contacted is deleted automatically after [180] days of campaign inactivity.",
             "Collaboration data is kept for the duration of the agreement with the agency and as long as the law requires (e.g. accounting).",
-            "The agency can delete a specific creator's data or the whole account at any time."
+            "The agency can delete a specific creator's data or the whole account at any time.",
+            "Once a day we make an encrypted backup of the data. Backups are kept for [30] days and then deleted."
           ]
         },
         {
@@ -2423,14 +2435,15 @@
         {
           "h": "Processors and security",
           "p": [
-            "We use: [hosting and database provider], Anthropic (the agent's AI model), API Direct (public social media data), Stripe (payments), plus the mail services and stores the agency connects.",
+            "We use: [hosting and database provider], Anthropic (the agent’s AI model, including analysis of video frames), API Direct (public social media data), Deepgram (speech-to-text for videos, if enabled), browser notification services (Google, Apple, Mozilla – only the notification content), [backup storage provider] (encrypted backups), Stripe (payments), as well as mail services and shops connected by the agency.",
+            "Some providers (e.g. Anthropic, Deepgram) are based in the US. Data is transferred under the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. [To be confirmed by a lawyer for each provider.]",
             "Data is encrypted in transit, integration passwords and tokens are encrypted at rest, and only people from the agency have access."
           ]
         },
         {
           "h": "Cookies",
           "p": [
-            "We use one essential session cookie for signing in. We don't use third-party advertising or analytics cookies."
+            "We use one necessary session cookie for signing in. When someone turns on phone notifications or adds the app to the home screen, the browser stores a small script that handles notifications. We don’t use third-party advertising or analytics cookies."
           ]
         }
       ]

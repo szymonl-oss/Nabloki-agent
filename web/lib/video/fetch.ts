@@ -1,7 +1,9 @@
 // Downloads a file a creator linked to, safely: https only, public addresses only (no
 // localhost, private or cloud-metadata ranges, also after every redirect), with a size
 // and time limit. Used for video drafts shared as a link.
+import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
+import https from "node:https";
 import { isIP } from "node:net";
 
 const MAX_BYTES = 200 * 1024 * 1024;
@@ -32,27 +34,57 @@ export async function publicUrl(raw: string) {
 
 export class DownloadError extends Error {}
 
+/**
+ * DNS lookup for the actual connection: refuses private addresses at connect time, so a name
+ * that resolves to a public address for the check and a private one later can't get through.
+ */
+function guardedLookup(hostname: string, options: object, callback: (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void) {
+  lookup(hostname, { all: true })
+    .then((addrs) => {
+      if (!addrs.length || addrs.some((a) => privateAddress(a.address))) return callback(Object.assign(new Error("not_public"), { code: "ENOTFOUND" }), "", 0);
+      if ((options as { all?: boolean }).all) return callback(null, addrs);
+      callback(null, addrs[0].address, addrs[0].family);
+    })
+    .catch((e) => callback(e, "", 0));
+}
+
+function getOnce(url: string, signal: AbortSignal): Promise<{ status: number; location: string | null; length: number; type: string; body: NodeJS.ReadableStream }> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { lookup: guardedLookup as never, signal, headers: { "User-Agent": "Nabloki content check" } }, (res) => {
+      resolve({ status: res.statusCode ?? 0, location: res.headers.location ?? null, length: Number(res.headers["content-length"] ?? 0), type: String(res.headers["content-type"] ?? ""), body: res });
+    });
+    req.on("error", (e) => reject(e.message === "not_public" ? new DownloadError("not_public") : e));
+  });
+}
+
 /** The bytes behind a public https link, following up to 4 redirects, each one checked again. */
 export async function safeDownload(raw: string): Promise<{ bytes: Buffer; type: string }> {
   let current = raw;
   const deadline = AbortSignal.timeout(TIMEOUT_MS);
   for (let hop = 0; hop < 5; hop++) {
     if (!(await publicUrl(current))) throw new DownloadError("not_public");
-    const res = await fetch(current, { redirect: "manual", signal: deadline, headers: { "User-Agent": "Nabloki content check" } });
-    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-      current = new URL(res.headers.get("location")!, current).toString();
+    const res = await getOnce(current, deadline);
+    if (res.status >= 300 && res.status < 400 && res.location) {
+      res.body.resume();
+      current = new URL(res.location, current).toString();
       continue;
     }
-    if (!res.ok || !res.body) throw new DownloadError(`http_${res.status}`);
-    if (Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) throw new DownloadError("too_large");
+    if (res.status < 200 || res.status >= 300) {
+      res.body.resume();
+      throw new DownloadError(`http_${res.status}`);
+    }
+    if (res.length > MAX_BYTES) {
+      res.body.resume();
+      throw new DownloadError("too_large");
+    }
     const chunks: Buffer[] = [];
     let size = 0;
-    for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    for await (const chunk of res.body as AsyncIterable<Buffer>) {
       size += chunk.byteLength;
       if (size > MAX_BYTES) throw new DownloadError("too_large");
-      chunks.push(Buffer.from(chunk));
+      chunks.push(chunk);
     }
-    return { bytes: Buffer.concat(chunks), type: res.headers.get("content-type") ?? "" };
+    return { bytes: Buffer.concat(chunks), type: res.type };
   }
   throw new DownloadError("too_many_redirects");
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { contentLocale } from "@/lib/locale";
 import { saveSignup } from "@/lib/waitlist";
+import { clientIp, rateLimit } from "@/lib/guard";
 
 const schema = z.object({
   email: z.email().max(254).transform((e) => e.toLowerCase()),
@@ -11,6 +12,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  // A handful of sign-ups per address and hour: the list can't be flooded.
+  if (!(await rateLimit(`waitlist:${clientIp(request)}`, 5, 3_600_000))) return Response.json({ error: "too_many_attempts" }, { status: 429 });
   let body: unknown;
   try {
     body = await request.json();

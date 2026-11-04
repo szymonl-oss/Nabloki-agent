@@ -1250,7 +1250,14 @@
         "noAbuse": "Nic niepokojącego.",
         "abuseUnverified": "{name} ({owner}) nie potwierdziło e-maila od {date}.",
         "abuseHeavy": "{name}: {n} maili dziś, bez płatnego planu.",
-        "abuseOptOut": "{name}: {pct}% twórców poprosiło, żeby do nich nie pisać."
+        "abuseOptOut": "{name}: {pct}% twórców poprosiło, żeby do nich nie pisać.",
+        "backup": {
+          "title": "Kopie danych",
+          "manualOnly": "automatyczne kopie nie są ustawione (zobacz „Codzienne kopie danych” wyżej).",
+          "last": "ostatnia automatyczna kopia: {when}.",
+          "failed": "ostatnia próba nie udała się ({when}): {error}",
+          "download": "Pobierz kopię teraz"
+        }
       }
     },
     "runs": {
@@ -2379,7 +2386,7 @@
   "legal": {
     "privacy": {
       "title": "Polityka prywatności",
-      "updated": "Wersja z października 2026",
+      "updated": "Wersja z listopada 2026",
       "draft": "Wersja robocza do weryfikacji przez prawnika przed uruchomieniem sprzedaży. Uzupełnij dane w nawiasach kwadratowych.",
       "sections": [
         {
@@ -2395,14 +2402,18 @@
           "p": [
             "Konta: imię, e-mail, hasło (przechowywane wyłącznie jako skrót), sesje logowania.",
             "Dane agencji: klienci, briefy, kampanie, ustawienia, połączone skrzynki i sklepy (hasła i tokeny zaszyfrowane).",
-            "Dane twórców: publiczne profile i statystyki, publicznie podane służbowe adresy e-mail, korespondencja dotycząca współpracy, a po jej dogadaniu dane potrzebne do realizacji (adres wysyłki, umowa, wyniki publikacji)."
+            "Dane twórców: publiczne profile i statystyki, publicznie podane służbowe adresy e-mail, korespondencja dotycząca współpracy, a po jej dogadaniu dane potrzebne do realizacji (adres wysyłki, umowa, wyniki publikacji).",
+            "Filmy od twórców: gdy twórca przyśle link do szkicu filmu, agent pobiera plik, wycina kilka klatek i (jeśli usługa jest włączona) zamienia mowę na tekst, żeby sprawdzić oznaczenie reklamy, kod i obietnice. Plik i klatki są usuwane zaraz po sprawdzeniu; zostaje tylko wynik (np. „0:12: brak oznaczenia reklamy”).",
+            "Historia liczby obserwujących publicznych profili twórców, żeby ostrzec przed nagłymi, podejrzanymi skokami.",
+            "Powiadomienia na telefon: jeśli ktoś je włączy, przechowujemy techniczny adres powiadomień jego przeglądarki (bez numeru telefonu)."
           ]
         },
         {
           "h": "Skąd mamy dane twórców i podstawa prawna",
           "p": [
             "Agent korzysta wyłącznie z informacji publicznie dostępnych (strony twórców, profile w mediach społecznościowych, oficjalne API YouTube oraz publiczne dane profili i postów z Instagrama, TikToka i YouTube pobierane przez API Direct). Podstawą jest prawnie uzasadniony interes agencji i jej klienta w nawiązaniu współpracy marketingowej (art. 6 ust. 1 lit. f RODO).",
-            "Każda pierwsza wiadomość informuje, skąd pochodzi adres, i daje możliwość wypisania się. Wypis jest respektowany automatycznie i trwale."
+            "Każda pierwsza wiadomość informuje, skąd pochodzi adres, i daje możliwość wypisania się. Wypis jest respektowany automatycznie i trwale.",
+            "Raporty tygodniowe, które agencja wysyła swoim klientom, zawierają podsumowanie kampanii i link do wyników bez stawek twórców."
           ]
         },
         {
@@ -2410,7 +2421,8 @@
           "p": [
             "Dane twórców, z którymi nie nawiązano kontaktu, są usuwane automatycznie po [180] dniach bezczynności kampanii.",
             "Dane współprac przechowujemy przez czas trwania umowy z agencją oraz okres wymagany przepisami (np. rozliczenia).",
-            "Agencja może w każdej chwili usunąć dane konkretnego twórcy albo całe konto."
+            "Agencja może w każdej chwili usunąć dane konkretnego twórcy albo całe konto.",
+            "Raz dziennie wykonujemy zaszyfrowaną kopię zapasową danych. Kopie przechowujemy przez [30] dni, potem są usuwane."
           ]
         },
         {
@@ -2423,14 +2435,15 @@
         {
           "h": "Podmioty przetwarzające i bezpieczeństwo",
           "p": [
-            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta), API Direct (publiczne dane z mediów społecznościowych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Korzystamy z: [dostawca hostingu i bazy danych], Anthropic (model AI agenta, w tym analiza klatek filmów), API Direct (publiczne dane z mediów społecznościowych), Deepgram (zamiana mowy z filmów na tekst, jeśli włączona), dostawcy usług powiadomień przeglądarek (Google, Apple, Mozilla – tylko treść powiadomienia), [dostawca przechowywania kopii zapasowych] (zaszyfrowane kopie danych), Stripe (płatności), a także z usług pocztowych i sklepów połączonych przez agencję.",
+            "Część dostawców (np. Anthropic, Deepgram) ma siedzibę w USA. Przekazanie danych odbywa się na podstawie standardowych klauzul umownych UE lub ram EU–US Data Privacy Framework. [Do potwierdzenia przez prawnika dla każdego dostawcy.]",
             "Dane są szyfrowane w transmisji, hasła i tokeny integracji szyfrowane w spoczynku, dostęp mają wyłącznie osoby z danej agencji."
           ]
         },
         {
           "h": "Pliki cookies",
           "p": [
-            "Używamy jednego niezbędnego pliku cookie sesji logowania. Nie używamy cookies reklamowych ani analitycznych firm trzecich."
+            "Używamy jednego niezbędnego pliku cookie sesji logowania. Gdy ktoś włączy powiadomienia na telefonie albo doda aplikację do ekranu telefonu, przeglądarka zapisuje mały skrypt obsługujący powiadomienia. Nie używamy cookies reklamowych ani analitycznych firm trzecich."
           ]
         }
       ]

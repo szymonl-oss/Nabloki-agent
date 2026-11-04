@@ -587,6 +587,8 @@ async function followUps(runId: string, engine: OutreachEngine, scale: { day: nu
 
 /** Ticks every run with active outreach. Called by the background timer or a cron job. */
 export async function tickAll() {
+  // Once a day, an encrypted copy of all data to the backup bucket (when one is set up).
+  await import("../backup").then((b) => b.dailyBackup()).catch(async (err) => (await import("../monitoring")).reportError(err, { where: "daily backup" }));
   const { listActiveOutreachRunIds } = await import("../store");
   for (const id of await listActiveOutreachRunIds()) await tick(id);
   const { dailyDigests } = await import("../calendar/digest");

@@ -81,7 +81,7 @@ describe("Today", () => {
     const boss = await register({ email: "boss@agency.pl", password: "correct horse battery", name: "Boss", invite: null });
     const created = await createNewRun({ url: "https://lumi.pl", brief: "", locale: "pl", workspaceId: boss.workspaceId! });
     await fillGaps(created.id);
-    let run = (await getRun(created.id))!;
+    const run = (await getRun(created.id))!;
     await startOutreach(run.id, run.creators.slice(0, 2).map((c) => c.id), defaultSettings({ brand: run.brand!, currency: "PLN", locale: "pl" }));
     await tick(run.id);
     await updateRun(run.id, (r) => {

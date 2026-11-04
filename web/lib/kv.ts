@@ -96,3 +96,20 @@ export async function kvList<T>(collection: string): Promise<T[]> {
   }
   return Object.values(await readAll<T>(collection));
 }
+
+/** Every document of every collection (backups). */
+export async function kvDump(): Promise<{ collection: string; id: string; data: unknown }[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureKv();
+    return sql<{ collection: string; id: string; data: unknown }[]>`select collection, id, data from kv order by collection, id`;
+  }
+  const { readdir } = await import("node:fs/promises");
+  const names = (await readdir(dataDir()).catch(() => [] as string[])).filter((f) => f.endsWith(".json"));
+  const out: { collection: string; id: string; data: unknown }[] = [];
+  for (const name of names) {
+    const collection = name.slice(0, -5);
+    for (const [id, data] of Object.entries(await readAll(collection))) out.push({ collection, id, data });
+  }
+  return out;
+}

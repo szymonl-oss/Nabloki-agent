@@ -204,6 +204,7 @@ export function OwnerDashboard() {
             </li>
           ))}
         </ul>
+        <BackupRow />
         <h3 className="mt-2 font-medium">{t("errors", { n: health.errorsToday })}</h3>
         {health.errors.length ? (
           <ul className="card divide-y divide-line text-sm">
@@ -236,6 +237,32 @@ export function OwnerDashboard() {
           <p className="text-sm text-subtle">{t("noAbuse")}</p>
         )}
       </Section>
+    </div>
+  );
+}
+
+/** Backups: when the last automatic copy went out, and a download of a fresh one now. */
+function BackupRow() {
+  const t = useTranslations("auth.admin.owner.backup");
+  const locale = useLocale();
+  const [st, setSt] = useState<{ automatic: boolean; lastAt: string | null; lastOk: boolean; lastError: string | null } | null>(null);
+  useEffect(() => {
+    fetch("/api/admin/backup?status=1", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setSt)
+      .catch(() => {});
+  }, []);
+  const when = st?.lastAt ? new Date(st.lastAt).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 text-sm">
+      <p>
+        <span className="font-medium">{t("title")}: </span>
+        {!st ? "…" : !st.automatic ? <span className="text-muted">{t("manualOnly")}</span> : st.lastOk && when ? t("last", { when }) : <span className="text-coral">{t("failed", { when: when ?? "—", error: st.lastError ?? "" })}</span>}
+      </p>
+      {/* A file download from an API route, not a page: a plain link with `download`. */}
+      <a href="/api/admin/backup" download className="underline underline-offset-4 hover:text-fg">
+        {t("download")}
+      </a>
     </div>
   );
 }
