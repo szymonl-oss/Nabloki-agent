@@ -42,7 +42,7 @@ export function WeeklyReports() {
       <h2 id="weekly-title" className="eyebrow text-[11px]">
         {t("title")}
       </h2>
-      <p className="text-lg font-semibold tracking-tight">{t("ready", { n: due.length })}</p>
+      <p className="text-lg font-semibold tracking-[-0.01em]">{t("ready", { n: due.length })}</p>
       <ul className="flex flex-col gap-1 text-sm text-muted">
         {due.map((d) => (
           <li key={d.clientId} className="truncate">
@@ -52,7 +52,7 @@ export function WeeklyReports() {
       </ul>
       <p className="text-xs text-subtle">{t("what")}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={send} disabled={!canSend || state === "sending"} className={buttonClass("primary", "h-11 px-5 disabled:opacity-50")}>
+        <button type="button" onClick={send} disabled={!canSend || state === "sending"} className={buttonClass("primary", "h-11 px-5")}>
           {state === "sending" ? t("sending") : t("send", { n: due.length })}
         </button>
         {!canSend ? <span className="text-sm text-muted">{t("noMailer")}</span> : null}

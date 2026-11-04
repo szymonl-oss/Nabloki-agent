@@ -21,7 +21,7 @@ function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: Car
   const toast = useToast();
   const [copied, setCopied] = useState(false);
   const small = buttonClass("secondary", "h-9 px-3 text-sm");
-  const primary = buttonClass("primary", "h-9 px-3 text-sm disabled:opacity-60");
+  const primary = buttonClass("primary", "h-9 px-3 text-sm");
 
   let body: ReactNode = null;
   let actions: ReactNode = null;
@@ -338,7 +338,7 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
             {ts(run.status)}
           </p>
         ) : null}
-        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
+        <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] [scrollbar-width:none]">
           {suggestions(run, tc).map((s) => (
             <button
               key={s}
@@ -365,7 +365,7 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
             placeholder={t("placeholder")}
             className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2.5 py-2 text-[15px] text-fg placeholder:text-subtle outline-none"
           />
-          <button type="submit" disabled={busy || !text.trim()} aria-label={t("send")} className={buttonClass("primary", "size-11 shrink-0 !px-0 disabled:opacity-50")}>
+          <button type="submit" disabled={busy || !text.trim()} aria-label={t("send")} className={buttonClass("primary", "size-11 shrink-0 !px-0")}>
             <ArrowRightIcon />
           </button>
         </form>

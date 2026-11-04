@@ -20,7 +20,7 @@ export async function LegalPage({ doc }: { doc: "privacy" | "terms" }) {
         <div className="mt-10 flex flex-col gap-8">
           {sections.map((s) => (
             <section key={s.h}>
-              <h2 className="text-xl font-semibold tracking-tight">{s.h}</h2>
+              <h2 className="text-xl font-semibold tracking-[-0.01em]">{s.h}</h2>
               {s.p.map((para) => (
                 <p key={para} className="mt-3 text-pretty leading-relaxed text-muted">
                   {para}

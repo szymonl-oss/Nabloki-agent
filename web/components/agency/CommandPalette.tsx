@@ -184,7 +184,7 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
               </>
             ) : (
               <div className="p-6">
-                <h2 className="text-lg font-semibold tracking-tight">{t("helpTitle")}</h2>
+                <h2 className="text-lg font-semibold tracking-[-0.01em]">{t("helpTitle")}</h2>
                 <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
                   {shortcuts.map(([k, v]) => (
                     <div key={k} className="contents">

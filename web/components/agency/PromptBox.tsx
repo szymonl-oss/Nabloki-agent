@@ -63,7 +63,7 @@ export function PromptBox({ clientId, clientName, onStarted }: { clientId: strin
         />
         <div className="flex items-center justify-between gap-3 px-1 pt-1">
           <span className="hidden text-xs text-subtle sm:inline">{t("hint")}</span>
-          <button type="submit" disabled={busy} className={buttonClass("primary", "ml-auto h-11 px-5 disabled:opacity-60")}>
+          <button type="submit" disabled={busy} className={buttonClass("primary", "ml-auto h-11 px-5")}>
             {busy ? t("submitting") : t("submit")}
             {!busy ? <ArrowRightIcon /> : null}
           </button>

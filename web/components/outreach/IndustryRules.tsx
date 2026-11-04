@@ -29,7 +29,7 @@ export function IndustryRules({ brand, value, onChange }: { brand: BrandProfile;
   return (
     <section className={`card flex flex-col gap-4 p-6 sm:p-8 ${banned.length ? "!border-coral/50" : rules.length && !confirmed ? "!border-violet/50" : ""}`} aria-labelledby="rules-title">
       <div>
-        <h2 id="rules-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="rules-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{rules.length ? t("found", { country }) : t("none")}</p>

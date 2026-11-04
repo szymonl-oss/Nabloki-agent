@@ -102,7 +102,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
       </header>
 
       <section className="card p-5 sm:p-6" aria-labelledby="creator-history">
-        <h2 id="creator-history" className="text-lg font-semibold tracking-tight">
+        <h2 id="creator-history" className="text-lg font-semibold tracking-[-0.01em]">
           {t("history")}
         </h2>
         <div className="mt-3 overflow-x-auto">
@@ -137,7 +137,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
       </section>
 
       <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="creator-add">
-        <h2 id="creator-add" className="text-lg font-semibold tracking-tight">
+        <h2 id="creator-add" className="text-lg font-semibold tracking-[-0.01em]">
           {t("addTitle")}
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -149,21 +149,21 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
               </option>
             ))}
           </select>
-          <button type="button" disabled={!target || record.blacklisted} onClick={addToCampaign} className={buttonClass("primary", "disabled:opacity-50")}>
+          <button type="button" disabled={!target || record.blacklisted} onClick={addToCampaign} className={buttonClass("primary", "")}>
             {t("add")}
           </button>
         </div>
       </section>
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="creator-notes">
-        <h2 id="creator-notes" className="text-lg font-semibold tracking-tight">
+        <h2 id="creator-notes" className="text-lg font-semibold tracking-[-0.01em]">
           {t("notes")}
         </h2>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm text-muted">{t("tags")}</span>
           <div className="flex gap-2">
             <input className={`${fieldClass} h-11 flex-1`} value={tags ?? record.tags.join(", ")} onChange={(e) => setTags(e.target.value)} placeholder={t("tagsHint")} />
-            <button type="button" onClick={() => patch({ tags: (tags ?? "").split(",") }, t("saved"))} disabled={tags === null} className={buttonClass("secondary", "disabled:opacity-50")}>
+            <button type="button" onClick={() => patch({ tags: (tags ?? "").split(",") }, t("saved"))} disabled={tags === null} className={buttonClass("secondary", "")}>
               {t("save")}
             </button>
           </div>
@@ -190,7 +190,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
       </section>
 
       <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="creator-gdpr">
-        <h2 id="creator-gdpr" className="text-lg font-semibold tracking-tight">
+        <h2 id="creator-gdpr" className="text-lg font-semibold tracking-[-0.01em]">
           {t("gdpr.title")}
         </h2>
         <p className="text-sm text-muted">{t("gdpr.hint")}</p>
@@ -201,7 +201,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
           {role === "owner" ? (
             <>
               <input className={`${fieldClass} h-10 max-w-60`} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t("gdpr.confirmPlaceholder", { name: c.name })} aria-label={t("gdpr.confirmLabel")} />
-              <button type="button" disabled={confirm.trim() !== c.name} onClick={erase} className={buttonClass("secondary", "h-10 px-4 text-sm !border-coral/40 !text-coral disabled:opacity-40")}>
+              <button type="button" disabled={confirm.trim() !== c.name} onClick={erase} className={buttonClass("secondary", "h-10 px-4 text-sm !border-coral/40 !text-coral")}>
                 {t("gdpr.erase")}
               </button>
             </>
@@ -210,7 +210,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
       </section>
 
       <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="creator-blacklist">
-        <h2 id="creator-blacklist" className="text-lg font-semibold tracking-tight">
+        <h2 id="creator-blacklist" className="text-lg font-semibold tracking-[-0.01em]">
           {t("blacklistTitle")}
         </h2>
         <p className="text-sm text-muted">{record.blacklisted ? t("blacklistOn", { reason: record.blacklistReason ?? "—" }) : t("blacklistHint")}</p>

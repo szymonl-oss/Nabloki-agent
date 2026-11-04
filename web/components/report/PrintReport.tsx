@@ -49,13 +49,13 @@ export function PrintReport({ view }: { view: ShareView }) {
             // eslint-disable-next-line @next/next/no-img-element -- the agency's own logo, any host
             <img src={view.agency.logoUrl} alt={view.agency.name} className="h-10 max-w-[200px] object-contain" referrerPolicy="no-referrer" />
           ) : (
-            <p className="text-lg font-semibold tracking-tight text-zinc-900">{view.agency.name}</p>
+            <p className="text-lg font-semibold tracking-[-0.01em] text-zinc-900">{view.agency.name}</p>
           )}
           <p className="text-xs text-zinc-500">{date}</p>
         </div>
         <div className="mt-[38mm] h-1.5 w-24 rounded-full" style={{ background: accent }} />
         <p className="mt-6 text-sm font-medium uppercase tracking-[0.14em] text-zinc-500">{t("kicker")}</p>
-        <h1 className="mt-3 font-[family-name:var(--font-inter-tight)] text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-zinc-950">
+        <h1 className="mt-3 font-[family-name:var(--font-inter-tight)] text-[44px] font-semibold leading-[1.08] tracking-[-0.02em] text-zinc-950">
           {view.brand?.name ?? view.agency.name}
         </h1>
         {view.brand ? <p className="mt-5 max-w-[150mm] text-[15px] text-zinc-600">{view.brand.summary}</p> : null}
@@ -94,7 +94,7 @@ export function PrintReport({ view }: { view: ShareView }) {
                 <p className="text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
                   {String(i + 1).padStart(2, "0")} · {ta(`campaigns.labels.${c.label}`)} · {c.platforms.map((p) => ta(`platforms.${p}`)).join(", ")}
                 </p>
-                <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-zinc-950">{c.name}</h3>
+                <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.01em] text-zinc-950">{c.name}</h3>
                 <dl className="mt-3 grid grid-cols-2 gap-x-8 gap-y-3">
                   <div>
                     <dt className="font-medium text-zinc-900">{ta("campaigns.insight")}</dt>

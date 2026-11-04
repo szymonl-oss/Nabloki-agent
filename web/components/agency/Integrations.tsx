@@ -172,7 +172,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
   return (
     <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby={`integrations-${clientId ?? "agency"}`}>
       <div>
-        <h2 id={`integrations-${clientId ?? "agency"}`} className="text-lg font-semibold tracking-tight">
+        <h2 id={`integrations-${clientId ?? "agency"}`} className="text-lg font-semibold tracking-[-0.01em]">
           {clientId ? t(brand ? "titleBrand" : "titleClient") : t("titleAgency")}
         </h2>
         <p className="mt-1 text-sm text-muted">{clientId ? t(brand ? "subtitleBrand" : "subtitleClient") : t("subtitleAgency")}</p>
@@ -234,7 +234,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
           </div>
           <p className="text-xs text-subtle">{t("appPasswordHint")}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+            <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
               {busy ? t("testing") : t("testAndSave")}
             </button>
             {error ? <p className="text-sm text-coral">{error}</p> : null}
@@ -252,7 +252,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
             </div>
             <p className="text-xs text-subtle">{t("shopifyHow")}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+              <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
                 {busy ? t("testing") : t("testAndSave")}
               </button>
               {error ? <p className="text-sm text-coral">{error}</p> : null}
@@ -281,7 +281,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
             </div>
             <p className="text-xs text-subtle">{t("shippingHow")}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+              <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
                 {busy ? t("testing") : t("testAndSave")}
               </button>
               {error ? <p className="text-sm text-coral">{error}</p> : null}
@@ -319,7 +319,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
                   {input("email", t("fields.notifyEmail"), { type: "email" })}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+                  <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
                     {t("save")}
                   </button>
                   {error ? <p className="text-sm text-coral">{error}</p> : null}

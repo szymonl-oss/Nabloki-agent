@@ -176,7 +176,7 @@ function Board() {
       {ready.length ? (
         <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-[var(--card-radius)] border border-line-strong bg-surface-2/95 p-4 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">{t("how")}</p>
-          <button type="button" onClick={markPaid} disabled={busy || !selected.length} className={buttonClass("primary", "shrink-0 disabled:opacity-60")}>
+          <button type="button" onClick={markPaid} disabled={busy || !selected.length} className={buttonClass("primary", "shrink-0")}>
             {t("markPaid", { n: selected.length, total: totals || "—" })}
           </button>
         </div>

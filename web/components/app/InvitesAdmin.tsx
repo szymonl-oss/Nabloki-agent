@@ -93,7 +93,7 @@ export function InvitesAdmin() {
       </form>
 
       <section className="card p-6" aria-labelledby="invites-title">
-        <h2 id="invites-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="invites-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("list.title")}
         </h2>
         {!invites?.length ? (

@@ -109,7 +109,7 @@ export function Dashboard() {
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xl font-semibold tracking-tight">
+                <p className="text-xl font-semibold tracking-[-0.01em]">
                   {t("waiting", { n: day.waiting.count })} <span className="text-base font-normal text-subtle">· {t("minutes", { n: day.waiting.minutes })}</span>
                 </p>
                 <Link href="/app/inbox?start=1" className={buttonClass("primary", "h-12 px-7")}>
@@ -149,7 +149,7 @@ export function Dashboard() {
 
       {!empty && day ? (
         <section aria-labelledby="agent-title" className="flex flex-col gap-3">
-          <h2 id="agent-title" className="text-lg font-semibold tracking-tight">
+          <h2 id="agent-title" className="text-lg font-semibold tracking-[-0.01em]">
             {t("agentTitle")}
           </h2>
           {day.agentDid.length ? (
@@ -177,7 +177,7 @@ export function Dashboard() {
       {!empty && day?.campaigns.length ? (
         <section aria-labelledby="campaigns-title" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="campaigns-title" className="text-lg font-semibold tracking-tight">
+            <h2 id="campaigns-title" className="text-lg font-semibold tracking-[-0.01em]">
               {t("campaignsTitle")}
             </h2>
             {own ? (
@@ -215,7 +215,7 @@ export function Dashboard() {
       {clients?.length && !brand ? (
         <section aria-labelledby="clients-title" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="clients-title" className="text-lg font-semibold tracking-tight">
+            <h2 id="clients-title" className="text-lg font-semibold tracking-[-0.01em]">
               {t("clients")}
             </h2>
             {!adding ? (
@@ -278,7 +278,7 @@ function WorkCard({ work, canEdit, onChange }: { work: Today["work"]; canEdit: b
           </select>
         </label>
       </div>
-      <p className="text-xl font-semibold tracking-tight">{t("load", { load: Math.round(work.loadMin), budget: work.budgetMin })}</p>
+      <p className="text-xl font-semibold tracking-[-0.01em]">{t("load", { load: Math.round(work.loadMin), budget: work.budgetMin })}</p>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
         <div className={`h-full ${over ? "bg-coral" : "bg-success"}`} style={{ width: `${pct}%` }} />
       </div>
@@ -327,7 +327,7 @@ function EffectCard({ day }: { day: Today }) {
             {tiles.map(([label, value]) => (
               <div key={label} className="rounded-2xl border border-line bg-bg/40 px-4 py-3">
                 <dt className="text-xs text-subtle">{label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
+                <dd className="mt-1 text-2xl font-semibold tracking-[-0.01em] tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
@@ -366,7 +366,7 @@ function ToPayLine({ toPay }: { toPay: Today["toPay"] }) {
     <Link href="/app/payments" className="card flex flex-wrap items-center justify-between gap-3 p-5 transition-colors hover:border-line-strong sm:p-6">
       <span>
         <span className="eyebrow block text-[11px]">{t("title")}</span>
-        <span className="mt-1 block text-lg font-semibold tracking-tight">{t("line", { n: toPay.count, total: total || "—" })}</span>
+        <span className="mt-1 block text-lg font-semibold tracking-[-0.01em]">{t("line", { n: toPay.count, total: total || "—" })}</span>
         {toPay.flagged ? <span className="mt-1 block text-sm text-coral">{t("flagged", { n: toPay.flagged })}</span> : null}
       </span>
       <span className="text-sm text-muted">{t("open")} →</span>

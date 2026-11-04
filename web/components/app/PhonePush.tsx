@@ -81,7 +81,7 @@ export function PhonePush({ variant }: { variant: "card" | "row" }) {
         {t("turnOn")}
       </button>
     ) : state === "on" ? (
-      <button type="button" onClick={turnOff} disabled={busy} className={buttonClass("secondary", "h-10 px-4 text-sm disabled:opacity-60")}>
+      <button type="button" onClick={turnOff} disabled={busy} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
         {t("turnOff")}
       </button>
     ) : null;

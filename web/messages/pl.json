@@ -292,7 +292,7 @@
   "app": {
     "title": "Pokój kampanii",
     "backToSite": "Strona główna",
-    "demoBadge": "Tryb demo: przykładowa marka i fikcyjni twórcy. Dodaj klucz Anthropic API, żeby agent analizował prawdziwe strony.",
+    "demoBadge": "Tryb demo: przykładowa marka i fikcyjni twórcy. Gdy w ustawieniach serwera pojawi się klucz AI (kie.ai albo Anthropic), agent zacznie analizować prawdziwe strony.",
     "status": {
       "queued": "W kolejce",
       "analyzing": "Analizuję markę",
@@ -1962,7 +1962,7 @@
       "eyebrow": "Baza agencji",
       "title": "Twórcy",
       "subtitle": "Wszyscy twórcy, których agent proponował i z którymi pracowaliście, u wszystkich klientów. Notatki, tagi i czarna lista są wspólne dla zespołu.",
-      "search": "Szukaj po nazwie, niszy, tagu, kliencie…",
+      "search": "Szukaj twórcy…",
       "platform": "Platforma",
       "allPlatforms": "Wszystkie platformy",
       "filter": "Filtr",

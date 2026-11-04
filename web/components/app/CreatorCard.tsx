@@ -79,7 +79,7 @@ export function CreatorCard({
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+          <h4 className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em]">
             <span className="truncate">{creator.name}</span>
             {isNew ? <span className="shrink-0 rounded-full bg-violet/20 px-2 py-0.5 text-[11px] font-medium text-[#c4b5fd]">{t("new")}</span> : null}
           </h4>

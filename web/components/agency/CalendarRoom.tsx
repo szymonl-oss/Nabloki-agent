@@ -135,7 +135,7 @@ export function CalendarRoom() {
             ›
           </button>
         </div>
-        <h2 className="min-w-40 px-2 text-lg font-semibold capitalize tracking-tight">{monthLabel}</h2>
+        <h2 className="min-w-40 px-2 text-lg font-semibold capitalize tracking-[-0.01em]">{monthLabel}</h2>
         <select value={client} onChange={(e) => setClient(e.target.value)} aria-label={t("client")} className="h-10 rounded-full border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet">
           <option value="">{t("allClients")}</option>
           {clients?.map((c) => (

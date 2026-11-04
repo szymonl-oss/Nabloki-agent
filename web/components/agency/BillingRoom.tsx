@@ -109,7 +109,7 @@ export function BillingRoom() {
           <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
               <p className="text-sm text-muted">{t("current")}</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
+              <p className="mt-1 text-2xl font-semibold tracking-[-0.01em]">
                 {data.billing!.plan === "trial" ? t("trial") : offers.find((o) => o.plan === data.billing!.plan)?.copy.name}
                 <span className={`ml-3 rounded-full border px-2.5 py-0.5 align-middle text-xs ${data.access.readOnly ? "border-coral/40 text-coral" : "border-success/40 text-success"}`}>{t(`status.${data.access.reason ?? data.billing!.status}`)}</span>
               </p>
@@ -120,7 +120,7 @@ export function BillingRoom() {
               </p>
             </div>
             {data.billing!.hasCustomer && data.owner ? (
-              <button type="button" disabled={busy !== null} onClick={() => go(`/api/billing/portal?locale=${locale}`)} className={buttonClass("secondary", "disabled:opacity-60")}>
+              <button type="button" disabled={busy !== null} onClick={() => go(`/api/billing/portal?locale=${locale}`)} className={buttonClass("secondary", "")}>
                 {t("manage")}
               </button>
             ) : null}
@@ -146,7 +146,7 @@ export function BillingRoom() {
               return (
                 <div key={plan} className={`card flex flex-col gap-4 p-6 ${current ? "!border-violet/60" : ""}`}>
                   <div>
-                    <h2 className="text-xl font-semibold tracking-tight">{copy.name}</h2>
+                    <h2 className="text-xl font-semibold tracking-[-0.01em]">{copy.name}</h2>
                     <p className="mt-1 text-sm text-muted">{copy.description}</p>
                   </div>
                   <p className="flex items-baseline gap-1.5">

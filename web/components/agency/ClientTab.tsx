@@ -100,7 +100,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
       </header>
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="share-new">
-        <h3 id="share-new" className="text-lg font-semibold tracking-tight">
+        <h3 id="share-new" className="text-lg font-semibold tracking-[-0.01em]">
           {t("newLink")}
         </h3>
         <div className="flex flex-col gap-2 text-sm text-muted">
@@ -114,7 +114,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={create} disabled={!run.campaigns.some((c) => !c.archived)} className={buttonClass("primary", "disabled:opacity-50")}>
+          <button type="button" onClick={create} disabled={!run.campaigns.some((c) => !c.archived)} className={buttonClass("primary", "")}>
             {t("create")}
           </button>
           <span className="text-xs text-subtle">{t("hint")}</span>
@@ -138,7 +138,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
 
       {shares?.length ? (
         <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="share-list">
-          <h3 id="share-list" className="text-lg font-semibold tracking-tight">
+          <h3 id="share-list" className="text-lg font-semibold tracking-[-0.01em]">
             {t("links")}
           </h3>
           <ul className="flex flex-col divide-y divide-line">
@@ -175,12 +175,12 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="client-feedback">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 id="client-feedback" className="text-lg font-semibold tracking-tight">
+          <h3 id="client-feedback" className="text-lg font-semibold tracking-[-0.01em]">
             {t("feedback")}
             {freshIds.size ? <span className="ml-2 rounded-full bg-coral/15 px-2 py-0.5 text-sm text-coral">{t("new", { count: freshIds.size })}</span> : null}
           </h3>
           {freshIds.size ? (
-            <button type="button" onClick={applyFeedback} disabled={asking || run.chatBusy} className={buttonClass("primary", "h-10 px-4 text-sm disabled:opacity-60")}>
+            <button type="button" onClick={applyFeedback} disabled={asking || run.chatBusy} className={buttonClass("primary", "h-10 px-4 text-sm")}>
               {t("apply")}
             </button>
           ) : null}

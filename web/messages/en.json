@@ -292,7 +292,7 @@
   "app": {
     "title": "Campaign room",
     "backToSite": "Home",
-    "demoBadge": "Demo mode: a sample brand and fictional creators. Add an Anthropic API key to have the agent analyse real websites.",
+    "demoBadge": "Demo mode: a sample brand and fictional creators. Once an AI key (kie.ai or Anthropic) is set on the server, the agent analyses real websites.",
     "status": {
       "queued": "Queued",
       "analyzing": "Analysing the brand",
@@ -1962,7 +1962,7 @@
       "eyebrow": "Agency database",
       "title": "Creators",
       "subtitle": "Every creator the agent proposed and you worked with, across all clients. Notes, tags and the blacklist are shared by the team.",
-      "search": "Search by name, niche, tag, client…",
+      "search": "Search creators…",
       "platform": "Platform",
       "allPlatforms": "All platforms",
       "filter": "Filter",

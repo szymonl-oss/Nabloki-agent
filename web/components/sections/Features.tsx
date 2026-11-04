@@ -71,7 +71,7 @@ export function Features() {
                     <span className="grid size-10 place-items-center rounded-xl border border-line bg-white/[0.04] text-fg">
                       <Icon />
                     </span>
-                    <h3 className="mt-6 text-xl font-semibold tracking-tight">{item.title}</h3>
+                    <h3 className="mt-6 text-xl font-semibold tracking-[-0.01em]">{item.title}</h3>
                     <p className="mt-2 text-pretty text-muted">{item.body}</p>
                     {item.levels ? <AutonomyLevels levels={item.levels} /> : null}
                   </div>

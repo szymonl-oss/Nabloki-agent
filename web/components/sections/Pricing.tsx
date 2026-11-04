@@ -61,7 +61,7 @@ export function Pricing({ openSignup = false }: { openSignup?: boolean }) {
           <div className="card flex flex-col gap-6 p-7 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-md">
               <p className="eyebrow">{t("forBrands")}</p>
-              <h3 className="mt-3 text-xl font-semibold tracking-tight">{brandPlan.name}</h3>
+              <h3 className="mt-3 text-xl font-semibold tracking-[-0.01em]">{brandPlan.name}</h3>
               <p className="mt-2 text-sm text-muted">{brandPlan.description}</p>
             </div>
             <ul className="flex flex-col gap-2 text-[15px] lg:max-w-sm">
@@ -99,7 +99,7 @@ export function Pricing({ openSignup = false }: { openSignup?: boolean }) {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-semibold tracking-tight">{plan.name}</h3>
+                    <h3 className="text-xl font-semibold tracking-[-0.01em]">{plan.name}</h3>
                     {popular ? (
                       <span className="rounded-full bg-[image:var(--accent-gradient)] px-2.5 py-1 text-xs font-medium text-white">
                         {t("popular")}

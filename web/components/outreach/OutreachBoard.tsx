@@ -354,7 +354,7 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
       ) : null}
 
       <section aria-labelledby="decisions-title" className="card p-5 sm:p-6">
-        <h2 id="decisions-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="decisions-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("board.decisions.title")} {stats.needsYou ? <span className="text-coral">· {stats.needsYou}</span> : null}
         </h2>
         {stats.needsYou ? (
@@ -367,7 +367,7 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
       </section>
 
       <section aria-labelledby="veto-title" className="card p-5 sm:p-6">
-        <h2 id="veto-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="veto-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("board.veto.title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("board.veto.subtitle")}</p>
@@ -402,7 +402,7 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
       </section>
 
       <section aria-labelledby="deals-title" className="card p-5 sm:p-6">
-        <h2 id="deals-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="deals-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("board.deals.title")} · {o.deals.length}
         </h2>
         {o.deals.length ? (
@@ -417,7 +417,7 @@ export function OutreachBoard({ run, act, refresh }: { run: Run; act: Act; refre
       </section>
 
       <section aria-labelledby="olog-title" className="card p-5 sm:p-6">
-        <h2 id="olog-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="olog-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("board.log.title")}
         </h2>
         <ol className="mt-3 max-h-72 overflow-y-auto font-mono text-[13px]">

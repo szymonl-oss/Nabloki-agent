@@ -120,7 +120,7 @@ export function ResultsRoom({ runId }: { runId: string }) {
 
           <section className="card p-5 sm:p-6" aria-labelledby="summary-title">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="summary-title" className="text-lg font-semibold tracking-tight">
+              <h2 id="summary-title" className="text-lg font-semibold tracking-[-0.01em]">
                 {t("summaryTitle")}
               </h2>
               <button type="button" onClick={write} disabled={writing} className={buttonClass(summary ? "secondary" : "primary", "h-10 px-4 text-sm disabled:opacity-60")}>

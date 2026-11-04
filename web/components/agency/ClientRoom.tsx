@@ -52,7 +52,7 @@ function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Clie
     <section className="card p-5 sm:p-6" aria-labelledby="client-settings-title">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
         <span>
-          <span id="client-settings-title" className="block text-lg font-semibold tracking-tight">
+          <span id="client-settings-title" className="block text-lg font-semibold tracking-[-0.01em]">
             {t("settings")}
           </span>
           <span className="mt-1 block text-sm text-muted">{client.settings ? t("settingsSet") : t(brand ? "settingsDefaultBrand" : "settingsDefault")}</span>
@@ -65,7 +65,7 @@ function ClientSettings({ client, onSaved }: { client: Client; onSaved: (c: Clie
         <div className="mt-6 flex flex-col gap-6">
           <OutreachSettingsForm value={value} onChange={(s) => (setValue(s), setState("idle"))} />
           <div className="flex items-center gap-3">
-            <button type="button" onClick={save} disabled={state === "saving"} className={buttonClass("primary", "disabled:opacity-60")}>
+            <button type="button" onClick={save} disabled={state === "saving"} className={buttonClass("primary", "")}>
               {t("saveSettings")}
             </button>
             <p role="status" className={`text-sm ${state === "error" ? "text-coral" : "text-success"}`}>
@@ -199,7 +199,7 @@ export function ClientRoom({ clientId }: { clientId: string }) {
       <PromptBox clientId={client.id} clientName={client.name} />
 
       <section aria-labelledby="client-campaigns" className="flex flex-col gap-3">
-        <h2 id="client-campaigns" className="text-lg font-semibold tracking-tight">
+        <h2 id="client-campaigns" className="text-lg font-semibold tracking-[-0.01em]">
           {t("campaigns")}
         </h2>
         {runs.length === 0 ? (

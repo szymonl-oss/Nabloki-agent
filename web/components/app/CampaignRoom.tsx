@@ -208,7 +208,7 @@ export function CampaignRoom({ ctl, onOpenDeals }: { ctl: RunControl; onOpenDeal
                 disabled={votes.up === 0}
                 title={votes.up === 0 ? t("actions.moreHint") : undefined}
                 onClick={() => round({ mode: "more" })}
-                className={buttonClass("primary", "h-11 flex-1 px-3 text-sm leading-tight disabled:opacity-50 sm:flex-none sm:px-5")}
+                className={buttonClass("primary", "h-11 flex-1 px-3 text-sm leading-tight sm:flex-none sm:px-5")}
               >
                 {t("actions.more")}
               </button>

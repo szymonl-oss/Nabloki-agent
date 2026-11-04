@@ -118,7 +118,7 @@ export function BrandCard({
               aria-label={t("correct")}
               className="h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-bg/60 px-4 text-[15px] text-fg placeholder:text-subtle outline-none focus:border-violet"
             />
-            <button type="submit" disabled={busy || !canCorrect} className={buttonClass("primary", "h-11 disabled:opacity-60")}>
+            <button type="submit" disabled={busy || !canCorrect} className={buttonClass("primary", "h-11")}>
               {t("correctSubmit")}
             </button>
           </form>

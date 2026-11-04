@@ -240,7 +240,7 @@ export function ShareRoom({ token }: { token: string }) {
           // eslint-disable-next-line @next/next/no-img-element -- the agency's own logo, any host
           <img src={view.agency.logoUrl} alt={view.agency.name} className="h-9 max-w-[180px] object-contain" referrerPolicy="no-referrer" />
         ) : (
-          <p className="text-lg font-semibold tracking-tight">{view.agency.name}</p>
+          <p className="text-lg font-semibold tracking-[-0.01em]">{view.agency.name}</p>
         )}
         <div className="flex min-w-0 items-center gap-4">
           {view.brand ? <p className="hidden truncate text-sm text-muted sm:block">{t("preparedFor", { brand: view.brand.name })}</p> : null}
@@ -261,7 +261,7 @@ export function ShareRoom({ token }: { token: string }) {
 
         {view.offer ? (
           <section aria-labelledby="share-offer" className="flex flex-col gap-4">
-            <h2 id="share-offer" className="text-2xl font-semibold tracking-tight">
+            <h2 id="share-offer" className="text-2xl font-semibold tracking-[-0.01em]">
               {t("offer.title")}
             </h2>
             <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -301,7 +301,7 @@ export function ShareRoom({ token }: { token: string }) {
 
         {view.contentReviews.length ? (
           <section aria-labelledby="share-content" className="flex flex-col gap-4">
-            <h2 id="share-content" className="text-2xl font-semibold tracking-tight">
+            <h2 id="share-content" className="text-2xl font-semibold tracking-[-0.01em]">
               {t("content.title")}
               {view.contentReviews.some((c) => c.status === "pending") ? (
                 <span className="ml-2 rounded-full bg-violet/20 px-2 py-0.5 align-middle text-sm text-fg">{view.contentReviews.filter((c) => c.status === "pending").length}</span>
@@ -317,7 +317,7 @@ export function ShareRoom({ token }: { token: string }) {
         ) : null}
 
         <section aria-labelledby="share-campaigns" className="flex flex-col gap-6">
-          <h2 id="share-campaigns" className="text-2xl font-semibold tracking-tight">
+          <h2 id="share-campaigns" className="text-2xl font-semibold tracking-[-0.01em]">
             {t("campaigns")} · {view.campaigns.length}
           </h2>
           {view.campaigns.map((c) => (
@@ -414,7 +414,7 @@ export function ShareRoom({ token }: { token: string }) {
 
         {view.results ? (
           <section aria-labelledby="share-results" className="flex flex-col gap-4">
-            <h2 id="share-results" className="text-2xl font-semibold tracking-tight">
+            <h2 id="share-results" className="text-2xl font-semibold tracking-[-0.01em]">
               {t("results")}
             </h2>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">

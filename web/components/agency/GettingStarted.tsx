@@ -43,7 +43,7 @@ export function GettingStarted() {
     <section aria-labelledby="getting-started" className="card flex flex-col gap-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="getting-started" className="text-lg font-semibold tracking-tight">
+          <h2 id="getting-started" className="text-lg font-semibold tracking-[-0.01em]">
             {t("title")}
           </h2>
           <p className="mt-1 text-sm text-muted">{t("progress", { done, total: items.length })}</p>

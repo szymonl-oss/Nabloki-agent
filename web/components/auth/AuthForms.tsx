@@ -63,7 +63,7 @@ export function LoginForm() {
       <p role="alert" className="min-h-5 text-sm text-coral">
         {error ? t(`errors.${error}`) : null}
       </p>
-      <button type="submit" disabled={busy} className={buttonClass("primary", "h-12 w-full disabled:opacity-60")}>
+      <button type="submit" disabled={busy} className={buttonClass("primary", "h-12 w-full")}>
         {busy ? t("submitting") : t("submit")}
       </button>
       <Link href="/forgot" className="self-center text-sm text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
@@ -172,7 +172,7 @@ export function RegisterForm() {
       <p role="alert" className="min-h-5 text-sm text-coral">
         {error ? t(`errors.${error}`) : null}
       </p>
-      <button type="submit" disabled={busy} className={buttonClass("primary", "h-12 w-full disabled:opacity-60")}>
+      <button type="submit" disabled={busy} className={buttonClass("primary", "h-12 w-full")}>
         {busy ? t("submitting") : t("submit")}
       </button>
       {open ? (
@@ -251,7 +251,7 @@ export function ForgotForm() {
       <Field label={tl("email")}>
         <input name="email" type="email" autoComplete="email" required className={authField} />
       </Field>
-      <button type="submit" disabled={state === "busy"} className={buttonClass("primary", "h-12 w-full disabled:opacity-60")}>
+      <button type="submit" disabled={state === "busy"} className={buttonClass("primary", "h-12 w-full")}>
         {t("submit")}
       </button>
       <Link href="/login" className="self-center text-sm text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">

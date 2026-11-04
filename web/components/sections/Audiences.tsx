@@ -19,7 +19,7 @@ export function Audiences({ openSignup = false }: { openSignup?: boolean }) {
               <article className="card flex h-full flex-col gap-5 p-7">
                 <div>
                   <p className="eyebrow">{t(`${k}.eyebrow`)}</p>
-                  <h3 className="mt-3 text-2xl font-semibold tracking-tight">{t(`${k}.title`)}</h3>
+                  <h3 className="mt-3 text-2xl font-semibold tracking-[-0.01em]">{t(`${k}.title`)}</h3>
                   <p className="mt-2 text-muted">{t(`${k}.text`)}</p>
                 </div>
                 <ul className="flex flex-col gap-3 text-[15px]">

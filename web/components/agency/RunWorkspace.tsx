@@ -31,7 +31,7 @@ function EmptyState({ icon, title, text, action }: { icon: string; title: string
       <span className="grid size-12 place-items-center rounded-2xl border border-line bg-white/[0.04] text-2xl" aria-hidden>
         {icon}
       </span>
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
       <p className="max-w-md text-pretty text-muted">{text}</p>
       {action ? (
         <button type="button" onClick={action.onClick} className={buttonClass("secondary", "mt-2 h-10 px-4 text-sm")}>

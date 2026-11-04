@@ -25,7 +25,7 @@ function Step({ n, title, state, children }: { n: number; title: string; state: 
   return (
     <li className={`card flex flex-col gap-3 p-5 sm:p-6 ${state === "you" ? "!border-violet/50" : ""} ${state === "later" ? "opacity-60" : ""}`}>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="flex items-center gap-3 text-lg font-semibold tracking-tight">
+        <h2 className="flex items-center gap-3 text-lg font-semibold tracking-[-0.01em]">
           <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full border text-xs ${badge}`}>
             {state === "done" ? "✓" : n}
           </span>
@@ -480,7 +480,7 @@ export function PortalRoom({ token }: { token: string }) {
           // eslint-disable-next-line @next/next/no-img-element -- the agency's own logo, any host
           <img src={view.agency.logoUrl} alt={view.agency.name} className="h-9 max-w-[180px] object-contain" referrerPolicy="no-referrer" />
         ) : (
-          <p className="text-lg font-semibold tracking-tight">{view.agency.name}</p>
+          <p className="text-lg font-semibold tracking-[-0.01em]">{view.agency.name}</p>
         )}
       </header>
 
@@ -659,7 +659,7 @@ export function PortalRoom({ token }: { token: string }) {
         </ol>
 
         <section aria-labelledby="portal-messages" className="flex flex-col gap-4">
-          <h2 id="portal-messages" className="text-2xl font-semibold tracking-tight">
+          <h2 id="portal-messages" className="text-2xl font-semibold tracking-[-0.01em]">
             {t("messages.title")}
           </h2>
           <TextForm type="message" send={send} rows={3} label={t("messages.label")} placeholder={t("messages.placeholder")} button={t("messages.send")} />

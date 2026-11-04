@@ -15,7 +15,7 @@ export function Integrations() {
             <li
               key={i}
               aria-hidden={i >= names.length}
-              className="whitespace-nowrap text-xl font-medium tracking-tight text-white/40"
+              className="whitespace-nowrap text-xl font-medium tracking-[-0.01em] text-white/40"
             >
               {name}
             </li>

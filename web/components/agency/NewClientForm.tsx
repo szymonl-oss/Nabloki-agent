@@ -62,7 +62,7 @@ export function NewClientForm({
   return (
     <form onSubmit={submit} noValidate className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="new-client-title">
       <div>
-        <h2 id="new-client-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="new-client-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
@@ -84,7 +84,7 @@ export function NewClientForm({
         <span className="text-xs text-subtle">{url.trim() ? t("briefHint") : t("briefNoSite")}</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+        <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
           {busy ? t("saving") : t("submit")}
         </button>
         {onCancel ? (

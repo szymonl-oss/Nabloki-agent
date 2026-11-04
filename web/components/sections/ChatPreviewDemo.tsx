@@ -135,7 +135,7 @@ export function ChatPreviewDemo() {
                       <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${labelColors[i % labelColors.length]}`}>{c.label}</span>
                       {at(6) && i === 1 ? <span className="text-[11px] text-subtle">{t("round2")}</span> : null}
                     </div>
-                    <p className="mt-2.5 text-sm font-semibold leading-snug tracking-tight">{c.name}</p>
+                    <p className="mt-2.5 text-sm font-semibold leading-snug">{c.name}</p>
                     <div className="mt-2.5 flex items-center justify-between">
                       <span className="flex gap-1.5 text-muted">
                         {PLATFORMS.filter((_, j) => (j + i) % 2 === 0).map((p) => (

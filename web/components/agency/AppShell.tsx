@@ -13,9 +13,9 @@ import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
 
 /** A campaign page (/app/<runId>…) uses the whole width for chat + preview; the welcome steps stay focused too. */
-const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|inbox$|welcome$|creators(\/|$))[^/]+/.test(path);
+const isRunPage = (path: string) => /^\/app\/(?!c\/|team$|admin$|collabs$|calendar$|billing$|rates$|inbox$|payments$|welcome$|creators(\/|$))[^/]+/.test(path);
 
-const MORE = ["inbox", "collabs", "calendar", "rates"] as const;
+const MORE = ["inbox", "collabs", "calendar", "payments", "rates"] as const;
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("agency.nav");
@@ -244,7 +244,8 @@ function Shell({ children }: { children: ReactNode }) {
               {t("search")}
               <kbd className="hidden rounded border border-line px-1.5 font-mono text-[11px] sm:inline">⌘K</kbd>
             </button>
-            <Link href="/app" className="hidden truncate text-sm text-subtle hover:text-fg sm:inline">
+            {/* With the sidebar on screen this link would repeat "Today"; it's the way back from a campaign. */}
+            <Link href="/app" className={`hidden truncate text-sm text-subtle hover:text-fg ${wide ? "" : "sm:inline"}`}>
               {t("dashboard")}
             </Link>
           </div>

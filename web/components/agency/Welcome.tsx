@@ -34,7 +34,7 @@ function ClientPreview({ name, color, logo, client }: { name: string; color: str
             // eslint-disable-next-line @next/next/no-img-element -- the agency's own logo, any host
             <img src={logo} alt="" className="h-7 max-w-[140px] object-contain" referrerPolicy="no-referrer" />
           ) : (
-            <span className="font-semibold tracking-tight">{name || t("agencyPlaceholder")}</span>
+            <span className="font-semibold tracking-[-0.01em]">{name || t("agencyPlaceholder")}</span>
           )}
           <span className="text-xs text-muted">{t("previewFor", { client: client ?? "Lumi Skin" })}</span>
         </div>
@@ -130,7 +130,7 @@ function BrandWelcome() {
               <span className="text-xs text-subtle">{t("urlHint")}</span>
             </label>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={!own} className={buttonClass("primary", "disabled:opacity-60")}>
+              <button type="submit" disabled={!own} className={buttonClass("primary", "")}>
                 {tw("next")}
               </button>
               {error ? <p className="text-sm text-coral">{tw("error")}</p> : null}

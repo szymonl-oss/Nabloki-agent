@@ -80,7 +80,7 @@ function PackView({ batch, items, onDone, onApproved }: { batch: Batch; items: D
     <section className="card flex flex-col gap-4 p-4 sm:p-5" aria-label={t(`${batch}.title`)}>
       <header>
         <p className="eyebrow text-[10px]">{t("eyebrow", { n: items.length })}</p>
-        <h3 className="mt-1 text-[17px] font-semibold tracking-tight">{t(`${batch}.title`)}</h3>
+        <h3 className="mt-1 text-[17px] font-semibold tracking-[-0.01em]">{t(`${batch}.title`)}</h3>
         <p className="mt-1 text-sm text-muted">{t(`${batch}.what`)}</p>
       </header>
       <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
@@ -123,7 +123,7 @@ function PackView({ batch, items, onDone, onApproved }: { batch: Batch; items: D
         <span className="font-medium text-fg">{t("effects")}</span> {t(`${batch}.effects`)} {t("unchecked")}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy || !selected.length} onClick={approve} className={buttonClass("primary", "h-11 px-5 text-sm disabled:opacity-60")}>
+        <button type="button" disabled={busy || !selected.length} onClick={approve} className={buttonClass("primary", "h-11 px-5 text-sm")}>
           {busy ? "…" : t(batch === "payments" ? "paid" : "approve", { n: selected.length })}
         </button>
       </div>

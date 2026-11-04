@@ -72,14 +72,14 @@ export function ChoiceCard({ card, run, disabled, onAnswer }: { card: Choice; ru
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         {card.multi ? (
-          <button type="button" disabled={off || picked.size === 0} onClick={() => send({ options: [...picked] })} className={buttonClass("primary", "h-9 px-3 text-sm disabled:opacity-50")}>
+          <button type="button" disabled={off || picked.size === 0} onClick={() => send({ options: [...picked] })} className={buttonClass("primary", "h-9 px-3 text-sm")}>
             {t("done", { n: picked.size })}
           </button>
         ) : null}
         {card.options
           .filter((o) => special.has(o.id))
           .map((o) => (
-            <button key={o.id} type="button" disabled={off} onClick={() => send({ options: [o.id] })} className={buttonClass("secondary", "h-9 px-3 text-sm disabled:opacity-50")}>
+            <button key={o.id} type="button" disabled={off} onClick={() => send({ options: [o.id] })} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
               {o.label}
             </button>
           ))}
@@ -111,7 +111,7 @@ export function ChoiceCard({ card, run, disabled, onAnswer }: { card: Choice; ru
             aria-label={t("other")}
             className="h-9 min-w-0 flex-1 rounded-xl border border-line-strong bg-bg/70 px-3 text-sm text-fg outline-none focus:border-violet"
           />
-          <button type="submit" disabled={off || !other.trim()} className={buttonClass("primary", "h-9 px-3 text-sm disabled:opacity-50")}>
+          <button type="submit" disabled={off || !other.trim()} className={buttonClass("primary", "h-9 px-3 text-sm")}>
             {t("send")}
           </button>
         </form>

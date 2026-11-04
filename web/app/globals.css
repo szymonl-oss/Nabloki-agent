@@ -41,6 +41,16 @@ html {
   scroll-padding-top: 88px;
 }
 
+/* Headings break into even lines (no single word left hanging); paragraphs avoid orphans. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
 body {
   background: var(--bg);
   color: var(--fg);
@@ -53,11 +63,14 @@ body {
 }
 
 @layer components {
+  /* Large headings. Inter Tight is already a narrow face: only a light negative tracking,
+     and enough line height that Polish accents (ą, ę, Ż) never touch the line above or below. */
   .display {
     font-family: var(--font-inter-tight), var(--font-geist-sans), sans-serif;
     font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
   }
 
   .text-gradient {

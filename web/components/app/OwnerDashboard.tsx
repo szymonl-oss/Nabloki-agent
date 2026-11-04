@@ -23,7 +23,7 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
   return (
     <section className="flex flex-col gap-3" aria-labelledby={id}>
       <div>
-        <h2 id={id} className="text-xl font-semibold tracking-tight">
+        <h2 id={id} className="text-xl font-semibold tracking-[-0.01em]">
           {title}
         </h2>
         {hint ? <p className="mt-1 text-sm text-muted">{hint}</p> : null}

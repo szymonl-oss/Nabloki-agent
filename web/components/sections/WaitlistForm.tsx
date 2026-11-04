@@ -107,7 +107,7 @@ export function WaitlistForm() {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className={buttonClass("primary", "mt-2 h-12 w-full disabled:opacity-60 sm:col-span-2")}
+              className={buttonClass("primary", "mt-2 h-12 w-full sm:col-span-2")}
             >
               {status === "submitting" ? t("submitting") : t("submit")}
             </button>

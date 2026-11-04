@@ -189,7 +189,7 @@ export function DecisionView({
         <span>{waitingFor(item.since, now, pl)}</span>
         {item.urgent ? <span className="text-coral">{t("urgent")}</span> : null}
       </p>
-      <h3 className="text-[17px] leading-snug font-semibold tracking-tight">{item.summary}</h3>
+      <h3 className="text-[17px] leading-snug font-semibold tracking-[-0.01em]">{item.summary}</h3>
 
       {item.flags.length ? (
         <div role="note" className="rounded-xl border border-coral/30 bg-coral/[0.06] px-3 py-2.5 text-sm">

@@ -41,7 +41,7 @@ export function AwayMode({ variant }: { variant: "banner" | "settings" }) {
   }
   return (
     <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="away-title">
-      <h2 id="away-title" className="text-lg font-semibold tracking-tight">
+      <h2 id="away-title" className="text-lg font-semibold tracking-[-0.01em]">
         {t("title")}
       </h2>
       <p className="text-sm text-muted">{t("hint")}</p>

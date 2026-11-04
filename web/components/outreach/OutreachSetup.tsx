@@ -205,7 +205,7 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
       </header>
 
       <section className="card p-6 sm:p-8" aria-labelledby="setup-creators">
-        <h2 id="setup-creators" className="text-lg font-semibold tracking-tight">
+        <h2 id="setup-creators" className="text-lg font-semibold tracking-[-0.01em]">
           {t("setup.creators")} · {selected.size}
         </h2>
         {candidates.length === 0 ? (
@@ -257,7 +257,7 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
 
       {/* The agent has already answered the questions; the person reads four lines and starts, or changes them. */}
       <section className="card p-6 sm:p-8" aria-labelledby="setup-summary">
-        <h2 id="setup-summary" className="text-lg font-semibold tracking-tight">
+        <h2 id="setup-summary" className="text-lg font-semibold tracking-[-0.01em]">
           {t("setup.summaryTitle")}
         </h2>
         {suggested || defaults ? <p className="mt-2 text-sm text-muted">{t("setup.suggested")}</p> : null}
@@ -296,7 +296,7 @@ export function OutreachSetup({ run, defaults, clientApproval = false, onStarted
       </section>
 
       <div className="flex flex-col items-start gap-3">
-        <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null || needsSlots} className={buttonClass("primary", "h-12 px-6 disabled:opacity-50")}>
+        <button type="button" onClick={start} disabled={busy || selected.size === 0 || rulesBlock !== null || needsSlots} className={buttonClass("primary", "h-12 px-6")}>
           {busy ? t("setup.starting") : t("setup.start")}
         </button>
         {clientApproval && selected.size === 0 ? <p className="text-sm text-muted">{t("setup.errors.client_approval_missing")}</p> : rulesBlock ? <p className="text-sm text-muted">{t(`setup.errors.${rulesBlock}`)}</p> : needsSlots ? <p className="text-sm text-muted">{t("setup.needsSlots")}</p> : null}

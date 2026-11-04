@@ -84,7 +84,7 @@ export function QuestionsPanel({
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" disabled={busy} className={buttonClass("primary", "disabled:opacity-60")}>
+          <button type="submit" disabled={busy} className={buttonClass("primary", "")}>
             {t("submit")}
           </button>
           {error ? (

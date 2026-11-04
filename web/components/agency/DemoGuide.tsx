@@ -29,7 +29,7 @@ export function DemoGuide({ guide }: { guide: Guide }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow text-[10px]">{t("eyebrow", { done, total: guide.steps.length })}</p>
-          <h2 id="guide-title" className="mt-1 text-lg font-semibold tracking-tight">
+          <h2 id="guide-title" className="mt-1 text-lg font-semibold tracking-[-0.01em]">
             {next ? t("title") : t("doneTitle")}
           </h2>
         </div>

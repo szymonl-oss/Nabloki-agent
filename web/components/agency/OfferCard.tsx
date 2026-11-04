@@ -67,7 +67,7 @@ export function OfferCard({ runId }: { runId: string }) {
     <section className="card mb-6 flex flex-col gap-4 p-5" aria-labelledby="offer-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="offer-title" className="text-lg font-semibold tracking-tight">
+          <h2 id="offer-title" className="text-lg font-semibold tracking-[-0.01em]">
             {t("title")}
           </h2>
           <p className="text-sm text-muted">{t("subtitle")}</p>
@@ -148,7 +148,7 @@ export function OfferCard({ runId }: { runId: string }) {
                 <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="size-4 accent-[var(--violet)]" />
                 {t("showToClient")}
               </label>
-              <button type="button" disabled={saving || !(Number(budget) > 0)} onClick={save} className={buttonClass("primary", "h-10 px-5 text-sm disabled:opacity-60")}>
+              <button type="button" disabled={saving || !(Number(budget) > 0)} onClick={save} className={buttonClass("primary", "h-10 px-5 text-sm")}>
                 {t("save")}
               </button>
             </div>

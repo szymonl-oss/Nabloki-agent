@@ -41,7 +41,7 @@ function Branding() {
   return (
     <form onSubmit={save} className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="branding-title">
       <div>
-        <h2 id="branding-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="branding-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("branding")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("brandingHint")}</p>
@@ -98,7 +98,7 @@ function HabitsSection() {
   const entries = Object.entries(data?.habits ?? {});
   return (
     <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="habits-title">
-      <h2 id="habits-title" className="text-lg font-semibold tracking-tight">
+      <h2 id="habits-title" className="text-lg font-semibold tracking-[-0.01em]">
         {t("title")}
       </h2>
       <p className="text-sm text-muted">{t("hint")}</p>
@@ -160,7 +160,7 @@ function ConversionsSection() {
   return (
     <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="conversions-title">
       <div>
-        <h2 id="conversions-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="conversions-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("hint")}</p>
@@ -196,7 +196,7 @@ function ConversionsSection() {
           <span className="text-sm text-muted">{t("csvHint")}</span>
           <textarea className={`${fieldClass} py-2.5 font-mono text-sm`} rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"k3x9p2a,signup\nk3x9p2a,booking,120"} />
         </label>
-        <button type="submit" disabled={busy || !csv.trim()} className={buttonClass("primary", "self-start disabled:opacity-60")}>
+        <button type="submit" disabled={busy || !csv.trim()} className={buttonClass("primary", "self-start")}>
           {t("import")}
         </button>
       </form>
@@ -219,13 +219,13 @@ function DangerZone() {
 
   return (
     <section className="card flex flex-col gap-3 !border-coral/30 p-5 sm:p-6" aria-labelledby="danger-title">
-      <h2 id="danger-title" className="text-lg font-semibold tracking-tight text-coral">
+      <h2 id="danger-title" className="text-lg font-semibold tracking-[-0.01em] text-coral">
         {t("title")}
       </h2>
       <p className="text-sm text-muted">{t("hint")}</p>
       <div className="flex flex-wrap gap-2">
         <input className={`${fieldClass} h-11 max-w-sm flex-1`} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={workspace?.name} aria-label={t("confirm")} />
-        <button type="button" disabled={confirm.trim() !== workspace?.name} onClick={remove} className={buttonClass("secondary", "!border-coral/50 !text-coral disabled:opacity-40")}>
+        <button type="button" disabled={confirm.trim() !== workspace?.name} onClick={remove} className={buttonClass("secondary", "!border-coral/50 !text-coral")}>
           {t("delete")}
         </button>
       </div>
@@ -240,7 +240,7 @@ function BrandsSection() {
   const { clients } = useAgency();
   return (
     <section className="card flex flex-col gap-3 p-5 sm:p-6" aria-labelledby="brands-title">
-      <h2 id="brands-title" className="text-lg font-semibold tracking-tight">
+      <h2 id="brands-title" className="text-lg font-semibold tracking-[-0.01em]">
         {t("title")}
       </h2>
       <p className="text-sm text-muted">{t("hint")}</p>
@@ -290,7 +290,7 @@ function ApprovalsSection({ members }: { members: Member[] | null }) {
   return (
     <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="approvals-title">
       <div>
-        <h2 id="approvals-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="approvals-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-muted">{t("hint")}</p>
@@ -324,7 +324,7 @@ function ApprovalsSection({ members }: { members: Member[] | null }) {
         </div>
         <p className="text-xs text-subtle">{t("how")}</p>
         {owner ? (
-          <button type="submit" disabled={busy} className={buttonClass("primary", "self-start disabled:opacity-60")}>
+          <button type="submit" disabled={busy} className={buttonClass("primary", "self-start")}>
             {t("save")}
           </button>
         ) : (
@@ -406,7 +406,7 @@ export function TeamRoom() {
       {role === "owner" ? <DangerZone /> : null}
 
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="members-title">
-        <h2 id="members-title" className="text-lg font-semibold tracking-tight">
+        <h2 id="members-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("members")}
         </h2>
         {members === null ? (
