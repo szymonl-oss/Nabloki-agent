@@ -1376,8 +1376,7 @@
       "payments": "To pay",
       "brands": "Brands",
       "newBrand": "Add a brand",
-      "home": "Nabloki: Today",
-      "website": "Nabloki website"
+      "home": "Nabloki: Today"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1612,7 +1611,13 @@
       "cancelInviteConfirm": "Cancel this invitation? The link will stop working.",
       "inviteCancelled": "Invitation cancelled",
       "removeError": "That didn't work. Please try again.",
-      "membersHint": "People in your agency see every client and campaign."
+      "membersHint": "People in your agency see every client and campaign.",
+      "admin": {
+        "title": "Admin panel",
+        "hint": "Only for you: platform invitations, call requests, companies and pilot numbers.",
+        "open": "Open the panel",
+        "back": "Settings"
+      }
     },
     "workspace": {
       "panes": "View",

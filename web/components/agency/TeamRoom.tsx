@@ -12,6 +12,7 @@ import { useAgency } from "./AgencyContext";
 import { Integrations } from "./Integrations";
 import { fieldClass } from "./NewClientForm";
 import { useCopy } from "@/components/ui/useCopy";
+import { useMe } from "@/components/auth/useMe";
 
 type Member = { email: string; name: string; role: "owner" | "member" };
 type PendingInvite = { code: string; email: string | null; createdAt: string };
@@ -344,7 +345,7 @@ export function TeamRoom() {
   const toast = useToast();
   const locale = useLocale();
   const { workspace, role } = useAgency();
-  const [me, setMe] = useState<string | null>(null);
+  const me = useMe();
   const [members, setMembers] = useState<Member[] | null>(null);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [email, setEmail] = useState("");
@@ -359,17 +360,6 @@ export function TeamRoom() {
     const data = (await res.json()) as { members: Member[]; invites: PendingInvite[] };
     setMembers(data.members);
     setInvites(data.invites);
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { user?: { email?: string } } | null) => alive && setMe(d?.user?.email ?? null))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
   }, []);
 
   async function remove(body: { email: string } | { code: string }, confirmText: string, done: string) {
@@ -413,6 +403,20 @@ export function TeamRoom() {
         <p className="mt-3 text-muted">{t("subtitle")}</p>
       </header>
 
+      {me?.role === "admin" ? (
+        <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="admin-title">
+          <div>
+            <h2 id="admin-title" className="text-lg font-semibold tracking-[-0.01em]">
+              {t("admin.title")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t("admin.hint")}</p>
+          </div>
+          <Link href="/app/admin" className={buttonClass("secondary", "h-10 shrink-0 px-4 text-sm")}>
+            {t("admin.open")}
+          </Link>
+        </section>
+      ) : null}
+
       {workspace ? <Branding key={workspace.id} /> : null}
 
       <Integrations clientId={null} />
@@ -444,7 +448,7 @@ export function TeamRoom() {
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{t(`roles.${m.role}`)}</span>
-                  {role === "owner" && m.role !== "owner" && m.email !== me ? (
+                  {role === "owner" && m.role !== "owner" && m.email !== me?.email ? (
                     <button type="button" onClick={() => remove({ email: m.email }, t("removeConfirm", { name: m.name }), t("removed", { name: m.name }))} className="rounded-full px-2 py-1 text-xs text-subtle hover:bg-white/5 hover:text-coral">
                       {t("remove")}
                     </button>

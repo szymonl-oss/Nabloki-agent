@@ -1376,8 +1376,7 @@
       "payments": "Do zapłaty",
       "brands": "Marki",
       "newBrand": "Dodaj markę",
-      "home": "Nabloki: Dziś",
-      "website": "Strona Nabloki"
+      "home": "Nabloki: Dziś"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1612,7 +1611,13 @@
       "cancelInviteConfirm": "Anulować to zaproszenie? Link przestanie działać.",
       "inviteCancelled": "Zaproszenie anulowane",
       "removeError": "Nie udało się. Spróbuj ponownie.",
-      "membersHint": "Osoby z Twojej agencji widzą wszystkich klientów i kampanie."
+      "membersHint": "Osoby z Twojej agencji widzą wszystkich klientów i kampanie.",
+      "admin": {
+        "title": "Panel administratora",
+        "hint": "Tylko dla Ciebie: zaproszenia na platformę, prośby o rozmowę, firmy i statystyki pilotażu.",
+        "open": "Otwórz panel",
+        "back": "Ustawienia"
+      }
     },
     "workspace": {
       "panes": "Widok",

@@ -31,6 +31,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const multi = brand && (clients?.length ?? 0) > 1;
   const own = brand && !multi ? clients?.[0] : undefined;
   const decisions = (clients ?? []).reduce((n, c) => n + c.needsYou, 0);
+  // The admin panel opens from Settings, so Settings stays lit there too.
+  const settingsOpen = pathname === "/app/team" || pathname === "/app/admin";
 
   async function logout() {
     // Even if the request fails, the person asked to leave: the sign-in page checks the session again.
@@ -131,7 +133,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       )}
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
-        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")} aria-current={pathname === "/app/team" ? "page" : undefined}>
+        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", settingsOpen)} aria-current={settingsOpen ? "page" : undefined}>
           <span className="flex items-center gap-2">
             <SettingsIcon width={16} height={16} />
             {t("settings")}
@@ -142,14 +144,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {t("billing")}
           </Link>
         ) : null}
-        {me?.role === "admin" ? (
-          <Link href="/app/admin" onClick={onNavigate} className={item("/app/admin", pathname === "/app/admin")}>
-            {ta("admin")}
-          </Link>
-        ) : null}
-        <a href={`/${locale}`} target="_blank" rel="noopener noreferrer" className={item("", false)}>
-          {t("website")} <span aria-hidden className="text-subtle">↗</span>
-        </a>
         <div className="px-3 pt-2">
           <button type="button" onClick={logout} title={me ? ta("signedInAs", { email: me.email }) : undefined} className="text-sm text-muted hover:text-fg">
             {ta("logout")}
