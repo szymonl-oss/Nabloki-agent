@@ -7,7 +7,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { PATCH as adminPatch } from "@/app/api/admin/workspaces/route";
 import { POST as registerRoute } from "@/app/api/auth/register/route";
 import { POST as verifyRoute } from "@/app/api/auth/verify/route";
-import { POST as clientsRoute } from "@/app/api/clients/route";
 import { POST as runsRoute } from "@/app/api/runs/route";
 import { createNewRun, fillGaps } from "@/lib/agent/pipeline";
 import { createSession, getUser, register, SESSION_COOKIE } from "@/lib/auth";

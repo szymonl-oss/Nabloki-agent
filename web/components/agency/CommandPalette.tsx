@@ -1,5 +1,6 @@
 "use client";
 
+import { openNewClient } from "./NewClientDialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -91,6 +92,8 @@ export function CommandPalette({ open, onOpenChange }: { open: "palette" | "help
   const go = (item: Item | undefined) => {
     if (!item) return;
     close();
+    // "New client" opens the window where the person is, like "+" in the sidebar.
+    if (item.id === "new") return openNewClient();
     router.push(item.href);
   };
 

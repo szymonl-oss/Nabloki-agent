@@ -1472,7 +1472,8 @@
         "url_or_description": "Podaj link do strony albo profilu, albo opisz firmę w briefie (co najmniej 20 znaków)."
       },
       "urlHint": "Strona internetowa, profil na Instagramie lub TikToku, sklep na Allegro, Amazonie albo Etsy. Nie masz żadnego? Zostaw puste i opisz firmę niżej.",
-      "briefNoSite": "Bez linku agent pozna firmę z opisu: co robicie, dla kogo, gdzie (miasto, kraj)."
+      "briefNoSite": "Bez linku agent pozna firmę z opisu: co robicie, dla kogo, gdzie (miasto, kraj).",
+      "added": "Dodano klienta."
     },
     "prompt": {
       "label": "Nowa kampania dla {client}",
@@ -2309,7 +2310,8 @@
       "submit": "Dodaj markę",
       "errors": {
         "plan_limit": "Twój plan obejmuje jedną markę. Większy plan (Studio, Agency, Network) pozwala prowadzić kilka marek w jednym koncie: „Plan i płatności”."
-      }
+      },
+      "added": "Dodano markę."
     },
     "away": {
       "title": "Tryb urlopowy",

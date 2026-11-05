@@ -1,8 +1,9 @@
 "use client";
 
+import { openNewClient } from "./NewClientDialog";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { today } from "@/lib/today";
 import { buttonClass } from "@/components/ui/Button";
@@ -30,6 +31,11 @@ export function Dashboard() {
   const [manual, setManual] = useState(false);
   // "+" in the sidebar links here with ?new=1; the landing page sends ?url=.
   const adding = manual || params.get("new") === "1" || Boolean(fromLink);
+  const formRef = useRef<HTMLDivElement>(null);
+  // Opened from a link: bring the form into view (the page may have been scrolled).
+  useEffect(() => {
+    if (adding) formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [adding]);
   const closeForm = () => {
     setManual(false);
     if (params.size) router.replace("/app");
@@ -88,13 +94,17 @@ export function Dashboard() {
         <p className="mt-3 max-w-2xl text-pretty text-muted">{t("subtitle")}</p>
       </header>
 
+      {empty || adding ? (
+        <div ref={formRef} className="scroll-mt-24">
+          <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} />
+        </div>
+      ) : null}
+
       {day?.guide ? <DemoGuide guide={day.guide} /> : null}
 
       {!empty ? <AwayMode variant="banner" /> : null}
 
       {!empty && day ? <EffectCard day={day} /> : null}
-
-      {empty || adding ? <NewClientForm initialUrl={fromLink ?? ""} onCancel={empty ? undefined : closeForm} /> : null}
 
       {!empty ? (
         <section aria-labelledby="waiting-title" className="card flex flex-col gap-4 p-5 sm:p-6">
@@ -223,7 +233,7 @@ export function Dashboard() {
               {t("clients")}
             </h2>
             {!adding ? (
-              <button type="button" onClick={() => setManual(true)} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+              <button type="button" onClick={openNewClient} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
                 <PlusIcon width={15} height={15} />
                 {t("addClient")}
               </button>

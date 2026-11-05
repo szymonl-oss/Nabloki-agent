@@ -1,5 +1,6 @@
 "use client";
 
+import { NewClientDialog, openNewClient } from "./NewClientDialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
@@ -90,9 +91,18 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between px-3">
           <p className="eyebrow text-[10px]">{t(brand ? "brands" : "clients")}</p>
-          <Link href="/app?new=1" onClick={onNavigate} aria-label={t(brand ? "newBrand" : "newClient")} title={t(brand ? "newBrand" : "newClient")} className="grid size-7 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-fg">
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              openNewClient();
+            }}
+            aria-label={t(brand ? "newBrand" : "newClient")}
+            title={t(brand ? "newBrand" : "newClient")}
+            className="grid size-7 place-items-center rounded-full text-muted hover:bg-white/5 hover:text-fg"
+          >
             <PlusIcon width={15} height={15} />
-          </Link>
+          </button>
         </div>
         {clients === null ? (
           <div className="mx-3 h-16 animate-pulse rounded-xl bg-white/[0.03]" />
@@ -261,6 +271,7 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <SessionGuard />
+      <NewClientDialog />
       <CommandPalette open={overlay} onOpenChange={setOverlay} />
       <BillingBanner />
 

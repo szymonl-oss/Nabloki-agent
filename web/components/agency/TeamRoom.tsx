@@ -1,5 +1,6 @@
 "use client";
 
+import { openNewClient } from "./NewClientDialog";
 import { PhonePush } from "@/components/app/PhonePush";
 import { AwayMode } from "./AwayMode";
 import { useLocale, useTranslations } from "next-intl";
@@ -254,9 +255,9 @@ function BrandsSection() {
           </li>
         ))}
       </ul>
-      <Link href="/app?new=1" className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}>
+      <button type="button" onClick={openNewClient} className={buttonClass("secondary", "h-10 self-start px-4 text-sm")}>
         {t("add")}
-      </Link>
+      </button>
     </section>
   );
 }

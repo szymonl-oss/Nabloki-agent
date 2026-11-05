@@ -1472,7 +1472,8 @@
         "url_or_description": "Add a link to the website or a profile, or describe the business in the brief (at least 20 characters)."
       },
       "urlHint": "A website, an Instagram or TikTok profile, or a shop on Amazon, Etsy or eBay. None at all? Leave it empty and describe the business below.",
-      "briefNoSite": "Without a link the agent learns the business from this: what you do, for whom, where (city, country)."
+      "briefNoSite": "Without a link the agent learns the business from this: what you do, for whom, where (city, country).",
+      "added": "Client added."
     },
     "prompt": {
       "label": "New campaign for {client}",
@@ -2309,7 +2310,8 @@
       "submit": "Add the brand",
       "errors": {
         "plan_limit": "Your plan covers one brand. A larger plan (Studio, Agency, Network) runs several brands in one account: \"Plan & billing\"."
-      }
+      },
+      "added": "Brand added."
     },
     "away": {
       "title": "Away mode",
