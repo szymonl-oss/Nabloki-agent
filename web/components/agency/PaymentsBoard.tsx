@@ -1,5 +1,6 @@
 "use client";
 
+import { DownloadLink } from "@/components/ui/DownloadLink";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -90,9 +91,9 @@ function Board() {
           <p className="mt-2 max-w-2xl text-muted">{rows.length ? t("summary", { n: rows.length, flagged: rows.length - ready.length }) : t("empty")}</p>
         </div>
         {rows.length ? (
-          <a href={`/api/payments?format=csv&locale=${locale}`} className={buttonClass("secondary", "h-10 px-4 text-sm")} download>
+          <DownloadLink href={`/api/payments?format=csv&locale=${locale}`} fallbackName="payments.csv" className={buttonClass("secondary", "h-10 px-4 text-sm")}>
             {t("csv")}
-          </a>
+          </DownloadLink>
         ) : null}
       </header>
 

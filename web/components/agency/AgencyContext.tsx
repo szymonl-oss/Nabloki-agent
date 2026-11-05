@@ -56,9 +56,11 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
         setOnboarding((ws.onboarding as Onboarding | undefined) ?? null);
         setAccess((ws.access as Agency["access"]) ?? null);
       }
-      setClients((cl?.clients as ClientRow[] | undefined) ?? []);
+      // A failed refresh keeps what's on screen (the "reconnecting" bar says why); it never
+      // empties the list, which would look like the account lost its clients.
+      if (cl?.clients) setClients(cl.clients as ClientRow[]);
     } catch {
-      setClients((c) => c ?? []);
+      // Network error: same, keep the last known list.
     }
   }, []);
 

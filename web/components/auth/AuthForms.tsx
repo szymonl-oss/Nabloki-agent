@@ -17,6 +17,52 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+/**
+ * Someone already signed in who opens the sign-in or sign-up page goes straight on to the app
+ * (or to `next`). While that's being checked the form stays hidden, so it doesn't flash.
+ * A failed check just shows the form.
+ */
+function useSignedInRedirect(locale: string) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d: { user: unknown }) => {
+        if (!alive) return;
+        if (d.user) router.replace(safeNext(params.get("next"), locale));
+        else setChecking(false);
+      })
+      .catch(() => alive && setChecking(false));
+    return () => {
+      alive = false;
+    };
+  }, [router, params, locale]);
+  return checking;
+}
+
+function Checking() {
+  return <div aria-busy className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />;
+}
+
+/** Open sign-up on this installation? (Then "no account yet" leads to sign-up, not to a sales call.) */
+function useOpenSignup() {
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { openSignup: false }))
+      .then((d: { openSignup: boolean }) => alive && setOpen(d.openSignup))
+      .catch(() => alive && setOpen(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return open;
+}
+
 async function post(url: string, body: unknown) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -36,6 +82,8 @@ export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const checking = useSignedInRedirect(locale);
+  const openSignup = useOpenSignup();
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -52,6 +100,7 @@ export function LoginForm() {
     setError(["invalid_credentials", "too_many_attempts", "database_missing", "admin_not_registered"].includes(r.error ?? "") ? r.error : "generic");
   }
 
+  if (checking) return <Checking />;
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label={t("email")}>
@@ -71,8 +120,8 @@ export function LoginForm() {
       </Link>
       <p className="border-t border-line pt-4 text-center text-sm text-subtle">
         {t("noAccount")}{" "}
-        <Link href="/#demo" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
-          {t("waitlist")}
+        <Link href={openSignup ? "/register" : "/#demo"} className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+          {t(openSignup ? "signUp" : "waitlist")}
         </Link>
       </p>
     </form>
@@ -91,6 +140,7 @@ export function RegisterForm() {
   const [open, setOpen] = useState<boolean | null>(null);
   const [kind, setKind] = useState<"brand" | "agency">(params.get("kind") === "agency" ? "agency" : "brand");
   const [hasInvite, setHasInvite] = useState(Boolean(params.get("invite")));
+  const checking = useSignedInRedirect(locale);
   const known = ["email_taken", "password_too_short", "password_too_long", "invite_invalid", "invite_other_email", "invalid_input", "invalid_url", "url_required", "too_many_attempts", "database_missing", "admin_email_missing"];
 
   useEffect(() => {
@@ -130,6 +180,7 @@ export function RegisterForm() {
 
   if (open === null) return <div className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />;
 
+  if (checking) return <Checking />;
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {self ? (

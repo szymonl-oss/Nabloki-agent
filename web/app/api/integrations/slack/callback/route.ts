@@ -2,13 +2,15 @@ import { currentUser } from "@/lib/auth";
 import { connectionFor, readSecret, saveConnection, type NotifySecret } from "@/lib/integrations";
 import { readState } from "@/lib/integrations/oauth";
 import { exchangeSlackCode } from "@/lib/integrations/slack";
+import { backToIntegrations, localeOf, signInFirst } from "@/lib/integrations/back";
 
 /** Slack sends the person back with a code; we keep the encrypted bot token and the channel's webhook. */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const user = await currentUser(request);
   const state = user ? readState(url.searchParams.get("state"), user.id) : null;
-  if (!user || !state || user.workspaceId !== state.ws) return Response.json({ error: "invalid_state" }, { status: 400 });
+  if (!user) return signInFirst(request, localeOf(request));
+  if (!state || user.workspaceId !== state.ws) return backToIntegrations(request, { locale: localeOf(request, state?.locale), result: "expired" });
   const back = (result: string) => `${url.origin}/${state.locale}/app/team?integration=${result}`;
   const code = url.searchParams.get("code");
   if (!code) return Response.redirect(back("cancelled"), 302);

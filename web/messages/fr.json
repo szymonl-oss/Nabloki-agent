@@ -14,7 +14,8 @@
     "app": "Essayer",
     "login": "Se connecter",
     "ctaOpen": "S'inscrire",
-    "demo": "Appel"
+    "demo": "Appel",
+    "openApp": "Ouvrir l'application"
   },
   "hero": {
     "badge": "Pour les marques, boutiques et agences",
@@ -35,7 +36,8 @@
       "body": "L'agent a préparé la confirmation. Envoyer ?",
       "approve": "Valider",
       "decline": "Ne pas envoyer"
-    }
+    },
+    "openApp": "Ouvrir l'application"
   },
   "integrations": {
     "label": "Fonctionne là où vous travaillez déjà"
@@ -567,5 +569,18 @@
         "text": "Audience des créateurs issue des données des plateformes."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Cette page n'existe pas",
+    "notFoundText": "L'adresse est erronée ou a changé. Vérifiez le lien ou revenez à une page connue.",
+    "toApp": "Retour à l'application",
+    "toHome": "Page d'accueil",
+    "errorCode": "Erreur",
+    "errorTitle": "Une erreur s'est produite",
+    "errorText": "Cet écran ne s'est pas chargé correctement. Vos données sont en sécurité. Réessayez et, si cela se reproduit, prévenez-nous.",
+    "retry": "Réessayer",
+    "report": "Signaler un problème",
+    "mailSubject": "Un problème dans Nabloki",
+    "download": "Le fichier n'a pas pu être téléchargé. Réessayez dans un instant."
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { DownloadLink } from "@/components/ui/DownloadLink";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Deal } from "@/lib/outreach/schemas";
@@ -42,9 +43,9 @@ function PortalLink({ runId, deal }: { runId: string; deal: Deal }) {
       </button>
       {viewed !== undefined ? <span className="text-xs text-subtle">{viewed ? t("viewed", { date: new Date(viewed).toLocaleString(locale) }) : t("never")}</span> : null}
       {file ? (
-        <a href={`/api/runs/${runId}/deals/${deal.id}/invoice`} className="text-xs text-violet underline underline-offset-4">
+        <DownloadLink href={`/api/runs/${runId}/deals/${deal.id}/invoice`} fallbackName={file.name} className="text-xs text-violet underline underline-offset-4">
           {t("invoice")} ({file.name})
-        </a>
+        </DownloadLink>
       ) : null}
     </div>
   );

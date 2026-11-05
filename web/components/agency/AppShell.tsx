@@ -7,7 +7,9 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { LangSwitch } from "@/components/sections/Nav";
 import { Logo } from "@/components/ui/Logo";
 import { MenuIcon, PlusIcon, XIcon } from "@/components/ui/icons";
-import { useMe } from "@/components/auth/useMe";
+import { signInAgainUrl, useMe } from "@/components/auth/useMe";
+import { SessionGuard } from "./SessionGuard";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { ToastProvider } from "@/components/ui/Toast";
 import { AgencyProvider, useAgency } from "./AgencyContext";
 import { CommandPalette } from "./CommandPalette";
@@ -31,7 +33,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const decisions = (clients ?? []).reduce((n, c) => n + c.needsYou, 0);
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    // Even if the request fails, the person asked to leave: the sign-in page checks the session again.
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     window.location.replace(`/${locale}/login`);
   }
 
@@ -132,6 +135,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {ta("admin")}
           </Link>
         ) : null}
+        <a href={`/${locale}`} target="_blank" rel="noopener noreferrer" className={item("", false)}>
+          {t("website")} <span aria-hidden className="text-subtle">↗</span>
+        </a>
         <div className="flex items-center justify-between gap-2 px-3 pt-2">
           <LangSwitch />
           <button type="button" onClick={logout} title={me ? ta("signedInAs", { email: me.email }) : undefined} className="text-sm text-muted hover:text-fg">
@@ -174,7 +180,10 @@ function BillingBanner() {
   if (access?.reason === "suspended") {
     return (
       <div className="border-b border-coral/40 bg-coral/10 px-4 py-2.5 text-center text-sm text-coral print:hidden" role="status">
-        {t("suspended")}
+        {t("suspended")}{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium underline underline-offset-4">
+          {t("contact")}
+        </a>
       </div>
     );
   }
@@ -196,7 +205,6 @@ function BillingBanner() {
 
 function Shell({ children }: { children: ReactNode }) {
   const t = useTranslations("agency.nav");
-  const ts = useTranslations("app");
   const locale = useLocale();
   const pathname = usePathname();
   const me = useMe();
@@ -205,9 +213,9 @@ function Shell({ children }: { children: ReactNode }) {
   const [overlay, setOverlay] = useState<"palette" | "help" | null>(null);
   const wide = !isRunPage(pathname);
 
-  // Session expired or cookie removed: back to sign-in.
+  // Signed out (cookie removed, session ended): sign in again and come back to this exact place.
   useEffect(() => {
-    if (me === null) window.location.replace(`/${locale}/login?next=${encodeURIComponent(window.location.pathname)}`);
+    if (me === null) window.location.replace(signInAgainUrl(locale));
   }, [me, locale]);
 
   useEffect(() => {
@@ -231,7 +239,8 @@ function Shell({ children }: { children: ReactNode }) {
             >
               <MenuIcon width={18} height={18} />
             </button>
-            <Link href="/" aria-label={ts("backToSite")}>
+            {/* Inside the app the logo is "home" = Today, never the marketing site. */}
+            <Link href="/app" aria-label={t("home")}>
               <Logo />
             </Link>
           </div>
@@ -251,6 +260,7 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <SessionGuard />
       <CommandPalette open={overlay} onOpenChange={setOverlay} />
       <BillingBanner />
 

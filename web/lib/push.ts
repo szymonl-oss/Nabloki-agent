@@ -1,6 +1,7 @@
 // Decisions on the phone: Web Push notifications with "Approve" / "Don't send" buttons that
 // work from the lock screen. Each button carries a signed token for one decision, one option
 // and one person, valid for two days; it only acts while that exact decision still waits.
+import { CONTACT_EMAIL } from "./contact";
 import { createHash } from "node:crypto";
 import webpush from "web-push";
 import { getUser, type User } from "./auth";
@@ -37,7 +38,7 @@ export const setPushSenderForTests = (s: Sender | null) => {
 
 function send(sub: PushSubscriptionJson, payload: string) {
   if (sender) return sender(sub, payload);
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:hello@nabloki.com", process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || `mailto:${CONTACT_EMAIL}`, process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
   return webpush.sendNotification(sub, payload, { TTL: 48 * 3600, urgency: "high" });
 }
 

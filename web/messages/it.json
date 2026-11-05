@@ -14,7 +14,8 @@
     "app": "Prova",
     "login": "Accedi",
     "ctaOpen": "Registrati",
-    "demo": "Chiamata"
+    "demo": "Chiamata",
+    "openApp": "Apri l'app"
   },
   "hero": {
     "badge": "Per brand, negozi e agenzie",
@@ -35,7 +36,8 @@
       "body": "L'agente ha preparato la conferma. Inviare?",
       "approve": "Approva",
       "decline": "Non inviare"
-    }
+    },
+    "openApp": "Apri l'app"
   },
   "integrations": {
     "label": "Funziona dove lavori già"
@@ -567,5 +569,18 @@
         "text": "Copertura dei creator dai dati delle piattaforme."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Questa pagina non esiste",
+    "notFoundText": "L'indirizzo è errato o è cambiato. Controlla il link o torna a una pagina nota.",
+    "toApp": "Torna all'app",
+    "toHome": "Pagina iniziale",
+    "errorCode": "Errore",
+    "errorTitle": "Qualcosa è andato storto",
+    "errorText": "Questa schermata non si è caricata correttamente. I tuoi dati sono al sicuro. Riprova e, se succede ancora, avvisaci.",
+    "retry": "Riprova",
+    "report": "Segnala un problema",
+    "mailSubject": "Un problema in Nabloki",
+    "download": "Non è stato possibile scaricare il file. Riprova tra poco."
   }
 }

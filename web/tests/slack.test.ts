@@ -129,9 +129,10 @@ describe("Slack app", () => {
     expect(listed.connections).toEqual([expect.objectContaining({ kind: "notify", provider: "slack_app", label: expect.stringContaining("#nabloki") })]);
     expect(JSON.stringify(listed)).not.toContain("xoxb");
 
-    // A forged or someone else's state is refused.
+    // A forged or someone else's state is refused: back to the settings with a message, nothing saved.
     const bad = await slackCallback(new Request("http://localhost/api/integrations/slack/callback?code=good-code&state=forged", { headers: { cookie } }));
-    expect(bad.status).toBe(400);
+    expect(bad.status).toBe(302);
+    expect(bad.headers.get("location")).toMatch(/\/app\/team\?integration=expired$/);
   });
 
   it("a teammate approves from Slack; the buttons turn into who decided", async () => {

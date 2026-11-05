@@ -14,7 +14,8 @@
     "app": "Experimentar",
     "login": "Entrar",
     "ctaOpen": "Registar",
-    "demo": "Chamada"
+    "demo": "Chamada",
+    "openApp": "Abrir a app"
   },
   "hero": {
     "badge": "Para marcas, lojas e agências",
@@ -35,7 +36,8 @@
       "body": "O agente preparou a confirmação. Enviar?",
       "approve": "Aprovar",
       "decline": "Não enviar"
-    }
+    },
+    "openApp": "Abrir a app"
   },
   "integrations": {
     "label": "Funciona onde já trabalha"
@@ -567,5 +569,18 @@
         "text": "Alcance dos criadores a partir dos dados das plataformas."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Esta página não existe",
+    "notFoundText": "O endereço está errado ou mudou. Verifique o link ou volte a uma página conhecida.",
+    "toApp": "Voltar à app",
+    "toHome": "Página inicial",
+    "errorCode": "Erro",
+    "errorTitle": "Algo correu mal",
+    "errorText": "Este ecrã não carregou corretamente. Os seus dados estão seguros. Tente novamente e, se voltar a acontecer, avise-nos.",
+    "retry": "Tentar novamente",
+    "report": "Reportar um problema",
+    "mailSubject": "Um problema no Nabloki",
+    "download": "Não foi possível descarregar o ficheiro. Tente novamente daqui a pouco."
   }
 }

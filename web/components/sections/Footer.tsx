@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/ui/Logo";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { LangSwitch } from "./Nav";
 
 /** Brand, product links (ending with the call), company links and the language. */
@@ -27,8 +28,7 @@ export function Footer() {
         </nav>
         <nav aria-label={t("company")} className="flex flex-col gap-2.5 text-sm">
           <p className="eyebrow mb-1">{t("company")}</p>
-          {/* TODO: contact address before launch */}
-          <a href="mailto:hello@nabloki.com" className="text-muted hover:text-fg">{t("contact")}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-muted hover:text-fg">{t("contact")}</a>
           <Link href="/privacy" className="text-muted hover:text-fg">{t("privacy")}</Link>
           <Link href="/terms" className="text-muted hover:text-fg">{t("terms")}</Link>
         </nav>

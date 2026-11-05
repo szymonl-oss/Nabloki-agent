@@ -14,7 +14,8 @@
     "app": "Wypróbuj",
     "login": "Zaloguj się",
     "ctaOpen": "Załóż konto",
-    "demo": "Rozmowa"
+    "demo": "Rozmowa",
+    "openApp": "Otwórz aplikację"
   },
   "hero": {
     "badge": "Dla marek, sklepów i agencji",
@@ -35,7 +36,8 @@
       "body": "Agent przygotował potwierdzenie współpracy. Wysłać?",
       "approve": "Zatwierdź",
       "decline": "Nie wysyłaj"
-    }
+    },
+    "openApp": "Otwórz aplikację"
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Wy już pracujecie"
@@ -464,6 +466,9 @@
       "turnOn": "Włącz",
       "turnOff": "Wyłącz",
       "later": "Później"
+    },
+    "session": {
+      "offline": "Brak połączenia z serwerem. Ponawiam… Nic nie zginie."
     }
   },
   "outreach": {
@@ -1064,7 +1069,8 @@
         "generic": "Nie udało się zalogować. Spróbuj ponownie.",
         "database_missing": "Aplikacja nie ma bazy danych, więc nie zapisuje kont. W Vercelu: Storage → Neon → podłącz do projektu, potem Redeploy.",
         "admin_not_registered": "Tego konta jeszcze nie ma. Pierwsze konto administratora załóż na stronie rejestracji (link niżej), potem się zaloguj."
-      }
+      },
+      "signUp": "załóż konto"
     },
     "register": {
       "title": "Załóż konto",
@@ -1368,7 +1374,9 @@
       "inboxList": "Lista decyzji",
       "payments": "Do zapłaty",
       "brands": "Marki",
-      "newBrand": "Dodaj markę"
+      "newBrand": "Dodaj markę",
+      "home": "Nabloki: Dziś",
+      "website": "Strona Nabloki"
     },
     "dashboard": {
       "eyebrow": "Pulpit agencji",
@@ -1898,7 +1906,9 @@
       "oauth": {
         "connected": "Skrzynka połączona",
         "cancelled": "Anulowano łączenie",
-        "failed": "Nie udało się połączyć skrzynki"
+        "failed": "Nie udało się połączyć skrzynki",
+        "expired": "Łączenie trwało za długo albo sesja wygasła. Spróbuj jeszcze raz.",
+        "unavailable": "Ta funkcja nie jest jeszcze włączona w Nabloki. Napisz do nas, a ją włączymy."
       },
       "errors": {
         "connection_failed": "Nie udało się połączyć. Sprawdź dane",
@@ -2129,7 +2139,8 @@
         "readOnly": "Konto jest w trybie tylko do odczytu: agent nie zaczyna nowych kampanii ani nie wysyła wiadomości.",
         "cta": "Wybierz plan",
         "askOwner": "Poproś właściciela agencji o wybranie planu.",
-        "suspended": "To konto zostało zawieszone przez administratora. Dane są dostępne do odczytu, ale nic nie jest wysyłane. Napisz do nas, jeśli to pomyłka."
+        "suspended": "To konto zostało zawieszone przez administratora. Dane są dostępne do odczytu, ale nic nie jest wysyłane. Jeśli to pomyłka:",
+        "contact": "Napisz do nas"
       },
       "social": {
         "title": "Dane z social media w tym miesiącu",
@@ -2805,5 +2816,18 @@
         "text": "Zasięgi twórców z danych platform, nie z deklaracji."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Nie ma takiej strony",
+    "notFoundText": "Ten adres nie istnieje albo został zmieniony. Sprawdź link albo wróć do miejsca, które znasz.",
+    "toApp": "Wróć do aplikacji",
+    "toHome": "Strona główna",
+    "errorCode": "Błąd",
+    "errorTitle": "Coś poszło nie tak",
+    "errorText": "Ten ekran nie załadował się poprawnie. Twoje dane są bezpieczne. Spróbuj jeszcze raz, a jeśli to się powtarza, daj nam znać.",
+    "retry": "Spróbuj ponownie",
+    "report": "Zgłoś problem",
+    "mailSubject": "Problem w Nabloki",
+    "download": "Nie udało się pobrać pliku. Spróbuj jeszcze raz za chwilę."
   }
 }

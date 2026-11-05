@@ -14,7 +14,8 @@
     "app": "Probar",
     "login": "Iniciar sesión",
     "ctaOpen": "Registrarse",
-    "demo": "Llamada"
+    "demo": "Llamada",
+    "openApp": "Abrir la app"
   },
   "hero": {
     "badge": "Para marcas, tiendas y agencias",
@@ -35,7 +36,8 @@
       "body": "El agente preparó la confirmación. ¿Enviar?",
       "approve": "Aprobar",
       "decline": "No enviar"
-    }
+    },
+    "openApp": "Abrir la app"
   },
   "integrations": {
     "label": "Funciona donde ya trabajas"
@@ -567,5 +569,18 @@
         "text": "Alcance de los creadores según datos de las plataformas."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Esta página no existe",
+    "notFoundText": "La dirección es incorrecta o ha cambiado. Revisa el enlace o vuelve a un lugar conocido.",
+    "toApp": "Volver a la app",
+    "toHome": "Página de inicio",
+    "errorCode": "Error",
+    "errorTitle": "Algo salió mal",
+    "errorText": "Esta pantalla no se cargó bien. Tus datos están a salvo. Inténtalo de nuevo y, si se repite, avísanos.",
+    "retry": "Intentar de nuevo",
+    "report": "Informar de un problema",
+    "mailSubject": "Un problema en Nabloki",
+    "download": "No se pudo descargar el archivo. Inténtalo de nuevo en un momento."
   }
 }

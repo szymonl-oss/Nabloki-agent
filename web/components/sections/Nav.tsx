@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
+import { useSignedIn } from "@/components/auth/SignedIn";
 
 // No prices on the site: the last link leads to the call request.
 const sections = ["how", "features", "faq", "demo"] as const;
@@ -63,6 +64,7 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
   const locale = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const signedIn = useSignedIn();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -98,12 +100,21 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
           <div className="hidden sm:block">
             <LangSwitch />
           </div>
-          <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
-            {t("login")}
-          </Link>
-          <a href={openSignup ? `/${locale}/register` : "#demo"} className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
-            {t(openSignup ? "ctaOpen" : "cta")}
-          </a>
+          {/* Signed in: one way back to the work instead of "Sign in" and "Book a call". */}
+          {signedIn ? (
+            <Link href="/app" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+              {t("openApp")}
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
+                {t("login")}
+              </Link>
+              <a href={openSignup ? `/${locale}/register` : "#demo"} className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+                {t(openSignup ? "ctaOpen" : "cta")}
+              </a>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -142,12 +153,20 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
             </ul>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-4">
               <LangSwitch />
-              <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
-                {t("login")}
-              </Link>
-              <a href={openSignup ? `/${locale}/register` : "#demo"} onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
-                {t(openSignup ? "ctaOpen" : "cta")}
-              </a>
+              {signedIn ? (
+                <Link href="/app" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+                  {t("openApp")}
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
+                    {t("login")}
+                  </Link>
+                  <a href={openSignup ? `/${locale}/register` : "#demo"} onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+                    {t(openSignup ? "ctaOpen" : "cta")}
+                  </a>
+                </>
+              )}
             </div>
           </motion.div>
         ) : null}

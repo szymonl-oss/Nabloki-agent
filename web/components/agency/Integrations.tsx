@@ -103,7 +103,14 @@ export function Integrations({ clientId }: { clientId: string | null }) {
     first();
     // Coming back from Google/Microsoft: say how it went.
     const result = new URL(window.location.href).searchParams.get("integration");
-    if (result) toast(t(`oauth.${result === "connected" ? "connected" : result === "cancelled" ? "cancelled" : "failed"}`), result === "connected" ? "ok" : "error");
+    if (result) {
+      const kind = ["connected", "cancelled", "expired", "unavailable"].includes(result) ? result : "failed";
+      toast(t(`oauth.${kind}`), kind === "connected" ? "ok" : "error");
+      // Said once: a reload or a shared link doesn't repeat it.
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete("integration");
+      window.history.replaceState(window.history.state, "", clean);
+    }
     return () => {
       alive = false;
     };

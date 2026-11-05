@@ -1,5 +1,6 @@
 "use client";
 
+import { DownloadLink } from "@/components/ui/DownloadLink";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import type { ownerOverview } from "@/lib/admin";
@@ -342,10 +343,9 @@ function BackupRow() {
         <span className="font-medium">{t("title")}: </span>
         {!st ? "…" : !st.automatic ? <span className="text-muted">{t("manualOnly")}</span> : st.lastOk && when ? t("last", { when }) : <span className="text-coral">{t("failed", { when: when ?? "—", error: st.lastError ?? "" })}</span>}
       </p>
-      {/* A file download from an API route, not a page: a plain link with `download`. */}
-      <a href="/api/admin/backup" download className="underline underline-offset-4 hover:text-fg">
+      <DownloadLink href="/api/admin/backup" fallbackName="nabloki-backup.nbk" className="underline underline-offset-4 hover:text-fg">
         {t("download")}
-      </a>
+      </DownloadLink>
     </div>
   );
 }

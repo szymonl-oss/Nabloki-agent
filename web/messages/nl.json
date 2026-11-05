@@ -14,7 +14,8 @@
     "app": "Proberen",
     "login": "Inloggen",
     "ctaOpen": "Aanmelden",
-    "demo": "Gesprek"
+    "demo": "Gesprek",
+    "openApp": "Open de app"
   },
   "hero": {
     "badge": "Voor merken, webshops en bureaus",
@@ -35,7 +36,8 @@
       "body": "De agent heeft de bevestiging klaargezet. Versturen?",
       "approve": "Goedkeuren",
       "decline": "Niet versturen"
-    }
+    },
+    "openApp": "Open de app"
   },
   "integrations": {
     "label": "Werkt waar je al werkt"
@@ -567,5 +569,18 @@
         "text": "Bereik van creators uit platformdata, niet zelf opgegeven."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Deze pagina bestaat niet",
+    "notFoundText": "Het adres klopt niet of is gewijzigd. Controleer de link of ga terug naar een bekende pagina.",
+    "toApp": "Terug naar de app",
+    "toHome": "Startpagina",
+    "errorCode": "Fout",
+    "errorTitle": "Er ging iets mis",
+    "errorText": "Dit scherm is niet goed geladen. Je gegevens zijn veilig. Probeer het opnieuw en laat het ons weten als het blijft gebeuren.",
+    "retry": "Opnieuw proberen",
+    "report": "Probleem melden",
+    "mailSubject": "Een probleem in Nabloki",
+    "download": "Het bestand kon niet worden gedownload. Probeer het zo opnieuw."
   }
 }

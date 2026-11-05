@@ -14,7 +14,8 @@
     "app": "Try it",
     "login": "Sign in",
     "ctaOpen": "Sign up",
-    "demo": "Book a call"
+    "demo": "Book a call",
+    "openApp": "Open the app"
   },
   "hero": {
     "badge": "For brands, shops and agencies",
@@ -35,7 +36,8 @@
       "body": "The agent drafted the confirmation. Send it?",
       "approve": "Approve",
       "decline": "Don't send"
-    }
+    },
+    "openApp": "Open the app"
   },
   "integrations": {
     "label": "Works where you already work"
@@ -464,6 +466,9 @@
       "turnOn": "Turn on",
       "turnOff": "Turn off",
       "later": "Later"
+    },
+    "session": {
+      "offline": "Can't reach the server. Retrying… Nothing will be lost."
     }
   },
   "outreach": {
@@ -1064,7 +1069,8 @@
         "generic": "Couldn't sign in. Please try again.",
         "database_missing": "The app has no database, so it can’t save accounts. In Vercel: Storage → Neon → connect it to the project, then Redeploy.",
         "admin_not_registered": "This account doesn’t exist yet. Create the first admin account on the sign-up page (link below), then sign in."
-      }
+      },
+      "signUp": "sign up"
     },
     "register": {
       "title": "Create your account",
@@ -1368,7 +1374,9 @@
       "inboxList": "Decision list",
       "payments": "To pay",
       "brands": "Brands",
-      "newBrand": "Add a brand"
+      "newBrand": "Add a brand",
+      "home": "Nabloki: Today",
+      "website": "Nabloki website"
     },
     "dashboard": {
       "eyebrow": "Agency dashboard",
@@ -1898,7 +1906,9 @@
       "oauth": {
         "connected": "Mailbox connected",
         "cancelled": "Connection cancelled",
-        "failed": "Couldn't connect the mailbox"
+        "failed": "Couldn't connect the mailbox",
+        "expired": "Connecting took too long or the session expired. Please try again.",
+        "unavailable": "This feature isn't switched on in Nabloki yet. Write to us and we'll turn it on."
       },
       "errors": {
         "connection_failed": "Couldn't connect. Check the details",
@@ -2129,7 +2139,8 @@
         "readOnly": "The account is read-only: the agent doesn't start new campaigns or send messages.",
         "cta": "Choose a plan",
         "askOwner": "Ask the agency owner to choose a plan.",
-        "suspended": "This account was suspended by an administrator. Your data is readable, but nothing is sent. Contact us if this is a mistake."
+        "suspended": "This account was suspended by an administrator. Your data is readable, but nothing is sent. If this is a mistake:",
+        "contact": "Write to us"
       },
       "social": {
         "title": "Social media data this month",
@@ -2805,5 +2816,18 @@
         "text": "Creator reach from platform data, not self-reported."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "This page doesn't exist",
+    "notFoundText": "The address is wrong or has changed. Check the link or go back to a place you know.",
+    "toApp": "Back to the app",
+    "toHome": "Home page",
+    "errorCode": "Error",
+    "errorTitle": "Something went wrong",
+    "errorText": "This screen didn't load properly. Your data is safe. Try again, and if it keeps happening, let us know.",
+    "retry": "Try again",
+    "report": "Report a problem",
+    "mailSubject": "A problem in Nabloki",
+    "download": "The file couldn't be downloaded. Please try again in a moment."
   }
 }

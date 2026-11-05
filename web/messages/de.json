@@ -14,7 +14,8 @@
     "app": "Ausprobieren",
     "login": "Anmelden",
     "ctaOpen": "Registrieren",
-    "demo": "Gespräch"
+    "demo": "Gespräch",
+    "openApp": "App öffnen"
   },
   "hero": {
     "badge": "Für Marken, Shops und Agenturen",
@@ -35,7 +36,8 @@
       "body": "Der Agent hat die Bestätigung vorbereitet. Senden?",
       "approve": "Freigeben",
       "decline": "Nicht senden"
-    }
+    },
+    "openApp": "App öffnen"
   },
   "integrations": {
     "label": "Funktioniert dort, wo du schon arbeitest"
@@ -567,5 +569,18 @@
         "text": "Reichweiten aus Plattformdaten, nicht aus Selbstauskunft."
       }
     ]
+  },
+  "errors": {
+    "notFoundTitle": "Diese Seite gibt es nicht",
+    "notFoundText": "Die Adresse ist falsch oder hat sich geändert. Prüfe den Link oder geh zurück zu einer bekannten Seite.",
+    "toApp": "Zurück zur App",
+    "toHome": "Startseite",
+    "errorCode": "Fehler",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "errorText": "Diese Seite wurde nicht richtig geladen. Deine Daten sind sicher. Versuche es erneut und sag uns Bescheid, wenn es wieder passiert.",
+    "retry": "Erneut versuchen",
+    "report": "Problem melden",
+    "mailSubject": "Ein Problem in Nabloki",
+    "download": "Die Datei konnte nicht heruntergeladen werden. Bitte versuche es gleich noch einmal."
   }
 }

@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { IfSignedIn } from "@/components/auth/SignedIn";
 import { PhoneShot } from "@/components/ui/PhoneShot";
 import { ProductShot, screenSrc } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
@@ -55,10 +56,21 @@ export function Hero({ openSignup = false }: { openSignup?: boolean }) {
         </Reveal>
         <Reveal delay={0.22}>
           <p className="mt-5 text-sm text-subtle">
-            {t(openSignup ? "noteOpen" : "note")}{" "}
-            <Link href="/login" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
-              {t("login")}
-            </Link>
+            <IfSignedIn
+              yes={
+                <Link href="/app" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+                  {t("openApp")} →
+                </Link>
+              }
+              no={
+                <>
+                  {t(openSignup ? "noteOpen" : "note")}{" "}
+                  <Link href="/login" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+                    {t("login")}
+                  </Link>
+                </>
+              }
+            />
           </p>
         </Reveal>
 

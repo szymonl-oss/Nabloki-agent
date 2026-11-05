@@ -1,5 +1,6 @@
 "use client";
 
+import { DownloadLink } from "@/components/ui/DownloadLink";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -195,9 +196,9 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
         </h2>
         <p className="text-sm text-muted">{t("gdpr.hint")}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <a href={`/api/creators/${creatorKey}/export`} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
+          <DownloadLink href={`/api/creators/${creatorKey}/export`} fallbackName="creator.json" className={buttonClass("secondary", "h-10 px-4 text-sm")}>
             {t("gdpr.export")}
-          </a>
+          </DownloadLink>
           {role === "owner" ? (
             <>
               <input className={`${fieldClass} h-10 max-w-60`} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t("gdpr.confirmPlaceholder", { name: c.name })} aria-label={t("gdpr.confirmLabel")} />
