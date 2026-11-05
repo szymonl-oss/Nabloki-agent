@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { PhoneShot } from "@/components/ui/PhoneShot";
 import { ProductShot, screenSrc } from "@/components/ui/ProductShot";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -43,7 +44,7 @@ export function Hero({ openSignup = false }: { openSignup?: boolean }) {
               <ArrowRightIcon />
             </Link>
           ) : (
-            <a href="#waitlist" className={buttonClass("primary", "h-12 px-6 text-base")}>
+            <a href="#demo" className={buttonClass("primary", "h-12 px-6 text-base")}>
               {t("ctaPrimary")}
               <ArrowRightIcon />
             </a>
@@ -63,7 +64,11 @@ export function Hero({ openSignup = false }: { openSignup?: boolean }) {
 
         <Reveal delay={0.3} className="mt-16 w-full sm:mt-20">
           {/* The real app: conversations with creators and the decisions waiting for a person. */}
-          <ProductShot src={screenSrc(locale, "hero")} alt={t("shotAlt")} width={2400} height={1500} priority />
+          <div className="relative">
+            <ProductShot src={screenSrc(locale, "hero")} alt={t("shotAlt")} width={2400} height={1500} priority />
+            {/* Decisions also come to the phone: the notification over the real Today screen. */}
+            <PhoneShot src={screenSrc(locale, "phone")} push={t.raw("push")} className="absolute -bottom-14 -right-8 hidden rotate-[3deg] lg:block xl:-right-16" />
+          </div>
         </Reveal>
       </div>
     </section>

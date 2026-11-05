@@ -18,7 +18,7 @@ export function EmailDemo() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} align="left" />
 
-        <div className="mt-14 grid items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-[1.5fr_1fr]">
           <Reveal className="card overflow-hidden">
             <dl className="divide-y divide-line border-b border-line text-sm">
               <div className="flex gap-3 px-6 py-3">
@@ -62,7 +62,7 @@ export function EmailDemo() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="h-full">
             <motion.aside
               id="email-source"
               animate={{
@@ -72,10 +72,10 @@ export function EmailDemo() {
                   : "0 0 0 1px rgb(255 255 255 / 0.08), 0 0 0 0 rgb(0 0 0 / 0)",
               }}
               transition={{ duration: 0.3 }}
-              className="rounded-[var(--card-radius)] bg-surface p-5"
+              className="flex h-full flex-col rounded-[var(--card-radius)] bg-surface p-5"
             >
               <p className="eyebrow">{t("sourceLabel")}</p>
-              <div className="mt-4 flex gap-4">
+              <div className="mb-5 mt-4 flex gap-4">
                 <div
                   aria-hidden
                   className="h-28 w-20 shrink-0 rounded-xl bg-[linear-gradient(160deg,#f9c9b6,#c26bd9_60%,#3b2a63)]"
@@ -86,7 +86,7 @@ export function EmailDemo() {
                   <p className="mt-2 font-mono text-xs text-subtle">{t("sourceStats")}</p>
                 </div>
               </div>
-              <p className="mt-5 border-t border-line pt-3 text-xs text-subtle">{t("example")}</p>
+              <p className="mt-auto border-t border-line pt-3 text-xs text-subtle">{t("example")}</p>
             </motion.aside>
           </Reveal>
         </div>

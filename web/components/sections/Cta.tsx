@@ -8,7 +8,9 @@ export function Cta({ openSignup = false }: { openSignup?: boolean }) {
   const t = useTranslations("cta");
 
   return (
-    <section id="waitlist" className="px-4 py-24 sm:py-32">
+    <section id="demo" className="relative px-4 py-24 sm:py-32">
+      {/* Old links to #waitlist still land here. */}
+      <span id="waitlist" aria-hidden className="absolute top-0" />
       <Reveal className="relative mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-line bg-surface px-6 py-16 sm:px-14 sm:py-20">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -left-20 -top-40 size-[480px] rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.4),transparent)]" />

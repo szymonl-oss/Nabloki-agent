@@ -6,28 +6,36 @@
   "nav": {
     "how": "Jak działa",
     "features": "Funkcje",
-    "pricing": "Cennik",
     "faq": "FAQ",
-    "cta": "Poproś o dostęp",
+    "cta": "Umów rozmowę",
     "menu": "Menu",
     "close": "Zamknij",
     "language": "Język",
     "app": "Wypróbuj",
     "login": "Zaloguj się",
-    "ctaOpen": "Załóż konto"
+    "ctaOpen": "Załóż konto",
+    "demo": "Rozmowa"
   },
   "hero": {
     "badge": "Dla marek, sklepów i agencji",
     "titleA": "Influencer marketing, który prowadzi się sam.",
     "titleB": "Ty tylko zatwierdzasz.",
     "subtitle": "Opisz kampanię w czacie. Agent dobierze twórców, napisze do nich i wynegocjuje stawki, a umowy i płatności zatwierdzasz Ty.",
-    "ctaPrimary": "Poproś o dostęp",
+    "ctaPrimary": "Umów rozmowę",
     "ctaSecondary": "Zobacz, jak działa",
-    "note": "Dostęp na zaproszenie. Masz już konto?",
+    "note": "30 minut, na Waszym przykładzie. Masz już konto?",
     "login": "Zaloguj się",
     "ctaOpen": "Załóż konto za darmo",
     "noteOpen": "14 dni za darmo, bez karty. Masz już konto?",
-    "shotAlt": "Ekran rozmów z twórcami w Nabloki: wysłane maile, odpowiedzi i sprawy czekające na decyzję"
+    "shotAlt": "Ekran rozmów z twórcami w Nabloki: wysłane maile, odpowiedzi i sprawy czekające na decyzję",
+    "push": {
+      "app": "Nabloki",
+      "time": "teraz",
+      "title": "Ola Skincare zgadza się na 2400 zł",
+      "body": "Agent przygotował potwierdzenie współpracy. Wysłać?",
+      "approve": "Zatwierdź",
+      "decline": "Nie wysyłaj"
+    }
   },
   "integrations": {
     "label": "Pracuje tam, gdzie Wy już pracujecie"
@@ -207,6 +215,10 @@
     "title": "Najczęstsze pytania",
     "items": [
       {
+        "q": "Ile to kosztuje?",
+        "a": "Cena zależy od tego, ile marek albo klientów obsługujecie. Na krótkiej rozmowie pokażemy Nabloki na Waszym przykładzie i podamy dokładną ofertę."
+      },
+      {
         "q": "Czy klient musi zakładać konto?",
         "a": "Nie. Wysyłacie mu link do planu w barwach agencji. Klient ocenia kampanie i twórców kciukiem i zostawia komentarze. Link możecie w każdej chwili wyłączyć, a ceny pokazujecie tylko wtedy, gdy chcecie."
       },
@@ -237,8 +249,8 @@
     ]
   },
   "cta": {
-    "title": "Oddaj agentowi robotę",
-    "subtitle": "Wdrażamy pierwsze firmy ręcznie, razem z Wami. Zostawcie kontakt, a odezwiemy się z zaproszeniem.",
+    "title": "Umów rozmowę",
+    "subtitle": "Pokażemy Nabloki na Waszej marce albo kliencie, odpowiemy na pytania i przygotujemy ofertę dopasowaną do skali. Rozmowa trwa ok. 30 minut.",
     "email": "E-mail",
     "emailPlaceholder": "ty@firma.pl",
     "brand": "Firma",
@@ -249,22 +261,37 @@
       "agency": "Agencja",
       "other": "Inne"
     },
-    "submit": "Poproś o dostęp",
+    "submit": "Umów rozmowę",
     "submitting": "Zapisuję…",
-    "success": "Dzięki! Odezwiemy się z zaproszeniem.",
+    "success": "Dzięki! Odezwiemy się w ciągu jednego dnia roboczego, żeby umówić rozmowę.",
     "errorEmail": "Podaj poprawny adres e-mail.",
     "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
-    "consent": "Użyjemy Twojego adresu tylko do kontaktu w sprawie Nabloki. Wypiszesz się jednym kliknięciem.",
+    "consent": "Użyjemy tych danych tylko, żeby umówić rozmowę o Nabloki. Wypiszesz się jednym kliknięciem.",
     "subtitleOpen": "Załóż konto i opisz pierwszą kampanię. Agent zacznie od analizy Twojej strony, a pierwszych twórców zobaczysz po kilku minutach.",
     "signupBrand": "Konto dla marki",
-    "signupAgency": "Konto dla agencji"
+    "signupAgency": "Konto dla agencji",
+    "name": "Imię",
+    "namePlaceholder": "np. Ola",
+    "phone": "Telefon (opcjonalnie)",
+    "phonePlaceholder": "+48 600 000 000",
+    "preferred": "Kiedy Ci pasuje?",
+    "times": {
+      "any": "Obojętnie",
+      "morning": "Rano (9–12)",
+      "afternoon": "Po południu (12–17)"
+    },
+    "successBooking": "Dzięki! Wybierz teraz termin, który Ci pasuje.",
+    "pickTime": "Wybierz termin",
+    "errorName": "Podaj imię."
   },
   "footer": {
     "tagline": "Agent AI do influencer marketingu dla marek, sklepów i agencji.",
     "rights": "Wszelkie prawa zastrzeżone.",
     "privacy": "Prywatność",
     "contact": "Kontakt",
-    "terms": "Regulamin"
+    "terms": "Regulamin",
+    "product": "Produkt",
+    "company": "Firma"
   },
   "app": {
     "title": "Pokój kampanii",
@@ -1030,7 +1057,7 @@
       "submitting": "Loguję…",
       "forgot": "Nie pamiętasz hasła?",
       "noAccount": "Nie masz konta? Dostęp jest na zaproszenie:",
-      "waitlist": "dołącz do waitlisty",
+      "waitlist": "umów rozmowę",
       "errors": {
         "invalid_credentials": "Nieprawidłowy e-mail lub hasło.",
         "too_many_attempts": "Za dużo prób. Spróbuj ponownie za kilkanaście minut.",
@@ -1275,6 +1302,21 @@
             "format": "odpowiedzi w stałym formacie",
             "images": "oglądanie obrazów i klatek filmów",
             "documents": "czytanie PDF-ów"
+          }
+        },
+        "calls": {
+          "title": "Prośby o rozmowę ({n})",
+          "hint": "Zgłoszenia z formularza na stronie głównej. Odezwij się w ciągu dnia roboczego.",
+          "none": "Jeszcze nikt nie poprosił o rozmowę.",
+          "roles": {
+            "brand": "marka/sklep",
+            "agency": "agencja",
+            "other": "inne"
+          },
+          "when": {
+            "any": "obojętnie kiedy",
+            "morning": "rano",
+            "afternoon": "po południu"
           }
         }
       }
@@ -2649,7 +2691,8 @@
         "Agent pisze z gotowego adresu albo z Twojej skrzynki",
         "Wszystkie decyzje w jednym miejscu, także na telefonie"
       ],
-      "cta": "Załóż konto marki"
+      "cta": "Załóż konto marki",
+      "talk": "Umów rozmowę dla marki"
     },
     "agency": {
       "eyebrow": "Agencja",
@@ -2661,7 +2704,8 @@
         "Zatwierdzanie prosto ze Slacka",
         "Stawki i prognozy z historii agencji do ofert"
       ],
-      "cta": "Załóż konto agencji"
+      "cta": "Załóż konto agencji",
+      "talk": "Umów rozmowę dla agencji"
     }
   },
   "decisions": {
@@ -2744,5 +2788,22 @@
       "thanks": "Dziękujemy, zgłoszenie trafiło do zespołu Nabloki.",
       "error": "Nie udało się wysłać."
     }
+  },
+  "trust": {
+    "label": "Dlaczego można nam zaufać",
+    "items": [
+      {
+        "title": "Nic nie wychodzi bez Twojej zgody",
+        "text": "Maile, umowy i płatności zatwierdza człowiek."
+      },
+      {
+        "title": "Dane bezpieczne",
+        "text": "Hasła i klucze szyfrowane, kopie danych codziennie."
+      },
+      {
+        "title": "Sprawdzone liczby",
+        "text": "Zasięgi twórców z danych platform, nie z deklaracji."
+      }
+    ]
   }
 }

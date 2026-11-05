@@ -6,28 +6,36 @@
   "nav": {
     "how": "So funktioniert's",
     "features": "Funktionen",
-    "pricing": "Preise",
     "faq": "FAQ",
-    "cta": "Zugang anfragen",
+    "cta": "Gespräch buchen",
     "menu": "Menü",
     "close": "Schließen",
     "language": "Sprache",
     "app": "Ausprobieren",
     "login": "Anmelden",
-    "ctaOpen": "Registrieren"
+    "ctaOpen": "Registrieren",
+    "demo": "Gespräch"
   },
   "hero": {
     "badge": "Für Marken, Shops und Agenturen",
     "titleA": "Influencer-Marketing, das von selbst läuft.",
     "titleB": "Du gibst nur frei.",
     "subtitle": "Beschreibe eine Kampagne im Chat. Der Agent findet Creator, schreibt ihnen und verhandelt Honorare, und du gibst Verträge und Zahlungen frei.",
-    "ctaPrimary": "Zugang anfragen",
+    "ctaPrimary": "Gespräch buchen",
     "ctaSecondary": "So funktioniert's",
-    "note": "Zugang nur mit Einladung. Schon ein Konto?",
+    "note": "30 Minuten, an eurem eigenen Beispiel. Schon ein Konto?",
     "login": "Anmelden",
     "ctaOpen": "Kostenloses Konto erstellen",
     "noteOpen": "14 Tage kostenlos, keine Karte. Schon ein Konto?",
-    "shotAlt": "Die Creator-Gespräche in Nabloki: gesendete E-Mails, Antworten und Entscheidungen, die auf dich warten"
+    "shotAlt": "Die Creator-Gespräche in Nabloki: gesendete E-Mails, Antworten und Entscheidungen, die auf dich warten",
+    "push": {
+      "app": "Nabloki",
+      "time": "jetzt",
+      "title": "Ola Skincare sagt zu: 1.600 €",
+      "body": "Der Agent hat die Bestätigung vorbereitet. Senden?",
+      "approve": "Freigeben",
+      "decline": "Nicht senden"
+    }
   },
   "integrations": {
     "label": "Funktioniert dort, wo du schon arbeitest"
@@ -207,6 +215,10 @@
     "title": "Häufige Fragen",
     "items": [
       {
+        "q": "Was kostet das?",
+        "a": "Der Preis hängt davon ab, wie viele Marken oder Kunden ihr betreut. In einem kurzen Gespräch zeigen wir Nabloki an eurem Beispiel und nennen ein genaues Angebot."
+      },
+      {
         "q": "Braucht mein Kunde ein Konto?",
         "a": "Nein. Du schickst ihm einen Link zum Plan in den Farben deiner Agentur. Er bewertet Kampagnen und Creator per Daumen und hinterlässt Kommentare. Du kannst den Link jederzeit abschalten, und Preise erscheinen nur, wenn du es willst."
       },
@@ -237,8 +249,8 @@
     ]
   },
   "cta": {
-    "title": "Gib die Arbeit an den Agenten ab",
-    "subtitle": "Unsere ersten Unternehmen begleiten wir persönlich. Hinterlasst eure Kontaktdaten, und wir melden uns mit einer Einladung.",
+    "title": "Gespräch buchen",
+    "subtitle": "Wir zeigen Nabloki an eurer Marke oder eurem Kunden, beantworten Fragen und erstellen ein passendes Angebot. Das Gespräch dauert etwa 30 Minuten.",
     "email": "E-Mail",
     "emailPlaceholder": "du@firma.de",
     "brand": "Unternehmen",
@@ -249,22 +261,37 @@
       "agency": "Agentur",
       "other": "Andere"
     },
-    "submit": "Zugang anfragen",
+    "submit": "Gespräch buchen",
     "submitting": "Wird gespeichert…",
-    "success": "Danke! Wir melden uns mit einer Einladung.",
+    "success": "Danke! Wir melden uns innerhalb eines Werktags, um einen Termin zu vereinbaren.",
     "errorEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuch es gleich noch einmal.",
-    "consent": "Wir nutzen deine E-Mail nur, um dich zu Nabloki zu kontaktieren. Abmelden mit einem Klick.",
+    "consent": "Wir nutzen diese Daten nur, um ein Gespräch über Nabloki zu vereinbaren. Abmeldung mit einem Klick.",
     "subtitleOpen": "Erstelle ein Konto und beschreibe deine erste Kampagne. Der Agent analysiert zuerst deine Website, und du siehst die ersten Creator innerhalb von Minuten.",
     "signupBrand": "Konto für eine Marke",
-    "signupAgency": "Konto für eine Agentur"
+    "signupAgency": "Konto für eine Agentur",
+    "name": "Name",
+    "namePlaceholder": "z. B. Ola",
+    "phone": "Telefon (optional)",
+    "phonePlaceholder": "+49 151 00000000",
+    "preferred": "Wann passt es dir?",
+    "times": {
+      "any": "Egal",
+      "morning": "Vormittags (9–12)",
+      "afternoon": "Nachmittags (12–17)"
+    },
+    "successBooking": "Danke! Wähle jetzt einen passenden Termin.",
+    "pickTime": "Termin wählen",
+    "errorName": "Bitte gib deinen Namen an."
   },
   "footer": {
     "tagline": "Der KI-Agent für Influencer-Marketing für Marken, Shops und Agenturen.",
     "rights": "Alle Rechte vorbehalten.",
     "privacy": "Datenschutz",
     "contact": "Kontakt",
-    "terms": "AGB"
+    "terms": "AGB",
+    "product": "Produkt",
+    "company": "Unternehmen"
   },
   "portal": {
     "title": "Kooperationsportal",
@@ -523,5 +550,22 @@
     "missing": "Der Report ist nicht verfügbar.",
     "backToCampaign": "Zurück zur Kampagne",
     "backToPlan": "Zurück zum Plan"
+  },
+  "trust": {
+    "label": "Warum du uns vertrauen kannst",
+    "items": [
+      {
+        "title": "Nichts geht ohne deine Freigabe raus",
+        "text": "E-Mails, Verträge und Zahlungen gibt ein Mensch frei."
+      },
+      {
+        "title": "Sichere Daten",
+        "text": "Passwörter und Schlüssel verschlüsselt, tägliche Backups."
+      },
+      {
+        "title": "Geprüfte Zahlen",
+        "text": "Reichweiten aus Plattformdaten, nicht aus Selbstauskunft."
+      }
+    ]
   }
 }

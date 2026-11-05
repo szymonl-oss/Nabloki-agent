@@ -6,6 +6,7 @@ import { socialUsage } from "./agent/apidirect";
 import type { Run } from "./agent/schemas";
 import { jevMode, jevStats, TRUST_MIN, TRUST_SHARE } from "./agent/jev";
 import { configuredProviders, kieGaps } from "./agent/providers";
+import { listSignups } from "./waitlist";
 import { budgetState, usageFor } from "./agent/usage";
 import { listUsers } from "./auth";
 import { kvList } from "./kv";
@@ -120,6 +121,8 @@ export async function ownerOverview(now = Date.now()) {
       // Which AI providers are set, and what kie.ai handed over to Anthropic in the last day.
       ai: { providers: configuredProviders(), kieGaps: await kieGaps() },
     },
+    // Sales-call requests from the landing page, newest first.
+    calls: await listSignups(30).catch(() => []),
     abuse: {
       unverified: rows.filter((r) => !r.verified).map((r) => ({ id: r.id, name: r.name, owner: r.owner, createdAt: r.createdAt })),
       // Many emails in a day from an account on a trial, or many creators asking not to be written to.

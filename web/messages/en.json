@@ -6,28 +6,36 @@
   "nav": {
     "how": "How it works",
     "features": "Features",
-    "pricing": "Pricing",
     "faq": "FAQ",
-    "cta": "Request access",
+    "cta": "Book a call",
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
     "app": "Try it",
     "login": "Sign in",
-    "ctaOpen": "Sign up"
+    "ctaOpen": "Sign up",
+    "demo": "Book a call"
   },
   "hero": {
     "badge": "For brands, shops and agencies",
     "titleA": "Influencer marketing that runs itself.",
     "titleB": "You just approve.",
     "subtitle": "Describe a campaign in the chat. The agent finds creators, writes to them and negotiates fees, and you approve contracts and payments.",
-    "ctaPrimary": "Request access",
+    "ctaPrimary": "Book a call",
     "ctaSecondary": "See how it works",
-    "note": "Invite-only access. Already have an account?",
+    "note": "30 minutes, on your own example. Already have an account?",
     "login": "Sign in",
     "ctaOpen": "Create a free account",
     "noteOpen": "14 days free, no card. Already have an account?",
-    "shotAlt": "The creator conversations screen in Nabloki: emails sent, replies and decisions waiting for you"
+    "shotAlt": "The creator conversations screen in Nabloki: emails sent, replies and decisions waiting for you",
+    "push": {
+      "app": "Nabloki",
+      "time": "now",
+      "title": "Ola Skincare agrees to €1,600",
+      "body": "The agent drafted the confirmation. Send it?",
+      "approve": "Approve",
+      "decline": "Don't send"
+    }
   },
   "integrations": {
     "label": "Works where you already work"
@@ -207,6 +215,10 @@
     "title": "Common questions",
     "items": [
       {
+        "q": "How much does it cost?",
+        "a": "The price depends on how many brands or clients you run. On a short call we'll show Nabloki on your example and give you an exact offer."
+      },
+      {
         "q": "Does my client need an account?",
         "a": "No. You send them a link to the plan in your agency's colours. They rate campaigns and creators with a thumb and leave comments. You can turn the link off at any time, and prices only show if you choose."
       },
@@ -237,8 +249,8 @@
     ]
   },
   "cta": {
-    "title": "Hand the work to the agent",
-    "subtitle": "We onboard our first companies by hand, together with you. Leave your details and we'll send an invitation.",
+    "title": "Book a call",
+    "subtitle": "We'll show Nabloki on your brand or client, answer your questions and prepare an offer that fits your size. The call takes about 30 minutes.",
     "email": "Email",
     "emailPlaceholder": "you@company.com",
     "brand": "Company",
@@ -249,22 +261,37 @@
       "agency": "Agency",
       "other": "Other"
     },
-    "submit": "Request access",
+    "submit": "Book a call",
     "submitting": "Saving…",
-    "success": "Thanks! We'll be in touch with an invitation.",
+    "success": "Thanks! We'll get back to you within one working day to set up the call.",
     "errorEmail": "Please enter a valid email address.",
     "errorGeneric": "Something went wrong. Please try again in a moment.",
-    "consent": "We'll only use your email to contact you about Nabloki. Unsubscribe in one click.",
+    "consent": "We'll only use these details to set up a call about Nabloki. Unsubscribe in one click.",
     "subtitleOpen": "Create an account and describe your first campaign. The agent starts by analysing your website, and you'll see the first creators within minutes.",
     "signupBrand": "Account for a brand",
-    "signupAgency": "Account for an agency"
+    "signupAgency": "Account for an agency",
+    "name": "Name",
+    "namePlaceholder": "e.g. Ola",
+    "phone": "Phone (optional)",
+    "phonePlaceholder": "+44 7700 900000",
+    "preferred": "When suits you?",
+    "times": {
+      "any": "Any time",
+      "morning": "Morning (9–12)",
+      "afternoon": "Afternoon (12–5)"
+    },
+    "successBooking": "Thanks! Now pick a time that suits you.",
+    "pickTime": "Pick a time",
+    "errorName": "Please enter your name."
   },
   "footer": {
     "tagline": "The AI influencer marketing agent for brands, shops and agencies.",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
     "contact": "Contact",
-    "terms": "Terms"
+    "terms": "Terms",
+    "product": "Product",
+    "company": "Company"
   },
   "app": {
     "title": "Campaign room",
@@ -1030,7 +1057,7 @@
       "submitting": "Signing in…",
       "forgot": "Forgot your password?",
       "noAccount": "No account? Access is by invitation:",
-      "waitlist": "join the waitlist",
+      "waitlist": "book a call",
       "errors": {
         "invalid_credentials": "Wrong email or password.",
         "too_many_attempts": "Too many attempts. Try again in a few minutes.",
@@ -1275,6 +1302,21 @@
             "format": "structured answers",
             "images": "looking at images and video frames",
             "documents": "reading PDFs"
+          }
+        },
+        "calls": {
+          "title": "Call requests ({n})",
+          "hint": "Requests from the form on the landing page. Get back within one working day.",
+          "none": "Nobody has asked for a call yet.",
+          "roles": {
+            "brand": "brand/shop",
+            "agency": "agency",
+            "other": "other"
+          },
+          "when": {
+            "any": "any time",
+            "morning": "morning",
+            "afternoon": "afternoon"
           }
         }
       }
@@ -2649,7 +2691,8 @@
         "The agent writes from a ready address or your own mailbox",
         "Every decision in one place, on your phone too"
       ],
-      "cta": "Create a brand account"
+      "cta": "Create a brand account",
+      "talk": "Book a call for a brand"
     },
     "agency": {
       "eyebrow": "Agency",
@@ -2661,7 +2704,8 @@
         "Approvals right in Slack",
         "Rates and forecasts from your agency's history for proposals"
       ],
-      "cta": "Create an agency account"
+      "cta": "Create an agency account",
+      "talk": "Book a call for an agency"
     }
   },
   "decisions": {
@@ -2744,5 +2788,22 @@
       "thanks": "Thank you, the report went to the Nabloki team.",
       "error": "Couldn't send."
     }
+  },
+  "trust": {
+    "label": "Why you can trust us",
+    "items": [
+      {
+        "title": "Nothing goes out without your OK",
+        "text": "A person approves emails, contracts and payments."
+      },
+      {
+        "title": "Your data is safe",
+        "text": "Passwords and keys encrypted, daily backups."
+      },
+      {
+        "title": "Verified numbers",
+        "text": "Creator reach from platform data, not self-reported."
+      }
+    ]
   }
 }

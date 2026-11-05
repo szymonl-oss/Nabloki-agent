@@ -6,7 +6,7 @@ import { VsDashboard } from "@/components/sections/VsDashboard";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Features } from "@/components/sections/Features";
 import { EmailDemo } from "@/components/sections/EmailDemo";
-import { Pricing } from "@/components/sections/Pricing";
+import { TrustStrip } from "@/components/sections/TrustStrip";
 import { Faq } from "@/components/sections/Faq";
 import { Cta } from "@/components/sections/Cta";
 import { Footer } from "@/components/sections/Footer";
@@ -24,13 +24,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <Nav openSignup={openSignup} />
       <main>
         <Hero openSignup={openSignup} />
+        <TrustStrip />
         <Integrations />
         <Audiences openSignup={openSignup} />
         <VsDashboard />
         <HowItWorks />
         <Features />
         <EmailDemo />
-        <Pricing openSignup={openSignup} />
         <Faq />
         <Cta openSignup={openSignup} />
       </main>

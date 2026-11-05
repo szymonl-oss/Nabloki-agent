@@ -6,28 +6,36 @@
   "nav": {
     "how": "Cómo funciona",
     "features": "Funciones",
-    "pricing": "Precios",
     "faq": "Preguntas",
-    "cta": "Solicitar acceso",
+    "cta": "Reservar llamada",
     "menu": "Menú",
     "close": "Cerrar",
     "language": "Idioma",
     "app": "Probar",
     "login": "Iniciar sesión",
-    "ctaOpen": "Registrarse"
+    "ctaOpen": "Registrarse",
+    "demo": "Llamada"
   },
   "hero": {
     "badge": "Para marcas, tiendas y agencias",
     "titleA": "Marketing de influencers que funciona solo.",
     "titleB": "Tú solo apruebas.",
     "subtitle": "Describe una campaña en el chat. El agente encuentra creadores, les escribe y negocia las tarifas, y tú apruebas contratos y pagos.",
-    "ctaPrimary": "Solicitar acceso",
+    "ctaPrimary": "Reservar llamada",
     "ctaSecondary": "Ver cómo funciona",
-    "note": "Acceso solo por invitación. ¿Ya tienes cuenta?",
+    "note": "30 minutos, con tu propio ejemplo. ¿Ya tienes cuenta?",
     "login": "Iniciar sesión",
     "ctaOpen": "Crear una cuenta gratis",
     "noteOpen": "14 días gratis, sin tarjeta. ¿Ya tienes cuenta?",
-    "shotAlt": "La pantalla de conversaciones con creadores en Nabloki: correos enviados, respuestas y decisiones pendientes"
+    "shotAlt": "La pantalla de conversaciones con creadores en Nabloki: correos enviados, respuestas y decisiones pendientes",
+    "push": {
+      "app": "Nabloki",
+      "time": "ahora",
+      "title": "Ola Skincare acepta 1.600 €",
+      "body": "El agente preparó la confirmación. ¿Enviar?",
+      "approve": "Aprobar",
+      "decline": "No enviar"
+    }
   },
   "integrations": {
     "label": "Funciona donde ya trabajas"
@@ -207,6 +215,10 @@
     "title": "Preguntas frecuentes",
     "items": [
       {
+        "q": "¿Cuánto cuesta?",
+        "a": "El precio depende de cuántas marcas o clientes gestionáis. En una llamada corta te mostramos Nabloki con tu ejemplo y te damos una oferta exacta."
+      },
+      {
         "q": "¿Mi cliente necesita una cuenta?",
         "a": "No. Le envías un enlace al plan con los colores de tu agencia. Valora campañas y creadores con un pulgar y deja comentarios. Puedes desactivar el enlace cuando quieras, y los precios solo aparecen si tú lo decides."
       },
@@ -237,8 +249,8 @@
     ]
   },
   "cta": {
-    "title": "Deja el trabajo al agente",
-    "subtitle": "Acompañamos a nuestras primeras empresas en persona. Déjanos tus datos y te enviaremos una invitación.",
+    "title": "Reserva una llamada",
+    "subtitle": "Te mostramos Nabloki con tu marca o cliente, resolvemos dudas y preparamos una oferta a tu medida. La llamada dura unos 30 minutos.",
     "email": "Correo electrónico",
     "emailPlaceholder": "tu@empresa.com",
     "brand": "Empresa",
@@ -249,22 +261,37 @@
       "agency": "Agencia",
       "other": "Otro"
     },
-    "submit": "Solicitar acceso",
+    "submit": "Reservar llamada",
     "submitting": "Guardando…",
-    "success": "¡Gracias! Te escribiremos con una invitación.",
+    "success": "¡Gracias! Te escribiremos en un día laborable para concertar la llamada.",
     "errorEmail": "Introduce un email válido.",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo en un momento.",
-    "consent": "Solo usaremos tu email para contactarte sobre Nabloki. Date de baja con un clic.",
+    "consent": "Solo usaremos estos datos para concertar una llamada sobre Nabloki. Date de baja con un clic.",
     "subtitleOpen": "Crea una cuenta y describe tu primera campaña. El agente empieza analizando tu web y verás los primeros creadores en minutos.",
     "signupBrand": "Cuenta para una marca",
-    "signupAgency": "Cuenta para una agencia"
+    "signupAgency": "Cuenta para una agencia",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. Ola",
+    "phone": "Teléfono (opcional)",
+    "phonePlaceholder": "+34 600 000 000",
+    "preferred": "¿Cuándo te viene bien?",
+    "times": {
+      "any": "Cualquier momento",
+      "morning": "Mañana (9–12)",
+      "afternoon": "Tarde (12–17)"
+    },
+    "successBooking": "¡Gracias! Elige ahora la hora que te venga bien.",
+    "pickTime": "Elegir hora",
+    "errorName": "Indica tu nombre."
   },
   "footer": {
     "tagline": "El agente de IA de marketing de influencers para marcas, tiendas y agencias.",
     "rights": "Todos los derechos reservados.",
     "privacy": "Privacidad",
     "contact": "Contacto",
-    "terms": "Condiciones"
+    "terms": "Condiciones",
+    "product": "Producto",
+    "company": "Empresa"
   },
   "portal": {
     "title": "Portal de colaboración",
@@ -523,5 +550,22 @@
     "missing": "El informe no está disponible.",
     "backToCampaign": "Volver a la campaña",
     "backToPlan": "Volver al plan"
+  },
+  "trust": {
+    "label": "Por qué puedes confiar en nosotros",
+    "items": [
+      {
+        "title": "Nada sale sin tu visto bueno",
+        "text": "Una persona aprueba correos, contratos y pagos."
+      },
+      {
+        "title": "Datos seguros",
+        "text": "Contraseñas y claves cifradas, copias diarias."
+      },
+      {
+        "title": "Cifras verificadas",
+        "text": "Alcance de los creadores según datos de las plataformas."
+      }
+    ]
   }
 }

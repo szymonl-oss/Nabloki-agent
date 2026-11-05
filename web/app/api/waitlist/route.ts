@@ -8,11 +8,20 @@ const schema = z.object({
   brand: z.string().trim().max(120).default(""),
   role: z.enum(["brand", "agency", "other"]).default("brand"),
   locale: contentLocale(),
+  // A request for a sales call: who to talk to, how to reach them and when suits them.
+  name: z.string().trim().max(120).default(""),
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^[+\d\s()-]*$/)
+    .default(""),
+  preferred: z.enum(["morning", "afternoon", "any", ""]).default(""),
   website: z.string().optional(),
 });
 
 export async function POST(request: Request) {
-  // A handful of sign-ups per address and hour: the list can't be flooded.
+  // A handful of requests per address and hour: the list can't be flooded.
   if (!(await rateLimit(`waitlist:${clientIp(request)}`, 5, 3_600_000))) return Response.json({ error: "too_many_attempts" }, { status: 429 });
   let body: unknown;
   try {

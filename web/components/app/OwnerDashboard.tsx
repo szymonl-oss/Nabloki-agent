@@ -222,6 +222,30 @@ export function OwnerDashboard() {
         )}
       </Section>
 
+      <Section id="o-calls" title={t("calls.title", { n: data.calls.length })} hint={t("calls.hint")}>
+        {data.calls.length ? (
+          <ul className="card divide-y divide-line text-sm">
+            {data.calls.map((c) => (
+              <li key={c.email} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3">
+                <span>
+                  <span className="font-medium">{c.name || c.email}</span>
+                  {c.brand ? <span className="text-muted"> · {c.brand}</span> : null}
+                  <span className="text-subtle"> · {t(`calls.roles.${c.role}`)}</span>
+                </span>
+                <span className="flex flex-wrap gap-x-4 text-muted">
+                  <a href={`mailto:${c.email}`} className="underline underline-offset-4 hover:text-fg">{c.email}</a>
+                  {c.phone ? <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="hover:text-fg">{c.phone}</a> : null}
+                  {c.preferred ? <span>{t(`calls.when.${c.preferred}`)}</span> : null}
+                  <span className="text-subtle">{date(c.createdAt)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-subtle">{t("calls.none")}</p>
+        )}
+      </Section>
+
       <Section id="o-abuse" title={t("abuse")} hint={t("abuseHint")}>
         {abuse.unverified.length || abuse.heavySenders.length || abuse.optOuts.length ? (
           <ul className="flex flex-col gap-2 text-sm">

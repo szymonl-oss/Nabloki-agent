@@ -71,7 +71,7 @@ export function LoginForm() {
       </Link>
       <p className="border-t border-line pt-4 text-center text-sm text-subtle">
         {t("noAccount")}{" "}
-        <Link href="/#waitlist" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
+        <Link href="/#demo" className="text-muted underline decoration-white/20 underline-offset-4 hover:text-fg">
           {t("waitlist")}
         </Link>
       </p>

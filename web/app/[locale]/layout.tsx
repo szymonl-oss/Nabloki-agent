@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale, getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site";
 import "../globals.css";
@@ -49,6 +49,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Plan names and limits are for signed-in companies only (app/[locale]/app/layout.tsx):
+  // public pages don't send them to the browser. Prices are discussed on a sales call.
+  const publicMessages = Object.fromEntries(Object.entries(await getMessages()).filter(([ns]) => ns !== "pricing"));
 
   return (
     <html
@@ -56,7 +59,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       className={`${geistSans.variable} ${geistMono.variable} ${interTight.variable} antialiased`}
     >
       <body className="grain min-h-dvh">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={publicMessages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -92,6 +92,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate(() => document.querySelector("#preview-pane, main")?.scrollBy(0, -16));
   await shot("step-4", { x: 320, y: 64, width: 960, height: 720 });
 
+  // Phone: Today on a phone (the hero shows a notification over it).
+  {
+    const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: locale === "pl" ? "pl-PL" : "en-GB" });
+    const phone = await phoneCtx.newPage();
+    const res = await phone.request.post(`${base}/api/auth/login`, { data: { email, password: "screens only 123456" } });
+    if (!res.ok()) throw new Error(`login ${res.status()}`);
+    await phone.goto(`${base}/${locale}/app`, { waitUntil: "networkidle" });
+    await sleep(2500);
+    await phone.evaluate(tidyPage);
+    await sleep(600);
+    await phone.screenshot({ path: `${out}/phone.png` });
+    console.log("ok phone");
+  }
+
   // Today: what waits for the person.
   await page.goto(`${base}/${locale}/app`, { waitUntil: "networkidle" });
   await sleep(2500);

@@ -48,3 +48,9 @@ Pozostałe języki (niemiecki, hiszpański, francuski, włoski, portugalski, nid
    - **Jakość agenta:** jak często ludzie poprawiają teksty i co zgłosili przyciskiem „Zgłoś problem”,
    - **Zdrowie systemu:** ostatnie błędy.
 4. Zgłoszenia z kart to lista poprawek na kolejny tydzień.
+
+## Rozmowy sprzedażowe ze strony
+Strona główna nie pokazuje cen. Każdy przycisk prowadzi do formularza „Umów rozmowę”: imię, e-mail, firma, kim jest, telefon (opcjonalnie) i pora, która mu pasuje.
+- Zgłoszenia widać w panelu właściciela, w sekcji „Prośby o rozmowę”. Trafiają też na Slacka (`SLACK_WEBHOOK_URL`) i mailem na `NOTIFY_EMAIL`, jeśli są ustawione.
+- **NEXT_PUBLIC_BOOKING_URL** (opcjonalnie): link do Twojego kalendarza (Cal.com, Calendly). Po wysłaniu formularza osoba od razu wybiera termin, a jej imię i e-mail są już wpisane. Bez tego terminy umawiasz ręcznie.
+

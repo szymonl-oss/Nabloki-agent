@@ -6,28 +6,36 @@
   "nav": {
     "how": "Zo werkt het",
     "features": "Functies",
-    "pricing": "Prijzen",
     "faq": "FAQ",
-    "cta": "Toegang aanvragen",
+    "cta": "Plan een gesprek",
     "menu": "Menu",
     "close": "Sluiten",
     "language": "Taal",
     "app": "Proberen",
     "login": "Inloggen",
-    "ctaOpen": "Aanmelden"
+    "ctaOpen": "Aanmelden",
+    "demo": "Gesprek"
   },
   "hero": {
     "badge": "Voor merken, webshops en bureaus",
     "titleA": "Influencermarketing die vanzelf loopt.",
     "titleB": "Jij keurt alleen goed.",
     "subtitle": "Beschrijf een campagne in de chat. De agent vindt creators, schrijft ze en onderhandelt over tarieven, en jij keurt contracten en betalingen goed.",
-    "ctaPrimary": "Toegang aanvragen",
+    "ctaPrimary": "Plan een gesprek",
     "ctaSecondary": "Bekijk hoe het werkt",
-    "note": "Toegang alleen op uitnodiging. Heb je al een account?",
+    "note": "30 minuten, met jullie eigen voorbeeld. Heb je al een account?",
     "login": "Inloggen",
     "ctaOpen": "Gratis account maken",
     "noteOpen": "14 dagen gratis, geen creditcard. Heb je al een account?",
-    "shotAlt": "Het scherm met creatorgesprekken in Nabloki: verstuurde mails, antwoorden en beslissingen die op je wachten"
+    "shotAlt": "Het scherm met creatorgesprekken in Nabloki: verstuurde mails, antwoorden en beslissingen die op je wachten",
+    "push": {
+      "app": "Nabloki",
+      "time": "nu",
+      "title": "Ola Skincare gaat akkoord met € 1.600",
+      "body": "De agent heeft de bevestiging klaargezet. Versturen?",
+      "approve": "Goedkeuren",
+      "decline": "Niet versturen"
+    }
   },
   "integrations": {
     "label": "Werkt waar je al werkt"
@@ -207,6 +215,10 @@
     "title": "Veelgestelde vragen",
     "items": [
       {
+        "q": "Wat kost het?",
+        "a": "De prijs hangt af van hoeveel merken of klanten jullie bedienen. In een kort gesprek laten we Nabloki zien met jullie voorbeeld en geven we een exact aanbod."
+      },
+      {
         "q": "Heeft mijn klant een account nodig?",
         "a": "Nee. Je stuurt een link naar het plan in de kleuren van je bureau. De klant beoordeelt campagnes en creators met een duim en laat reacties achter. Je kunt de link altijd uitzetten, en prijzen verschijnen alleen als jij dat wilt."
       },
@@ -237,8 +249,8 @@
     ]
   },
   "cta": {
-    "title": "Laat het werk aan de agent over",
-    "subtitle": "Onze eerste bedrijven begeleiden we persoonlijk. Laat je gegevens achter en we sturen je een uitnodiging.",
+    "title": "Plan een gesprek",
+    "subtitle": "We laten Nabloki zien met jullie merk of klant, beantwoorden vragen en maken een passend aanbod. Het gesprek duurt ongeveer 30 minuten.",
     "email": "E-mail",
     "emailPlaceholder": "jij@bedrijf.nl",
     "brand": "Bedrijf",
@@ -249,22 +261,37 @@
       "agency": "Bureau",
       "other": "Anders"
     },
-    "submit": "Toegang aanvragen",
+    "submit": "Plan een gesprek",
     "submitting": "Opslaan…",
-    "success": "Bedankt! We nemen contact op met een uitnodiging.",
+    "success": "Bedankt! We nemen binnen één werkdag contact op om het gesprek in te plannen.",
     "errorEmail": "Vul een geldig e-mailadres in.",
     "errorGeneric": "Er ging iets mis. Probeer het zo nog eens.",
-    "consent": "We gebruiken je e-mail alleen om contact op te nemen over Nabloki. Afmelden met één klik.",
+    "consent": "We gebruiken deze gegevens alleen om een gesprek over Nabloki te plannen. Afmelden met één klik.",
     "subtitleOpen": "Maak een account en beschrijf je eerste campagne. De agent begint met een analyse van je website en je ziet de eerste creators binnen een paar minuten.",
     "signupBrand": "Account voor een merk",
-    "signupAgency": "Account voor een bureau"
+    "signupAgency": "Account voor een bureau",
+    "name": "Naam",
+    "namePlaceholder": "bijv. Ola",
+    "phone": "Telefoon (optioneel)",
+    "phonePlaceholder": "+31 6 00000000",
+    "preferred": "Wanneer schikt het?",
+    "times": {
+      "any": "Maakt niet uit",
+      "morning": "Ochtend (9–12)",
+      "afternoon": "Middag (12–17)"
+    },
+    "successBooking": "Bedankt! Kies nu een tijd die je uitkomt.",
+    "pickTime": "Kies een tijd",
+    "errorName": "Vul je naam in."
   },
   "footer": {
     "tagline": "De AI-agent voor influencermarketing voor merken, winkels en bureaus.",
     "rights": "Alle rechten voorbehouden.",
     "privacy": "Privacy",
     "contact": "Contact",
-    "terms": "Voorwaarden"
+    "terms": "Voorwaarden",
+    "product": "Product",
+    "company": "Bedrijf"
   },
   "portal": {
     "title": "Samenwerkingsportaal",
@@ -523,5 +550,22 @@
     "missing": "Het rapport is niet beschikbaar.",
     "backToCampaign": "Terug naar de campagne",
     "backToPlan": "Terug naar het plan"
+  },
+  "trust": {
+    "label": "Waarom je ons kunt vertrouwen",
+    "items": [
+      {
+        "title": "Niets gaat de deur uit zonder jouw akkoord",
+        "text": "Een mens keurt mails, contracten en betalingen goed."
+      },
+      {
+        "title": "Veilige gegevens",
+        "text": "Wachtwoorden en sleutels versleuteld, dagelijkse back-ups."
+      },
+      {
+        "title": "Geverifieerde cijfers",
+        "text": "Bereik van creators uit platformdata, niet zelf opgegeven."
+      }
+    ]
   }
 }

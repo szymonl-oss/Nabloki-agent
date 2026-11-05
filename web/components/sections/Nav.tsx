@@ -9,7 +9,8 @@ import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 
-const sections = ["how", "features", "pricing", "faq"] as const;
+// No prices on the site: the last link leads to the call request.
+const sections = ["how", "features", "faq", "demo"] as const;
 
 const NAMES: Record<string, string> = { pl: "Polski", en: "English", de: "Deutsch", es: "Español", fr: "Français", it: "Italiano", pt: "Português", nl: "Nederlands" };
 
@@ -100,7 +101,7 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
           <Link href="/login" className="hidden px-2 text-sm text-muted transition-colors hover:text-fg sm:inline">
             {t("login")}
           </Link>
-          <a href={openSignup ? `/${locale}/register` : "#waitlist"} className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
+          <a href={openSignup ? `/${locale}/register` : "#demo"} className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
             {t(openSignup ? "ctaOpen" : "cta")}
           </a>
           <button
@@ -144,7 +145,7 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
               <Link href="/login" onClick={() => setOpen(false)} className="text-sm text-muted hover:text-fg">
                 {t("login")}
               </Link>
-              <a href={openSignup ? `/${locale}/register` : "#waitlist"} onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
+              <a href={openSignup ? `/${locale}/register` : "#demo"} onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
                 {t(openSignup ? "ctaOpen" : "cta")}
               </a>
             </div>
