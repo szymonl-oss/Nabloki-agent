@@ -1070,7 +1070,8 @@
         "database_missing": "Aplikacja nie ma bazy danych, więc nie zapisuje kont. W Vercelu: Storage → Neon → podłącz do projektu, potem Redeploy.",
         "admin_not_registered": "Tego konta jeszcze nie ma. Pierwsze konto administratora załóż na stronie rejestracji (link niżej), potem się zaloguj."
       },
-      "signUp": "załóż konto"
+      "signUp": "załóż konto",
+      "deleted": "Konto i wszystkie jego dane zostały usunięte."
     },
     "register": {
       "title": "Załóż konto",
@@ -1929,7 +1930,8 @@
       "mailboxManagedHint": "Agent pisze z adresu Nabloki: {address}",
       "shipping": "Wysyłka paczek",
       "shippingHint": "Opcjonalnie: agent przygotuje paczkę do twórcy u przewoźnika, Ty klikasz „Nadaj”. Bez tego wysyłasz sam.",
-      "shippingHow": "EasyPost obsługuje wielu przewoźników na świecie (DHL, UPS, FedEx, poczty krajowe…). Załóż konto na easypost.com, podepnij przewoźników i wklej klucz API. Etykiety opłacasz na swoim koncie EasyPost."
+      "shippingHow": "EasyPost obsługuje wielu przewoźników na świecie (DHL, UPS, FedEx, poczty krajowe…). Załóż konto na easypost.com, podepnij przewoźników i wklej klucz API. Etykiety opłacasz na swoim koncie EasyPost.",
+      "notEnabled": "Ta funkcja nie jest jeszcze włączona w Nabloki. Napisz do nas ({email}), a ją włączymy."
     },
     "collabs": {
       "eyebrow": "Wszyscy klienci",

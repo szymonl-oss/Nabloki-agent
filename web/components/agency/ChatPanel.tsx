@@ -69,9 +69,15 @@ function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: Car
       break;
     case "link":
       actions = (
-        <a href={card.url} target="_blank" rel="noreferrer" className={small}>
-          {t("openLink")} ↗
-        </a>
+        sameSite(card.url) ? (
+          <a href={card.url} className={small}>
+            {t("openLink")}
+          </a>
+        ) : (
+          <a href={card.url} target="_blank" rel="noopener noreferrer" className={small}>
+            {t("openLink")} ↗
+          </a>
+        )
       );
       break;
     case "copy":
@@ -375,4 +381,13 @@ export function ChatPanel({ ctl, onSent, onOpenDeals }: { ctl: RunControl; onSen
       </div>
     </div>
   );
+}
+
+/** A link to our own app (opened in place) or to another site (new tab). */
+function sameSite(url: string) {
+  try {
+    return typeof window !== "undefined" && new URL(url, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
 }

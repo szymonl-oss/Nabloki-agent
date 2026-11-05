@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Suspense, useEffect, useState } from "react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
@@ -15,7 +16,14 @@ const sections = ["how", "features", "faq", "demo"] as const;
 
 const NAMES: Record<string, string> = { pl: "Polski", en: "English", de: "Deutsch", es: "Español", fr: "Français", it: "Italiano", pt: "Português", nl: "Nederlands" };
 
-function LangLinks({ pathname }: { pathname: string }) {
+/** The same page in another language: path, ?tab=…, opened item and #anchor all stay. */
+function sameIn(next: string) {
+  const { pathname, search, hash } = window.location;
+  const rest = pathname.replace(new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`), "");
+  return `/${next}${rest || ""}${search}${hash}`;
+}
+
+function LangLinks() {
   const t = useTranslations("nav");
   const current = useLocale();
   const router = useRouter();
@@ -32,7 +40,7 @@ function LangLinks({ pathname }: { pathname: string }) {
       </svg>
       <select
         value={current}
-        onChange={(e) => router.replace(pathname, { locale: e.target.value })}
+        onChange={(e) => router.replace(sameIn(e.target.value))}
         className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent text-transparent outline-none focus-visible:ring-2 focus-visible:ring-violet"
       >
         {routing.locales.map((locale) => (
@@ -45,18 +53,9 @@ function LangLinks({ pathname }: { pathname: string }) {
   );
 }
 
-function CurrentPathLangLinks() {
-  return <LangLinks pathname={usePathname()} />;
-}
-
 /** Switches language and stays on the current page. */
 export function LangSwitch() {
-  // The path is only known at request time on dynamic pages, so it streams in.
-  return (
-    <Suspense fallback={<LangLinks pathname="/" />}>
-      <CurrentPathLangLinks />
-    </Suspense>
-  );
+  return <LangLinks />;
 }
 
 export function Nav({ openSignup = false }: { openSignup?: boolean }) {

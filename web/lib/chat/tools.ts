@@ -330,7 +330,7 @@ const rawTools = {
   async client_report(ctx: ToolContext) {
     const run = (await getRun(ctx.runId))!;
     if (!run.campaigns.some((c) => !c.archived)) return t(ctx, "Najpierw muszę przygotować kampanie.", "I need to prepare the campaigns first.");
-    const url = `${(ctx.origin ?? siteUrl).replace(/\/$/, "")}/${run.locale}/app/${run.id}/report`;
+    const url = `${(ctx.origin ?? siteUrl).replace(/\/$/, "")}/${ctx.locale}/app/${run.id}/report?from=results`;
     ctx.cards.push({ kind: "link", title: t(ctx, "Raport PDF dla klienta", "PDF report for the client"), url });
     return t(
       ctx,

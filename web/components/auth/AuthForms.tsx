@@ -103,6 +103,11 @@ export function LoginForm() {
   if (checking) return <Checking />;
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
+      {params.get("deleted") ? (
+        <p role="status" className="rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
+          {t("deleted")}
+        </p>
+      ) : null}
       <Field label={t("email")}>
         <input name="email" type="email" autoComplete="email" required className={authField} />
       </Field>

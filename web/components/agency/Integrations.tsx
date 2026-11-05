@@ -1,5 +1,7 @@
 "use client";
 
+import { useMe } from "@/components/auth/useMe";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { PublicConnection } from "@/lib/integrations";
@@ -81,6 +83,9 @@ function Row({
 /** Mailbox, Shopify and (for the agency) notifications: per client, with the agency's defaults as fallback. */
 export function Integrations({ clientId }: { clientId: string | null }) {
   const t = useTranslations("agency.integrations");
+  // Setup details (names of server settings) are for the platform admin; others get a plain note.
+  const me = useMe();
+  const tech = (key: "noSecretKey" | "oauthMissing" | "slackApp.missing" | "errors.secret_key_missing") => (me?.role === "admin" ? t(key) : t("notEnabled", { email: CONTACT_EMAIL }));
   const locale = useLocale();
   const toast = useToast();
   const [data, setData] = useState<Data | null>(null);
@@ -148,7 +153,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
       return;
     }
     const d = (await res.json().catch(() => ({}))) as { error?: string; detail?: string };
-    setError(`${t(`errors.${d.error && ["connection_failed", "host_not_allowed", "invalid_shop_domain", "invalid_slack_webhook", "secret_key_missing"].includes(d.error) ? d.error : "generic"}`)}${d.detail ? ` (${d.detail})` : ""}`);
+    setError(`${d.error === "secret_key_missing" ? tech("errors.secret_key_missing") : t(`errors.${d.error && ["connection_failed", "host_not_allowed", "invalid_shop_domain", "invalid_slack_webhook"].includes(d.error) ? d.error : "generic"}`)}${d.detail ? ` (${d.detail})` : ""}`);
   }
 
   async function test(id: string) {
@@ -184,7 +189,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
         </h2>
         <p className="mt-1 text-sm text-muted">{clientId ? t(brand ? "subtitleBrand" : "subtitleClient") : t("subtitleAgency")}</p>
       </div>
-      {!data.secrets ? <p className="rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm text-coral">{t("noSecretKey")}</p> : null}
+      {!data.secrets ? <p className="rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm text-coral">{tech("noSecretKey")}</p> : null}
 
       <Row kind="mailbox" title={t("mailbox")} hint={data.managedAddress ? t("mailboxManagedHint", { address: data.managedAddress }) : t("mailboxHint")} own={own("mailbox")} parent={inherited("mailbox")} onTest={test} onRemove={remove} />
       {!own("mailbox") && !inherited("mailbox") && data.managedAddress ? (
@@ -200,7 +205,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
                 {t(`connect.${p}`)}
               </a>
             ) : (
-              <span key={p} title={t("oauthMissing")} className={buttonClass("secondary", "h-10 cursor-not-allowed px-4 text-sm opacity-50")}>
+              <span key={p} aria-disabled className={buttonClass("secondary", "h-10 cursor-not-allowed px-4 text-sm opacity-50")}>
                 {t(`connect.${p}`)}
               </span>
             ),
@@ -208,6 +213,8 @@ export function Integrations({ clientId }: { clientId: string | null }) {
           <button type="button" onClick={() => setForm(form === "smtp" ? null : "smtp")} aria-expanded={form === "smtp"} className={buttonClass("secondary", "h-10 px-4 text-sm")}>
             {t("connect.smtp")}
           </button>
+          {/* Why Google/Microsoft can't be used, visible (a hover tooltip can't be read on a phone). */}
+          {!data.oauth.google || !data.oauth.microsoft ? <p className="w-full text-xs text-subtle">{tech("oauthMissing")}</p> : null}
         </div>
       ) : null}
       {form === "smtp" ? (
@@ -312,9 +319,12 @@ export function Integrations({ clientId }: { clientId: string | null }) {
                   {t("slackApp.connect")}
                 </a>
               ) : (
-                <span title={t("slackApp.missing")} className={buttonClass("secondary", "h-10 shrink-0 cursor-not-allowed px-4 text-sm opacity-50")}>
-                  {t("slackApp.connect")}
-                </span>
+                <div className="flex flex-col items-start gap-1 sm:items-end">
+                  <span aria-disabled className={buttonClass("secondary", "h-10 shrink-0 cursor-not-allowed px-4 text-sm opacity-50")}>
+                    {t("slackApp.connect")}
+                  </span>
+                  <span className="text-xs text-subtle">{tech("slackApp.missing")}</span>
+                </div>
               )}
             </div>
           ) : null}

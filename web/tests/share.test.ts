@@ -181,7 +181,8 @@ describe("client feedback in the chat", () => {
     const run = await readyRun();
     const after = await say(run.id, "przygotuj raport PDF dla klienta");
     const card = after.chat!.at(-1)!.cards!.find((c) => c.kind === "link") as { url: string };
-    expect(card.url).toBe(`https://app.nabloki.test/pl/app/${run.id}/report`);
+    // Back from the report lands on the results tab.
+    expect(card.url).toBe(`https://app.nabloki.test/pl/app/${run.id}/report?from=results`);
   });
 });
 

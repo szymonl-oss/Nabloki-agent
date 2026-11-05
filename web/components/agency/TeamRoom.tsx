@@ -214,7 +214,8 @@ function DangerZone() {
   async function remove() {
     const res = await fetch("/api/workspaces/current", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm }) });
     if (!res.ok) return setError(true);
-    window.location.replace(`/${locale}`);
+    // Say it happened, on a page that makes sense afterwards (the sign-in page, with a note).
+    window.location.replace(`/${locale}/login?deleted=1`);
   }
 
   return (

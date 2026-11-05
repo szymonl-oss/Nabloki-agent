@@ -1070,7 +1070,8 @@
         "database_missing": "The app has no database, so it can’t save accounts. In Vercel: Storage → Neon → connect it to the project, then Redeploy.",
         "admin_not_registered": "This account doesn’t exist yet. Create the first admin account on the sign-up page (link below), then sign in."
       },
-      "signUp": "sign up"
+      "signUp": "sign up",
+      "deleted": "The account and all its data have been deleted."
     },
     "register": {
       "title": "Create your account",
@@ -1929,7 +1930,8 @@
       "mailboxManagedHint": "The agent writes from the Nabloki address: {address}",
       "shipping": "Parcel shipping",
       "shippingHint": "Optional: the agent prepares the parcel to the creator with a carrier and you click \"Ship\". Without it you ship yourself.",
-      "shippingHow": "EasyPost works with many carriers worldwide (DHL, UPS, FedEx, national posts…). Create an account at easypost.com, add carriers and paste the API key. Labels are paid on your EasyPost account."
+      "shippingHow": "EasyPost works with many carriers worldwide (DHL, UPS, FedEx, national posts…). Create an account at easypost.com, add carriers and paste the API key. Labels are paid on your EasyPost account.",
+      "notEnabled": "This feature isn't switched on in Nabloki yet. Write to us ({email}) and we'll turn it on."
     },
     "collabs": {
       "eyebrow": "All clients",
