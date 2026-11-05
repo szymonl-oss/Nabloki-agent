@@ -1,17 +1,15 @@
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { LangSwitch } from "@/components/sections/Nav";
 import { Logo } from "@/components/ui/Logo";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-col px-4">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_top,rgb(139_92_246/0.28),transparent_65%)]" />
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between">
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center">
         <Link href="/" aria-label="Nabloki">
           <Logo />
         </Link>
-        <LangSwitch />
       </header>
       <main className="flex flex-1 items-start justify-center pt-10 pb-20 sm:pt-20">
         <div className="w-full max-w-md">

@@ -5,7 +5,11 @@ export const routing = defineRouting({
   // ready in messages/ (landing, creator hub, client page; the rest via `npm run translate`):
   // add them here to switch them on.
   locales: ["pl", "en"],
-  defaultLocale: "pl",
+  // No language menu: "/" follows the browser's language, anything we don't speak gets English.
+  // No cookie either, so it never sticks to an old choice; /pl/… and /en/… links keep their language.
+  defaultLocale: "en",
+  localeDetection: true,
+  localeCookie: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

@@ -1530,8 +1530,8 @@
       "reportEmailInvalid": "To nie wygląda na adres e-mail."
     },
     "team": {
-      "title": "Zespół",
-      "subtitle": "Osoby z Twojej agencji widzą wszystkich klientów i kampanie.",
+      "title": "Ustawienia",
+      "subtitle": "Marka agencji, integracje, powiadomienia i zespół w jednym miejscu.",
       "branding": "Marka agencji",
       "brandingHint": "Nazwa, kolor i logo pojawią się na stronie, którą wysyłasz klientom do akceptacji.",
       "name": "Nazwa agencji",
@@ -1611,7 +1611,8 @@
       "cancelInvite": "Anuluj",
       "cancelInviteConfirm": "Anulować to zaproszenie? Link przestanie działać.",
       "inviteCancelled": "Zaproszenie anulowane",
-      "removeError": "Nie udało się. Spróbuj ponownie."
+      "removeError": "Nie udało się. Spróbuj ponownie.",
+      "membersHint": "Osoby z Twojej agencji widzą wszystkich klientów i kampanie."
     },
     "workspace": {
       "panes": "Widok",
@@ -1741,9 +1742,9 @@
       "close": "Zamknij",
       "empty": "Nic nie znaleziono.",
       "footer": "↑↓ wybierz · Enter otwórz · Esc zamknij · ? skróty",
-      "dashboard": "Pulpit",
+      "dashboard": "Dziś",
       "newClient": "Nowy klient",
-      "team": "Zespół i marka agencji",
+      "team": "Ustawienia: marka, integracje, zespół",
       "groups": {
         "go": "Przejdź",
         "clients": "Klienci",

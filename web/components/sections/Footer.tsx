@@ -2,9 +2,8 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { LangSwitch } from "./Nav";
 
-/** Brand, product links (ending with the call), company links and the language. */
+/** Brand, product links (ending with the call) and company links. */
 export function Footer() {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
@@ -15,9 +14,6 @@ export function Footer() {
         <div className="flex flex-col gap-4">
           <Logo />
           <p className="max-w-xs text-sm text-muted">{t("tagline")}</p>
-          <div>
-            <LangSwitch />
-          </div>
         </div>
         <nav aria-label={t("product")} className="flex flex-col gap-2.5 text-sm">
           <p className="eyebrow mb-1">{t("product")}</p>

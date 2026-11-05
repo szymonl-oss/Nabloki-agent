@@ -5,9 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { LangSwitch } from "@/components/sections/Nav";
 import { Logo } from "@/components/ui/Logo";
-import { MenuIcon, PlusIcon, XIcon } from "@/components/ui/icons";
+import { MenuIcon, PlusIcon, SettingsIcon, XIcon } from "@/components/ui/icons";
 import { signInAgainUrl, useMe } from "@/components/auth/useMe";
 import { SessionGuard } from "./SessionGuard";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -49,7 +48,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <p className="mt-1 truncate font-medium">{workspace?.name ?? "…"}</p>
       </div>
 
-      {/* Four places: Today (with what waits), Campaigns, Creators, Settings; the rest under "More". */}
+      {/* The daily places: Today (with what waits), Campaigns, Creators; the rest under "More". Settings sit with the account below. */}
       <div className="flex flex-col gap-1">
         <Link href="/app" onClick={onNavigate} className={item("/app", pathname === "/app" || pathname === "/app/inbox")} aria-current={pathname === "/app" ? "page" : undefined}>
           <span>{t("dashboard")}</span>
@@ -62,9 +61,6 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ) : null}
         <Link href="/app/creators" onClick={onNavigate} className={item("/app/creators", pathname.startsWith("/app/creators"))} aria-current={pathname.startsWith("/app/creators") ? "page" : undefined}>
           {t("creators")}
-        </Link>
-        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")} aria-current={pathname === "/app/team" ? "page" : undefined}>
-          {t("settings")}
         </Link>
         <details className="group" open={MORE.some((k) => pathname.startsWith(`/app/${k}`)) || undefined}>
           <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2 text-sm text-muted hover:bg-white/[0.04] hover:text-fg">
@@ -135,6 +131,12 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       )}
 
       <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
+        <Link href="/app/team" onClick={onNavigate} className={item("/app/team", pathname === "/app/team")} aria-current={pathname === "/app/team" ? "page" : undefined}>
+          <span className="flex items-center gap-2">
+            <SettingsIcon width={16} height={16} />
+            {t("settings")}
+          </span>
+        </Link>
         {access?.enabled && role === "owner" ? (
           <Link href="/app/billing" onClick={onNavigate} className={item("/app/billing", pathname === "/app/billing")}>
             {t("billing")}
@@ -148,8 +150,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <a href={`/${locale}`} target="_blank" rel="noopener noreferrer" className={item("", false)}>
           {t("website")} <span aria-hidden className="text-subtle">↗</span>
         </a>
-        <div className="flex items-center justify-between gap-2 px-3 pt-2">
-          <LangSwitch />
+        <div className="px-3 pt-2">
           <button type="button" onClick={logout} title={me ? ta("signedInAs", { email: me.email }) : undefined} className="text-sm text-muted hover:text-fg">
             {ta("logout")}
           </button>

@@ -2,10 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
@@ -13,50 +11,6 @@ import { useSignedIn } from "@/components/auth/SignedIn";
 
 // No prices on the site: the last link leads to the call request.
 const sections = ["how", "features", "faq", "demo"] as const;
-
-const NAMES: Record<string, string> = { pl: "Polski", en: "English", de: "Deutsch", es: "Español", fr: "Français", it: "Italiano", pt: "Português", nl: "Nederlands" };
-
-/** The same page in another language: path, ?tab=…, opened item and #anchor all stay. */
-function sameIn(next: string) {
-  const { pathname, search, hash } = window.location;
-  const rest = pathname.replace(new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`), "");
-  return `/${next}${rest || ""}${search}${hash}`;
-}
-
-function LangLinks() {
-  const t = useTranslations("nav");
-  const current = useLocale();
-  const router = useRouter();
-  // A small menu instead of a row of buttons, so more languages fit on a phone later.
-  return (
-    // Closed it shows just "PL ▾"; the list shows the full names.
-    <label className="relative inline-flex h-8 items-center rounded-full border border-line text-sm text-muted transition-colors hover:border-line-strong hover:text-fg">
-      <span className="sr-only">{t("language")}</span>
-      <span aria-hidden className="pointer-events-none pl-3 pr-1 font-medium">
-        {current.toUpperCase()}
-      </span>
-      <svg aria-hidden viewBox="0 0 12 12" width={10} height={10} className="pointer-events-none mr-2.5 text-subtle" fill="none" stroke="currentColor" strokeWidth={1.6}>
-        <path d="M3 4.5 6 7.5 9 4.5" />
-      </svg>
-      <select
-        value={current}
-        onChange={(e) => router.replace(sameIn(e.target.value))}
-        className="absolute inset-0 cursor-pointer appearance-none rounded-full bg-transparent text-transparent outline-none focus-visible:ring-2 focus-visible:ring-violet"
-      >
-        {routing.locales.map((locale) => (
-          <option key={locale} value={locale} className="bg-bg text-fg">
-            {NAMES[locale] ?? locale}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-/** Switches language and stays on the current page. */
-export function LangSwitch() {
-  return <LangLinks />;
-}
 
 export function Nav({ openSignup = false }: { openSignup?: boolean }) {
   const t = useTranslations("nav");
@@ -96,9 +50,6 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
         </ul>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <LangSwitch />
-          </div>
           {/* Signed in: one way back to the work instead of "Sign in" and "Book a call". */}
           {signedIn ? (
             <Link href="/app" className={buttonClass("primary", "h-10 px-4 text-sm max-sm:!hidden")}>
@@ -150,8 +101,7 @@ export function Nav({ openSignup = false }: { openSignup?: boolean }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-4">
-              <LangSwitch />
+            <div className="mt-3 flex items-center justify-end gap-3 border-t border-line pt-4">
               {signedIn ? (
                 <Link href="/app" onClick={() => setOpen(false)} className={buttonClass("primary", "h-10 px-4 text-sm")}>
                   {t("openApp")}

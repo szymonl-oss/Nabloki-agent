@@ -431,6 +431,7 @@ export function TeamRoom() {
         <h2 id="members-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("members")}
         </h2>
+        <p className="-mt-2 text-sm text-muted">{t("membersHint")}</p>
         {members === null ? (
           <div className="h-16 animate-pulse rounded-xl bg-white/[0.03]" />
         ) : (

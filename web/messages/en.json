@@ -1530,8 +1530,8 @@
       "reportEmailInvalid": "That doesn’t look like an email address."
     },
     "team": {
-      "title": "Team",
-      "subtitle": "People in your agency see every client and campaign.",
+      "title": "Settings",
+      "subtitle": "Agency brand, integrations, notifications and team in one place.",
       "branding": "Agency brand",
       "brandingHint": "The name, colour and logo appear on the page you send clients for approval.",
       "name": "Agency name",
@@ -1611,7 +1611,8 @@
       "cancelInvite": "Cancel",
       "cancelInviteConfirm": "Cancel this invitation? The link will stop working.",
       "inviteCancelled": "Invitation cancelled",
-      "removeError": "That didn't work. Please try again."
+      "removeError": "That didn't work. Please try again.",
+      "membersHint": "People in your agency see every client and campaign."
     },
     "workspace": {
       "panes": "View",
@@ -1741,9 +1742,9 @@
       "close": "Close",
       "empty": "Nothing found.",
       "footer": "↑↓ select · Enter open · Esc close · ? shortcuts",
-      "dashboard": "Dashboard",
+      "dashboard": "Today",
       "newClient": "New client",
-      "team": "Team and agency brand",
+      "team": "Settings: brand, integrations, team",
       "groups": {
         "go": "Go to",
         "clients": "Clients",
