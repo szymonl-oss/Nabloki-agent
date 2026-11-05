@@ -69,7 +69,7 @@ export function Features() {
               <Reveal key={item.title} delay={0.05 * i} className={`${spans[i]} ${isReport ? "md:col-span-2" : ""}`}>
                 <TiltCard className={`h-full p-7 ${isReport ? "grid gap-8 overflow-hidden lg:grid-cols-[1fr_1.4fr]" : ""}`}>
                   <div>
-                    <span className="grid size-10 place-items-center rounded-xl border border-violet/30 bg-violet/10 text-violet">
+                    <span className="grid size-10 place-items-center rounded-xl border border-violet/30 bg-violet/10 text-lilac">
                       <Icon />
                     </span>
                     <h3 className="mt-6 text-xl font-semibold tracking-[-0.01em]">{item.title}</h3>

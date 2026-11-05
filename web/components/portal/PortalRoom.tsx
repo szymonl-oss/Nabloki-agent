@@ -43,7 +43,7 @@ function Linkified({ text, className = "" }: { text: string; className?: string 
     <p className={`whitespace-pre-line break-words ${className}`}>
       {text.split(/(https?:\/\/\S+)/g).map((part, i) =>
         /^https?:\/\//.test(part) ? (
-          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-violet underline underline-offset-4">
+          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-lilac underline underline-offset-4">
             {part}
           </a>
         ) : (
@@ -309,7 +309,7 @@ function BillingStep({ billing, send }: { billing: NonNullable<PortalView["billi
             {p!.legalName} · {t(`forms.${p!.form}`)} · {p!.country}
             {p!.taxId ? ` · ${p!.taxId}` : ""}
           </span>
-          <button type="button" onClick={() => setEditing(true)} className="text-violet underline underline-offset-4">
+          <button type="button" onClick={() => setEditing(true)} className="text-lilac underline underline-offset-4">
             {t("change")}
           </button>
         </div>
@@ -607,7 +607,7 @@ export function PortalRoom({ token }: { token: string }) {
           {view.collab !== "ugc" ? (
           <Step n={++n} title={t("publish.title")} state={publishState}>
             {view.publishedUrl ? (
-              <a href={view.publishedUrl} target="_blank" rel="noreferrer noopener" className="break-all text-sm text-violet underline underline-offset-4">
+              <a href={view.publishedUrl} target="_blank" rel="noreferrer noopener" className="break-all text-sm text-lilac underline underline-offset-4">
                 {view.publishedUrl}
               </a>
             ) : view.canPublish ? (

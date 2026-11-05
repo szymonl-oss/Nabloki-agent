@@ -58,7 +58,7 @@ export function CreatorCard({
     creator.metricsSource === "youtube_api" || creator.metricsSource === "social_api"
       ? { text: t(creator.metricsSource === "social_api" ? "verifiedSocial" : "verified"), cls: "border-success/30 bg-success/10 text-success" }
       : creator.metricsSource === "demo"
-        ? { text: t("demo"), cls: "border-violet/30 bg-violet/10 text-violet" }
+        ? { text: t("demo"), cls: "border-violet/30 bg-violet/10 text-lilac" }
         : { text: t("estimate"), cls: "border-line-strong bg-white/[0.04] text-muted" };
 
   let rate: string | null = null;
@@ -98,7 +98,7 @@ export function CreatorCard({
               <PlatformIcon platform={p.platform} />
             </span>
             <div className="min-w-0">
-              <a href={p.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1.5 text-fg hover:text-violet">
+              <a href={p.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1.5 text-fg hover:text-lilac">
                 <span className="truncate">{p.handle ?? tp(p.platform)}</span>
                 {p.verified ? (
                   <span className="shrink-0 text-success" aria-label={t("verified")}>

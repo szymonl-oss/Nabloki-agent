@@ -75,7 +75,7 @@ export function HowItWorks() {
                   onClick={() => pick(i)}
                   className={`group relative overflow-hidden rounded-2xl border px-5 py-4 text-left transition-colors ${on ? "border-line-strong bg-white/[0.05]" : "border-line hover:border-line-strong hover:bg-white/[0.02]"}`}
                 >
-                  <span className={`font-mono text-xs ${on ? "text-violet" : "text-subtle"}`}>{n}</span>
+                  <span className={`font-mono text-xs ${on ? "text-lilac" : "text-subtle"}`}>{n}</span>
                   <span className={`mt-1 block font-medium ${on ? "text-fg" : "text-muted group-hover:text-fg"}`}>{name}</span>
                   {/* How long until the next step (only while it moves on by itself). */}
                   <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5">

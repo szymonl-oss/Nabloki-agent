@@ -8,16 +8,17 @@ import type { PaymentRow } from "@/lib/payments";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { UndoProvider, useUndo } from "@/components/decisions/Undo";
+import { useCopy } from "@/components/ui/useCopy";
 
 const keyOf = (p: Pick<PaymentRow, "runId" | "dealId">) => `${p.runId}:${p.dealId}`;
 
 function Copy({ value, label }: { value: string; label: string }) {
   const t = useTranslations("agency.payments");
-  const toast = useToast();
+  const copy = useCopy();
   return (
     <button
       type="button"
-      onClick={() => navigator.clipboard?.writeText(value).then(() => toast(t("copied", { what: label })), () => {})}
+      onClick={() => copy(value, t("copied", { what: label }))}
       className="rounded-full border border-line px-2 py-0.5 text-xs text-muted hover:border-line-strong hover:text-fg"
       aria-label={`${t("copy")}: ${label}`}
     >

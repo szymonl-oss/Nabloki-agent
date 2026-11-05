@@ -354,7 +354,7 @@ export function OutreachSettingsForm({ value, onChange }: { value: OutreachSetti
           ))}
         </div>
         {bench?.limits && bench.benchmarks.currency === value.currency ? (
-          <button type="button" onClick={() => set("rateLimits", bench.limits!)} className="mt-3 text-sm text-violet underline-offset-4 hover:underline">
+          <button type="button" onClick={() => set("rateLimits", bench.limits!)} className="mt-3 text-sm text-lilac underline-offset-4 hover:underline">
             {t(bench.benchmarks.collaborations ? "limitsFromData" : "limitsFromMarket")}
           </button>
         ) : null}

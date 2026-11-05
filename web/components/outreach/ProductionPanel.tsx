@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Deal } from "@/lib/outreach/schemas";
 import type { ProductionSettings } from "@/lib/production/schemas";
 import { useToast } from "@/components/ui/Toast";
+import { useCopy } from "@/components/ui/useCopy";
 
 const field =
   "w-full rounded-xl border border-line-strong bg-bg/70 px-3 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-violet focus:ring-4 focus:ring-violet/20";
@@ -16,6 +17,7 @@ type StepState = "done" | "current" | "todo";
 /** The creator's own page: the team copies the link, sees when it was opened, can replace it. */
 function PortalLink({ runId, deal }: { runId: string; deal: Deal }) {
   const t = useTranslations("outreach.production.portal");
+  const copy = useCopy();
   const locale = useLocale();
   const toast = useToast();
   const [viewed, setViewed] = useState<string | null | undefined>(undefined);
@@ -26,8 +28,7 @@ function PortalLink({ runId, deal }: { runId: string; deal: Deal }) {
     if (!res?.ok) return toast(t("error"), "error");
     const data = (await res.json()) as { url: string; lastViewedAt: string | null };
     setViewed(data.lastViewedAt);
-    await navigator.clipboard?.writeText(data.url).catch(() => {});
-    toast(t(method === "POST" ? "rotated" : "copied"));
+    await copy(data.url, t(method === "POST" ? "rotated" : "copied"));
   }
 
   return (
@@ -43,7 +44,7 @@ function PortalLink({ runId, deal }: { runId: string; deal: Deal }) {
       </button>
       {viewed !== undefined ? <span className="text-xs text-subtle">{viewed ? t("viewed", { date: new Date(viewed).toLocaleString(locale) }) : t("never")}</span> : null}
       {file ? (
-        <DownloadLink href={`/api/runs/${runId}/deals/${deal.id}/invoice`} fallbackName={file.name} className="text-xs text-violet underline underline-offset-4">
+        <DownloadLink href={`/api/runs/${runId}/deals/${deal.id}/invoice`} fallbackName={file.name} className="text-xs text-lilac underline underline-offset-4">
           {t("invoice")} ({file.name})
         </DownloadLink>
       ) : null}
@@ -139,7 +140,7 @@ export function ProductionSummary({ runId, deal }: { runId: string; deal: Deal }
                 {p.shipping.tracking.labelUrl ? (
                   <>
                     {" · "}
-                    <a href={p.shipping.tracking.labelUrl} target="_blank" rel="noreferrer" className="text-violet underline underline-offset-4">
+                    <a href={p.shipping.tracking.labelUrl} target="_blank" rel="noreferrer" className="text-lilac underline underline-offset-4">
                       {t("label")}
                     </a>
                   </>

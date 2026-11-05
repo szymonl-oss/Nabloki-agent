@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     return Response.json({ error }, { status: 400 });
   }
   const access = await accessForWorkspace(ws.workspace.id);
-  if (access.readOnly) return Response.json({ error: "read_only" }, { status: 402 });
+  if (access.readOnly) return Response.json({ error: access.reason === "unverified" ? "unverified" : "read_only" }, { status: 402 });
   if ((await listClients(ws.workspace.id)).length >= access.clientLimit) {
     return Response.json({ error: "plan_limit", limit: access.clientLimit }, { status: 403 });
   }

@@ -88,7 +88,7 @@ export function Pricing({ openSignup = false }: { openSignup?: boolean }) {
                 <ul className="mt-7 flex flex-col gap-3 text-[15px]">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-3">
-                      <CheckIcon className="mt-0.5 shrink-0 text-violet" />
+                      <CheckIcon className="mt-0.5 shrink-0 text-lilac" />
                       {feature}
                     </li>
                   ))}

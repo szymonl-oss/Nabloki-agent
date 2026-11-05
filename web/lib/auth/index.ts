@@ -2,7 +2,7 @@
 // sign-up by invitation (or open, with email confirmation), password reset by email.
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { kvDelete, kvGet, kvList, kvSet } from "../kv";
+import { kvDelete, kvEntries, kvGet, kvList, kvSet } from "../kv";
 import { siteUrl } from "../site";
 import { createClient, createWorkspace, type WorkspaceKind } from "../workspace";
 
@@ -179,6 +179,13 @@ export async function userFromSessionToken(raw: string | null | undefined): Prom
 
 export const destroySession = (raw: string) => kvDelete("sessions", sha256(raw));
 
+/** Signs a person out everywhere (new password, removed from the team), optionally keeping this browser. */
+export async function endSessionsOf(email: string, keepRaw?: string | null) {
+  const keep = keepRaw ? sha256(keepRaw) : null;
+  const who = normalizeEmail(email);
+  for (const { id, data } of await kvEntries<Session>("sessions")) if (data.userEmail === who && id !== keep) await kvDelete("sessions", id);
+}
+
 export function readCookie(request: Request, name: string) {
   return (
     request.headers
@@ -246,6 +253,8 @@ export async function resetPassword(raw: string, password: string) {
   if (!user) throw new AuthError("reset_invalid");
   await kvSet("users", user.email, { ...user, passwordHash: await hashPassword(password) });
   await kvDelete("resets", sha256(raw));
+  // Whoever had the old password is signed out on every device.
+  await endSessionsOf(user.email);
 }
 
 // ---- Email confirmation (open sign-up) ----

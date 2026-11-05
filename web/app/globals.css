@@ -9,8 +9,10 @@
   --border-strong: rgb(255 255 255 / 0.14);
   --fg: #f5f5f4;
   --muted: #a1a1aa;
-  --subtle: #71717a;
+  --subtle: #8b8b94; /* 5.5:1 on --bg: small grey text stays readable */
   --violet: #8b5cf6;
+  /* Violet for text on the dark background: #8b5cf6 is under 4.5:1 for small type. */
+  --lilac: #a78bfa;
   --coral: #ff7a59;
   --success: #34d399;
   --accent-gradient: linear-gradient(110deg, var(--violet) 0%, #c26bd9 45%, var(--coral) 100%);
@@ -28,6 +30,7 @@
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
   --color-violet: var(--violet);
+  --color-lilac: var(--lilac);
   --color-coral: var(--coral);
   --color-success: var(--success);
   --font-sans: var(--font-geist-sans);

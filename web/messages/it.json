@@ -582,6 +582,7 @@
     "report": "Segnala un problema",
     "mailSubject": "Un problema in Nabloki",
     "download": "Non è stato possibile scaricare il file. Riprova tra poco.",
-    "loadFailed": "Non è stato possibile caricare i dati. Controlla la connessione e riprova."
+    "loadFailed": "Non è stato possibile caricare i dati. Controlla la connessione e riprova.",
+    "copy": "Copia non riuscita. Seleziona il testo e copialo a mano."
   }
 }

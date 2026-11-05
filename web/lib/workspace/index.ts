@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import type { Billing } from "../billing";
 import type { OutreachSettings } from "../outreach/schemas";
-import { kvGet, kvList, kvSet } from "../kv";
+import { kvGet, kvList, kvSet, kvUpdate } from "../kv";
 
 export type Workspace = {
   id: string;
@@ -84,11 +84,7 @@ export async function updateWorkspace(
   wsId: string,
   patch: Partial<Pick<Workspace, "name" | "brandColor" | "logoUrl" | "onboardedAt" | "checklistHiddenAt" | "billing" | "unverified" | "suspendedAt" | "timeBudgetMin" | "timeZone" | "approvals" | "aiBudgetUsd" | "away">>,
 ) {
-  const ws = await getWorkspace(wsId);
-  if (!ws) return null;
-  const next = { ...ws, ...patch };
-  await kvSet("workspaces", ws.id, next);
-  return next;
+  return kvUpdate<Workspace>("workspaces", wsId, (ws) => (ws ? { ...ws, ...patch } : null));
 }
 
 export async function createClient(input: { workspaceId: string; name: string; url: string; brief?: string }): Promise<Client> {
@@ -114,11 +110,7 @@ export async function listClients(workspaceId: string) {
 }
 
 export async function updateClient(clientId: string, patch: Partial<Pick<Client, "name" | "url" | "brief" | "settings" | "requireClientContentApproval" | "requireClientCreatorApproval" | "reportEmail" | "lastWeeklyReportAt">>) {
-  const c = await getClient(clientId);
-  if (!c) return null;
-  const next = { ...c, ...patch, updatedAt: new Date().toISOString() };
-  await kvSet("clients", c.id, next);
-  return next;
+  return kvUpdate<Client>("clients", clientId, (c) => (c ? { ...c, ...patch, updatedAt: new Date().toISOString() } : null));
 }
 
 const hostOf = (url: string) => {

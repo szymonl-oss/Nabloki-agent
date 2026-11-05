@@ -27,7 +27,7 @@ export function TrustStrip() {
       <Reveal className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-3">
         {items.map((item, i) => (
           <div key={item.title} className="flex items-start gap-3 rounded-2xl border border-line bg-white/[0.02] p-4">
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-violet/10 text-violet">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-violet/10 text-lilac">
               {icons[i]}
             </span>
             <div>

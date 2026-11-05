@@ -110,7 +110,7 @@ function PackView({ batch, items, onDone, onApproved }: { batch: Batch; items: D
                     <Marked text={(item.translation?.text ?? item.body).replace(/\s+/g, " ").slice(0, 220)} marks={item.translation?.text ? [] : item.highlights} />
                   </p>
                 ) : null}
-                <button type="button" onClick={() => setOpen(open === item.key ? null : item.key)} className="mt-1 text-sm text-violet underline-offset-4 hover:underline" aria-expanded={open === item.key}>
+                <button type="button" onClick={() => setOpen(open === item.key ? null : item.key)} className="mt-1 text-sm text-lilac underline-offset-4 hover:underline" aria-expanded={open === item.key}>
                   {open === item.key ? t("hide") : t("show")}
                 </button>
               </div>

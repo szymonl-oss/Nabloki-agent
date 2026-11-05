@@ -316,7 +316,7 @@ export function DecisionView({
                     setEditingId(editable.id);
                     setText(editable.edit!.initial);
                   }}
-                  className="mt-2 text-sm text-violet underline-offset-4 hover:underline"
+                  className="mt-2 text-sm text-lilac underline-offset-4 hover:underline"
                 >
                   {t("edit")}
                 </button>
@@ -366,7 +366,7 @@ export function DecisionView({
                             setEditingId(o.id);
                             setText(o.edit!.initial);
                           }}
-                          className="mt-1 text-[13px] text-violet underline-offset-4 hover:underline"
+                          className="mt-1 text-[13px] text-lilac underline-offset-4 hover:underline"
                         >
                           {t("editThis")}
                         </button>

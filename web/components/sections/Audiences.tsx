@@ -32,7 +32,7 @@ export function Audiences({ openSignup = false }: { openSignup?: boolean }) {
             <Reveal key={k} delay={0.06 * i} className="h-full">
               <article className="card flex h-full flex-col gap-5 p-7">
                 <div>
-                  <span aria-hidden className="mb-5 grid size-11 place-items-center rounded-xl border border-violet/30 bg-violet/10 text-violet">
+                  <span aria-hidden className="mb-5 grid size-11 place-items-center rounded-xl border border-violet/30 bg-violet/10 text-lilac">
                     {k === "brand" ? <ShopIcon /> : <TeamIcon />}
                   </span>
                   <p className="eyebrow">{t(`${k}.eyebrow`)}</p>
@@ -42,7 +42,7 @@ export function Audiences({ openSignup = false }: { openSignup?: boolean }) {
                 <ul className="flex flex-col gap-3 text-[15px]">
                   {(t.raw(`${k}.points`) as string[]).map((point) => (
                     <li key={point} className="flex items-start gap-3">
-                      <CheckIcon className="mt-0.5 shrink-0 text-violet" />
+                      <CheckIcon className="mt-0.5 shrink-0 text-lilac" />
                       {point}
                     </li>
                   ))}

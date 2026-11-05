@@ -14,6 +14,7 @@ import { ProductionSettingsForm, ProductionSummary } from "./ProductionPanel";
 import { DecisionList } from "@/components/decisions/DecisionList";
 import { decisionsFor } from "@/lib/decisions";
 import type { Habits } from "@/lib/decisions/usual";
+import { useCopy } from "@/components/ui/useCopy";
 
 type Act = (body: Record<string, unknown>) => Promise<void>;
 
@@ -136,6 +137,7 @@ function DealTeam({ deal, events, act, locale }: { deal: Deal; events: OutreachE
 
 function DealRow({ runId, deal, act, locale, events, focus }: { runId: string; deal: Deal; act: Act; locale: string; events: OutreachEvent[]; focus: boolean }) {
   const t = useTranslations("outreach.board");
+  const copy = useCopy();
   const [open, setOpen] = useState(focus);
   const row = useRef<HTMLLIElement>(null);
   const { members } = useAgency();
@@ -194,8 +196,7 @@ function DealRow({ runId, deal, act, locale, events, focus }: { runId: string; d
             type="button"
             className="ml-2 underline underline-offset-4"
             onClick={async () => {
-              await navigator.clipboard?.writeText(manual.body).catch(() => {});
-              setCopied(true);
+              if (await copy(manual.body)) setCopied(true);
             }}
           >
             {copied ? t("deals.copied") : t("deals.copy")}

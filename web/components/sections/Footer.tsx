@@ -24,7 +24,7 @@ export function Footer() {
           <a href="#how" className="text-muted hover:text-fg">{nav("how")}</a>
           <a href="#features" className="text-muted hover:text-fg">{nav("features")}</a>
           <a href="#faq" className="text-muted hover:text-fg">{nav("faq")}</a>
-          <a href="#demo" className="text-fg hover:text-violet">{nav("cta")}</a>
+          <a href="#demo" className="text-fg hover:text-lilac">{nav("cta")}</a>
         </nav>
         <nav aria-label={t("company")} className="flex flex-col gap-2.5 text-sm">
           <p className="eyebrow mb-1">{t("company")}</p>

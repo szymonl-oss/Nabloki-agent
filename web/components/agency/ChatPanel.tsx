@@ -10,6 +10,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 import { ChoiceCard, type ChoiceBody } from "./ChoiceCard";
+import { useCopy } from "@/components/ui/useCopy";
 
 type CardState = "busy" | "done" | "stale";
 
@@ -18,7 +19,7 @@ const cardKey = (c: ChatCard) =>
 
 function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: CardState; onAct: (body: Record<string, unknown>) => void; onOpenDeals: () => void }) {
   const t = useTranslations("agency.chat.cards");
-  const toast = useToast();
+  const copy = useCopy();
   const [copied, setCopied] = useState(false);
   const small = buttonClass("secondary", "h-9 px-3 text-sm");
   const primary = buttonClass("primary", "h-9 px-3 text-sm");
@@ -83,7 +84,7 @@ function Card({ card, state, onAct, onOpenDeals }: { card: ChatCard; state?: Car
     case "copy":
       body = <p className="whitespace-pre-line text-muted">{card.text}</p>;
       actions = (
-        <button type="button" className={small} onClick={() => navigator.clipboard?.writeText(card.text).then(() => (setCopied(true), toast(t("copied"))))}>
+        <button type="button" className={small} onClick={async () => { if (await copy(card.text, t("copied"))) setCopied(true); }}>
           {copied ? t("copied") : t("copy")}
         </button>
       );

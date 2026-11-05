@@ -95,7 +95,7 @@ function Submission({ text }: { text: string }) {
     <p className="whitespace-pre-line break-words rounded-xl bg-bg/60 px-3 py-2 text-sm">
       {parts.map((part, i) =>
         /^https?:\/\//.test(part) ? (
-          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-violet underline underline-offset-4">
+          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-lilac underline underline-offset-4">
             {part}
           </a>
         ) : (

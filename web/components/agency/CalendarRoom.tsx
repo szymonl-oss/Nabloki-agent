@@ -7,6 +7,7 @@ import type { CalendarEvent } from "@/lib/calendar";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
+import { useCopy } from "@/components/ui/useCopy";
 
 const KIND_STYLE: Record<CalendarEvent["kind"], string> = {
   draft_due: "border-violet/40 bg-violet/10 text-[#d8ccff]",
@@ -37,6 +38,7 @@ function Chip({ e, compact }: { e: CalendarEvent; compact?: boolean }) {
 
 export function CalendarRoom() {
   const t = useTranslations("agency.calendar");
+  const copy = useCopy();
   const locale = useLocale();
   const toast = useToast();
   const { clients } = useAgency();
@@ -109,7 +111,7 @@ export function CalendarRoom() {
           <p className="text-muted">{t("feedHint")}</p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{feedUrl}</code>
-            <button type="button" onClick={() => navigator.clipboard?.writeText(feedUrl).then(() => toast(t("copied")))} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
+            <button type="button" onClick={() => copy(feedUrl, t("copied"))} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
               {t("copy")}
             </button>
           </div>
@@ -168,7 +170,7 @@ export function CalendarRoom() {
                 const inMonth = d.getUTCMonth() === cursor.m;
                 return (
                   <div key={k} className={`min-h-28 border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0 ${inMonth ? "" : "bg-white/[0.015] opacity-50"}`}>
-                    <p className={`mb-1 text-right text-xs ${k === today ? "font-semibold text-violet" : "text-subtle"}`}>{d.getUTCDate()}</p>
+                    <p className={`mb-1 text-right text-xs ${k === today ? "font-semibold text-lilac" : "text-subtle"}`}>{d.getUTCDate()}</p>
                     <div className="flex flex-col gap-1">
                       {(openDay === k ? list : list.slice(0, 3)).map((e) => (
                         <Chip key={e.id} e={e} compact />
@@ -189,7 +191,7 @@ export function CalendarRoom() {
             {agenda.length === 0 ? <p className="card px-5 py-8 text-center text-sm text-muted">{t("empty")}</p> : null}
             {agenda.map(([k, list]) => (
               <li key={k}>
-                <p className={`mb-1.5 text-sm font-medium ${k === today ? "text-violet" : ""}`}>
+                <p className={`mb-1.5 text-sm font-medium ${k === today ? "text-lilac" : ""}`}>
                   {new Date(`${k}T00:00:00Z`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
                 </p>
                 <div className="flex flex-col gap-1.5">

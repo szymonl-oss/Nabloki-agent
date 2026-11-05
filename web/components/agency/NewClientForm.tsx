@@ -60,7 +60,7 @@ export function NewClientForm({
     setError(
       res.status === 400
         ? t(`errors.${known.includes(data.error ?? "") ? data.error : "url"}`)
-        : t(res.status === 403 ? "errors.plan_limit" : res.status === 402 ? "errors.read_only" : "errors.generic"),
+        : t(res.status === 403 ? "errors.plan_limit" : res.status === 402 ? (data.error === "unverified" ? "errors.unverified" : "errors.read_only") : "errors.generic"),
     );
   }
 

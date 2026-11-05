@@ -156,7 +156,7 @@ export function BillingRoom() {
                   <ul className="flex flex-col gap-2 text-sm">
                     {copy.features.map((f) => (
                       <li key={f} className="flex gap-2">
-                        <CheckIcon className="mt-0.5 shrink-0 text-violet" width={14} height={14} />
+                        <CheckIcon className="mt-0.5 shrink-0 text-lilac" width={14} height={14} />
                         {f}
                       </li>
                     ))}

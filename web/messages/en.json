@@ -1469,7 +1469,8 @@
         "name_too_long": "The name is too long (120 characters at most).",
         "invalid_url": "That doesn't look like a website or profile address. Enter e.g. lumicosmetics.com or instagram.com/lumi, or leave it empty and describe the business.",
         "brief_too_long": "The brief is too long (4000 characters at most).",
-        "url_or_description": "Add a link to the website or a profile, or describe the business in the brief (at least 20 characters)."
+        "url_or_description": "Add a link to the website or a profile, or describe the business in the brief (at least 20 characters).",
+        "unverified": "Confirm your email first: the link is in your inbox."
       },
       "urlHint": "A website, an Instagram or TikTok profile, or a shop on Amazon, Etsy or eBay. None at all? Leave it empty and describe the business below.",
       "briefNoSite": "Without a link the agent learns the business from this: what you do, for whom, where (city, country).",
@@ -1603,7 +1604,14 @@
         "title": "Brands",
         "hint": "A company can run several brands in one account: each has its own campaigns, settings, integrations and standing brief. The Brand plan has one brand; a larger plan gives more.",
         "add": "Add a brand"
-      }
+      },
+      "remove": "Remove",
+      "removeConfirm": "Remove {name} from the team? They'll be signed out and lose access to clients and campaigns.",
+      "removed": "{name} no longer has access",
+      "cancelInvite": "Cancel",
+      "cancelInviteConfirm": "Cancel this invitation? The link will stop working.",
+      "inviteCancelled": "Invitation cancelled",
+      "removeError": "That didn't work. Please try again."
     },
     "workspace": {
       "panes": "View",
@@ -2839,6 +2847,7 @@
     "report": "Report a problem",
     "mailSubject": "A problem in Nabloki",
     "download": "The file couldn't be downloaded. Please try again in a moment.",
-    "loadFailed": "The data couldn't be loaded. Check your connection and try again."
+    "loadFailed": "The data couldn't be loaded. Check your connection and try again.",
+    "copy": "Couldn't copy. Select the text and copy it by hand."
   }
 }

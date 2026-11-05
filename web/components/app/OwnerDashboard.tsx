@@ -149,7 +149,7 @@ export function OwnerDashboard() {
                       }}
                     >
                       <input name="limit" type="number" min={0} step={1} defaultValue={r.ai.ownLimit ?? ""} placeholder={r.ai.limit ? String(r.ai.limit) : "∞"} aria-label={t("cols.limit")} className="h-8 w-20 rounded-lg border border-line-strong bg-bg/70 px-2 text-sm" />
-                      <button type="submit" className="text-xs text-violet underline underline-offset-4">
+                      <button type="submit" className="text-xs text-lilac underline underline-offset-4">
                         {t("set")}
                       </button>
                     </form>

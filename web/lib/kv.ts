@@ -73,6 +73,35 @@ export async function kvSet<T>(collection: string, id: string, data: T) {
   });
 }
 
+/**
+ * Reads, changes and writes one document as a single step, so two saves at the same moment
+ * (e.g. the time zone and the agency name) can't overwrite each other. `change` returns the
+ * new document, or null to leave it as it is.
+ */
+export async function kvUpdate<T>(collection: string, id: string, change: (current: T | null) => T | null): Promise<T | null> {
+  const sql = getSql();
+  if (sql) {
+    await ensureKv();
+    return sql.begin(async (tx) => {
+      const rows = await tx<{ data: T }[]>`select data from kv where collection = ${collection} and id = ${id} for update`;
+      const next = change(rows[0]?.data ?? null);
+      if (next === null) return rows[0]?.data ?? null;
+      await tx`
+        insert into kv (collection, id, data) values (${collection}, ${id}, ${tx.json(next as never)})
+        on conflict (collection, id) do update set data = excluded.data, updated_at = now()`;
+      return next;
+    }) as Promise<T | null>;
+  }
+  return withLock(collection, async () => {
+    const all = await readAll<T>(collection);
+    const next = change(all[id] ?? null);
+    if (next === null) return all[id] ?? null;
+    all[id] = next;
+    await writeAll(collection, all);
+    return next;
+  });
+}
+
 export async function kvDelete(collection: string, id: string) {
   const sql = getSql();
   if (sql) {
@@ -95,6 +124,16 @@ export async function kvList<T>(collection: string): Promise<T[]> {
     return rows.map((r) => r.data);
   }
   return Object.values(await readAll<T>(collection));
+}
+
+/** Documents of one collection with their ids (for removing several by a field). */
+export async function kvEntries<T>(collection: string): Promise<{ id: string; data: T }[]> {
+  const sql = getSql();
+  if (sql) {
+    await ensureKv();
+    return sql<{ id: string; data: T }[]>`select id, data from kv where collection = ${collection}`;
+  }
+  return Object.entries(await readAll<T>(collection)).map(([id, data]) => ({ id, data }));
 }
 
 /** Every document of every collection (backups). */

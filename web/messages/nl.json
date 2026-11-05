@@ -582,6 +582,7 @@
     "report": "Probleem melden",
     "mailSubject": "Een probleem in Nabloki",
     "download": "Het bestand kon niet worden gedownload. Probeer het zo opnieuw.",
-    "loadFailed": "De gegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw."
+    "loadFailed": "De gegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw.",
+    "copy": "Kopiëren is niet gelukt. Selecteer de tekst en kopieer hem zelf."
   }
 }

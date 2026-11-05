@@ -11,9 +11,11 @@ import type { RunControl } from "@/components/app/useRun";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { ClientVoteBadge } from "@/components/app/ClientVoteBadge";
+import { useCopy } from "@/components/ui/useCopy";
 
 export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void }) {
   const t = useTranslations("agency.clientTab");
+  const copy = useCopy();
   const locale = useLocale();
   const toast = useToast();
   const { run, restartPolling } = ctl;
@@ -125,7 +127,7 @@ export function ClientTab({ ctl, onSent }: { ctl: RunControl; onSent: () => void
             <p className="text-success">{t("created")}</p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{created}</code>
-              <button type="button" onClick={() => navigator.clipboard?.writeText(created).then(() => (setCopied(true), toast(t("copied"))))} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
+              <button type="button" onClick={async () => { if (await copy(created, t("copied"))) setCopied(true); }} className={buttonClass("secondary", "h-9 px-3 text-sm")}>
                 {copied ? t("copied") : t("copy")}
               </button>
               <a href={created} target="_blank" rel="noreferrer" className={buttonClass("secondary", "h-9 px-3 text-sm")}>

@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useAgency } from "./AgencyContext";
 import { Integrations } from "./Integrations";
 import { fieldClass } from "./NewClientForm";
+import { useCopy } from "@/components/ui/useCopy";
 
 type Member = { email: string; name: string; role: "owner" | "member" };
 type PendingInvite = { code: string; email: string | null; createdAt: string };
@@ -339,9 +340,11 @@ function ApprovalsSection({ members }: { members: Member[] | null }) {
 
 export function TeamRoom() {
   const t = useTranslations("agency.team");
+  const copy = useCopy();
   const toast = useToast();
   const locale = useLocale();
   const { workspace, role } = useAgency();
+  const [me, setMe] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[] | null>(null);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [email, setEmail] = useState("");
@@ -357,6 +360,25 @@ export function TeamRoom() {
     setMembers(data.members);
     setInvites(data.invites);
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { user?: { email?: string } } | null) => alive && setMe(d?.user?.email ?? null))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function remove(body: { email: string } | { code: string }, confirmText: string, done: string) {
+    if (!window.confirm(confirmText)) return;
+    const res = await fetch("/api/workspaces/current/members", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    if (!res?.ok) return toast(t("removeError"), "error");
+    toast(done);
+    load();
+  }
 
   useEffect(() => {
     let alive = true;
@@ -405,8 +427,6 @@ export function TeamRoom() {
       </section>
       <AwayMode variant="settings" />
 
-      {role === "owner" ? <DangerZone /> : null}
-
       <section className="card flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="members-title">
         <h2 id="members-title" className="text-lg font-semibold tracking-[-0.01em]">
           {t("members")}
@@ -421,13 +441,27 @@ export function TeamRoom() {
                   <span className="block truncate font-medium">{m.name}</span>
                   <span className="block truncate text-subtle">{m.email}</span>
                 </span>
-                <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{t(`roles.${m.role}`)}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{t(`roles.${m.role}`)}</span>
+                  {role === "owner" && m.role !== "owner" && m.email !== me ? (
+                    <button type="button" onClick={() => remove({ email: m.email }, t("removeConfirm", { name: m.name }), t("removed", { name: m.name }))} className="rounded-full px-2 py-1 text-xs text-subtle hover:bg-white/5 hover:text-coral">
+                      {t("remove")}
+                    </button>
+                  ) : null}
+                </span>
               </li>
             ))}
             {invites.map((i) => (
               <li key={i.code} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="truncate text-muted">{i.email ?? t("anyone")}</span>
-                <span className="shrink-0 rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs text-subtle">{t("pending")}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="rounded-full border border-dashed border-line-strong px-2.5 py-0.5 text-xs text-subtle">{t("pending")}</span>
+                  {role === "owner" ? (
+                    <button type="button" onClick={() => remove({ code: i.code }, t("cancelInviteConfirm"), t("inviteCancelled"))} className="rounded-full px-2 py-1 text-xs text-subtle hover:bg-white/5 hover:text-coral">
+                      {t("cancelInvite")}
+                    </button>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>
@@ -456,7 +490,7 @@ export function TeamRoom() {
                   <code className="min-w-0 flex-1 truncate rounded-lg bg-bg/70 px-3 py-2 font-mono text-xs">{result.link}</code>
                   <button
                     type="button"
-                    onClick={() => navigator.clipboard?.writeText(result.link).then(() => (setCopied(true), toast(t("copied"))))}
+                    onClick={async () => { if (await copy(result.link, t("copied"))) setCopied(true); }}
                     className={buttonClass("secondary", "h-9 shrink-0 px-3 text-sm")}
                   >
                     {copied ? t("copied") : t("copy")}
@@ -467,6 +501,9 @@ export function TeamRoom() {
           </form>
         ) : null}
       </section>
+
+      {/* Last on the page: the one thing here that can't be undone. */}
+      {role === "owner" ? <DangerZone /> : null}
     </div>
   );
 }

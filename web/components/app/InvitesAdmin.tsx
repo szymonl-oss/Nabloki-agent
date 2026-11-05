@@ -5,9 +5,11 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Invite } from "@/lib/auth";
 import { buttonClass } from "@/components/ui/Button";
 import { authField } from "@/components/auth/AuthShell";
+import { useCopy } from "@/components/ui/useCopy";
 
 export function InvitesAdmin() {
   const t = useTranslations("auth.admin");
+  const copy = useCopy();
   const locale = useLocale();
   const [invites, setInvites] = useState<Invite[] | null>(null);
   const [forbidden, setForbidden] = useState(false);
@@ -79,8 +81,7 @@ export function InvitesAdmin() {
               <button
                 type="button"
                 onClick={async () => {
-                  await navigator.clipboard?.writeText(created.link).catch(() => {});
-                  setCopied(true);
+                  if (await copy(created.link)) setCopied(true);
                 }}
                 className={buttonClass("secondary", "h-9 px-3 text-sm")}
               >

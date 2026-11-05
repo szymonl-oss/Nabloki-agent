@@ -1469,7 +1469,8 @@
         "name_too_long": "Nazwa jest za długa (najwyżej 120 znaków).",
         "invalid_url": "Ten link nie wygląda na adres strony ani profilu. Wpisz np. lumicosmetics.pl albo instagram.com/lumi, albo zostaw puste i opisz firmę.",
         "brief_too_long": "Brief jest za długi (najwyżej 4000 znaków).",
-        "url_or_description": "Podaj link do strony albo profilu, albo opisz firmę w briefie (co najmniej 20 znaków)."
+        "url_or_description": "Podaj link do strony albo profilu, albo opisz firmę w briefie (co najmniej 20 znaków).",
+        "unverified": "Najpierw potwierdź adres e-mail: link jest w Twojej skrzynce."
       },
       "urlHint": "Strona internetowa, profil na Instagramie lub TikToku, sklep na Allegro, Amazonie albo Etsy. Nie masz żadnego? Zostaw puste i opisz firmę niżej.",
       "briefNoSite": "Bez linku agent pozna firmę z opisu: co robicie, dla kogo, gdzie (miasto, kraj).",
@@ -1603,7 +1604,14 @@
         "title": "Marki",
         "hint": "Firma może prowadzić kilka marek w jednym koncie: każda ma własne kampanie, ustawienia, integracje i stały brief. Na planie Brand jest jedna marka; więcej marek daje większy plan.",
         "add": "Dodaj markę"
-      }
+      },
+      "remove": "Usuń z zespołu",
+      "removeConfirm": "Usunąć {name} z zespołu? Ta osoba zostanie wylogowana i straci dostęp do klientów i kampanii.",
+      "removed": "{name} nie ma już dostępu",
+      "cancelInvite": "Anuluj",
+      "cancelInviteConfirm": "Anulować to zaproszenie? Link przestanie działać.",
+      "inviteCancelled": "Zaproszenie anulowane",
+      "removeError": "Nie udało się. Spróbuj ponownie."
     },
     "workspace": {
       "panes": "Widok",
@@ -2839,6 +2847,7 @@
     "report": "Zgłoś problem",
     "mailSubject": "Problem w Nabloki",
     "download": "Nie udało się pobrać pliku. Spróbuj jeszcze raz za chwilę.",
-    "loadFailed": "Nie udało się wczytać danych. Sprawdź połączenie i spróbuj jeszcze raz."
+    "loadFailed": "Nie udało się wczytać danych. Sprawdź połączenie i spróbuj jeszcze raz.",
+    "copy": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie."
   }
 }

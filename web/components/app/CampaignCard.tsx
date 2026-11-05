@@ -129,7 +129,7 @@ export function CampaignCard({
               </Detail>
               <Detail title={t("script")}>{campaign.scriptOutline}</Detail>
               <Detail title={t("kpis")}>
-                <ul className="list-inside list-disc text-muted marker:text-violet">
+                <ul className="list-inside list-disc text-muted marker:text-lilac">
                   {campaign.kpis.map((k) => (
                     <li key={k}>
                       <span className="text-fg">{k}</span>
