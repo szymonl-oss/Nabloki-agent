@@ -41,8 +41,16 @@ const schema = z
 export async function POST(request: Request) {
   const ws = await requireWorkspace(request);
   if (ws instanceof Response) return ws;
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "invalid_input" }, { status: 400 });
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    // The exact problem, so the form can say what to fix.
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const url = typeof body?.url === "string" ? body.url.trim() : "";
+    const brief = typeof body?.brief === "string" ? body.brief.trim() : "";
+    const error = !name ? "name_required" : name.length > 120 ? "name_too_long" : url && !isPublicUrl(normalizeInputUrl(url)) ? "invalid_url" : brief.length > 4000 ? "brief_too_long" : "url_or_description";
+    return Response.json({ error }, { status: 400 });
+  }
   const access = await accessForWorkspace(ws.workspace.id);
   if (access.readOnly) return Response.json({ error: "read_only" }, { status: 402 });
   if ((await listClients(ws.workspace.id)).length >= access.clientLimit) {

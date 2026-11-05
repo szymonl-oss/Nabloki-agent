@@ -48,7 +48,7 @@ export function NewClientForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, url, brief }),
     });
-    const data = (await res.json().catch(() => ({}))) as { client?: Client };
+    const data = (await res.json().catch(() => ({}))) as { client?: Client; error?: string };
     if (res.ok && data.client) {
       await reload();
       if (onCreated) onCreated(data.client);
@@ -56,7 +56,12 @@ export function NewClientForm({
       return;
     }
     setBusy(false);
-    setError(t(res.status === 400 ? "errors.url" : res.status === 403 ? "errors.plan_limit" : res.status === 402 ? "errors.read_only" : "errors.generic"));
+    const known = ["name_required", "name_too_long", "invalid_url", "brief_too_long", "url_or_description"];
+    setError(
+      res.status === 400
+        ? t(`errors.${known.includes(data.error ?? "") ? data.error : "url"}`)
+        : t(res.status === 403 ? "errors.plan_limit" : res.status === 402 ? "errors.read_only" : "errors.generic"),
+    );
   }
 
   return (

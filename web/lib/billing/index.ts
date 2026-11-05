@@ -79,7 +79,8 @@ export async function accessForWorkspace(workspaceId: string | undefined | null)
   if (ws?.unverified) return { ...access, readOnly: true, daysLeft: null, reason: "unverified" };
   // A company account has one brand on the Brand plan (and on its trial); a larger plan
   // (Studio, Agency, Network) lets one company run several brands in one account.
-  if (ws?.kind === "brand" && !(AGENCY_PLANS as readonly string[]).includes(access.plan)) return { ...access, clientLimit: 1 };
+  // Without payments switched on there are no plans and no limits (as "Plan & payments" says).
+  if (access.enabled && ws?.kind === "brand" && !(AGENCY_PLANS as readonly string[]).includes(access.plan)) return { ...access, clientLimit: 1 };
   return access;
 }
 

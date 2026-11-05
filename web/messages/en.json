@@ -1462,9 +1462,14 @@
       "errors": {
         "required": "Enter a name and a link, or a short description of the business (at least 20 characters).",
         "url": "Enter a valid, public website address.",
-        "generic": "Couldn't save the client.",
+        "generic": "The client couldn't be saved. Please try again in a moment.",
         "plan_limit": "Your plan doesn't allow more clients. Upgrade under \"Plan and billing\".",
-        "read_only": "The account is read-only. Choose a plan to continue."
+        "read_only": "The account is read-only. Choose a plan to continue.",
+        "name_required": "Enter the client name.",
+        "name_too_long": "The name is too long (120 characters at most).",
+        "invalid_url": "That doesn't look like a website or profile address. Enter e.g. lumicosmetics.com or instagram.com/lumi, or leave it empty and describe the business.",
+        "brief_too_long": "The brief is too long (4000 characters at most).",
+        "url_or_description": "Add a link to the website or a profile, or describe the business in the brief (at least 20 characters)."
       },
       "urlHint": "A website, an Instagram or TikTok profile, or a shop on Amazon, Etsy or eBay. None at all? Leave it empty and describe the business below.",
       "briefNoSite": "Without a link the agent learns the business from this: what you do, for whom, where (city, country)."
@@ -1917,7 +1922,8 @@
         "invalid_shop_domain": "Use the brand.myshopify.com domain.",
         "invalid_slack_webhook": "That doesn't look like a Slack webhook.",
         "secret_key_missing": "NABLOKI_SECRET_KEY is missing from the environment settings.",
-        "generic": "Something went wrong. Please try again."
+        "generic": "Something went wrong. Please try again.",
+        "invalid_input": "Check the fields: server (e.g. smtp.gmail.com), port (a number such as 465 or 993), login and password."
       },
       "slackApp": {
         "hint": "Slack app: notifications with \"Approve and send\" and \"Don't send\" buttons. The team decides right in Slack, on mobile too.",

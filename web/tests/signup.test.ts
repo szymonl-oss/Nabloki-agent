@@ -91,11 +91,9 @@ describe("open sign-up", () => {
     expect((await verify(token)).status).toBe(200);
     expect((await verify(token)).status).toBe(400);
     expect((await getUser("ola@lumi.pl"))!.emailVerifiedAt).toBeTruthy();
-    expect(await accessForWorkspace(ws.id)).toMatchObject({ readOnly: false, clientLimit: 1 });
-
-    // A brand has one client (itself); its campaigns always belong to it.
-    const another = await clientsRoute(new Request("http://localhost/api/clients", { method: "POST", headers: { cookie, "Content-Type": "application/json" }, body: JSON.stringify({ name: "Inny", url: "inny.pl" }) }));
-    expect(another.status).toBe(403);
+    // Payments are off here: no plans, so no one-brand limit either (with payments on, the
+    // Brand plan keeps one brand: tests/approvals.test.ts).
+    expect(await accessForWorkspace(ws.id)).toMatchObject({ readOnly: false, clientLimit: Infinity });
     const run = await runsRoute(new Request("http://localhost/api/runs", { method: "POST", headers: { cookie, "Content-Type": "application/json" }, body: JSON.stringify({ url: "zupelnie-inna.pl", brief: "" }) }));
     expect(run.status).toBe(201);
     const { id } = await run.json();

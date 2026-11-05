@@ -1462,9 +1462,14 @@
       "errors": {
         "required": "Podaj nazwę i link albo krótki opis firmy (co najmniej 20 znaków).",
         "url": "Podaj poprawny, publiczny adres strony.",
-        "generic": "Nie udało się zapisać klienta.",
+        "generic": "Nie udało się zapisać klienta. Spróbuj jeszcze raz za chwilę.",
         "plan_limit": "Twój plan nie pozwala na więcej klientów. Zmień plan w „Plan i płatności”.",
-        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować."
+        "read_only": "Konto jest w trybie tylko do odczytu. Wybierz plan, żeby kontynuować.",
+        "name_required": "Podaj nazwę klienta.",
+        "name_too_long": "Nazwa jest za długa (najwyżej 120 znaków).",
+        "invalid_url": "Ten link nie wygląda na adres strony ani profilu. Wpisz np. lumicosmetics.pl albo instagram.com/lumi, albo zostaw puste i opisz firmę.",
+        "brief_too_long": "Brief jest za długi (najwyżej 4000 znaków).",
+        "url_or_description": "Podaj link do strony albo profilu, albo opisz firmę w briefie (co najmniej 20 znaków)."
       },
       "urlHint": "Strona internetowa, profil na Instagramie lub TikToku, sklep na Allegro, Amazonie albo Etsy. Nie masz żadnego? Zostaw puste i opisz firmę niżej.",
       "briefNoSite": "Bez linku agent pozna firmę z opisu: co robicie, dla kogo, gdzie (miasto, kraj)."
@@ -1917,7 +1922,8 @@
         "invalid_shop_domain": "Podaj domenę w formacie marka.myshopify.com.",
         "invalid_slack_webhook": "To nie wygląda na webhook Slacka.",
         "secret_key_missing": "Brak NABLOKI_SECRET_KEY w ustawieniach środowiska.",
-        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+        "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+        "invalid_input": "Sprawdź pola: serwer (np. smtp.gmail.com), port (liczba, np. 465 albo 993), login i hasło."
       },
       "slackApp": {
         "hint": "Aplikacja Slack: powiadomienia z przyciskami „Zatwierdź i wyślij” i „Nie wysyłaj”. Zespół decyduje prosto ze Slacka, także na telefonie.",

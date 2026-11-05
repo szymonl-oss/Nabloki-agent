@@ -153,7 +153,7 @@ export function Integrations({ clientId }: { clientId: string | null }) {
       return;
     }
     const d = (await res.json().catch(() => ({}))) as { error?: string; detail?: string };
-    setError(`${d.error === "secret_key_missing" ? tech("errors.secret_key_missing") : t(`errors.${d.error && ["connection_failed", "host_not_allowed", "invalid_shop_domain", "invalid_slack_webhook"].includes(d.error) ? d.error : "generic"}`)}${d.detail ? ` (${d.detail})` : ""}`);
+    setError(`${d.error === "secret_key_missing" ? tech("errors.secret_key_missing") : t(`errors.${d.error && ["connection_failed", "host_not_allowed", "invalid_shop_domain", "invalid_slack_webhook", "invalid_input"].includes(d.error) ? d.error : "generic"}`)}${d.detail ? ` (${d.detail})` : ""}`);
   }
 
   async function test(id: string) {

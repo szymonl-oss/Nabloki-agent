@@ -68,7 +68,7 @@ export function Dashboard() {
   const brand = workspace?.kind === "brand";
   // Once per browser session: someone who left the welcome steps isn't sent back on every click.
   const shown = typeof window !== "undefined" && sessionStorageGet("nabloki:welcomeShown") === "1";
-  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !fromLink && !shown;
+  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !adding && !shown;
   useEffect(() => {
     if (!firstVisit) return;
     sessionStorageSet("nabloki:welcomeShown", "1");

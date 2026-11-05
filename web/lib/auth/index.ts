@@ -124,7 +124,9 @@ export async function register(input: {
   let workspaceId = joining;
   if (!workspaceId) {
     const company = input.company?.trim();
-    const ws = await createWorkspace(company || (kind === "brand" ? name : `${name}: agencja`), { kind, unverified: open });
+    // Self sign-ups confirm their email before anything goes out, but only when the app can
+    // send that email: without a mailbox the account would stay read-only for good.
+    const ws = await createWorkspace(company || (kind === "brand" ? name : `${name}: agencja`), { kind, unverified: open && (await canSendSystemMail()) });
     workspaceId = ws.id;
     // A brand is its own (only) client, so its campaigns have a home from the start.
     if (kind === "brand" && input.url) await createClient({ workspaceId, name: company || name, url: input.url });
@@ -301,4 +303,9 @@ export function tooManyAttempts(key: string, limit = 10, windowMs = 15 * 60_000)
   recent.push(now);
   attempts.set(key, recent);
   return recent.length > limit;
+}
+
+async function canSendSystemMail() {
+  const { mailerConfigured } = await import("../outreach/mailer");
+  return mailerConfigured();
 }
