@@ -9,17 +9,20 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/app/[run
   return { title: `${t("kicker")} · Nabloki`, robots: { index: false } };
 }
 
-async function Report({ params }: { params: PageProps<"/[locale]/app/[runId]/report">["params"] }) {
+async function Report({ params, searchParams }: Pick<PageProps<"/[locale]/app/[runId]/report">, "params" | "searchParams">) {
   const { locale, runId } = await params;
+  const from = (await searchParams).from;
   setRequestLocale(locale);
   const t = await getTranslations("report");
-  return <ReportScreen endpoint={`/api/runs/${runId}/report/client`} allowPrices back={{ href: `/${locale}/app/${runId}`, label: t("backToCampaign") }} />;
+  // Back to the tab the report was opened from (results or client).
+  const tab = from === "results" || from === "client" ? `?tab=${from}` : "";
+  return <ReportScreen endpoint={`/api/runs/${runId}/report/client`} allowPrices back={{ href: `/${locale}/app/${runId}${tab}`, label: t("backToCampaign") }} />;
 }
 
-export default function AgencyReportPage({ params }: PageProps<"/[locale]/app/[runId]/report">) {
+export default function AgencyReportPage({ params, searchParams }: PageProps<"/[locale]/app/[runId]/report">) {
   return (
     <Suspense>
-      <Report params={params} />
+      <Report params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

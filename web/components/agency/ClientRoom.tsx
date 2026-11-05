@@ -1,5 +1,6 @@
 "use client";
 
+import { NotFoundPanel } from "./NotFoundPanel";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -130,16 +131,7 @@ export function ClientRoom({ clientId }: { clientId: string }) {
     reload();
   }
 
-  if (missing) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-32 text-center">
-        <p className="text-lg text-muted">{t("notFound")}</p>
-        <Link href="/app" className={buttonClass("primary")}>
-          {t("back")}
-        </Link>
-      </div>
-    );
-  }
+  if (missing) return <NotFoundPanel text={t("notFound")} back={{ href: "/app", label: t("back") }} />;
   if (!client) return <div className="mx-auto mt-10 h-40 max-w-4xl animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />;
 
   return (

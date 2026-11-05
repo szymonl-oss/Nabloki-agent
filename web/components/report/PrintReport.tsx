@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { ShareView } from "@/lib/share/view";
@@ -239,10 +240,14 @@ export function ReportScreen({ endpoint, back, allowPrices }: { endpoint: string
   const [prices, setPrices] = useState(false);
   const [view, setView] = useState<ShareView | null>(null);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const te = useTranslations("errors");
 
   const load = useCallback(async () => {
     const res = await fetch(allowPrices ? `${endpoint}?prices=${prices ? 1 : 0}` : endpoint, { cache: "no-store" }).catch(() => null);
-    if (!res) return;
+    // Unreachable: say so with a retry, instead of an endless skeleton.
+    if (!res || res.status >= 500) return setFailed(true);
+    setFailed(false);
     if (!res.ok) return setMissing(true);
     setView((await res.json()) as ShareView);
   }, [endpoint, allowPrices, prices]);
@@ -263,9 +268,9 @@ export function ReportScreen({ endpoint, back, allowPrices }: { endpoint: string
   return (
     <div className="min-h-dvh px-4 py-6 print:p-0">
       <div className="mx-auto mb-6 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 print:hidden">
-        <a href={back.href} className="text-sm text-muted hover:text-fg">
+        <NextLink href={back.href} className="text-sm text-muted hover:text-fg">
           ← {back.label}
-        </a>
+        </NextLink>
         <div className="flex flex-wrap items-center gap-3">
           {allowPrices ? (
             <label className="flex items-center gap-2 text-sm text-muted">
@@ -279,7 +284,14 @@ export function ReportScreen({ endpoint, back, allowPrices }: { endpoint: string
         </div>
         <p className="w-full text-xs text-subtle">{t("hint")}</p>
       </div>
-      {missing ? <p className="py-24 text-center text-muted">{t("missing")}</p> : view ? <PrintReport view={view} /> : <div className="mx-auto h-[60vh] max-w-[210mm] animate-pulse rounded-lg bg-white/[0.05]" />}
+      {failed && !view ? (
+        <div className="flex flex-col items-center gap-4 py-24 text-center text-muted">
+          <p>{te("loadFailed")}</p>
+          <button type="button" onClick={() => load()} className="rounded-full border border-line-strong px-5 py-2.5 text-sm text-fg hover:bg-white/5">
+            {te("retry")}
+          </button>
+        </div>
+      ) : missing ? <p className="py-24 text-center text-muted">{t("missing")}</p> : view ? <PrintReport view={view} /> : <div className="mx-auto h-[60vh] max-w-[210mm] animate-pulse rounded-lg bg-white/[0.05]" />}
     </div>
   );
 }

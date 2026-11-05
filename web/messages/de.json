@@ -581,6 +581,7 @@
     "retry": "Erneut versuchen",
     "report": "Problem melden",
     "mailSubject": "Ein Problem in Nabloki",
-    "download": "Die Datei konnte nicht heruntergeladen werden. Bitte versuche es gleich noch einmal."
+    "download": "Die Datei konnte nicht heruntergeladen werden. Bitte versuche es gleich noch einmal.",
+    "loadFailed": "Die Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut."
   }
 }

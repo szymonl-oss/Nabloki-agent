@@ -2828,6 +2828,7 @@
     "retry": "Spróbuj ponownie",
     "report": "Zgłoś problem",
     "mailSubject": "Problem w Nabloki",
-    "download": "Nie udało się pobrać pliku. Spróbuj jeszcze raz za chwilę."
+    "download": "Nie udało się pobrać pliku. Spróbuj jeszcze raz za chwilę.",
+    "loadFailed": "Nie udało się wczytać danych. Sprawdź połączenie i spróbuj jeszcze raz."
   }
 }

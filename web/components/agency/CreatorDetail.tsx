@@ -1,5 +1,6 @@
 "use client";
 
+import { NotFoundPanel } from "./NotFoundPanel";
 import { DownloadLink } from "@/components/ui/DownloadLink";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -22,6 +23,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
   const toast = useToast();
   const [data, setData] = useState<Data | null>(null);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [note, setNote] = useState("");
   const [tags, setTags] = useState<string | null>(null);
   const [target, setTarget] = useState("");
@@ -38,9 +40,11 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
   }
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/creators/${creatorKey}`, { cache: "no-store" });
-    if (res.status === 404) return setMissing(true);
-    if (res.ok) setData((await res.json()) as Data);
+    const res = await fetch(`/api/creators/${creatorKey}`, { cache: "no-store" }).catch(() => null);
+    if (res?.status === 404) return setMissing(true);
+    if (!res?.ok) return setFailed(true);
+    setFailed(false);
+    setData((await res.json()) as Data);
   }, [creatorKey]);
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export function CreatorDetail({ creatorKey }: { creatorKey: string }) {
     toast(res.ok ? t("added") : t(d.error === "already_in_campaign" ? "alreadyThere" : d.error === "blacklisted" ? "isBlacklisted" : "error"), res.ok ? "ok" : "error");
   }
 
-  if (missing) return <p className="px-4 py-32 text-center text-muted">{t("notFound")}</p>;
+  if (missing || (failed && !data)) return <NotFoundPanel text={t("notFound")} back={{ href: "/app/creators", label: t("back") }} retry={missing ? undefined : () => load()} />;
   if (!data) return <div className="mx-auto mt-10 h-40 max-w-4xl animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />;
   const { creator: c, record } = data;
   const compact = (n: number) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(n);

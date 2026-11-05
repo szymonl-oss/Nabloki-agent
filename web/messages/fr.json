@@ -581,6 +581,7 @@
     "retry": "Réessayer",
     "report": "Signaler un problème",
     "mailSubject": "Un problème dans Nabloki",
-    "download": "Le fichier n'a pas pu être téléchargé. Réessayez dans un instant."
+    "download": "Le fichier n'a pas pu être téléchargé. Réessayez dans un instant.",
+    "loadFailed": "Les données n’ont pas pu être chargées. Vérifiez la connexion et réessayez."
   }
 }

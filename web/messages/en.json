@@ -2828,6 +2828,7 @@
     "retry": "Try again",
     "report": "Report a problem",
     "mailSubject": "A problem in Nabloki",
-    "download": "The file couldn't be downloaded. Please try again in a moment."
+    "download": "The file couldn't be downloaded. Please try again in a moment.",
+    "loadFailed": "The data couldn't be loaded. Check your connection and try again."
   }
 }

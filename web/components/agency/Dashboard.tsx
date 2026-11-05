@@ -66,9 +66,13 @@ export function Dashboard() {
 
   // A brand-new agency owner starts with the welcome steps.
   const brand = workspace?.kind === "brand";
-  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !fromLink;
+  // Once per browser session: someone who left the welcome steps isn't sent back on every click.
+  const shown = typeof window !== "undefined" && sessionStorageGet("nabloki:welcomeShown") === "1";
+  const firstVisit = role === "owner" && onboarding !== null && !onboarding.welcomed && clients !== null && (brand || clients.length === 0) && !fromLink && !shown;
   useEffect(() => {
-    if (firstVisit) router.replace("/app/welcome");
+    if (!firstVisit) return;
+    sessionStorageSet("nabloki:welcomeShown", "1");
+    router.replace("/app/welcome");
   }, [firstVisit, router]);
 
   if (firstVisit) return null;
@@ -372,4 +376,18 @@ function ToPayLine({ toPay }: { toPay: Today["toPay"] }) {
       <span className="text-sm text-muted">{t("open")} →</span>
     </Link>
   );
+}
+
+// sessionStorage can be blocked (private mode, strict settings): never let that break the page.
+function sessionStorageGet(key: string) {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function sessionStorageSet(key: string, value: string) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {}
 }

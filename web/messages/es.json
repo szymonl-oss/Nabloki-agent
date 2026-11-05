@@ -581,6 +581,7 @@
     "retry": "Intentar de nuevo",
     "report": "Informar de un problema",
     "mailSubject": "Un problema en Nabloki",
-    "download": "No se pudo descargar el archivo. Inténtalo de nuevo en un momento."
+    "download": "No se pudo descargar el archivo. Inténtalo de nuevo en un momento.",
+    "loadFailed": "No se pudieron cargar los datos. Revisa la conexión e inténtalo de nuevo."
   }
 }

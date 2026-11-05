@@ -91,6 +91,10 @@ function BrandWelcome() {
 
   async function skip() {
     await markOnboarded();
+    // Even if saving failed, Today won't send them straight back here in this session.
+    try {
+      window.sessionStorage.setItem("nabloki:welcomeShown", "1");
+    } catch {}
     await reload();
     router.push(own ? `/app/c/${own.id}` : "/app");
   }
@@ -192,6 +196,10 @@ function AgencyWelcome() {
 
   async function skip() {
     await markOnboarded();
+    // Even if saving failed, Today won't send them straight back here in this session.
+    try {
+      window.sessionStorage.setItem("nabloki:welcomeShown", "1");
+    } catch {}
     await reload();
     router.push("/app");
   }

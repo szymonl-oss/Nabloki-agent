@@ -1,5 +1,6 @@
 "use client";
 
+import { NotFoundPanel } from "./NotFoundPanel";
 import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -46,7 +47,6 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const reduce = useReducedMotion();
   const t = useTranslations("agency.workspace");
   const ta = useTranslations("app");
-  const locale = useLocale();
   const params = useSearchParams();
   const { clients, workspace } = useAgency();
   const isBrand = workspace?.kind === "brand";
@@ -66,11 +66,13 @@ export function RunWorkspace({ runId }: { runId: string }) {
   const setTab = useCallback(
     (next: Tab) => {
       setPane("preview");
-      // Next keeps useSearchParams in sync with history.replaceState: no navigation needed.
+      // Each tab is a step in the browser's history, so Back returns to the previous tab
+      // (Next keeps useSearchParams in sync with history.pushState: no navigation needed).
       const url = new URL(window.location.href);
+      if ((url.searchParams.get("tab") ?? "plan") === next) return;
       if (next === "plan") url.searchParams.delete("tab");
       else url.searchParams.set("tab", next);
-      window.history.replaceState(null, "", url);
+      window.history.pushState(null, "", url);
       document.getElementById("preview-pane")?.scrollTo({ top: 0 });
     },
     [],
@@ -116,16 +118,7 @@ export function RunWorkspace({ runId }: { runId: string }) {
     setSeen(signature);
   };
 
-  if (notFound) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-32 text-center">
-        <p className="text-lg text-muted">{ta("notFound")}</p>
-        <Link href="/app" className={buttonClass("primary")}>
-          {t("backToDashboard")}
-        </Link>
-      </div>
-    );
-  }
+  if (notFound) return <NotFoundPanel text={ta("notFound")} back={{ href: "/app", label: t("backToDashboard") }} />;
   if (!run) return <div className="m-6 h-40 animate-pulse rounded-[var(--card-radius)] bg-white/[0.03]" />;
 
   const ctl: RunControl = { run, setRun, restartPolling };
@@ -212,9 +205,9 @@ export function RunWorkspace({ runId }: { runId: string }) {
             ) : run.outreach ? (
               <>
                 <div className="mb-4 flex justify-end">
-                  <a href={`/${locale}/app/${run.id}/report`} target="_blank" rel="noreferrer" className={buttonClass("secondary", "h-9 px-4 text-sm")}>
-                    {t("pdf")} ↗
-                  </a>
+                  <Link href={`/app/${run.id}/report?from=results`} className={buttonClass("secondary", "h-9 px-4 text-sm")}>
+                    {t("pdf")}
+                  </Link>
                 </div>
                 <ResultsRoom runId={run.id} />
               </>

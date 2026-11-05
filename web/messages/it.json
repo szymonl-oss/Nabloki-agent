@@ -581,6 +581,7 @@
     "retry": "Riprova",
     "report": "Segnala un problema",
     "mailSubject": "Un problema in Nabloki",
-    "download": "Non è stato possibile scaricare il file. Riprova tra poco."
+    "download": "Non è stato possibile scaricare il file. Riprova tra poco.",
+    "loadFailed": "Non è stato possibile caricare i dati. Controlla la connessione e riprova."
   }
 }

@@ -581,6 +581,7 @@
     "retry": "Opnieuw proberen",
     "report": "Probleem melden",
     "mailSubject": "Een probleem in Nabloki",
-    "download": "Het bestand kon niet worden gedownload. Probeer het zo opnieuw."
+    "download": "Het bestand kon niet worden gedownload. Probeer het zo opnieuw.",
+    "loadFailed": "De gegevens konden niet worden geladen. Controleer de verbinding en probeer het opnieuw."
   }
 }
