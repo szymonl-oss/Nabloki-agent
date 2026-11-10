@@ -8,6 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "e2e": "node e2e/run.mjs",
+    "e2e:public": "node e2e/run.mjs public",
+    "e2e:agency": "node e2e/run.mjs agency",
+    "e2e:accounts": "node e2e/run.mjs accounts",
+    "e2e:prod": "node e2e/smoke-prod.cjs",
     "translate": "tsx scripts/translate-messages.ts"
   },
   "dependencies": {

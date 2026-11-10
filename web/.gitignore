@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local waitlist storage
 .data/
+
+# browser tests: screenshots, caught emails, scratch files
+/e2e/.out/

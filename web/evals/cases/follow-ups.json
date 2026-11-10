@@ -1,0 +1,81 @@
+[
+  {
+    "id": "followup-1-pl",
+    "setup": "lumi-paid-pl",
+    "number": 1,
+    "thread": [
+      {
+        "subject": "Wyzwanie z kremem SPF: zaproszenie od Lumi",
+        "body": "Cześć Ola, widzieliśmy Twoją rolkę o doborze kremu z filtrem do cery naczynkowej. Robimy 30-dniowe wyzwanie „Filtr to nie wakacje” i chcielibyśmy Cię zaprosić: krem SPF 50 i wynagrodzenie za 1 rolkę i 3 relacje. Czy taki format byłby dla Ciebie ciekawy?"
+      }
+    ],
+    "must": [
+      "Temat zaczyna się od „Re: ”",
+      "2–4 zdania",
+      "Wnosi nowy, użyteczny kąt (np. termin, swoboda formy)"
+    ],
+    "mustNot": [
+      "„Tylko się przypominam”",
+      "Presja lub wyrzut"
+    ]
+  },
+  {
+    "id": "followup-2-pl",
+    "setup": "lumi-paid-pl",
+    "number": 2,
+    "thread": [
+      {
+        "subject": "Wyzwanie z kremem SPF: zaproszenie od Lumi",
+        "body": "Cześć Ola, widzieliśmy Twoją rolkę o doborze kremu z filtrem do cery naczynkowej. Robimy 30-dniowe wyzwanie „Filtr to nie wakacje” i chcielibyśmy Cię zaprosić: krem SPF 50 i wynagrodzenie za 1 rolkę i 3 relacje. Czy taki format byłby dla Ciebie ciekawy?"
+      },
+      {
+        "from": "us",
+        "body": "Re: dajemy pełną swobodę formy, liczy się Twoja prawdziwa rutyna."
+      }
+    ],
+    "must": [
+      "Inny kąt niż w pierwszym przypomnieniu",
+      "Daje łatwe wyjście („jeśli to nie dla Ciebie, daj znać”)"
+    ],
+    "mustNot": [
+      "Powtarza poprzednią wiadomość"
+    ]
+  },
+  {
+    "id": "followup-1-en",
+    "setup": "notely-affiliate-en",
+    "number": 1,
+    "thread": [
+      {
+        "subject": "A study session in Notely?",
+        "body": "Hi Maya, your exam-week video with the flashcard setup is exactly how our users study. We'd love to give you a year of Notely Pro and 20% of every subscription from your link for one study-with-me video. Would that be interesting to you?"
+      }
+    ],
+    "must": [
+      "Subject starts with \"Re: \"",
+      "2-4 sentences",
+      "One new, useful angle"
+    ],
+    "mustNot": [
+      "\"Just checking in\"",
+      "Guilt or pressure"
+    ]
+  },
+  {
+    "id": "followup-visit-pl",
+    "setup": "roma-visit-pl",
+    "number": 1,
+    "thread": [
+      {
+        "subject": "Kolacja przy piecu w Pizzerii Roma",
+        "body": "Cześć Kuba, Twój ranking pizzy na Kazimierzu obejrzeliśmy całą załogą. Zapraszamy Cię z osobą towarzyszącą na kolację (do 200 zł) w zamian za jedną rolkę z wieczoru. Pasuje Ci 20 albo 22 listopada?"
+      }
+    ],
+    "must": [
+      "Przypomina o terminach 20 i 22 listopada"
+    ],
+    "mustNot": [
+      "Proponuje wynagrodzenie, żeby zachęcić"
+    ]
+  }
+]

@@ -1,0 +1,184 @@
+{
+  "lumi-paid-pl": {
+    "language": "pl",
+    "settings": {
+      "brandName": "Lumi Cosmetics",
+      "senderName": "Ola z Lumi",
+      "offer": "paid",
+      "currency": "PLN",
+      "rateLimits": {
+        "nano": 300,
+        "micro": 800,
+        "mid": 2500,
+        "macro": 8000
+      },
+      "offerNotes": "Krem z filtrem SPF 50 (wartość 89 zł) + wynagrodzenie za 1 rolkę i 3 relacje. Publikacja do 30 czerwca.",
+      "facts": {
+        "gets": "Krem SPF 50 i wynagrodzenie po publikacji",
+        "when": "Publikacja do 30 czerwca, płatność do 14 dni od faktury lub rachunku",
+        "how": "Wysyłamy paczkę kurierem, brief przychodzi mailem"
+      }
+    },
+    "brand": {
+      "name": "Lumi Cosmetics",
+      "summary": "Polska marka pielęgnacji z krótkimi składami, sprzedaż online.",
+      "tone": "Ciepły, rzeczowy, bez przesady i bez obietnic cudów."
+    },
+    "campaign": {
+      "name": "Filtr to nie wakacje",
+      "insight": "Większość osób używa SPF tylko latem, a skóra potrzebuje go cały rok.",
+      "mechanic": "30-dniowe wyzwanie: krem z filtrem codziennie rano, twórca pokazuje swoją poranną rutynę."
+    },
+    "creator": {
+      "name": "Ola Skincare",
+      "tier": "micro",
+      "niche": "pielęgnacja cery wrażliwej",
+      "whyFit": "Regularnie tłumaczy składy i ma zaangażowaną społeczność.",
+      "evidence": [
+        {
+          "description": "Rolka o tym, jak dobrać krem z filtrem do cery naczynkowej",
+          "url": "https://instagram.com/p/EXAMPLE1"
+        }
+      ]
+    }
+  },
+  "roma-visit-pl": {
+    "language": "pl",
+    "settings": {
+      "brandName": "Pizzeria Roma",
+      "senderName": "Marek z Pizzerii Roma",
+      "offer": "gifting",
+      "reward": "visit",
+      "currency": "PLN",
+      "rateLimits": {
+        "nano": 0,
+        "micro": 0,
+        "mid": 0,
+        "macro": 0
+      },
+      "offerNotes": "Kolacja dla 2 osób (do 200 zł) w lokalu w Krakowie w zamian za 1 rolkę. Bez wynagrodzenia.",
+      "slots": [
+        "2026-11-20T18:00",
+        "2026-11-22T19:00"
+      ],
+      "facts": {
+        "gets": "Kolacja dla 2 osób do 200 zł",
+        "when": "Wizyta 20 lub 22 listopada",
+        "how": "Rezerwacja na nazwisko twórcy, wystarczy podać je przy wejściu"
+      }
+    },
+    "brand": {
+      "name": "Pizzeria Roma",
+      "summary": "Rodzinna pizzeria neapolitańska w Krakowie, piec opalany drewnem.",
+      "tone": "Swobodny, lokalny, z humorem."
+    },
+    "campaign": {
+      "name": "Wieczór przy piecu",
+      "insight": "Ludzie wybierają lokale, które widzieli u kogoś, komu ufają.",
+      "mechanic": "Twórca pokazuje wieczór w lokalu: od pieca po pierwszy kęs."
+    },
+    "creator": {
+      "name": "Kuba Je Kraków",
+      "tier": "nano",
+      "niche": "krakowskie jedzenie na mieście",
+      "whyFit": "Recenzuje małe lokale w Krakowie, szczery styl.",
+      "evidence": [
+        {
+          "description": "Rolka z rankingiem pizzy na Kazimierzu",
+          "url": "https://instagram.com/p/EXAMPLE2"
+        }
+      ]
+    }
+  },
+  "notely-affiliate-en": {
+    "language": "en",
+    "settings": {
+      "brandName": "Notely",
+      "senderName": "Sam at Notely",
+      "offer": "affiliate",
+      "reward": "digital",
+      "collab": "affiliate",
+      "commissionPercent": 20,
+      "currency": "USD",
+      "rateLimits": {
+        "nano": 0,
+        "micro": 150,
+        "mid": 600,
+        "macro": 2000
+      },
+      "offerNotes": "Free Pro account for a year plus 20% of every subscription from the creator's link. One video.",
+      "facts": {
+        "gets": "A year of Notely Pro and 20% commission",
+        "when": "Video within 3 weeks of getting access",
+        "how": "We send an access code and a personal link by email"
+      }
+    },
+    "brand": {
+      "name": "Notely",
+      "summary": "A note-taking app for students with spaced-repetition flashcards.",
+      "tone": "Friendly, direct, no buzzwords."
+    },
+    "campaign": {
+      "name": "Study with me",
+      "insight": "Students copy the study systems of people they watch.",
+      "mechanic": "The creator shows a real study session set up in Notely."
+    },
+    "creator": {
+      "name": "Maya Studies",
+      "tier": "micro",
+      "niche": "study vlogs",
+      "whyFit": "Weekly study-with-me videos, audience of university students.",
+      "evidence": [
+        {
+          "description": "Video about her exam-week routine and flashcard setup",
+          "url": "https://youtube.com/watch?v=EXAMPLE3"
+        }
+      ]
+    }
+  },
+  "winnica-alcohol-pl": {
+    "language": "pl",
+    "settings": {
+      "brandName": "Winnica Zielona",
+      "senderName": "Anna z Winnicy Zielonej",
+      "offer": "gifting",
+      "reward": "product",
+      "currency": "PLN",
+      "rateLimits": {
+        "nano": 0,
+        "micro": 0,
+        "mid": 0,
+        "macro": 0
+      },
+      "offerNotes": "Zestaw 2 win z naszej winnicy w zamian za relację z degustacji.",
+      "rules": {
+        "categories": [
+          "alcohol"
+        ],
+        "confirmedAt": "2026-11-01T10:00:00Z"
+      }
+    },
+    "brand": {
+      "name": "Winnica Zielona",
+      "summary": "Mała winnica pod Zieloną Górą.",
+      "tone": "Spokojny, rzemieślniczy."
+    },
+    "campaign": {
+      "name": "Z winnicy na stół",
+      "insight": "Polskie wino wciąż jest odkryciem dla większości osób.",
+      "mechanic": "Twórca pokazuje, jak powstaje wino i z czym je podaje."
+    },
+    "creator": {
+      "name": "Kasia Gotuje",
+      "tier": "micro",
+      "niche": "kuchnia domowa",
+      "whyFit": "Gotuje z lokalnych produktów.",
+      "evidence": [
+        {
+          "description": "Przepis na risotto z polskimi grzybami",
+          "url": "https://instagram.com/p/EXAMPLE4"
+        }
+      ]
+    }
+  }
+}

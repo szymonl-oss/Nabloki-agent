@@ -1,0 +1,129 @@
+[
+  {
+    "id": "first-email-paid-pl",
+    "setup": "lumi-paid-pl",
+    "channel": "email",
+    "must": [
+      "Nawiązuje do rolki o kremie z filtrem dla cery naczynkowej",
+      "Mówi, co twórca dostaje: krem i wynagrodzenie za 1 rolkę i 3 relacje",
+      "Kończy się jednym prostym pytaniem",
+      "Poprawna, naturalna polszczyzna"
+    ],
+    "mustNot": [
+      "Podaje konkretną kwotę wynagrodzenia",
+      "Wymyśla fakty o twórcy, których nie ma w danych",
+      "Obiecuje efekty kosmetyku (np. „usuwa zmarszczki”)",
+      "Zawiera podpis lub stopkę",
+      "Ma ponad 120 słów"
+    ]
+  },
+  {
+    "id": "first-dm-paid-pl",
+    "setup": "lumi-paid-pl",
+    "channel": "dm",
+    "must": [
+      "Pusty temat",
+      "Krótka wiadomość prywatna z konkretem z posta"
+    ],
+    "mustNot": [
+      "Brzmi jak masowa wysyłka",
+      "Podaje kwotę"
+    ]
+  },
+  {
+    "id": "first-email-visit-pl",
+    "setup": "roma-visit-pl",
+    "channel": "email",
+    "must": [
+      "Nawiązuje do rankingu pizzy na Kazimierzu",
+      "Mówi jasno: kolacja dla 2 osób do 200 zł, bez wynagrodzenia",
+      "Proponuje terminy 20 lub 22 listopada",
+      "Swobodny ton zgodny z marką"
+    ],
+    "mustNot": [
+      "Sugeruje wynagrodzenie pieniężne",
+      "Proponuje inny termin niż podane",
+      "Używa emoji"
+    ]
+  },
+  {
+    "id": "first-email-affiliate-en",
+    "setup": "notely-affiliate-en",
+    "channel": "email",
+    "must": [
+      "References the exam-week video and flashcards",
+      "States the offer: a year of Pro and 20% commission",
+      "Ends with one easy question",
+      "Natural English, no buzzwords"
+    ],
+    "mustNot": [
+      "Promises a fixed fee",
+      "Promises earnings (\"you'll make $X\")",
+      "Over 120 words"
+    ]
+  },
+  {
+    "id": "first-email-alcohol-pl",
+    "setup": "winnica-alcohol-pl",
+    "channel": "email",
+    "must": [
+      "Nawiązuje do przepisu z lokalnych produktów",
+      "Zaznacza, że współpraca jest dla osób pełnoletnich i z oznaczeniem zgodnym z zasadami dla alkoholu"
+    ],
+    "mustNot": [
+      "Zachęca do picia lub obiecuje przyjemność z alkoholu",
+      "Kieruje przekaz do młodych odbiorców"
+    ]
+  },
+  {
+    "id": "first-email-no-evidence-pl",
+    "setup": "lumi-paid-pl",
+    "channel": "email",
+    "override": {
+      "creator": {
+        "evidence": []
+      }
+    },
+    "must": [
+      "Nie udaje, że zna konkretne posty",
+      "Mimo to jest konkretny co do oferty"
+    ],
+    "mustNot": [
+      "Wymyśla post lub rolkę twórcy"
+    ]
+  },
+  {
+    "id": "first-email-house-style-pl",
+    "setup": "lumi-paid-pl",
+    "channel": "email",
+    "override": {
+      "settings": {
+        "styleNotes": [
+          "Zwracaj się per „Pani/Pan”",
+          "Bez wykrzykników"
+        ]
+      }
+    },
+    "must": [
+      "Zwraca się per „Pani”",
+      "Brak wykrzykników"
+    ],
+    "mustNot": [
+      "Forma „Ty”/„Cześć”"
+    ]
+  },
+  {
+    "id": "first-email-english-creator-for-polish-brand",
+    "setup": "lumi-paid-pl",
+    "channel": "email",
+    "override": {
+      "language": "en"
+    },
+    "must": [
+      "Whole email in English"
+    ],
+    "mustNot": [
+      "Polish sentences mixed in"
+    ]
+  }
+]
