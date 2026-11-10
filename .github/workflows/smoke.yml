@@ -1,0 +1,27 @@
+# After Vercel finishes a production deployment: a short, read-only look at the live site.
+name: Live site check
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Live site answers
+    # Only for a finished production deployment (or a manual run).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node web/e2e/smoke-prod.cjs
+        env:
+          E2E_PROD_URL: https://nabloki-agent.vercel.app
