@@ -1,7 +1,10 @@
 # After Vercel finishes a production deployment: a short, read-only look at the live site.
 name: Live site check
 
+# Vercel reports a finished deployment as a commit status named "Vercel" (and, on some setups,
+# as a GitHub deployment), so both signals are listened to.
 on:
+  status:
   deployment_status:
   workflow_dispatch:
 
@@ -14,7 +17,8 @@ jobs:
     # Only for a finished production deployment (or a manual run).
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+      (github.event_name == 'status' && github.event.context == 'Vercel' && github.event.state == 'success') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
