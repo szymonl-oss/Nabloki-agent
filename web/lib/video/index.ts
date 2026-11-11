@@ -50,7 +50,7 @@ export function directUrl(url: string) {
 }
 
 /** FFMPEG_PATH, else the binary that comes with the app (ffmpeg-static), else the system one. */
-function ffmpeg() {
+export function ffmpeg() {
   if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
   try {
     return (createRequire(import.meta.url)("ffmpeg-static") as string | null) ?? "ffmpeg";

@@ -10,7 +10,7 @@ import { defaultSettings } from "@/lib/outreach/policy";
 import { startOutreach, tick } from "@/lib/outreach/runner";
 import { applyProductionReply } from "@/lib/production/runner";
 import { getRun } from "@/lib/store";
-import { directUrl, setVideoWatcherForTests, videoLinkIn, watchFile } from "@/lib/video";
+import { directUrl, ffmpeg, setVideoWatcherForTests, videoLinkIn, watchFile } from "@/lib/video";
 import { publicUrl } from "@/lib/video/fetch";
 
 beforeEach(async () => {
@@ -44,7 +44,8 @@ describe("finding and fetching a video safely", () => {
   it("takes evenly spaced frames from a real video file", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "nabloki-vf-"));
     const file = path.join(dir, "v.mp4");
-    execFileSync(process.env.FFMPEG_PATH || "ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=4:size=320x240:rate=10", "-pix_fmt", "yuv420p", "-y", file]);
+    // The same ffmpeg the app uses (bundled), so the test needs nothing installed on the machine.
+    execFileSync(ffmpeg(), ["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=4:size=320x240:rate=10", "-pix_fmt", "yuv420p", "-y", file]);
     const w = await watchFile(file, dir, "pl");
     expect(w.ok).toBe(true);
     if (!w.ok) return;
