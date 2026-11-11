@@ -58,6 +58,9 @@ Zrzuty ekranu i złapane maile są w `e2e/.out/`.
 
 To kontrola obok wdrożenia, nie blokada: Vercel wdraża niezależnie od wyniku.
 
+Sprawdzanie typów (`npx tsc --noEmit`) bez wcześniejszego budowania wymaga najpierw
+`npx next typegen`, bo typy stron generuje Next.
+
 ## Gdy dodajesz nową funkcję
 
 Dopisz sprawdzenie do pasującego zestawu. Sprawdzaj to, co widzi człowiek: czy element jest na
